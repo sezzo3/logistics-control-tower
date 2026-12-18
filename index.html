@@ -965,6 +965,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
       <button class="btn" id="testConn" type="button">Test connection</button>
       <button class="btn primary" id="saveSettings" type="button">Save AI settings</button>
     </div>
+    <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:10px">If Test connection reports a network error inside an embedded preview (such as the Muse Space), the preview itself may be blocking direct provider calls. <a href="https://sezzo3.github.io/logistics-control-tower/" target="_blank" rel="noopener">Open live demo</a> in a normal browser tab and test there — keys are stored per site, so paste your key again on that page.</p>
 
     </div>
     <div class="btn-row">
@@ -1506,12 +1507,46 @@ var PRESETS={
  custom:{name:"Custom",url:"https://api.openai.com/v1",model:""}
 };
 function loadSettings(){
-  try{return JSON.parse(localStorage.getItem("lct_ai_settings")||"null")||{preset:"openai",baseUrl:PRESETS.openai.url,model:PRESETS.openai.model,apiKey:""};}
-  catch(e){return{preset:"openai",baseUrl:PRESETS.openai.url,model:PRESETS.openai.model,apiKey:""};}
+  var fallback={preset:"openai",baseUrl:PRESETS.openai.url,model:PRESETS.openai.model,apiKey:""};
+  try{
+    var s=JSON.parse(localStorage.getItem("lct_ai_settings")||"null")||fallback;
+    s.apiKey=cleanApiKey(s.apiKey);
+    return s;
+  }catch(e){return fallback;}
 }
 var settings=loadSettings();
 function saveSettings(){try{localStorage.setItem("lct_ai_settings",JSON.stringify(settings));}catch(e){}}
 function providerName(){return (PRESETS[settings.preset]||PRESETS.custom).name;}
+/* Pasted keys often arrive with stray whitespace, a line break or
+   surrounding quotes. Any of those makes the auth header invalid and
+   fetch throws a bare TypeError that looks like a network failure, so
+   clean the key wherever it is read: load, save, test and every call. */
+function cleanApiKey(raw){
+  var k=String(raw||"").replace(/\s+/g,"");
+  return k.replace(/^["'`]+/,"").replace(/["'`]+$/,"");
+}
+function keyFormatProblem(){
+  if(!settings.apiKey)return "";
+  if(isAnthropic()&&settings.apiKey.indexOf("sk-ant-")!==0)
+    return "That does not look like an Anthropic API key — Claude keys start with sk-ant- and come from console.anthropic.com. A claude.ai subscription login or password will not work here. Paste the full API key and test again.";
+  return "";
+}
+function isEmbeddedPreview(){
+  try{return window.self!==window.top;}catch(e){return true;}
+}
+var LIVE_DEMO_URL="https://sezzo3.github.io/logistics-control-tower/";
+/* A fetch TypeError means no reply ever came back — the provider did
+   not reject the key or model (that returns an HTTP status such as
+   401/404). Name the likely blockers, including an embedded preview
+   whose CSP can stop direct provider calls entirely. */
+function networkErrorMessage(url,err){
+  var detail=err&&err.message?(" ("+err.name+": "+err.message+")"):"";
+  var msg="Network error reaching "+url+detail+". The browser blocked or could not complete the request before any reply came back, so this is not the provider rejecting your key or model — that would show an HTTP status such as 401 (bad key) or 404 (unknown model).";
+  if(isEmbeddedPreview())
+    msg+=" This page is running inside an embedded preview, which may block direct calls to the provider. Open the live demo at "+LIVE_DEMO_URL+" in a normal browser tab and test there — keys are stored per site, so paste your key again on that page.";
+  msg+=" Also check that you are online, the base URL is exactly right, and no ad/privacy blocker extension is blocking the provider's domain.";
+  return msg;
+}
 function refreshAiStatus(){
   var live=!!settings.apiKey;
   document.getElementById("aiDot").className="dot"+(live?" live":"");
@@ -1550,6 +1585,7 @@ function aiChatOpenAI(system,user){
         if(res.status===401||res.status===403)msg+=" — this usually means the API key is wrong, revoked, or not allowed for this model.";
         if(res.status===429)msg+=" — rate limit or quota reached at the provider; wait a moment or check your plan.";
         if(res.status===404)msg+=" — check the base URL and model name for this provider.";
+        if(res.status>=500)msg+=" — provider server error or overload; wait a few seconds and try again.";
         throw new Error("Provider returned HTTP "+res.status+": "+msg);
       }
       var content=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
@@ -1557,7 +1593,7 @@ function aiChatOpenAI(system,user){
       return content.trim();
     });
   }).catch(function(err){
-    if(err instanceof TypeError)throw new Error("Network error reaching "+url+". This is often a CORS block (the provider does not allow browser calls), a wrong base URL, or no connection. Try Test connection in Settings, or a provider that allows browser access such as OpenRouter or Claude (Anthropic).");
+    if(err instanceof TypeError)throw new Error(networkErrorMessage(url,err)+" Some providers also refuse browser calls entirely (CORS) — OpenRouter and Claude (Anthropic) allow them.");
     throw err;
   });
 }
@@ -1569,6 +1605,8 @@ function isAnthropic(){
 }
 function aiChat(system,user){
   if(!settings.apiKey)return Promise.reject(new Error("No API key saved yet. Open Settings and add your AI key to go live."));
+  var problem=keyFormatProblem();
+  if(problem)return Promise.reject(new Error(problem));
   return isAnthropic()?aiChatAnthropic(system,user):aiChatOpenAI(system,user);
 }
 /* Claude via the native Anthropic Messages API (not OpenAI-compatible). */
@@ -1606,7 +1644,7 @@ function aiChatAnthropic(system,user){
       return out;
     });
   }).catch(function(err){
-    if(err instanceof TypeError)throw new Error("Network error reaching "+url+". Check the base URL is https://api.anthropic.com and that you are online — the browser-access header Anthropic requires is already being sent.");
+    if(err instanceof TypeError)throw new Error(networkErrorMessage(url,err)+" Anthropic does allow direct browser calls and the browser-access header it requires is already being sent, so check the base URL is exactly https://api.anthropic.com.");
     throw err;
   });
 }
@@ -3134,10 +3172,13 @@ function openSettings(focusMap,focusFieldId){
 }
 function closeSettings(){back.classList.remove("open");}
 function readSettingsForm(){
+  var keyField=document.getElementById("apiKey");
+  var cleanedKey=cleanApiKey(keyField.value);
+  if(cleanedKey!==keyField.value)keyField.value=cleanedKey;
   settings={preset:document.getElementById("preset").value,
-    baseUrl:document.getElementById("baseUrl").value.trim(),
+    baseUrl:cleanApiKey(document.getElementById("baseUrl").value),
     model:document.getElementById("model").value.trim(),
-    apiKey:document.getElementById("apiKey").value.trim()};
+    apiKey:cleanedKey};
 }
 document.getElementById("openSettings").addEventListener("click",openSettings);
 document.getElementById("briefSettings").addEventListener("click",openSettings);
@@ -3154,6 +3195,8 @@ document.getElementById("saveSettings").addEventListener("click",function(){
   readSettingsForm();
   if(!settings.baseUrl||!/^https:\/\//.test(settings.baseUrl)){showError("settingsError","Base URL must start with https:// (e.g. https://api.anthropic.com for Claude, or https://api.openai.com/v1).");return;}
   if(!settings.model){showError("settingsError","Enter a model name for this provider.");return;}
+  var saveProblem=keyFormatProblem();
+  if(saveProblem){showError("settingsError",saveProblem);return;}
   saveSettings();refreshAiStatus();hideError("settingsError");
   var ok=document.getElementById("settingsOk");
   ok.textContent=settings.apiKey?("Saved. AI is live via "+providerName()+" ("+settings.model+"). Key stored only in this browser."):"Saved without a key — AI stays offline until you add one.";
@@ -3168,6 +3211,8 @@ document.getElementById("testConn").addEventListener("click",function(){
   readSettingsForm();hideError("settingsError");
   document.getElementById("settingsOk").className="ok-box";
   if(!settings.apiKey){showError("settingsError","Enter an API key first, then test.");return;}
+  var testProblem=keyFormatProblem();
+  if(testProblem){showError("settingsError",testProblem);return;}
   if(!settings.model){showError("settingsError","Enter a model name first, then test.");return;}
   if(!/^https:\/\//.test(settings.baseUrl)){showError("settingsError","Base URL must start with https:// so your key is never sent unencrypted.");return;}
   var btn=this;btn.disabled=true;btn.textContent="Testing…";

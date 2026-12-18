@@ -524,21 +524,6 @@ body.map-fullscreen-open{overflow:hidden}
         <div class="map-note-row"><p class="map-note" id="mapNote">Using OpenStreetMap Standard tiles — add a CARTO key in Settings to activate CARTO styles.</p><button class="btn small" id="mapSettingsBtn" type="button">Add CARTO key in Settings</button></div>
         <p class="map-focus" id="mapFocusStatus" aria-live="polite"></p>
       </section>
-
-      <!-- AI briefing -->
-      <section class="card" aria-label="AI daily briefing">
-        <div class="card-head">
-          <div><h2>Daily briefing</h2><p class="sub">Generated from the fleet data currently on screen.</p></div>
-          <span class="tag off" id="briefTag">Offline sample</span>
-        </div>
-        <p class="explain"><strong>Offline vs live:</strong> with no key, this is a rule-based summary of the sample data and is labelled “Offline sample” — never passed off as AI. Add your own API key in Settings and the same panel becomes a live AI briefing from your provider. Your key stays in your browser and is sent only to that provider.</p>
-        <div class="briefing" id="briefing"></div>
-        <div class="error-box" id="briefError"></div>
-        <div class="btn-row">
-          <button class="btn primary" id="genBrief" type="button">✦ Generate AI briefing</button>
-          <button class="btn" id="briefSettings" type="button">Add API key in Settings</button>
-        </div>
-      </section>
     </div>
 
     <div>
@@ -575,6 +560,21 @@ body.map-fullscreen-open{overflow:hidden}
       </section>
     </div>
   </div>
+
+  <!-- AI briefing: full container width, below the map/alerts grid -->
+  <section class="card" aria-label="AI daily briefing">
+    <div class="card-head">
+      <div><h2>Daily briefing</h2><p class="sub">Generated from the fleet data currently on screen.</p></div>
+      <span class="tag off" id="briefTag">Offline sample</span>
+    </div>
+    <p class="explain"><strong>Offline vs live:</strong> with no key, this is a rule-based summary of the sample data and is labelled “Offline sample” — never passed off as AI. Add your own API key in Settings and the same panel becomes a live AI briefing from your provider. Your key stays in your browser and is sent only to that provider.</p>
+    <div class="briefing" id="briefing"></div>
+    <div class="error-box" id="briefError"></div>
+    <div class="btn-row">
+      <button class="btn primary" id="genBrief" type="button">✦ Generate AI briefing</button>
+      <button class="btn" id="briefSettings" type="button">Add API key in Settings</button>
+    </div>
+  </section>
 
   <!-- Table: full container width, below the map/alerts grid -->
   <section class="card shipments-card" aria-label="Vehicles and shipments">

@@ -93,6 +93,50 @@ button,select,input{min-height:38px}
 .lg-route{width:22px;height:0;border-top:3px solid var(--accent);opacity:.55;display:inline-block}
 .lg-endpoint{width:9px;height:9px;border-radius:50%;background:#fff;border:3px solid var(--accent);display:inline-block}
 .lg-live{width:11px;height:11px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px var(--ok-bg);display:inline-block;animation:livePulse 1.6s ease-in-out infinite}
+/* Tracking icons: truck badge stays readable zoomed out (30px floor),
+   grows at working zoom; selected/linked larger still. */
+#map{--trk:32px}
+#map[data-zoom-tier="far"]{--trk:30px}
+#map[data-zoom-tier="mid"]{--trk:33px}
+#map[data-zoom-tier="near"]{--trk:37px}
+.leaflet-div-icon{background:transparent;border:none}
+.trk{position:relative;width:48px;height:48px;display:grid;place-items:center}
+.trk-badge{width:var(--trk,32px);height:var(--trk,32px);border-radius:50%;border:2.5px solid #fff;
+  box-shadow:0 2px 9px rgba(0,0,0,.5),0 0 0 1.5px rgba(13,27,41,.45);
+  display:grid;place-items:center;color:#fff;position:relative;z-index:2;flex:none}
+.trk-badge svg{width:70%;height:70%;display:block}
+.trk.linked .trk-badge{width:calc(var(--trk,32px)*1.14);height:calc(var(--trk,32px)*1.14)}
+.trk.sel .trk-badge{width:calc(var(--trk,32px)*1.42);height:calc(var(--trk,32px)*1.42);
+  border-color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.55),0 0 0 3px #14202b}
+.trk-ring{position:absolute;left:50%;top:50%;width:calc(var(--trk,32px)*1.5);height:calc(var(--trk,32px)*1.5);
+  margin:calc(var(--trk,32px)*-.75) 0 0 calc(var(--trk,32px)*-.75);border-radius:50%;
+  border:3px solid currentColor;opacity:.75;z-index:1;animation:trkPulse 1.7s ease-out infinite}
+@keyframes trkPulse{0%{transform:scale(.72);opacity:.85}70%{transform:scale(1.12);opacity:0}100%{transform:scale(1.12);opacity:0}}
+.trk-live-dot{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;
+  background:#16a34a;border:2.5px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5);z-index:4}
+.trk-dir{position:absolute;inset:0;z-index:3;pointer-events:none}
+.trk-dir i{position:absolute;left:50%;top:-2px;transform:translateX(-50%);
+  border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #14202b;
+  filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.trk-label{position:absolute;left:50%;top:calc(50% + var(--trk,32px)/2 + 4px);transform:translateX(-50%);
+  background:rgba(13,27,41,.93);color:#fff;font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;
+  padding:1px 6px;border-radius:999px;white-space:nowrap;z-index:4;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+#map[data-zoom-tier="far"] .trk:not(.sel) .trk-label{display:none}
+.trk.muted .trk-badge{filter:grayscale(.55);opacity:.82;border-style:dashed}
+.trk-moon{position:absolute;top:0;left:0;width:17px;height:17px;border-radius:50%;background:#334155;color:#e2e8f0;
+  border:2px solid #fff;display:grid;place-items:center;z-index:4;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+.trk-moon svg{width:11px;height:11px;display:block}
+.ep{position:relative;width:32px;height:32px;display:grid;place-items:center}
+.ep-badge{width:27px;height:27px;border-radius:8px;background:#0e7c86;color:#fff;border:2.5px solid #fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.5),0 0 0 1.5px rgba(13,27,41,.4);display:grid;place-items:center;flex:none}
+.ep-badge svg{width:72%;height:72%;display:block}
+.ep.dest .ep-badge{background:#9a3412;border-radius:50%}
+.ep.check .ep-badge{width:21px;height:21px;border-radius:50%;background:#fff;color:#0e7c86;border-color:#0e7c86}
+.ep.border .ep-badge{width:25px;height:25px;border-radius:50%;background:#6d28d9}
+.ep.sel .ep-badge{box-shadow:0 2px 9px rgba(0,0,0,.55),0 0 0 2.5px #14202b}
+.lg-trk{--trk:27px;display:inline-grid;place-items:center;vertical-align:middle}
+.lg-ep{display:inline-grid;place-items:center;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){.trk-ring{animation:none;opacity:.5}}
 .live-badge{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;letter-spacing:.04em;padding:6px 11px;border-radius:999px;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok)}
 .live-badge.paused{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
 .live-badge:not(.paused){animation:livePulse 1.6s ease-in-out infinite}
@@ -344,7 +388,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
       <!-- Map -->
       <section class="card" id="mapCard" aria-label="Fleet map">
         <div class="card-head">
-          <div><h2 id="mapTitle">Europe freight corridor</h2><p class="sub" id="mapSub">Sample shipment positions along the route. Click a marker, alert or table row — everything stays in sync.</p></div>
+          <div><h2 id="mapTitle">Europe freight corridor</h2><p class="sub" id="mapSub">Truck icons stay visible zoomed out; colour = status, arrow = direction of travel. Click a truck, alert or table row — everything stays in sync.</p></div>
           <span class="tag">Sample data</span>
         </div>
         <p class="explain"><strong>Why a map?</strong> Position makes problems obvious: a cluster stuck at a border or a vehicle far from its route stands out instantly. Click any marker to load that shipment in the detail panel. Positions arrive from vehicle devices — see the <a href="#deviceLink">Device Link</a> section below for how trackers and driver phones feed this map. Pick a map style below — map providers are bring-your-own-key like AI, and CARTO is the demo default (Voyager, Positron/Light, Dark Matter, Voyager No Labels; free key in Settings, CARTO tiles require a key since Sep 2026). OpenStreetMap and Esri Satellite work keyless; TomTom, Mapbox, Google Maps and Apple Maps use your own keys from Settings.</p>
@@ -385,15 +429,18 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
         <div id="map" role="application" aria-label="Fleet map"></div>
         <div id="googleMap" role="application" aria-label="Google Maps fleet map" style="display:none"></div>
         <div id="appleMap" role="application" aria-label="Apple Maps fleet map" style="display:none"></div>
-        <div class="map-legend">
-          <span><i class="lg-dot" style="background:#1a7f4b"></i>On time</span>
-          <span><i class="lg-dot" style="background:#e8a020"></i>At risk</span>
-          <span><i class="lg-dot" style="background:#c0392b"></i>Late</span>
-          <span><i class="lg-dot" style="background:#2563eb"></i>Border hold</span>
-          <span><i class="lg-dot" style="background:#7a8a99"></i>No update</span>
-          <span><i class="lg-route"></i>Vehicle route (selected = thick)</span>
-          <span><i class="lg-endpoint"></i>Route origin / destination</span>
-          <span><i class="lg-live"></i>Live device-linked vehicle (pulsing)</span>
+        <div class="map-legend" aria-label="Map icon legend">
+          <span><i class="lg-trk"><span class="trk-badge" style="background:#1a7f4b"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 6h10v9h-10zM13.5 9.5h3.9l3.1 3.3V15h-7z"/><circle cx="6.5" cy="17.6" r="1.9" fill="rgba(13,27,41,.55)"/><circle cx="16.8" cy="17.6" r="1.9" fill="rgba(13,27,41,.55)"/></svg></span></i>On time</span>
+          <span><i class="lg-trk"><span class="trk-badge" style="background:#e8a020"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 6h10v9h-10zM13.5 9.5h3.9l3.1 3.3V15h-7z"/><circle cx="6.5" cy="17.6" r="1.9" fill="rgba(13,27,41,.55)"/><circle cx="16.8" cy="17.6" r="1.9" fill="rgba(13,27,41,.55)"/></svg></span></i>At risk</span>
+          <span><i class="lg-trk"><span class="trk-badge" style="background:#c0392b"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 6h10v9h-10zM13.5 9.5h3.9l3.1 3.3V15h-7z"/><circle cx="6.5" cy="17.6" r="1.9" fill="rgba(13,27,41,.55)"/><circle cx="16.8" cy="17.6" r="1.9" fill="rgba(13,27,41,.55)"/></svg></span></i>Late</span>
+          <span><i class="lg-trk"><span class="trk-badge" style="background:#6d28d9"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 6h10v9h-10zM13.5 9.5h3.9l3.1 3.3V15h-7z"/><circle cx="6.5" cy="17.6" r="1.9" fill="rgba(13,27,41,.55)"/><circle cx="16.8" cy="17.6" r="1.9" fill="rgba(13,27,41,.55)"/></svg></span></i>Border hold</span>
+          <span><i class="lg-trk"><span class="trk-badge" style="background:#7a8a99"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 6h10v9h-10zM13.5 9.5h3.9l3.1 3.3V15h-7z"/><circle cx="6.5" cy="17.6" r="1.9" fill="rgba(13,27,41,.55)"/><circle cx="16.8" cy="17.6" r="1.9" fill="rgba(13,27,41,.55)"/></svg></span></i>No update</span>
+          <span><i class="lg-live"></i>Live device-linked (pulsing ring + green dot)</span>
+          <span><i class="lg-ep"><span class="ep-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 10.5 12 4l9 6.5V20H3z"/><rect x="9.3" y="13" width="5.4" height="7" fill="rgba(13,27,41,.55)"/></svg></span></i>Depot / origin</span>
+          <span><i class="lg-ep"><span class="ep-badge" style="background:#9a3412;border-radius:50%"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 21V4h2v2.2h9.5L15 10l2.5 3.8H8V21z"/></svg></span></i>Destination</span>
+          <span><i class="lg-ep"><span class="ep-badge" style="width:21px;height:21px;border-radius:50%;background:#fff;color:#0e7c86;border-color:#0e7c86"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 13 4.5 4.5L19 8"/></svg></span></i>Checkpoint</span>
+          <span><i class="lg-ep"><span class="ep-badge" style="background:#6d28d9;border-radius:50%"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3l7 2.6V12c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V5.6z"/><rect x="8" y="10.4" width="8" height="2.2" fill="rgba(13,27,41,.55)"/></svg></span></i>Border / customs</span>
+          <span><i class="lg-route"></i>Vehicle route (arrow = direction of travel; selected = thick)</span>
         </div>
         <p class="map-note" id="routeCountNote"></p>
         <div class="map-note-row"><p class="map-note" id="mapNote">Using OpenStreetMap Standard tiles — add a CARTO key in Settings to activate CARTO styles.</p><button class="btn small" id="mapSettingsBtn" type="button">Add CARTO key in Settings</button></div>
@@ -868,7 +915,7 @@ var STATUS_META={
  ok:{label:"On time",cls:"b-ok",color:"#1a7f4b"},
  risk:{label:"At risk",cls:"b-risk",color:"#e8a020"},
  late:{label:"Late",cls:"b-late",color:"#c0392b"},
- hold:{label:"Border hold",cls:"b-hold",color:"#2563eb"},
+ hold:{label:"Border hold",cls:"b-hold",color:"#6d28d9"},
  silent:{label:"No update",cls:"b-silent",color:"#7a8a99"}
 };
 var DRIVERS=["M. Weber","A. Rossi","S. Dubois","J. Smith","R. Johnson","D. Brown","K. Novak","T. Wilson","E. Fischer","B. Taylor"];
@@ -1309,6 +1356,8 @@ function initMap(){
   markerLayer=L.layerGroup().addTo(map);
   map.on("focus",function(){map.scrollWheelZoom.enable();});
   map.on("blur",function(){map.scrollWheelZoom.disable();});
+  map.on("zoomend",updateZoomTier);
+  updateZoomTier();
   updateMapStatus();
 }
 
@@ -1381,11 +1430,29 @@ function refreshGoogleMap(keepView){
       map:googleMapObj}));
   });
   fleet().forEach(function(v){
+    var sel=state.selected===v.id,linked=!!deviceForVehicle(v.id);
+    if(sel||linked){
+      v.route.forEach(function(c,i){
+        var kind=endpointKind(v.route,i);
+        googleMarkers.push(new google.maps.Marker({
+          position:{lat:c.lat,lng:c.lng},map:googleMapObj,
+          title:({origin:"Depot / origin: ",dest:"Destination: ",check:"Checkpoint: ",border:"Border / customs: "}[kind])+c.name+" · "+v.id,
+          label:{text:{origin:"⌂",dest:"⚑",check:"✓",border:"⛨"}[kind],color:"#ffffff",fontSize:"11px",fontWeight:"700"},
+          icon:{path:google.maps.SymbolPath.CIRCLE,scale:kind==="check"?7:9,
+            fillColor:{origin:"#0e7c86",dest:"#9a3412",check:"#ffffff",border:"#6d28d9"}[kind],
+            fillOpacity:1,strokeColor:"#ffffff",strokeWeight:2},
+          zIndex:sel?650:450}));
+      });
+    }
     var m=new google.maps.Marker({
       position:{lat:v.lat,lng:v.lng},map:googleMapObj,
       title:v.id+" · "+v.plate+" — "+statusLabel(v)+" (sample)",
-      icon:{path:google.maps.SymbolPath.CIRCLE,scale:state.selected===v.id?9:6,
-        fillColor:STATUS_META[v.status].color,fillOpacity:1,strokeColor:"#ffffff",strokeWeight:2}});
+      label:(sel||linked)?{text:v.id,color:"#14202b",fontSize:"10px",fontWeight:"700"}:undefined,
+      icon:{path:google.maps.SymbolPath.FORWARD_CLOSED_ARROW,
+        scale:sel?8:(linked?6.5:5.5),rotation:v.heading||0,
+        anchor:new google.maps.Point(0,2.2),labelOrigin:new google.maps.Point(0,3.4),
+        fillColor:STATUS_META[v.status].color,fillOpacity:1,strokeColor:"#ffffff",strokeWeight:2},
+      zIndex:sel?1000:(linked?800:500)});
     m.addListener("click",function(){selectVehicle(v.id,true);});
     googleMarkers.push(m);
   });
@@ -1429,6 +1496,7 @@ function refreshAppleMap(keepView){
     fleet().forEach(function(v){
       var ann=new mapkit.MarkerAnnotation(new mapkit.Coordinate(v.lat,v.lng),{
         color:STATUS_META[v.status].color,
+        glyphText:v.status==="silent"?"💤":"🚚",glyphColor:"#ffffff",
         title:v.id+" · "+v.plate,subtitle:statusLabel(v)+" (sample)",
         selected:state.selected===v.id});
       ann.addEventListener("select",function(){selectVehicle(v.id,true);});
@@ -1470,7 +1538,7 @@ function updateRouteCountNote(){
     :fleet().length+" vehicle routes ready (")+
     (state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+
     ") — every marker sits on its route line at its current progress; the selected route is thick, "+
-    linked+" device-linked routes are stronger, the rest are subtle. Origin/destination dots show for selected and device-linked vehicles."+
+    linked+" device-linked routes are stronger, the rest are subtle. Truck icons stay readable at whole-region zoom; depot, destination, checkpoint and border icons show for selected and device-linked vehicles."+
     (map&&window.L?"":" Routes and markers draw as soon as the map library loads.");
   var mapEl=document.getElementById("map");
   if(mapEl){
@@ -1540,7 +1608,58 @@ function focusVehicleOnMap(v,device){
     if(state.selected===v.id&&focusVehicleId===v.id)openFocusPopup(v,device);
   },850);
 }
+
+/* ============ Tracking icons (inline SVG divIcons, no images) ============
+   Truck badge in status colour with white outline + shadow so it stays
+   readable zoomed out (30px floor) on any basemap; heading arrow rotates
+   to direction of travel; live devices pulse; silent devices are muted
+   with a moon badge. Depot/flag/checkpoint/border icons mark routes. */
+var TRUCK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 6h10v9h-10zM13.5 9.5h3.9l3.1 3.3V15h-7z"/><circle cx="6.5" cy="17.6" r="1.9" fill="rgba(13,27,41,.55)"/><circle cx="16.8" cy="17.6" r="1.9" fill="rgba(13,27,41,.55)"/></svg>';
+var MOON_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.2 14.6A8.6 8.6 0 1 1 9.4 3.8a7 7 0 0 0 10.8 10.8z"/></svg>';
+var EP_SVG={
+ origin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 10.5 12 4l9 6.5V20H3z"/><rect x="9.3" y="13" width="5.4" height="7" fill="rgba(13,27,41,.55)"/></svg>',
+ dest:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 21V4h2v2.2h9.5L15 10l2.5 3.8H8V21z"/></svg>',
+ check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 13 4.5 4.5L19 8"/></svg>',
+ border:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3l7 2.6V12c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V5.6z"/><rect x="8" y="10.4" width="8" height="2.2" fill="rgba(13,27,41,.55)"/></svg>'
+};
+function vehicleIcon(v,linked,sel){
+  var color=STATUS_META[v.status].color;
+  var live=linked&&linked.status==="online"&&!!simTimer;
+  var silentDev=linked&&linked.status!=="online";
+  var muted=v.status==="silent"||silentDev;
+  var cls="trk st-"+v.status+(sel?" sel":"")+(linked?" linked":"")+(live?" live":"")+(muted?" muted":"");
+  var html='<div class="'+cls+'" style="color:'+color+'" data-vehicle="'+v.id+'" data-status="'+v.status+'">'+
+    (live?'<span class="trk-ring"></span>':'')+
+    '<span class="trk-dir" style="transform:rotate('+(v.heading||0)+'deg)"><i></i></span>'+
+    '<span class="trk-badge" style="background:'+color+'">'+TRUCK_SVG+'</span>'+
+    (live?'<span class="trk-live-dot"></span>':'')+
+    (muted?'<span class="trk-moon">'+MOON_SVG+'</span>':'')+
+    ((sel||linked)?'<span class="trk-label">'+v.id+'</span>':'')+
+    '</div>';
+  return L.divIcon({className:"trk-icon",html:html,iconSize:[48,48],iconAnchor:[24,24]});
+}
+function countryOf(name){var p=String(name).split(", ");return p.length>1?p[p.length-1]:"";}
+function endpointKind(route,i){
+  if(i===0)return"origin";
+  if(i===route.length-1)return"dest";
+  var c=countryOf(route[i].name);
+  if(c&&c!==countryOf(route[i-1].name))return"border"; /* crossed into a new country here */
+  return"check";
+}
+function endpointIcon(kind,sel){
+  return L.divIcon({className:"ep-icon",
+    html:'<div class="ep '+kind+(sel?" sel":"")+'" data-endpoint="'+kind+'"><span class="ep-badge">'+EP_SVG[kind]+'</span></div>',
+    iconSize:[32,32],iconAnchor:[16,16]});
+}
+function updateZoomTier(){
+  var el=document.getElementById("map");
+  if(!el||!map)return;
+  var z=map.getZoom();
+  el.setAttribute("data-zoom",String(z));
+  el.setAttribute("data-zoom-tier",z<=6?"far":(z<=8?"mid":"near"));
+}
 function renderMap(keepView){
+  updateZoomTier();
   updateRouteCountNote();
   if(!map||!window.L)return;
   Object.keys(markerAnims).forEach(function(id){cancelAnimationFrame(markerAnims[id]);});
@@ -1565,31 +1684,35 @@ function renderMap(keepView){
     line.on("click",function(){selectVehicle(v.id,true);});
     line.addTo(routeLayer);routes[v.id]=line;
   });
-  /* 2 · Origin/destination endpoint dots for selected + linked. */
+  /* 2 · Depot / destination / checkpoint / border icons on the
+     routes of selected + device-linked vehicles (all routes would
+     bury the map under icons; the trucks themselves always show). */
   fleet().forEach(function(v){
     var sel=state.selected===v.id;
     if(!sel&&!linkedIds[v.id])return;
-    [v.route[0],v.route[v.route.length-1]].forEach(function(c,i){
-      L.circleMarker([c.lat,c.lng],{radius:sel?6:4,color:"#0e7c86",weight:3,
-        fillColor:"#ffffff",fillOpacity:1})
-        .bindTooltip((i===0?"Origin: ":"Destination: ")+esc(c.name)+" · "+v.id)
+    v.route.forEach(function(c,i){
+      var kind=endpointKind(v.route,i);
+      var label={origin:"Depot / origin: ",dest:"Destination: ",
+        check:"Checkpoint: ",border:"Border / customs checkpoint: "}[kind];
+      L.marker([c.lat,c.lng],{icon:endpointIcon(kind,sel),
+        title:label+c.name+" · "+v.id,zIndexOffset:sel?650:450,keyboard:false})
+        .bindTooltip(label+esc(c.name)+" · "+v.id)
         .addTo(markerLayer);
     });
   });
-  /* 3 · Live markers ON their route at current progress. */
+  /* 3 · Truck icons ON their route at current progress. Every truck
+     shows even zoomed out (30px badge floor, slight overlap preferred
+     over hiding vehicles); exceptions/linked/selected stack on top. */
   fleet().forEach(function(v){
     var sel=state.selected===v.id,linked=linkedIds[v.id];
-    if(linked&&linked.status==="online"){
-      deviceRings[v.id]=L.circleMarker([v.lat,v.lng],{radius:14,color:STATUS_META[v.status].color,
-        weight:2,fillColor:STATUS_META[v.status].color,fillOpacity:.12,interactive:false}).addTo(markerLayer);
-    }
-    var m=L.circleMarker([v.lat,v.lng],{
-      radius:sel?11:7,
-      color:sel?"#14202b":"#ffffff",weight:2,
-      fillColor:STATUS_META[v.status].color,fillOpacity:.95
+    var m=L.marker([v.lat,v.lng],{
+      icon:vehicleIcon(v,linked,sel),
+      title:v.id+" · "+v.plate+" — "+statusLabel(v),
+      zIndexOffset:sel?1000:(linked?800:(v.status!=="ok"?500:0))
     }).bindTooltip("<strong>"+v.id+"</strong> · "+esc(v.plate)+"<br>"+esc(v.at)+" — "+statusLabel(v)+
       "<br>"+v.lat.toFixed(4)+", "+v.lng.toFixed(4)+" · "+Math.round(v.progress*100)+"% of route"+
-      "<br>ETA "+etaText(v)+" · last update "+lastUpdateText(v)+" (sample)");
+      "<br>ETA "+etaText(v)+" · last update "+lastUpdateText(v)+" (sample)")
+     .bindPopup(focusPopupHtml(v,linked),{autoPan:false});
     m.on("click",function(){selectVehicle(v.id,true);});
     m.addTo(markerLayer);markers[v.id]=m;
   });
@@ -2007,6 +2130,7 @@ function simTick(){
     pinged++;
     if(state.selected===v.id)selectedPinged=true;
     if(markers[v.id]){
+      markers[v.id].setIcon(vehicleIcon(v,d,state.selected===v.id));
       animateMarker(v,from);
       markers[v.id].setTooltipContent("<strong>"+v.id+"</strong> · "+esc(v.plate)+"<br>"+esc(v.at)+" — "+statusLabel(v)+
         "<br>"+v.lat.toFixed(4)+", "+v.lng.toFixed(4)+" · "+Math.round(v.progress*100)+"% of route"+
@@ -2042,6 +2166,7 @@ function setSimulation(on){
   }else if(!on&&simTimer){
     clearInterval(simTimer);simTimer=null;
   }
+  renderMap(true);
   btn.textContent=simTimer?"⏸ Pause live simulation":"▶ Start live simulation";
   btn.setAttribute("aria-pressed",simTimer?"true":"false");
   updateSimStatus();

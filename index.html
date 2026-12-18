@@ -75,7 +75,7 @@ button,select,input{min-height:38px}
 .kpi.alert-k .k-val{color:var(--bad)} .kpi.warn-k .k-val{color:var(--warn)} .kpi.ok-k .k-val{color:var(--ok)}
 
 /* Layout grid */
-.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:14px;align-items:start}
+.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:14px;align-items:stretch}
 .grid>*{min-width:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;min-width:0;max-width:100%}
 .card h2{font-size:18px}
@@ -218,10 +218,27 @@ tbody tr.selected{background:var(--info-bg)}
 .table-wrap.shipments-scroll::-webkit-scrollbar{width:10px;height:10px}
 .table-wrap.shipments-scroll::-webkit-scrollbar-track{background:var(--panel2);border-radius:99px}
 .table-wrap.shipments-scroll::-webkit-scrollbar-thumb{background:var(--accent);border-radius:99px;border:2px solid var(--panel2)}
-.table-wrap.shipments-scroll table{border-collapse:separate;border-spacing:0}
+.shipments-card{width:100%;max-width:100%}
+.shipments-shell,.table-wrap.shipments-scroll{width:100%}
+.table-wrap.shipments-scroll table{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;table-layout:fixed}
+.table-wrap.shipments-scroll th:nth-child(1),.table-wrap.shipments-scroll td:nth-child(1){width:9%;white-space:nowrap}
+.table-wrap.shipments-scroll th:nth-child(2),.table-wrap.shipments-scroll td:nth-child(2){width:16%;white-space:nowrap}
+.table-wrap.shipments-scroll th:nth-child(3),.table-wrap.shipments-scroll td:nth-child(3){width:27%}
+.table-wrap.shipments-scroll th:nth-child(4),.table-wrap.shipments-scroll td:nth-child(4){width:14%}
+.table-wrap.shipments-scroll th:nth-child(5),.table-wrap.shipments-scroll td:nth-child(5){width:12%;white-space:nowrap}
+.table-wrap.shipments-scroll th:nth-child(6),.table-wrap.shipments-scroll td:nth-child(6){width:10%;white-space:nowrap}
+.table-wrap.shipments-scroll th:nth-child(7),.table-wrap.shipments-scroll td:nth-child(7){width:12%;white-space:nowrap}
 .table-wrap.shipments-scroll thead th{position:sticky;top:0;z-index:2;background:var(--panel2);
   box-shadow:0 1px 0 var(--line),0 6px 10px -8px rgba(13,27,41,.45)}
-@media (max-width:620px){.table-wrap.shipments-scroll{max-height:360px}}
+@media (max-width:620px){.table-wrap.shipments-scroll{max-height:360px}
+.table-wrap.shipments-scroll table{min-width:820px}
+.table-wrap.shipments-scroll th:nth-child(1),.table-wrap.shipments-scroll td:nth-child(1){width:10%}
+.table-wrap.shipments-scroll th:nth-child(2),.table-wrap.shipments-scroll td:nth-child(2){width:17%}
+.table-wrap.shipments-scroll th:nth-child(3),.table-wrap.shipments-scroll td:nth-child(3){width:23%}
+.table-wrap.shipments-scroll th:nth-child(4),.table-wrap.shipments-scroll td:nth-child(4){width:12%}
+.table-wrap.shipments-scroll th:nth-child(5),.table-wrap.shipments-scroll td:nth-child(5){width:13%}
+.table-wrap.shipments-scroll th:nth-child(6),.table-wrap.shipments-scroll td:nth-child(6){width:12%}
+.table-wrap.shipments-scroll th:nth-child(7),.table-wrap.shipments-scroll td:nth-child(7){width:13%}}
 @media (prefers-reduced-motion:reduce){.shipments-shell::after{transition:none}}
 
 /* Detail */
@@ -513,38 +530,6 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
           <button class="btn" id="briefSettings" type="button">Add API key in Settings</button>
         </div>
       </section>
-
-      <!-- Table -->
-      <section class="card" aria-label="Vehicles and shipments">
-        <div class="card-head">
-          <div><h2 id="tableTitle">Shipments &amp; vehicles</h2><p class="sub">Search, filter by exception, or describe what you want in plain English and let AI set the filter.</p></div>
-          <span class="tag">Sample data</span>
-        </div>
-        <p class="explain"><strong>Why a table as well as a map?</strong> Dispatchers work in lists: search a plate, filter to late / at-risk / silent, then click a row for its timeline. With an AI key, “AI filter” turns a plain-English request like “late trucks near Rotterdam” into the filter for you.</p>
-        <div class="filters">
-          <input type="search" id="searchBox" placeholder="Search plate, ID, city, driver…" aria-label="Search fleet">
-          <button class="btn" id="nlSearch" type="button">✦ AI filter</button>
-        </div>
-        <div class="filters" id="chips" role="group" aria-label="Status filters">
-          <button class="chip" data-filter="all" aria-pressed="true" type="button">All</button>
-          <button class="chip" data-filter="late" aria-pressed="false" type="button">Late</button>
-          <button class="chip" data-filter="risk" aria-pressed="false" type="button">At risk</button>
-          <button class="chip" data-filter="hold" aria-pressed="false" type="button" id="chipHold">Border hold</button>
-          <button class="chip" data-filter="silent" aria-pressed="false" type="button">No update</button>
-          <button class="chip" data-filter="ok" aria-pressed="false" type="button">On time</button>
-        </div>
-        <div class="error-box" id="nlError"></div>
-        <p class="table-scroll-hint" id="tableScrollHint" aria-live="polite"></p>
-        <div class="shipments-shell" id="shipmentsShell">
-          <div class="table-wrap shipments-scroll" id="shipmentsScroll" tabindex="0" role="region" aria-label="Shipments and vehicles — scrollable table">
-            <table>
-              <thead><tr><th>ID</th><th>Vehicle</th><th>Route</th><th>Now at</th><th>Status</th><th>ETA</th><th>Last update</th></tr></thead>
-              <tbody id="tbody"></tbody>
-            </table>
-          </div>
-        </div>
-        <p class="count-note" id="countNote"></p>
-      </section>
     </div>
 
     <div>
@@ -583,6 +568,38 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
       </section>
     </div>
   </div>
+
+  <!-- Table: full container width, below the map/alerts grid -->
+  <section class="card shipments-card" aria-label="Vehicles and shipments">
+    <div class="card-head">
+      <div><h2 id="tableTitle">Shipments &amp; vehicles</h2><p class="sub">Search, filter by exception, or describe what you want in plain English and let AI set the filter.</p></div>
+      <span class="tag">Sample data</span>
+    </div>
+    <p class="explain"><strong>Why a table as well as a map?</strong> Dispatchers work in lists: search a plate, filter to late / at-risk / silent, then click a row for its timeline. With an AI key, “AI filter” turns a plain-English request like “late trucks near Rotterdam” into the filter for you.</p>
+    <div class="filters">
+      <input type="search" id="searchBox" placeholder="Search plate, ID, city, driver…" aria-label="Search fleet">
+      <button class="btn" id="nlSearch" type="button">✦ AI filter</button>
+    </div>
+    <div class="filters" id="chips" role="group" aria-label="Status filters">
+      <button class="chip" data-filter="all" aria-pressed="true" type="button">All</button>
+      <button class="chip" data-filter="late" aria-pressed="false" type="button">Late</button>
+      <button class="chip" data-filter="risk" aria-pressed="false" type="button">At risk</button>
+      <button class="chip" data-filter="hold" aria-pressed="false" type="button" id="chipHold">Border hold</button>
+      <button class="chip" data-filter="silent" aria-pressed="false" type="button">No update</button>
+      <button class="chip" data-filter="ok" aria-pressed="false" type="button">On time</button>
+    </div>
+    <div class="error-box" id="nlError"></div>
+    <p class="table-scroll-hint" id="tableScrollHint" aria-live="polite"></p>
+    <div class="shipments-shell" id="shipmentsShell">
+      <div class="table-wrap shipments-scroll" id="shipmentsScroll" tabindex="0" role="region" aria-label="Shipments and vehicles — scrollable table">
+        <table>
+          <thead><tr><th>ID</th><th>Vehicle</th><th>Route</th><th>Now at</th><th>Status</th><th>ETA</th><th>Last update</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="count-note" id="countNote"></p>
+  </section>
 
   <!-- Device Link -->
   <section class="card" id="deviceLink" aria-label="Device Link — vehicle tracking">

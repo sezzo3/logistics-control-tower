@@ -90,8 +90,28 @@ button,select,input{min-height:38px}
 .map-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
 .map-legend span{display:inline-flex;align-items:center;gap:6px}
 .lg-dot{width:11px;height:11px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.lg-route{width:22px;height:0;border-top:3px solid var(--accent);opacity:.55;display:inline-block}
+.lg-endpoint{width:9px;height:9px;border-radius:50%;background:#fff;border:3px solid var(--accent);display:inline-block}
+.lg-live{width:11px;height:11px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px var(--ok-bg);display:inline-block;animation:livePulse 1.6s ease-in-out infinite}
+.live-badge{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;letter-spacing:.04em;padding:6px 11px;border-radius:999px;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok)}
+.live-badge.paused{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.live-badge:not(.paused){animation:livePulse 1.6s ease-in-out infinite}
+.live-clock{font-size:12.5px;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.lg-live,.live-badge{animation:none}}
 .leaflet-container{font-family:"IBM Plex Sans",sans-serif}
+.leaflet-tile-pane{z-index:200}
+.leaflet-overlay-pane{z-index:400}
+.leaflet-shadow-pane{z-index:500}
+.leaflet-marker-pane{z-index:600}
+.leaflet-tooltip-pane{z-index:650}
+.leaflet-popup-pane{z-index:700}
 .map-note{font-size:12px;color:var(--muted);margin-top:6px}
+.map-focus{font-size:13px;font-weight:600;color:var(--accent);margin:8px 0 0}
+.map-focus:empty{display:none}
+.focus-ring{animation:focusPulse 1.6s ease-in-out infinite}
+@keyframes focusPulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.25}}
+@media (prefers-reduced-motion:reduce){.focus-ring{animation:none}}
 
 /* Alerts */
 .alert-list{display:flex;flex-direction:column;gap:9px;max-height:520px;overflow:auto;padding-right:2px}
@@ -322,7 +342,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
   <div class="grid">
     <div>
       <!-- Map -->
-      <section class="card" aria-label="Fleet map">
+      <section class="card" id="mapCard" aria-label="Fleet map">
         <div class="card-head">
           <div><h2 id="mapTitle">Europe freight corridor</h2><p class="sub" id="mapSub">Sample shipment positions along the route. Click a marker, alert or table row — everything stays in sync.</p></div>
           <span class="tag">Sample data</span>
@@ -359,6 +379,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
             <option value="apple">Apple Maps</option>
           </optgroup>
           </select>
+          <span class="live-badge paused" id="liveBadge" aria-live="polite">● Paused — sample positions</span>
+          <span class="live-clock" id="liveClock"></span>
         </div>
         <div id="map" role="application" aria-label="Fleet map"></div>
         <div id="googleMap" role="application" aria-label="Google Maps fleet map" style="display:none"></div>
@@ -369,8 +391,13 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
           <span><i class="lg-dot" style="background:#c0392b"></i>Late</span>
           <span><i class="lg-dot" style="background:#2563eb"></i>Border hold</span>
           <span><i class="lg-dot" style="background:#7a8a99"></i>No update</span>
+          <span><i class="lg-route"></i>Vehicle route (selected = thick)</span>
+          <span><i class="lg-endpoint"></i>Route origin / destination</span>
+          <span><i class="lg-live"></i>Live device-linked vehicle (pulsing)</span>
         </div>
+        <p class="map-note" id="routeCountNote"></p>
         <div class="map-note-row"><p class="map-note" id="mapNote">Using OpenStreetMap Standard tiles — add a CARTO key in Settings to activate CARTO styles.</p><button class="btn small" id="mapSettingsBtn" type="button">Add CARTO key in Settings</button></div>
+        <p class="map-focus" id="mapFocusStatus" aria-live="polite"></p>
       </section>
 
       <!-- AI briefing -->
@@ -847,22 +874,82 @@ var STATUS_META={
 var DRIVERS=["M. Weber","A. Rossi","S. Dubois","J. Smith","R. Johnson","D. Brown","K. Novak","T. Wilson","E. Fischer","B. Taylor"];
 var LOADS=["Textiles","Auto parts","Furniture","Electronics","Packaged food","Machinery","Retail goods","Building materials"];
 
+/* Every vehicle has a real route: origin -> checkpoints -> destination.
+   Its live marker sits ON that polyline at v.progress (0..1), and
+   device pings advance progress, so position always equals the
+   point on the route line. */
+var EUROPE_MAIN_ROUTE=["Rotterdam, NL","Brussels, BE","Paris, FR","Lyon, FR","Milan, IT","Munich, DE","Vienna, AT"];
+var EUROPE_HAMBURG_ROUTE=["Rotterdam, NL","Cologne, DE","Frankfurt, DE","Hamburg, DE"];
+function cityByName(cities,name){return cities.filter(function(c){return c.name===name;})[0];}
+function buildRoute(mode,from,at,to,cities){
+  var names=null;
+  if(mode==="europe"){
+    var base=to==="Hamburg, DE"?EUROPE_HAMBURG_ROUTE:EUROPE_MAIN_ROUTE;
+    if(base.indexOf(from)>-1&&base.indexOf(at)>-1&&base.indexOf(to)>-1)
+      names=base.slice(base.indexOf(from),base.indexOf(to)+1);
+  }
+  if(!names)names=[from,at,to].filter(function(n,i,a){return a.indexOf(n)===i;});
+  if(names.length<2)names=[from,to];
+  return names.map(function(n){var c=cityByName(cities,n);return{name:n,lat:c.lat,lng:c.lng};});
+}
+function routeSegments(route){
+  var segs=[],total=0;
+  for(var i=0;i<route.length-1;i++){
+    var a=route[i],b=route[i+1];
+    var dx=(b.lng-a.lng)*Math.cos((a.lat+b.lat)/2*Math.PI/180),dy=b.lat-a.lat;
+    var len=Math.sqrt(dx*dx+dy*dy)||0.0001;
+    segs.push(len);total+=len;
+  }
+  return{segs:segs,total:total};
+}
+function routeProgress(route,atName,idx){
+  var rs=routeSegments(route),cum=0,atIdx=-1;
+  route.forEach(function(c,i){if(c.name===atName)atIdx=i;});
+  if(atIdx<0)return 0.45;
+  for(var i=0;i<atIdx;i++)cum+=rs.segs[i];
+  var offset=((idx*37)%11-5)/220; /* deterministic ±0.023, no rnd consumed */
+  return Math.max(0.03,Math.min(0.97,cum/rs.total+offset));
+}
+function pointOnRoute(route,progress){
+  var rs=routeSegments(route),target=Math.max(0,Math.min(1,progress))*rs.total,acc=0;
+  for(var i=0;i<rs.segs.length;i++){
+    if(acc+rs.segs[i]>=target||i===rs.segs.length-1){
+      var t=rs.segs[i]?Math.max(0,Math.min(1,(target-acc)/rs.segs[i])):0;
+      var a=route[i],b=route[i+1];
+      return{lat:a.lat+(b.lat-a.lat)*t,lng:a.lng+(b.lng-a.lng)*t,
+        heading:Math.round((Math.atan2(b.lng-a.lng,b.lat-a.lat)*180/Math.PI+360)%360)};
+    }
+    acc+=rs.segs[i];
+  }
+  var last=route[route.length-1];
+  return{lat:last.lat,lng:last.lng,heading:0};
+}
 function makeFleet(mode){
   var fleet=[],n=(mode==="europe"?54:112),cities=(mode==="europe"?EUROPE_CITIES:USA_FLEET_CITIES);
   for(var i=0;i<n;i++){
     var ci=Math.floor(rnd()*cities.length),city=cities[ci];
     var dest=mode==="europe"?(ci<7?"Vienna, AT":"Hamburg, DE"):pick(cities).name;
-    if(dest===city.name)dest=cities[(ci+3)%cities.length].name;
+    /* Europe: at Vienna/Hamburg means arriving at the terminus of its
+       own corridor — keep dest so the route stays one coherent lane.
+       USA: reroute so origin -> current -> destination still holds. */
+    if(mode!=="europe"&&dest===city.name)dest=cities[(ci+3)%cities.length].name;
     var status=STATUSES[Math.floor(rnd()*STATUSES.length)];
     if(mode==="usaFleet"&&status==="hold")status="late"; /* no border holds in domestic USA mode */
     var etaH=status==="late"?-(2+Math.floor(rnd()*20)):Math.floor(rnd()*36)+2;
     var silentH=status==="silent"?7+Math.floor(rnd()*14):Math.floor(rnd()*4);
+    var plate=mode==="europe"?("EU "+pick(["AB","CD","EF","GH","KL","MN"])+" "+(100+Math.floor(rnd()*899))):pick(["TX","OK","KS","MO","AR","LA","NM","CO"])+"-"+(1000+Math.floor(rnd()*8999));
+    var driver=pick(DRIVERS),load=pick(LOADS);
+    var from=mode==="europe"?"Rotterdam, NL":pick(cities).name;
+    if(mode!=="europe"&&from===dest)from=cities[(ci+5)%cities.length].name;
+    jitter(city.lat,0.55);jitter(city.lng,0.55); /* keep seeded sample sequence stable */
+    var route=buildRoute(mode,from,city.name,dest,cities);
+    var progress=routeProgress(route,city.name,i);
+    var pos=pointOnRoute(route,progress);
     fleet.push({
       id:(mode==="europe"?"EU-":"USA-")+(1000+i),
-      plate:mode==="europe"?("EU "+pick(["AB","CD","EF","GH","KL","MN"])+" "+(100+Math.floor(rnd()*899))):pick(["TX","OK","KS","MO","AR","LA","NM","CO"])+"-"+(1000+Math.floor(rnd()*8999)),
-      driver:pick(DRIVERS),load:pick(LOADS),
-      from:mode==="europe"?"Rotterdam, NL":pick(cities).name,
-      to:dest,at:city.name,lat:jitter(city.lat,0.55),lng:jitter(city.lng,0.55),
+      plate:plate,driver:driver,load:load,
+      from:from,to:dest,at:city.name,lat:pos.lat,lng:pos.lng,
+      route:route,progress:progress,heading:pos.heading,
       cityIdx:ci,status:status,etaH:etaH,silentH:silentH,
       note:status==="hold"?"Awaiting border document check":status==="late"?"Behind schedule — customer notified":status==="risk"?"ETA slipping at last checkpoint":status==="silent"?"No position update received":"Running to plan"
     });
@@ -872,7 +959,12 @@ function makeFleet(mode){
 var FLEETS={europe:makeFleet("europe"),usaFleet:makeFleet("usaFleet")};
 var state={mode:"europe",filter:"all",query:"",selected:null};
 function fleet(){return FLEETS[state.mode];}
-function etaText(v){return v.etaH<0?Math.abs(v.etaH)+"h overdue":"in "+v.etaH+"h";}
+function etaText(v){
+  var a=Math.abs(v.etaH),h=Math.floor(a),m=Math.round((a-h)*60);
+  if(m===60){h++;m=0;}
+  var t=m?h+"h "+m+"m":h+"h";
+  return v.etaH<0?t+" overdue":"in "+t;
+}
 function statusLabel(v){return (state.mode==="usaFleet"&&v.status==="hold")?"Held at depot":STATUS_META[v.status].label;}
 function lastUpdateText(v){
   if(v.lastPingTs&&Date.now()-v.lastPingTs<120000)return "just now";
@@ -1176,7 +1268,8 @@ function setMapStyle(styleId){
 }
 
 /* ============ Leaflet map + Google/Apple containers ============ */
-var map=null,markerLayer=null,routeLine=null,markers={},baseLayer=null;
+var map=null,markerLayer=null,routeLayer=null,markers={},routes={},deviceRings={},baseLayer=null;
+var focusRing=null,focusVehicleId=null,markerAnims={},pulseRaf=null;
 function createBaseLayer(){
   var cfg=basemapConfig(mapKeys,mapStyle);
   if(!cfg.url)cfg=basemapConfig({},"osm"); /* special provider: keep an OSM layer ready underneath */
@@ -1186,7 +1279,7 @@ function showMapContainer(which){
   document.getElementById("map").style.display=which==="leaflet"?"":"none";
   document.getElementById("googleMap").style.display=which==="google"?"":"none";
   document.getElementById("appleMap").style.display=which==="apple"?"":"none";
-  if(which==="leaflet"&&map)setTimeout(function(){map.invalidateSize();},60);
+  if(which==="leaflet"&&map)setTimeout(function(){map.invalidateSize();renderMap(true);},60);
 }
 function applyBasemap(message){
   updateMapStatus(message);
@@ -1194,17 +1287,25 @@ function applyBasemap(message){
   if(cfg.special&&!cfg.needsKey){showSpecialMap(cfg.special);return;}
   showMapContainer("leaflet");
   if(!map||!window.L)return;
+  map.invalidateSize();
   var next=createBaseLayer();
   next.addTo(map);
   if(baseLayer&&baseLayer!==next)map.removeLayer(baseLayer);
   baseLayer=next;
-  /* Tile layers render in the tile pane, below markers/route, so the
-     selection, route and current view are untouched by the swap. */
-  if(routeLine&&routeLine.bringToFront)routeLine.bringToFront();
+  /* Rebuild markers + route on top of the new basemap, keeping the
+     current view. A basemap/key/style change must never leave the
+     map with tiles but no vehicles. */
+  renderMap(true);
+  if(focusVehicleId){
+    var fv=fleet().filter(function(x){return x.id===focusVehicleId;})[0];
+    if(fv)openFocusPopup(fv,deviceForVehicle(fv.id));
+  }
 }
 function initMap(){
-  map=L.map("map",{scrollWheelZoom:false});
+  map=L.map("map",{scrollWheelZoom:false,preferCanvas:true});
+  map.setView([49.5,9.4],5);
   baseLayer=createBaseLayer().addTo(map);
+  routeLayer=L.layerGroup().addTo(map);
   markerLayer=L.layerGroup().addTo(map);
   map.on("focus",function(){map.scrollWheelZoom.enable();});
   map.on("blur",function(){map.scrollWheelZoom.disable();});
@@ -1212,8 +1313,8 @@ function initMap(){
 }
 
 /* Google Maps / Apple MapKit (minimal demo sync: markers, route, fit) */
-var googleMapObj=null,googleMarkers=[],googleRoute=null;
-var appleMapObj=null,appleAnnotations=[],appleRoute=null,appleInited=false;
+var googleMapObj=null,googleMarkers=[],googleRoutes=[];
+var appleMapObj=null,appleAnnotations=[],appleRoutes=[],appleInited=false;
 var scriptLoads={};
 function loadScriptOnce(name,src){
   if(scriptLoads[name])return scriptLoads[name];
@@ -1238,6 +1339,8 @@ function specialFailed(kind){
     next.addTo(map);
     if(baseLayer&&baseLayer!==next)map.removeLayer(baseLayer);
     baseLayer=next;
+    map.invalidateSize();
+    renderMap(true);
   }
   updateMapStatus(label+" could not load — "+hint+". Showing OpenStreetMap Standard instead; your other map styles still work.");
 }
@@ -1268,12 +1371,15 @@ function initGoogleMap(){
 function refreshGoogleMap(keepView){
   if(!googleMapObj||!(window.google&&window.google.maps))return;
   googleMarkers.forEach(function(m){m.setMap(null);});googleMarkers=[];
-  if(googleRoute){googleRoute.setMap(null);googleRoute=null;}
-  if(state.mode==="europe"){
-    googleRoute=new google.maps.Polyline({
-      path:EUROPE_CITIES.map(function(c){return{lat:c.lat,lng:c.lng};}),
-      strokeColor:"#0e7c86",strokeWeight:3,strokeOpacity:.85,map:googleMapObj});
-  }
+  googleRoutes.forEach(function(r){r.setMap(null);});googleRoutes=[];
+  fleet().forEach(function(v){
+    var sel=state.selected===v.id,linked=!!deviceForVehicle(v.id);
+    googleRoutes.push(new google.maps.Polyline({
+      path:v.route.map(function(c){return{lat:c.lat,lng:c.lng};}),
+      strokeColor:sel?STATUS_META[v.status].color:"#0e7c86",
+      strokeWeight:sel?5:(linked?3:2),strokeOpacity:sel?.95:(linked?.55:.18),
+      map:googleMapObj}));
+  });
   fleet().forEach(function(v){
     var m=new google.maps.Marker({
       position:{lat:v.lat,lng:v.lng},map:googleMapObj,
@@ -1283,9 +1389,15 @@ function refreshGoogleMap(keepView){
     m.addListener("click",function(){selectVehicle(v.id,true);});
     googleMarkers.push(m);
   });
-  var bounds=new google.maps.LatLngBounds();
-  modeCities().forEach(function(c){bounds.extend({lat:c.lat,lng:c.lng});});
-  if(!keepView)googleMapObj.fitBounds(bounds);
+  var fv=focusVehicleId?fleet().filter(function(x){return x.id===focusVehicleId;})[0]:null;
+  if(fv){
+    googleMapObj.setCenter({lat:fv.lat,lng:fv.lng});
+    googleMapObj.setZoom(state.mode==="europe"?9:8);
+  }else if(!keepView){
+    var bounds=new google.maps.LatLngBounds();
+    modeCities().forEach(function(c){bounds.extend({lat:c.lat,lng:c.lng});});
+    googleMapObj.fitBounds(bounds);
+  }
 }
 function initAppleMap(){
   try{
@@ -1304,13 +1416,16 @@ function refreshAppleMap(keepView){
   try{
     if(appleAnnotations.length)appleMapObj.removeAnnotations(appleAnnotations);
     appleAnnotations=[];
-    if(appleRoute){appleMapObj.removeOverlay(appleRoute);appleRoute=null;}
-    if(state.mode==="europe"){
-      appleRoute=new mapkit.PolylineOverlay(
-        EUROPE_CITIES.map(function(c){return new mapkit.Coordinate(c.lat,c.lng);}),
-        {style:new mapkit.Style({lineWidth:3,strokeColor:"#0e7c86"})});
-      appleMapObj.addOverlay(appleRoute);
-    }
+    if(appleRoutes.length)appleMapObj.removeOverlays(appleRoutes);
+    appleRoutes=fleet().map(function(v){
+      var sel=state.selected===v.id,linked=!!deviceForVehicle(v.id);
+      return new mapkit.PolylineOverlay(
+        v.route.map(function(c){return new mapkit.Coordinate(c.lat,c.lng);}),
+        {style:new mapkit.Style({lineWidth:sel?5:(linked?3:2),
+          strokeColor:sel?STATUS_META[v.status].color:"#0e7c86",
+          strokeOpacity:sel?.95:(linked?.55:.18)})});
+    });
+    appleMapObj.addOverlays(appleRoutes);
     fleet().forEach(function(v){
       var ann=new mapkit.MarkerAnnotation(new mapkit.Coordinate(v.lat,v.lng),{
         color:STATUS_META[v.status].color,
@@ -1320,6 +1435,12 @@ function refreshAppleMap(keepView){
       appleAnnotations.push(ann);
     });
     appleMapObj.addAnnotations(appleAnnotations);
+    var fv=focusVehicleId?fleet().filter(function(x){return x.id===focusVehicleId;})[0]:null;
+    if(fv){
+      appleMapObj.region=new mapkit.CoordinateRegion(
+        new mapkit.Coordinate(fv.lat,fv.lng),new mapkit.CoordinateSpan(0.6,0.6));
+      return;
+    }
     var cities=modeCities();
     var lats=cities.map(function(c){return c.lat;}),lngs=cities.map(function(c){return c.lng;});
     var centerLat=(Math.min.apply(null,lats)+Math.max.apply(null,lats))/2;
@@ -1335,29 +1456,178 @@ function refreshSpecialMap(keepView){
   if(mapStyle==="google")refreshGoogleMap(keepView);
   else if(mapStyle==="apple")refreshAppleMap(keepView);
 }
-function renderMap(){
-  if(!map)return;
-  markerLayer.clearLayers();markers={};
-  if(routeLine){map.removeLayer(routeLine);routeLine=null;}
-  if(state.mode==="europe"){
-    routeLine=L.polyline(EUROPE_CITIES.map(function(c){return[c.lat,c.lng];}),{color:"#0e7c86",weight:3,dashArray:"7 7",opacity:.85}).addTo(map);
-    EUROPE_CITIES.forEach(function(c){
-      L.circleMarker([c.lat,c.lng],{radius:4,color:"#0e7c86",weight:2,fillColor:"#fff",fillOpacity:1})
-        .bindTooltip(c.name+" (checkpoint)").addTo(markerLayer);
-    });
-    map.fitBounds(L.latLngBounds(EUROPE_CITIES.map(function(c){return[c.lat,c.lng];})).pad(0.08));
-  }else{
-    map.fitBounds(L.latLngBounds(USA_FLEET_CITIES.map(function(c){return[c.lat,c.lng];})).pad(0.1));
+function setMapFocusStatus(text){
+  var el=document.getElementById("mapFocusStatus");
+  if(el)el.textContent=text||"";
+}
+function updateRouteCountNote(){
+  var el=document.getElementById("routeCountNote");
+  if(!el)return;
+  var linked=devices[state.mode].length;
+  var drawn=Object.keys(routes).length,markerCount=Object.keys(markers).length;
+  el.textContent=(map&&window.L&&drawn
+    ?drawn+" vehicle routes and "+markerCount+" markers drawn ("
+    :fleet().length+" vehicle routes ready (")+
+    (state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+
+    ") — every marker sits on its route line at its current progress; the selected route is thick, "+
+    linked+" device-linked routes are stronger, the rest are subtle. Origin/destination dots show for selected and device-linked vehicles."+
+    (map&&window.L?"":" Routes and markers draw as soon as the map library loads.");
+  var mapEl=document.getElementById("map");
+  if(mapEl){
+    mapEl.setAttribute("data-route-count",String(drawn));
+    mapEl.setAttribute("data-marker-count",String(markerCount));
   }
+}
+function addFocusRing(v){
+  if(!map||!window.L||!markerLayer)return;
+  if(focusRing){focusRing.setLatLng([v.lat,v.lng]);return;}
+  focusRing=L.circleMarker([v.lat,v.lng],{radius:20,color:"#0e7c86",weight:3,
+    fillColor:"#0e7c86",fillOpacity:.15,interactive:false}).addTo(markerLayer);
+  if(focusRing.bringToFront)focusRing.bringToFront();
+  startPulseLoop();
+}
+function focusPopupHtml(v,device){
+  return "<strong>"+esc((device?device.deviceId+" · ":"")+v.id+" · "+v.plate)+"</strong><br>"+
+    esc(v.from)+" → "+esc(v.to)+"<br>Now at "+esc(v.at)+" — "+esc(statusLabel(v))+
+    "<br>Position "+v.lat.toFixed(4)+", "+v.lng.toFixed(4)+" · "+Math.round(v.progress*100)+"% of route"+
+    "<br>ETA "+etaText(v)+" · last update "+lastUpdateText(v)+" (sample)";
+}
+function openFocusPopup(v,device){
+  var marker=markers[v.id];
+  if(!marker||!map)return;
+  marker.bindPopup(focusPopupHtml(v,device),{autoPan:false});
+  marker.openPopup();
+}
+function focusVehicleOnMap(v,device){
+  focusVehicleId=v.id;
+  var coords=v.lat.toFixed(4)+", "+v.lng.toFixed(4);
+  var label=(device?device.deviceId+" · ":"")+v.id+" · "+v.plate;
+  var zoom=state.mode==="europe"?9:8;
+  setMapFocusStatus("Showing "+label+" at "+coords+" — "+v.at+" ("+statusLabel(v)+
+    ", "+Math.round(v.progress*100)+"% along "+v.from+" → "+v.to+"). "+
+    fleet().length+" routes and "+Object.keys(markers).length+" markers on the map (sample positions).");
+  var targetId=mapStyle==="google"?"googleMap":(mapStyle==="apple"?"appleMap":"map");
+  var target=document.getElementById(targetId);
+  if(target)target.scrollIntoView({behavior:"smooth",block:"center"});
+  if(mapStyle==="google"&&googleMapObj&&window.google&&window.google.maps){
+    showMapContainer("google");
+    refreshGoogleMap(true);
+    googleMapObj.setCenter({lat:v.lat,lng:v.lng});
+    googleMapObj.setZoom(zoom);
+    return;
+  }
+  if(mapStyle==="apple"&&appleMapObj&&window.mapkit){
+    showMapContainer("apple");
+    refreshAppleMap(true);
+    try{appleMapObj.region=new mapkit.CoordinateRegion(
+      new mapkit.Coordinate(v.lat,v.lng),new mapkit.CoordinateSpan(0.6,0.6));}catch(e){}
+    return;
+  }
+  if(!map||!window.L){
+    setMapFocusStatus("Showing "+label+" at "+coords+" — "+v.at+" ("+statusLabel(v)+
+      ", sample). The map library could not load, so the marker cannot be drawn; "+
+      "the vehicle is selected in the detail panel and its route is "+v.from+" → "+v.to+".");
+    return;
+  }
+  showMapContainer("leaflet");
+  map.invalidateSize();
+  renderMap(true);
+  addFocusRing(v);
+  /* One single view change to the vehicle's exact lat AND lng at a
+     vehicle-level zoom — no fitBounds/panTo race, no street level. */
+  map.flyTo([v.lat,v.lng],zoom,{duration:0.8});
+  setTimeout(function(){
+    if(state.selected===v.id&&focusVehicleId===v.id)openFocusPopup(v,device);
+  },850);
+}
+function renderMap(keepView){
+  updateRouteCountNote();
+  if(!map||!window.L)return;
+  Object.keys(markerAnims).forEach(function(id){cancelAnimationFrame(markerAnims[id]);});
+  markerAnims={};
+  if(!routeLayer)routeLayer=L.layerGroup().addTo(map);
+  if(!markerLayer)markerLayer=L.layerGroup().addTo(map);
+  if(!map.hasLayer(routeLayer))routeLayer.addTo(map);
+  if(!map.hasLayer(markerLayer))markerLayer.addTo(map);
+  routeLayer.clearLayers();routes={};
+  markerLayer.clearLayers();markers={};deviceRings={};focusRing=null;
+  var linkedIds={};
+  devices[state.mode].forEach(function(d){linkedIds[d.vehicleId]=d;});
+  /* 1 · Every vehicle's route line, subtle unless selected/linked. */
   fleet().forEach(function(v){
+    var sel=state.selected===v.id,linked=!!linkedIds[v.id];
+    var line=L.polyline(v.route.map(function(c){return[c.lat,c.lng];}),{
+      color:sel?STATUS_META[v.status].color:"#0e7c86",
+      weight:sel?5:(linked?3:2),opacity:sel?.95:(linked?.55:.18),
+      dashArray:sel?null:"6 6",interactive:true
+    }).bindTooltip("<strong>"+v.id+"</strong> · "+esc(v.plate)+"<br>"+esc(v.from)+" → "+esc(v.to)+
+      "<br>"+Math.round(v.progress*100)+"% of route · "+statusLabel(v)+" (sample)");
+    line.on("click",function(){selectVehicle(v.id,true);});
+    line.addTo(routeLayer);routes[v.id]=line;
+  });
+  /* 2 · Origin/destination endpoint dots for selected + linked. */
+  fleet().forEach(function(v){
+    var sel=state.selected===v.id;
+    if(!sel&&!linkedIds[v.id])return;
+    [v.route[0],v.route[v.route.length-1]].forEach(function(c,i){
+      L.circleMarker([c.lat,c.lng],{radius:sel?6:4,color:"#0e7c86",weight:3,
+        fillColor:"#ffffff",fillOpacity:1})
+        .bindTooltip((i===0?"Origin: ":"Destination: ")+esc(c.name)+" · "+v.id)
+        .addTo(markerLayer);
+    });
+  });
+  /* 3 · Live markers ON their route at current progress. */
+  fleet().forEach(function(v){
+    var sel=state.selected===v.id,linked=linkedIds[v.id];
+    if(linked&&linked.status==="online"){
+      deviceRings[v.id]=L.circleMarker([v.lat,v.lng],{radius:14,color:STATUS_META[v.status].color,
+        weight:2,fillColor:STATUS_META[v.status].color,fillOpacity:.12,interactive:false}).addTo(markerLayer);
+    }
     var m=L.circleMarker([v.lat,v.lng],{
-      radius:state.selected===v.id?11:7,
-      color:state.selected===v.id?"#14202b":"#ffffff",weight:2,
+      radius:sel?11:7,
+      color:sel?"#14202b":"#ffffff",weight:2,
       fillColor:STATUS_META[v.status].color,fillOpacity:.95
-    }).bindTooltip("<strong>"+v.id+"</strong> · "+v.plate+"<br>"+v.at+" — "+statusLabel(v)+"<br>ETA "+etaText(v)+" (sample)");
+    }).bindTooltip("<strong>"+v.id+"</strong> · "+esc(v.plate)+"<br>"+esc(v.at)+" — "+statusLabel(v)+
+      "<br>"+v.lat.toFixed(4)+", "+v.lng.toFixed(4)+" · "+Math.round(v.progress*100)+"% of route"+
+      "<br>ETA "+etaText(v)+" · last update "+lastUpdateText(v)+" (sample)");
     m.on("click",function(){selectVehicle(v.id,true);});
     m.addTo(markerLayer);markers[v.id]=m;
   });
+  if(focusVehicleId&&state.selected===focusVehicleId){
+    var fv=fleet().filter(function(x){return x.id===focusVehicleId;})[0];
+    if(fv)addFocusRing(fv);
+  }
+  if(!keepView){
+    var cities=modeCities();
+    map.fitBounds(L.latLngBounds(cities.map(function(c){return[c.lat,c.lng];}))
+      .pad(state.mode==="europe"?0.08:0.1));
+  }
+  updateRouteCountNote();
+  startPulseLoop();
+}
+function startPulseLoop(){
+  if(pulseRaf||!map||(!simTimer&&!focusRing))return;
+  var step=function(ts){
+    pulseRaf=null;
+    if(!map)return;
+    var phase=(Math.sin(ts/450)+1)/2; /* 0..1 */
+    if(focusRing){
+      focusRing.setRadius(17+6*phase);
+      focusRing.setStyle({opacity:.45+.55*(1-phase),fillOpacity:.08+.12*phase});
+    }
+    Object.keys(deviceRings).forEach(function(id){
+      var ring=deviceRings[id];
+      if(simTimer){
+        ring.setRadius(12+5*phase);
+        ring.setStyle({opacity:.35+.65*(1-phase),fillOpacity:.06+.12*phase});
+      }else{
+        ring.setRadius(13);
+        ring.setStyle({opacity:.5,fillOpacity:.08});
+      }
+    });
+    if(simTimer||focusRing)pulseRaf=requestAnimationFrame(step);
+  };
+  pulseRaf=requestAnimationFrame(step);
 }
 
 /* ============ Rendering ============ */
@@ -1461,16 +1731,20 @@ function renderDetail(){
     '<div><span>Driver (sample)</span>'+esc(v.driver)+'</div>'+
     '<div><span>Load</span>'+esc(v.load)+'</div>'+
     '<div><span>ETA</span>'+etaText(v)+'</div>'+
+    '<div><span>Live position</span><span class="mono">'+v.lat.toFixed(4)+', '+v.lng.toFixed(4)+'</span> · '+Math.round(v.progress*100)+'% of route · last update '+lastUpdateText(v)+'</div>'+
     '<div><span>Note</span>'+esc(v.note)+'</div>'+
     (function(){var d=deviceForVehicle(v.id);return '<div><span>Device link</span>'+(d?esc(d.deviceId)+' · '+esc(d.protocol)+' · '+d.status+' · battery '+d.battery+'% · last ping '+relTime(d.lastPingTs)+(d.sample?' (sample device)':''):'No device linked — link one in Device Link below')+'</div>';})()+
     '</div>'+
     '<ul class="timeline">'+steps+'</ul>';
 }
-function selectVehicle(id,pan){
+function selectVehicle(id,pan,device){
   state.selected=id;
-  renderTable();renderAlerts();renderDetail();renderMap();refreshSpecialMap();
+  if(pan)focusVehicleId=id;
+  else if(focusVehicleId!==id)focusVehicleId=null;
+  /* keepView: selection must never refit bounds or fight the focus move */
+  renderTable();renderAlerts();renderDetail();renderMap(true);refreshSpecialMap(true);
   var v=fleet().filter(function(x){return x.id===id;})[0];
-  if(v&&pan&&map){map.panTo([v.lat,v.lng]);if(markers[id])markers[id].openTooltip();}
+  if(v&&pan)focusVehicleOnMap(v,device||deviceForVehicle(id));
 }
 function offlineBriefing(){
   var f=fleet(),c={ok:0,risk:0,late:0,hold:0,silent:0};
@@ -1521,6 +1795,7 @@ function renderSuggestions(){
 }
 function setMode(mode){
   state.mode=mode;state.selected=null;state.filter="all";state.query="";
+  focusVehicleId=null;setMapFocusStatus("");
   document.getElementById("searchBox").value="";
   document.getElementById("modeEurope").setAttribute("aria-pressed",mode==="europe");
   document.getElementById("modeUsaFleet").setAttribute("aria-pressed",mode==="usaFleet");
@@ -1654,35 +1929,71 @@ function renderPingLog(){
     return "<li>"+esc(p.time)+" · "+esc(p.deviceId)+" → "+esc(p.vehicleId)+" · "+p.lat.toFixed(4)+", "+p.lng.toFixed(4)+" · "+p.speedKmh+" km/h · "+p.heading+"°</li>";
   }).join("");
 }
+function updateLiveBadge(lastPingTs,pinged){
+  var badge=document.getElementById("liveBadge"),clock=document.getElementById("liveClock");
+  if(!badge)return;
+  if(simTimer){
+    badge.className="live-badge";
+    badge.textContent="● LIVE — simulated feed";
+    if(clock)clock.textContent=lastPingTs
+      ?"last ping "+new Date(lastPingTs).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+
+        (pinged?" · "+pinged+" device"+(pinged===1?"":"s"):"")
+      :"waiting for first ping…";
+  }else{
+    badge.className="live-badge paused";
+    badge.textContent="● Paused — sample positions";
+    if(clock)clock.textContent="start the Device Link simulation for live movement";
+  }
+}
 function updateSimStatus(message){
   var el=document.getElementById("simStatus");
+  var online=devices[state.mode].filter(function(d){return d.status==="online";}).length;
+  updateLiveBadge(simTimer?Date.now():null,online);
   if(!el)return;
   if(message){el.textContent=message;return;}
-  var online=devices[state.mode].filter(function(d){return d.status==="online";}).length;
   el.textContent=simTimer
     ?"Simulated feed (demo) — live: "+online+" online device"+(online===1?"":"s")+" pinging every few seconds in "+(state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+"."
     :"Simulated feed (demo) — paused. "+online+" online device"+(online===1?"":"s")+" ready in "+(state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+"; positions are static until you start it.";
 }
 function moveVehicle(v){
-  var cities=modeCities();
-  var dest=cities.filter(function(c){return c.name===v.to;})[0];
-  var dLat,dLng;
-  if(dest){dLat=dest.lat-v.lat;dLng=dest.lng-v.lng;}
-  else{dLat=(rnd()-0.5);dLng=(rnd()-0.5);}
-  var len=Math.sqrt(dLat*dLat+dLng*dLng)||1;
-  var step=0.025+rnd()*0.03;
-  if(len>0.05){v.lat+=dLat/len*step;v.lng+=dLng/len*step;}
-  else{v.lat+=jitter(0,0.02);v.lng+=jitter(0,0.02);}
-  v.heading=Math.round((Math.atan2(dLng,dLat)*180/Math.PI+360)%360);
+  /* Advance along the vehicle's own route line; lat/lng is always
+     the point on the polyline at the new progress. */
+  var from={lat:v.lat,lng:v.lng};
+  v.progress=Math.min(0.99,v.progress+0.0015+rnd()*0.002);
+  var pos=pointOnRoute(v.route,v.progress);
+  v.lat=pos.lat;v.lng=pos.lng;v.heading=pos.heading;
   v.speedKmh=Math.round(35+rnd()*55);
+  if(v.etaH>0)v.etaH=Math.max(0,v.etaH-0.05);
+  return from;
+}
+function animateMarker(v,from){
+  var marker=markers[v.id];
+  if(!marker||!map){return;}
+  if(markerAnims[v.id])cancelAnimationFrame(markerAnims[v.id]);
+  var to={lat:v.lat,lng:v.lng},startTs=null,dur=2600;
+  var step=function(ts){
+    if(!startTs)startTs=ts;
+    var t=Math.min(1,(ts-startTs)/dur);
+    var e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; /* easeInOut */
+    var lat=from.lat+(to.lat-from.lat)*e,lng=from.lng+(to.lng-from.lng)*e;
+    if(markers[v.id]===marker)marker.setLatLng([lat,lng]);
+    if(deviceRings[v.id])deviceRings[v.id].setLatLng([lat,lng]);
+    if(focusVehicleId===v.id&&focusRing)focusRing.setLatLng([lat,lng]);
+    if(t<1)markerAnims[v.id]=requestAnimationFrame(step);
+    else delete markerAnims[v.id];
+  };
+  markerAnims[v.id]=requestAnimationFrame(step);
 }
 function simTick(){
   var now=Date.now(),statusChanged=false,selectedPinged=false,pinged=0;
+  /* Self-heal: if the marker/route layer is missing (basemap swap,
+     hidden container, style switch), rebuild it before pinging. */
+  if(map&&window.L&&(!markerLayer||!map.hasLayer(markerLayer)||!Object.keys(markers).length))renderMap(true);
   devices[state.mode].forEach(function(d){
     if(d.status!=="online")return; /* silent devices stay silent — that is the exception */
     var v=fleet().filter(function(x){return x.id===d.vehicleId;})[0];
     if(!v)return;
-    moveVehicle(v);
+    var from=moveVehicle(v);
     v.silentH=0;v.lastPingTs=now;
     if(v.status==="silent"){
       v.status="ok";v.note="Position update received via Device Link (simulated feed)";
@@ -1696,31 +2007,45 @@ function simTick(){
     pinged++;
     if(state.selected===v.id)selectedPinged=true;
     if(markers[v.id]){
-      markers[v.id].setLatLng([v.lat,v.lng]);
-      markers[v.id].setTooltipContent("<strong>"+v.id+"</strong> · "+v.plate+"<br>"+v.at+" — "+statusLabel(v)+"<br>ETA "+etaText(v)+" · device ping just now (simulated)");
+      animateMarker(v,from);
+      markers[v.id].setTooltipContent("<strong>"+v.id+"</strong> · "+esc(v.plate)+"<br>"+esc(v.at)+" — "+statusLabel(v)+
+        "<br>"+v.lat.toFixed(4)+", "+v.lng.toFixed(4)+" · "+Math.round(v.progress*100)+"% of route"+
+        "<br>ETA "+etaText(v)+" · device ping just now (simulated live)");
+      if(markers[v.id].getPopup&&markers[v.id].getPopup()&&markers[v.id].isPopupOpen&&markers[v.id].isPopupOpen())
+        markers[v.id].setPopupContent(focusPopupHtml(v,d));
+    }
+    if(focusVehicleId===v.id){
+      setMapFocusStatus("Showing "+d.deviceId+" · "+v.id+" · "+v.plate+" at "+
+        v.lat.toFixed(4)+", "+v.lng.toFixed(4)+" — "+v.at+" ("+statusLabel(v)+
+        ", "+Math.round(v.progress*100)+"% along "+v.from+" → "+v.to+
+        ", simulated live ping "+new Date(now).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+").");
     }
   });
   pingLog=pingLog.slice(0,8);
   saveDevices();
   renderDevices();renderPingLog();renderTable();
-  if(statusChanged){renderKpis();renderAlerts();}
+  if(statusChanged){renderKpis();renderAlerts();renderMap(true);}
   if(selectedPinged)renderDetail();
   refreshSpecialMap(true);
-  updateSimStatus(pinged
-    ?"Simulated feed (demo) — live: "+pinged+" ping"+(pinged===1?"":"s")+" received at "+new Date(now).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+". Markers, table and device list updated."
-    :"Simulated feed (demo) — running, but no online devices in this operation. Link a device or check the silent ones.");
+  updateLiveBadge(now,pinged);
+  var el=document.getElementById("simStatus");
+  if(el)el.textContent=pinged
+    ?"Simulated feed (demo) — live: "+pinged+" ping"+(pinged===1?"":"s")+" received at "+new Date(now).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+". Markers move along their routes; table, ETA and device list updated."
+    :"Simulated feed (demo) — running, but no online devices in this operation. Link a device or check the silent ones.";
 }
 function setSimulation(on){
   var btn=document.getElementById("simToggle");
   if(on&&!simTimer){
-    simTick();
     simTimer=setInterval(simTick,3000);
+    simTick();
+    startPulseLoop();
   }else if(!on&&simTimer){
     clearInterval(simTimer);simTimer=null;
   }
   btn.textContent=simTimer?"⏸ Pause live simulation":"▶ Start live simulation";
   btn.setAttribute("aria-pressed",simTimer?"true":"false");
-  if(!simTimer)updateSimStatus();
+  updateSimStatus();
+  if(simTimer)updateLiveBadge(Date.now(),devices[state.mode].filter(function(d){return d.status==="online";}).length);
 }
 document.getElementById("simToggle").addEventListener("click",function(){setSimulation(!simTimer);});
 document.getElementById("deviceForm").addEventListener("submit",function(e){
@@ -1737,7 +2062,7 @@ document.getElementById("deviceForm").addEventListener("submit",function(e){
     status:"online",battery:76+Math.floor(rnd()*20),signal:-62-Math.floor(rnd()*25),
     lastPingTs:Date.now()
   });
-  saveDevices();renderDevices();renderTable();updateSimStatus();
+  saveDevices();renderDevices();renderTable();renderMap(true);refreshSpecialMap(true);updateSimStatus();
   document.getElementById("deviceIdInput").value="";
   var ok=document.getElementById("deviceOk");
   ok.textContent="Device "+id+" linked to "+vehicleId+" via "+protocol+" (saved in this browser). Start the live simulation to see its pings move the marker.";
@@ -1748,14 +2073,11 @@ document.getElementById("deviceList").addEventListener("click",function(e){
   var unlink=e.target.getAttribute&&e.target.getAttribute("data-unlink");
   if(locate){
     var d=devices[state.mode].filter(function(x){return x.deviceId===locate;})[0];
-    if(d){
-      selectVehicle(d.vehicleId,true);
-      document.getElementById("map").scrollIntoView({behavior:"smooth",block:"center"});
-    }
+    if(d)selectVehicle(d.vehicleId,true,d);
   }
   if(unlink){
     devices[state.mode]=devices[state.mode].filter(function(x){return x.deviceId!==unlink;});
-    saveDevices();renderDevices();renderTable();renderDetail();updateSimStatus();
+    saveDevices();renderDevices();renderTable();renderDetail();renderMap(true);refreshSpecialMap(true);updateSimStatus();
     hideError("deviceError");
     var ok=document.getElementById("deviceOk");
     ok.textContent="Device "+unlink+" unlinked. Its vehicle keeps its last known position but receives no new pings.";

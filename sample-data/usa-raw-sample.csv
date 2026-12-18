@@ -1,0 +1,120 @@
+SAMPLE DATA — fictional demo recreation of method. Not Europe Freight or USA Delivery Fleet client records.,,,,,,
+USA fleet raw input as it arrives — 116 rows for 112 vehicles (sample),,,,,,
+vehicle,state_raw,hub,deliveries,planned_raw,actual_raw,note
+ELM-001,tx,Dallas,21,6.8h, 8.3 hrs ,late traffic
+ELM-002,CA,Los Angeles,15,8.7h, 9.5 hrs ,
+ELM-003,IL,Chicago,11,7.0h, 8.5 hrs ,late traffic
+ELM-004,ga,Atlanta,15,5.7h, 7.2 hrs ,late traffic
+ELM-005,NC,Charlotte,9,7.5h, 7.5 hrs ,
+ELM-006,OH,Columbus,9,6.8h, 6.8 hrs ,
+ELM-006,OH,Columbus,9,6.8h, 6.8 hrs ,
+ELM-007,pa,Philadelphia,17,7.2h, 6.7 hrs ,
+ELM-008,FL,Orlando,18,8.9h, 9.7 hrs ,
+ELM-009,TX,Dallas,17,8.0h,,
+ELM-010,ca,Los Angeles,9,5.1h, 6.6 hrs ,late traffic
+ELM-011,IL,Chicago,22,5.2h, 5.2 hrs ,
+ELM-012,GA,Atlanta,20,6.0h, 5.5 hrs ,
+ELM-013,nc,Charlotte,17,6.9h, 7.7 hrs ,
+ELM-014,OH,Columbus,11,8.4h, 9.9 hrs ,late traffic
+ELM-015,PA,Philadelphia,8,7.6h, 8.4 hrs ,
+ELM-016,fl,Orlando,18,7.6h, 8.4 hrs ,
+ELM-017,TX,Dallas,22,6.1h, 7.6 hrs ,late traffic
+ELM-018,CA,Los Angeles,13,8.4h, 8.7 hrs ,
+ELM-019,il,Chicago,12,8.0h, 9.5 hrs ,late traffic
+ELM-020,GA,Atlanta,20,5.1h, 6.6 hrs ,late traffic
+ELM-021,NC,Charlotte,21,5.4h, 4.9 hrs ,
+ELM-022,oh,Columbus,8,6.2h, 5.7 hrs ,
+ELM-023,PA,Philadelphia,11,8.4h, 7.9 hrs ,
+ELM-024,FL,Orlando,15,5.8h, 5.3 hrs ,
+ELM-025,tx,Dallas,14,6.5h, 7.3 hrs ,
+ELM-026,CA,Los Angeles,20,5.3h,,
+ELM-027,IL,Chicago,9,7.7h, 8.0 hrs ,
+ELM-028,ga,Atlanta,14,6.2h, 5.7 hrs ,
+ELM-029,NC,Charlotte,10,8.0h, 7.5 hrs ,
+ELM-030,OH,Columbus,8,6.0h, 5.5 hrs ,
+ELM-031,pa,Philadelphia,10,5.2h, 6.0 hrs ,
+ELM-032,FL,Orlando,15,7.7h, 7.7 hrs ,
+ELM-033,TX,Dallas,14,7.0h, 7.0 hrs ,
+ELM-034,ca,Los Angeles,14,7.6h, 7.1 hrs ,
+ELM-035,IL,Chicago,8,6.7h, 6.7 hrs ,
+ELM-036,GA,Atlanta,12,6.1h, 7.6 hrs ,late traffic
+ELM-037,nc,Charlotte,11,9.0h, 8.5 hrs ,
+ELM-038,OH,Columbus,18,5.7h, 7.2 hrs ,late traffic
+ELM-039,PA,Philadelphia,10,7.3h, 6.8 hrs ,
+ELM-040,fl,Orlando,8,5.9h, 6.2 hrs ,
+ELM-041,TX,Dallas,21,8.1h, 8.4 hrs ,
+ELM-041,TX,Dallas,21,8.1h, 8.4 hrs ,
+ELM-042,CA,Los Angeles,9,6.2h, 5.7 hrs ,
+ELM-043,il,Chicago,18,5.4h,,late traffic
+ELM-044,GA,Atlanta,13,6.0h, 7.5 hrs ,late traffic
+ELM-045,NC,Charlotte,10,6.5h, 7.3 hrs ,
+ELM-046,oh,Columbus,21,8.8h, 9.6 hrs ,
+ELM-047,PA,Philadelphia,10,7.3h, 8.1 hrs ,
+ELM-048,FL,Orlando,22,7.5h, 7.8 hrs ,
+ELM-049,tx,Dallas,11,5.9h, 7.4 hrs ,late traffic
+ELM-050,CA,Los Angeles,19,7.9h, 7.9 hrs ,
+ELM-051,IL,Chicago,11,7.5h, 9.0 hrs ,late traffic
+ELM-052,ga,Atlanta,22,7.7h, 8.5 hrs ,
+ELM-053,NC,Charlotte,14,6.9h, 6.4 hrs ,
+ELM-054,OH,Columbus,8,5.2h, 4.7 hrs ,
+ELM-055,pa,Philadelphia,11,7.0h, 7.3 hrs ,
+ELM-056,FL,Orlando,12,8.0h, 8.8 hrs ,
+ELM-057,TX,Dallas,15,6.7h, 8.2 hrs ,late traffic
+ELM-058,ca,Los Angeles,22,6.2h, 6.2 hrs ,
+ELM-059,IL,Chicago,10,7.9h, 7.4 hrs ,
+ELM-060,GA,Atlanta,18,5.9h,,late traffic
+ELM-061,nc,Charlotte,9,8.4h, 9.9 hrs ,late traffic
+ELM-062,OH,Columbus,19,6.1h, 6.1 hrs ,
+ELM-063,PA,Philadelphia,14,5.1h, 5.4 hrs ,
+ELM-064,fl,Orlando,8,6.8h, 6.3 hrs ,
+ELM-065,TX,Dallas,16,5.7h, 6.0 hrs ,
+ELM-066,CA,Los Angeles,9,7.3h, 7.3 hrs ,
+ELM-067,il,Chicago,13,6.4h, 7.2 hrs ,
+ELM-068,GA,Atlanta,17,7.6h, 9.1 hrs ,late traffic
+ELM-069,NC,Charlotte,8,8.8h, 10.3 hrs ,late traffic
+ELM-070,oh,Columbus,22,8.7h, 9.5 hrs ,
+ELM-071,PA,Philadelphia,8,6.4h, 6.7 hrs ,
+ELM-072,FL,Orlando,15,5.1h, 4.6 hrs ,
+ELM-073,tx,Dallas,13,5.3h, 5.6 hrs ,
+ELM-074,CA,Los Angeles,9,5.5h, 5.0 hrs ,
+ELM-075,IL,Chicago,19,6.8h, 7.1 hrs ,
+ELM-076,ga,Atlanta,20,5.2h, 5.2 hrs ,
+ELM-077,NC,Charlotte,13,8.9h,,
+ELM-078,OH,Columbus,22,5.3h, 6.1 hrs ,
+ELM-078,OH,Columbus,22,5.3h, 6.1 hrs ,
+ELM-079,pa,Philadelphia,20,5.3h, 6.1 hrs ,
+ELM-080,FL,Orlando,17,5.1h, 5.9 hrs ,
+ELM-081,TX,Dallas,14,5.1h, 5.9 hrs ,
+ELM-082,ca,Los Angeles,9,7.3h, 8.8 hrs ,late traffic
+ELM-083,IL,Chicago,12,5.3h, 4.8 hrs ,
+ELM-084,GA,Atlanta,14,8.5h, 8.8 hrs ,
+ELM-085,nc,Charlotte,15,8.7h, 10.2 hrs ,late traffic
+ELM-086,OH,Columbus,9,6.8h, 8.3 hrs ,late traffic
+ELM-087,PA,Philadelphia,8,7.1h, 8.6 hrs ,late traffic
+ELM-088,fl,Orlando,15,6.2h, 5.7 hrs ,
+ELM-089,TX,Dallas,15,5.1h, 4.6 hrs ,
+ELM-090,CA,Los Angeles,12,8.1h, 8.9 hrs ,
+ELM-091,il,Chicago,12,8.6h, 8.9 hrs ,
+ELM-092,GA,Atlanta,11,5.6h, 7.1 hrs ,late traffic
+ELM-093,NC,Charlotte,18,7.1h, 7.4 hrs ,
+ELM-094,oh,Columbus,22,8.7h,,
+ELM-095,PA,Philadelphia,18,6.0h, 6.8 hrs ,
+ELM-096,FL,Orlando,20,6.0h, 6.8 hrs ,
+ELM-097,tx,Dallas,22,8.2h, 8.2 hrs ,
+ELM-098,CA,Los Angeles,17,5.9h, 5.9 hrs ,
+ELM-099,IL,Chicago,10,8.7h, 8.7 hrs ,
+ELM-100,ga,Atlanta,21,5.5h, 5.8 hrs ,
+ELM-101,NC,Charlotte,19,8.6h, 8.1 hrs ,
+ELM-101,NC,Charlotte,19,8.6h, 8.1 hrs ,
+ELM-102,OH,Columbus,21,5.3h, 5.6 hrs ,
+ELM-103,pa,Philadelphia,15,5.7h, 6.5 hrs ,
+ELM-104,FL,Orlando,21,6.1h, 6.1 hrs ,
+ELM-105,TX,Dallas,15,6.7h, 8.2 hrs ,late traffic
+ELM-106,ca,Los Angeles,15,7.7h, 9.2 hrs ,late traffic
+ELM-107,IL,Chicago,12,6.3h, 5.8 hrs ,
+ELM-108,GA,Atlanta,18,8.5h, 8.0 hrs ,
+ELM-109,nc,Charlotte,13,7.8h, 9.3 hrs ,late traffic
+ELM-110,OH,Columbus,8,6.2h, 7.7 hrs ,late traffic
+ELM-111,PA,Philadelphia,15,7.6h,,
+ELM-112,fl,Orlando,11,5.8h, 6.1 hrs ,
+"Planted issues: 4 duplicates, lower-case states, times as text ('7.5h' / ' 8.0 hrs '), 7 missing actual times. Cleaned output = USA_Deliveries.",,,,,,

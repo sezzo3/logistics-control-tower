@@ -1,0 +1,97 @@
+# Logistics Control Tower
+
+**AI-powered fleet tracking and automated daily reporting — an interactive
+portfolio demo by [Sezgin Baktiaya](https://github.com/sezzo3), London.**
+
+> **Sample data notice:** every vehicle, plate, route and delivery in this
+> demo is fictional sample data. This project is a recreation demonstrating
+> the method behind two real engagements; it contains no client records and
+> is not the original client system.
+
+## The work behind the demo
+
+- **Europe Freight** — established automated daily reporting with Excel Power
+  Query, saving **1 hour a day** and improving accuracy. Tracked **50+
+  vehicles** and **3–4 cross-border Europe shipments weekly**.
+- **USA Delivery Fleet** — introduced AI reporting, saving **2 hours a day**
+  and improving accuracy. Tracked delivery times for **100+ vehicles across
+  8 US states**.
+
+## What the demo does
+
+One program, two modes — Europe Freight and USA Delivery Fleet — built around the same operating loop: messy daily data in,
+validated exceptions out, report written automatically.
+
+- **Control tower** — KPI cards, exception queue (late / at-risk / customs
+  hold / no-update), searchable fleet table with shipment timelines.
+- **Open-source map** — Leaflet + OpenStreetMap/CARTO. Europe route with
+  checkpoints in Europe mode, USA vehicle markers in USA mode, synced with
+  table and alert selection. No map API key required.
+- **Daily Report Builder** — watch the Power Query cleaning steps run on
+  messy sample data: dedupe, plate/date normalisation, lookup merge,
+  missing-ETA flags — then download the daily report as CSV. The M code is
+  in [`power-query/`](power-query/).
+- **AI layer (bring your own key)** — add your own API key in
+  Settings — native Claude (Anthropic) support, plus any OpenAI-compatible
+  provider (presets for OpenAI, Venice AI and OpenRouter, or a custom
+  endpoint) to generate the **AI daily briefing**, use **Ask the Fleet**
+  chat, get per-alert explanations, and filter the fleet in natural
+  language. Your key is stored only in your browser and calls go directly
+  from your browser to your provider. Without a key, a clearly labelled
+  offline sample briefing is shown instead.
+- **Audit log** — every correction the automation makes, listed.
+
+## Architecture
+
+```
+Raw daily data (messy)
+  -> Power Query clean + validate        (power-query/*.pq)
+  -> Control tower: KPIs, exceptions, Leaflet/OpenStreetMap map
+  -> AI API briefing / Q&A               (visitor's own key)
+  -> Daily report (CSV / Excel)
+```
+
+## Guided demo — what to try (2 minutes)
+
+The live demo explains itself: a **Start here** panel and a step-by-step
+guided tour walk you through it. The short version:
+
+1. **Switch modes** — Europe Freight ↔ USA Delivery Fleet (USA).
+   Same engine, two operations.
+2. **Click an alert** in the exception queue — the vehicle lights up on the
+   map and its shipment timeline opens. This is the morning triage view.
+3. **Run the Daily Report Builder** — messy sample data goes in; each
+   Power Query cleaning step is explained as it runs (dedupe, plate/date
+   normalisation, lookup merge, missing-ETA flags); download the report.
+4. **Read the daily briefing** — shown offline and labelled as a sample.
+   Then open **Settings**, add your own OpenAI-compatible API key, and
+   regenerate it live, ask the fleet questions in chat, and click an alert
+   for an AI explanation. Your key stays in your browser.
+5. **Check the audit log** — every correction the automation made, listed.
+   Nothing is silently changed.
+
+## Run it
+
+Open `index.html` in a browser, or use the GitHub Pages deployment.
+No build step, no dependencies to install. To enable live AI, open
+Settings in the demo and enter a Claude API key, or an OpenAI-compatible base URL, model and
+API key, then use **Test connection**.
+
+## Sample data
+
+[`sample-data/`](sample-data/) holds the messy raw inputs the report
+builder cleans, so you can inspect exactly what the automation fixes:
+duplicate rows, plate spacing/case errors, status typos, mixed date
+formats and missing ETAs.
+
+## Skills demonstrated
+
+Excel Power Query (M) · data cleaning and validation · KPI and exception
+reporting · AI API integration · Leaflet/OpenStreetMap mapping ·
+monitoring and triage design transferred from fraud and payments-risk
+operations.
+
+## Author
+
+Sezgin Baktiaya — Fraud & OSINT investigations, payments risk and
+operations data. London.

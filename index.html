@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Logistics Control Tower — AI-powered tracking demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --panel2:#f6f8fa; --ink:#14202b; --muted:#5b6b7a;
+  --line:#d8e0e8; --navy:#0d1b29; --navy2:#12283c; --accent:#0e7c86; --accent-ink:#ffffff;
+  --ok:#1a7f4b; --warn:#b7791f; --bad:#c0392b; --info:#2563eb;
+  --ok-bg:#e3f2e8; --warn-bg:#fbf0d7; --bad-bg:#fbe7e4; --info-bg:#e3ecfd;
+  --shadow:0 8px 28px rgba(13,27,41,.10); --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0a141f; --panel:#101e2c; --panel2:#0d1926; --ink:#e8eff6; --muted:#93a7ba;
+    --line:#22384d; --navy:#08111b; --navy2:#0e2236; --accent:#2bb3c0;
+    --ok:#3ecf7f; --warn:#f0b84a; --bad:#ff7a6b; --info:#6ea8ff;
+    --ok-bg:#123324; --warn-bg:#382c10; --bad-bg:#3a1a16; --info-bg:#16294a;
+    --shadow:0 8px 28px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button,select,input{min-height:38px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px 56px}
+
+/* Top bar */
+.topbar{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#eaf2f9}
+.topbar-in{max-width:1280px;margin:0 auto;padding:18px 16px 20px}
+.top-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}
+.brand-mark{width:44px;height:44px;border-radius:11px;background:var(--accent);display:grid;place-items:center;font-family:Archivo;font-weight:800;font-size:19px;color:#fff;flex:none}
+.brand h1{font-size:clamp(20px,3.4vw,29px);letter-spacing:-.01em}
+.brand p{margin:2px 0 0;color:#a9bfd2;font-size:13.5px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.28);color:#eaf2f9;background:rgba(255,255,255,.07)}
+.dot{width:8px;height:8px;border-radius:50%;background:#f0b84a;flex:none}
+.dot.live{background:#3ecf7f}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost-dark{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.3);color:#fff}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.small{padding:5px 10px;font-size:13px;min-height:36px}
+.sample-banner{margin-top:14px;background:rgba(240,184,74,.14);border:1px solid rgba(240,184,74,.5);color:#ffe3a3;border-radius:10px;padding:9px 13px;font-size:13.5px}
+.sample-banner strong{color:#ffd97a}
+
+/* Mode switch */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 14px}
+.mode-btn{text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.mode-btn[aria-pressed="true"]{border-color:var(--accent)}
+.mode-btn .m-name{font-family:Archivo;font-weight:800;font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mode-btn .m-sub{display:block;color:var(--muted);font-size:13.5px;margin-top:3px}
+.mode-btn .m-save{display:block;margin-top:8px;font-size:13px;font-weight:700;color:var(--accent)}
+.mode-tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--info-bg);color:var(--info);padding:3px 8px;border-radius:999px;white-space:nowrap}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px;box-shadow:var(--shadow)}
+.kpi .k-label{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.kpi .k-val{font-family:Archivo;font-size:29px;font-weight:800;margin:2px 0 0}
+.kpi .k-note{font-size:12.5px;color:var(--muted)}
+.kpi.alert-k .k-val{color:var(--bad)} .kpi.warn-k .k-val{color:var(--warn)} .kpi.ok-k .k-val{color:var(--ok)}
+
+/* Layout grid */
+.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:14px;align-items:start}
+.grid>*{min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;min-width:0;max-width:100%}
+.card h2{font-size:18px}
+.card .sub{color:var(--muted);font-size:13.5px;margin:3px 0 0}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.tag.ai{background:var(--info-bg);color:var(--info)}
+.tag.off{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+
+/* Map */
+#map{height:460px;border-radius:11px;border:1px solid var(--line);z-index:0;background:var(--panel2)}
+.map-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.map-legend span{display:inline-flex;align-items:center;gap:6px}
+.lg-dot{width:11px;height:11px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.leaflet-container{font-family:"IBM Plex Sans",sans-serif}
+.map-note{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* Alerts */
+.alert-list{display:flex;flex-direction:column;gap:9px;max-height:520px;overflow:auto;padding-right:2px}
+.alert{border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:var(--panel2);text-align:left;width:100%}
+.alert:hover{border-color:var(--accent)}
+.alert.selected{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-1px}
+.alert .a-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.alert .a-title{font-weight:700;font-size:14px}
+.alert .a-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.b-late{background:var(--bad-bg);color:var(--bad)} .b-risk{background:var(--warn-bg);color:var(--warn)}
+.b-hold{background:var(--info-bg);color:var(--info)} .b-silent{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
+.b-ok{background:var(--ok-bg);color:var(--ok)} .b-transit{background:var(--info-bg);color:var(--info)}
+.ai-explain{margin-top:9px;font-size:13.5px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 12px;white-space:pre-wrap}
+.ai-explain .src{display:block;margin-top:7px;font-size:11.5px;color:var(--muted)}
+
+/* AI briefing + chat */
+.briefing{white-space:pre-wrap;font-size:14.5px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:13px 15px}
+.briefing .src{display:block;margin-top:9px;font-size:12px;color:var(--muted)}
+.chat-log{display:flex;flex-direction:column;gap:9px;max-height:340px;overflow:auto;margin-bottom:10px}
+.msg{border-radius:11px;padding:10px 13px;font-size:14px;white-space:pre-wrap;max-width:92%}
+.msg.user{align-self:flex-end;background:var(--accent);color:#fff}
+.msg.ai{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
+.msg .src{display:block;margin-top:6px;font-size:11.5px;opacity:.75}
+.chat-row{display:flex;gap:8px}
+.chat-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--panel)}
+.suggest{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.suggest button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:12.5px;min-height:36px}
+.error-box{display:none;background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad);border-radius:10px;padding:10px 13px;font-size:13.5px;margin-top:10px;white-space:pre-wrap}
+.error-box.show{display:block}
+.ok-box{display:none;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok);border-radius:10px;padding:10px 13px;font-size:13.5px;margin-top:10px;white-space:pre-wrap}
+.ok-box.show{display:block}
+
+/* Table */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.filters input[type="search"]{flex:1 1 200px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--panel)}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;min-height:36px}
+.chip[aria-pressed="true"]{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+@media (prefers-color-scheme:dark){.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:720px}
+th{text-align:left;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:10px 12px;background:var(--panel2);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel2)}
+tbody tr.selected{background:var(--info-bg)}
+.count-note{font-size:12.5px;color:var(--muted);margin-top:8px}
+
+/* Detail */
+.detail-empty{color:var(--muted);font-size:14px}
+.timeline{list-style:none;margin:12px 0 0;padding:0}
+.timeline li{position:relative;padding:0 0 16px 26px;font-size:14px}
+.timeline li::before{content:"";position:absolute;left:6px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--panel);border:3px solid var(--line)}
+.timeline li.done::before{background:var(--ok);border-color:var(--ok)}
+.timeline li.now::before{background:var(--warn);border-color:var(--warn)}
+.timeline li::after{content:"";position:absolute;left:11px;top:20px;bottom:0;width:2px;background:var(--line)}
+.timeline li:last-child::after{display:none}
+.timeline .t-when{color:var(--muted);font-size:12.5px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:13.5px;margin-top:10px}
+.kv div span{display:block;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+
+/* Report builder */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.step{border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--panel2);opacity:.45;transition:opacity .3s}
+.step.active{opacity:1;border-color:var(--accent)}
+.step .s-num{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--accent);font-weight:600}
+.step .s-name{font-weight:700;font-size:14px;margin:2px 0}
+.step .s-result{font-size:12.5px;color:var(--muted)}
+.messy td.messy-cell{color:var(--bad);font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+details{margin-top:12px;border:1px solid var(--line);border-radius:11px;padding:4px 14px;background:var(--panel2)}
+summary{font-weight:700;cursor:pointer;padding:8px 0;min-height:36px}
+pre{background:var(--navy);color:#cfe6f5;border-radius:10px;padding:13px;overflow-x:auto;font-size:12px;line-height:1.55;max-width:100%}
+
+/* Audit + case study */
+.audit{list-style:none;margin:0;padding:0;font-size:13.5px}
+.audit li{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--line)}
+.audit li:last-child{border-bottom:none}
+.audit .a-time{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);white-space:nowrap;padding-top:2px}
+.case-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.before-after{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin:12px 0}
+.ba{border:1px solid var(--line);border-radius:11px;padding:13px;background:var(--panel2)}
+.ba h3{font-size:14px;margin-bottom:6px}
+.ba ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.ba-arrow{display:grid;place-items:center;font-size:22px;color:var(--accent);font-weight:800}
+.method{margin:0;padding-left:20px;font-size:14px}
+.method li{margin-bottom:7px}
+.big-save{font-family:Archivo;font-size:34px;font-weight:800;color:var(--accent)}
+
+/* Settings modal */
+.modal-back{position:fixed;inset:0;background:rgba(5,12,20,.62);display:none;place-items:center;z-index:1000;padding:14px}
+.modal-back.open{display:grid}
+.modal{background:var(--panel);color:var(--ink);border-radius:16px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:20px;box-shadow:var(--shadow)}
+.modal h2{font-size:20px}
+.field{margin-top:14px}
+.field label{display:block;font-weight:700;font-size:13.5px;margin-bottom:5px}
+.field input,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.field .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+.modal .btn-row{justify-content:flex-end}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
+
+@media (max-width:980px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .steps{grid-template-columns:1fr 1fr}
+  .case-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:620px){
+  .modes{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:1fr 1fr}
+  #map{height:340px}
+  .before-after{grid-template-columns:1fr}
+  .ba-arrow{transform:rotate(90deg)}
+  .steps{grid-template-columns:1fr}
+  .kv{grid-template-columns:1fr 1fr}
+  table{min-width:640px}
+}
+.explain{background:var(--info-bg);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:13.5px;margin:0 0 12px}
+.explain strong{color:var(--info)}
+.explain-strip{margin:0 0 12px}
+.step .s-desc{font-size:12.5px;color:var(--muted);margin:3px 0 5px}
+.guide-steps{margin:12px 0;padding-left:22px;font-size:14.5px}
+.guide-steps li{margin-bottom:9px}
+.guide-note{background:var(--warn-bg);border:1px solid var(--warn);color:var(--ink);border-radius:10px;padding:10px 13px;font-size:13.5px;margin:12px 0}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.guide-col{border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--panel2);font-size:13.5px}
+.guide-col h3{font-size:15px;margin-bottom:5px}
+#guideBack{z-index:1200}
+#guideBack .modal{max-width:680px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.flow-step{border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--panel2);font-size:13px;position:relative}
+.flow-step .f-num{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--accent);font-weight:600}
+.flow-step h3{font-size:14.5px;margin:3px 0 5px}
+.flow-step p{margin:0;color:var(--muted)}
+.skills{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.skills span{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600}
+#tourSpot{position:absolute;z-index:1300;border:3px solid var(--accent);border-radius:14px;box-shadow:0 0 0 9999px rgba(5,12,20,.62);pointer-events:none;display:none;transition:all .35s ease}
+#tourCard{position:fixed;z-index:1301;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom,0px));width:min(560px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;display:none}
+#tourCard h2{font-size:17px;margin:4px 0 6px}
+#tourCard p{margin:0;font-size:14px;color:var(--muted)}
+.tour-progress{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.tour-bar{height:5px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;margin:10px 0 2px;overflow:hidden}
+.tour-bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+@media (max-width:980px){.flow{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.flow{grid-template-columns:1fr}.guide-cols{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="top-row">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CT</div>
+        <div>
+          <h1>Logistics Control Tower</h1>
+          <p>AI-powered fleet tracking &amp; daily reporting — a working recreation of the method behind two logistics operations.</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill"><span class="dot" id="aiDot"></span><span id="aiStatus">AI offline — add your key</span></span>
+        <button class="btn ghost-dark" id="guideBtn" type="button">? How this demo works</button>
+        <button class="btn ghost-dark" id="openSettings" type="button">⚙ AI Settings</button>
+      </div>
+    </div>
+    <div class="sample-banner"><strong>Sample data throughout.</strong> Every vehicle, shipment and timestamp on this page is invented demo data. This is a recreation demonstrating the reporting method — not an original company system and not real company data.</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Mode switch -->
+  <div class="modes" role="group" aria-label="Choose operation">
+    <button class="mode-btn" id="modeEurope" type="button" aria-pressed="true">
+      <span class="m-name">Europe Freight <span class="mode-tag">Europe · cross-border</span></span>
+      <span class="m-sub">50+ vehicles tracked · 3–4 cross-border Europe shipments a week · border &amp; ETA status</span>
+      <span class="m-save">Excel Power Query daily reporting — saved 1 hour/day</span>
+    </button>
+    <button class="mode-btn" id="modeUsaFleet" type="button" aria-pressed="false">
+      <span class="m-name">USA Delivery Fleet <span class="mode-tag">USA · 8 states</span></span>
+      <span class="m-sub">100+ vehicles tracked · delivery-time tracking across 8 states in the USA</span>
+      <span class="m-save">AI reporting — saved 2 hours/day</span>
+    </button>
+  </div>
+
+  <p class="explain explain-strip"><strong>What am I looking at?</strong> A control tower: one screen that turns messy daily fleet data into exceptions to act on. Switch between the two operations above — everything below (map, alerts, table, briefing) updates to match. All figures are sample data.</p>
+  <!-- KPIs -->
+  <section class="kpis" aria-label="Key figures (sample data)">
+    <div class="kpi"><div class="k-label">Vehicles tracked</div><div class="k-val" id="kVehicles">–</div><div class="k-note" id="kVehiclesNote">sample fleet</div></div>
+    <div class="kpi ok-k"><div class="k-label">On time</div><div class="k-val" id="kOnTime">–</div><div class="k-note">of active movements</div></div>
+    <div class="kpi warn-k"><div class="k-label">At risk</div><div class="k-val" id="kRisk">–</div><div class="k-note">ETA slipping</div></div>
+    <div class="kpi alert-k"><div class="k-label" id="kLateLabel">Late / border hold</div><div class="k-val" id="kLate">–</div><div class="k-note">needs action now</div></div>
+    <div class="kpi"><div class="k-label">No update</div><div class="k-val" id="kSilent">–</div><div class="k-note">silent &gt; 6 hours</div></div>
+  </section>
+
+  <div class="grid">
+    <div>
+      <!-- Map -->
+      <section class="card" aria-label="Fleet map">
+        <div class="card-head">
+          <div><h2 id="mapTitle">Europe freight corridor</h2><p class="sub" id="mapSub">Sample shipment positions along the route. Click a marker, alert or table row — everything stays in sync.</p></div>
+          <span class="tag">Sample data</span>
+        </div>
+        <p class="explain"><strong>Why a map?</strong> Position makes problems obvious: a cluster stuck at a border or a vehicle far from its route stands out instantly. Click any marker to load that shipment in the detail panel. Open-source Leaflet + OpenStreetMap — no map API key needed.</p>
+        <div id="map" role="application" aria-label="OpenStreetMap fleet map"></div>
+        <div class="map-legend">
+          <span><i class="lg-dot" style="background:#1a7f4b"></i>On time</span>
+          <span><i class="lg-dot" style="background:#e8a020"></i>At risk</span>
+          <span><i class="lg-dot" style="background:#c0392b"></i>Late</span>
+          <span><i class="lg-dot" style="background:#2563eb"></i>Border hold</span>
+          <span><i class="lg-dot" style="background:#7a8a99"></i>No update</span>
+        </div>
+        <p class="map-note">Open-source map: Leaflet + OpenStreetMap data (CARTO basemap). No map API key needed.</p>
+      </section>
+
+      <!-- AI briefing -->
+      <section class="card" aria-label="AI daily briefing">
+        <div class="card-head">
+          <div><h2>Daily briefing</h2><p class="sub">Generated from the fleet data currently on screen.</p></div>
+          <span class="tag off" id="briefTag">Offline sample</span>
+        </div>
+        <p class="explain"><strong>Offline vs live:</strong> with no key, this is a rule-based summary of the sample data and is labelled “Offline sample” — never passed off as AI. Add your own API key in Settings and the same panel becomes a live AI briefing from your provider. Your key stays in your browser and is sent only to that provider.</p>
+        <div class="briefing" id="briefing"></div>
+        <div class="error-box" id="briefError"></div>
+        <div class="btn-row">
+          <button class="btn primary" id="genBrief" type="button">✦ Generate AI briefing</button>
+          <button class="btn" id="briefSettings" type="button">Add API key in Settings</button>
+        </div>
+      </section>
+
+      <!-- Table -->
+      <section class="card" aria-label="Vehicles and shipments">
+        <div class="card-head">
+          <div><h2 id="tableTitle">Shipments &amp; vehicles</h2><p class="sub">Search, filter by exception, or describe what you want in plain English and let AI set the filter.</p></div>
+          <span class="tag">Sample data</span>
+        </div>
+        <p class="explain"><strong>Why a table as well as a map?</strong> Dispatchers work in lists: search a plate, filter to late / at-risk / silent, then click a row for its timeline. With an AI key, “AI filter” turns a plain-English request like “late trucks near Rotterdam” into the filter for you.</p>
+        <div class="filters">
+          <input type="search" id="searchBox" placeholder="Search plate, ID, city, driver…" aria-label="Search fleet">
+          <button class="btn" id="nlSearch" type="button">✦ AI filter</button>
+        </div>
+        <div class="filters" id="chips" role="group" aria-label="Status filters">
+          <button class="chip" data-filter="all" aria-pressed="true" type="button">All</button>
+          <button class="chip" data-filter="late" aria-pressed="false" type="button">Late</button>
+          <button class="chip" data-filter="risk" aria-pressed="false" type="button">At risk</button>
+          <button class="chip" data-filter="hold" aria-pressed="false" type="button" id="chipHold">Border hold</button>
+          <button class="chip" data-filter="silent" aria-pressed="false" type="button">No update</button>
+          <button class="chip" data-filter="ok" aria-pressed="false" type="button">On time</button>
+        </div>
+        <div class="error-box" id="nlError"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Vehicle</th><th>Route</th><th>Now at</th><th>Status</th><th>ETA</th><th>Last update</th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <p class="count-note" id="countNote"></p>
+      </section>
+    </div>
+
+    <div>
+      <!-- Alerts -->
+      <section class="card" aria-label="Exception queue">
+        <div class="card-head">
+          <div><h2>Exception queue</h2><p class="sub">Ingest → validate → flag → triage. Worst first.</p></div>
+          <span class="tag">Sample data</span>
+        </div>
+        <p class="explain"><strong>What is an exception queue?</strong> Instead of scanning every vehicle, the system flags only what needs a human — late, held, silent, at risk — worst first. This is the triage habit from fraud/OSINT work applied to logistics: ingest, validate, flag, triage.</p>
+        <div class="alert-list" id="alertList"></div>
+      </section>
+
+      <!-- Detail -->
+      <section class="card" aria-label="Selected shipment detail" id="detailCard">
+        <div class="card-head"><div><h2>Shipment detail</h2><p class="sub">Timeline for the selected movement.</p></div><span class="tag">Sample data</span></div>
+        <div id="detail"><p class="detail-empty">Select a marker, alert or table row to see its checkpoint timeline.</p></div>
+      </section>
+
+      <!-- Ask the fleet -->
+      <section class="card" aria-label="Ask the Fleet">
+        <div class="card-head">
+          <div><h2>Ask the Fleet</h2><p class="sub">Questions answered by your AI model, grounded only in the sample data on screen.</p></div>
+          <span class="tag ai">AI</span>
+        </div>
+        <p class="explain"><strong>Bring your own key:</strong> questions go from your browser straight to the provider you choose in Settings (Claude, OpenAI, Venice AI, OpenRouter or custom). No key is built into this page, so there is nothing for a visitor to extract or spend.</p>
+        <div class="suggest" id="suggest"></div>
+        <div class="chat-log" id="chatLog">
+          <div class="msg ai" id="chatWelcome">Add your API key in Settings, then ask me anything about this fleet — for example which shipments need attention first, and why.</div>
+        </div>
+        <form class="chat-row" id="chatForm">
+          <input id="chatInput" placeholder="Ask about this fleet…" aria-label="Ask about this fleet" autocomplete="off">
+          <button class="btn primary" id="chatSend" type="submit">Ask</button>
+        </form>
+        <div class="error-box" id="chatError"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Report builder -->
+  <section class="card" aria-label="Daily Report Builder">
+    <div class="card-head">
+      <div><h2>Daily Report Builder — the Power Query proof</h2>
+      <p class="sub">This is the Europe freight workflow recreated: a messy daily export goes in, the same cleaning steps Power Query ran are applied visibly, and a clean daily report comes out. Before: ~1 hour of manual fixing every morning. After: refresh.</p></div>
+      <span class="tag">Sample data</span>
+    </div>
+    <p class="explain"><strong>What am I looking at?</strong> The actual morning problem in a European freight operation: the daily export arrived with duplicate rows, plates written three ways, mixed date formats and blank ETAs. Fixing that by hand took about an hour a day. Press “Run cleaning steps” and watch the Power Query recipe do it instead — each step below explains what it fixed and why.</p>
+    <h3 style="font-size:15px;margin-bottom:8px">1 · Messy source file (as it arrived)</h3>
+    <div class="table-wrap"><table class="messy" style="min-width:640px">
+      <thead><tr><th>Plate (raw)</th><th>Date (raw)</th><th>City</th><th>ETA</th><th>Status (raw)</th></tr></thead>
+      <tbody id="messyBody"></tbody>
+    </table></div>
+    <div class="btn-row">
+      <button class="btn primary" id="runClean" type="button">▶ Run cleaning steps</button>
+      <button class="btn" id="dlMessy" type="button">Download messy CSV</button>
+    </div>
+    <h3 style="font-size:15px;margin:18px 0 4px">2 · Cleaning steps (the Power Query recipe)</h3>
+    <div class="steps" id="steps">
+      <div class="step"><div class="s-num">STEP 1</div><div class="s-name">Remove duplicates</div><div class="s-desc">The same vehicle reported twice would double-count the fleet. Exact plate + city repeats are dropped first.</div><div class="s-result">Waiting to run…</div></div>
+      <div class="step"><div class="s-num">STEP 2</div><div class="s-name">Normalise plates &amp; dates</div><div class="s-desc">“euab123”, “EU-CD-456” and three date formats become one consistent format, so sorting, joining and reporting actually work.</div><div class="s-result">Waiting to run…</div></div>
+      <div class="step"><div class="s-num">STEP 3</div><div class="s-name">Merge lookup (route table)</div><div class="s-desc">Each cleaned row is joined to the route/customer lookup — the merge a person used to do by eye with VLOOKUPs.</div><div class="s-result">Waiting to run…</div></div>
+      <div class="step"><div class="s-num">STEP 4</div><div class="s-name">Flag missing ETAs</div><div class="s-desc">Blank ETAs are flagged for a human to chase, never silently guessed. A flagged gap is honest; an invented time is not.</div><div class="s-result">Waiting to run…</div></div>
+    </div>
+    <div id="cleanOut" style="display:none">
+      <h3 style="font-size:15px;margin-bottom:8px">3 · Clean daily report</h3>
+      <div class="table-wrap"><table style="min-width:640px">
+        <thead><tr><th>Plate</th><th>Date</th><th>City</th><th>Route</th><th>ETA</th><th>Status</th></tr></thead>
+        <tbody id="cleanBody"></tbody>
+      </table></div>
+      <div class="btn-row">
+        <button class="btn primary" id="dlReport" type="button">⬇ Download daily report (CSV)</button>
+        <button class="btn" id="dlPQ" type="button">⬇ Power Query (M) code</button>
+        <button class="btn" id="copyPQ" type="button">Copy M code</button>
+      </div>
+      <p class="count-note" id="copyNote"></p>
+    </div>
+    <details>
+      <summary>See the Power Query (M) code behind these steps</summary>
+      <pre id="pqCode"></pre>
+    </details>
+  </section>
+
+  <div class="grid">
+    <!-- Audit log -->
+    <section class="card" aria-label="Audit log">
+      <div class="card-head"><div><h2>Audit log</h2><p class="sub">Every automated correction is recorded — nothing is silently overwritten.</p></div><span class="tag">Sample data</span></div>
+      <p class="explain"><strong>Why log corrections?</strong> Automation you cannot audit is automation you cannot trust. Every duplicate removed, ETA flagged and value changed is recorded, so a manager can always answer “what did the system change, and when?”</p>
+      <ul class="audit" id="auditList"></ul>
+    </section>
+
+    <!-- How it works -->
+    <section class="card" aria-label="How the AI works">
+      <div class="card-head"><div><h2>How the AI works here</h2><p class="sub">Real API calls, your key, your provider.</p></div><span class="tag ai">AI</span></div>
+      <ol class="method">
+        <li><strong>You bring the key.</strong> Settings accepts Claude (Anthropic) natively via its Messages API, plus any OpenAI-compatible provider — OpenAI, Venice AI, OpenRouter or a custom endpoint. The key is stored only in your browser and sent only to the provider you choose. (Claude keys come from console.anthropic.com; a Claude subscription is not an API key.)</li>
+        <li><strong>Grounded, not guessing.</strong> Each request includes the fleet data currently on screen and instructs the model to answer from that data only.</li>
+        <li><strong>Labelled output.</strong> Every AI answer names the provider and model that produced it. With no key, the briefing is a clearly labelled offline sample — never dressed up as live AI.</li>
+        <li><strong>Open map.</strong> Leaflet + OpenStreetMap/CARTO tiles — no Google account, no map key, works for every visitor.</li>
+      </ol>
+      <div class="btn-row"><button class="btn" id="howSettings" type="button">Open AI Settings</button></div>
+    </section>
+  </div>
+
+  
+  <!-- How it works / architecture -->
+  <section class="card" aria-label="How it works and architecture">
+    <div class="card-head"><div><h2>How it works — from messy export to daily report</h2>
+    <p class="sub">The pipeline this demo recreates. In real operations it ran in Excel Power Query and AI reporting tools; here the same steps run visibly in your browser on sample data.</p></div></div>
+    <div class="flow">
+      <div class="flow-step"><div class="f-num">STEP 1 · INPUT</div><h3>Raw, messy data</h3><p>Daily exports and driver updates arrive inconsistent: duplicates, mixed formats, missing ETAs.</p></div>
+      <div class="flow-step"><div class="f-num">STEP 2 · CLEAN</div><h3>Power Query clean &amp; validate</h3><p>Dedupe, normalise plates and dates, merge route lookups, flag gaps instead of guessing them.</p></div>
+      <div class="flow-step"><div class="f-num">STEP 3 · SEE</div><h3>Control tower + map</h3><p>KPIs, exception queue and a Leaflet/OpenStreetMap view show what needs action, worst first.</p></div>
+      <div class="flow-step"><div class="f-num">STEP 4 · EXPLAIN</div><h3>AI API briefing</h3><p>Your own Claude or OpenAI-compatible key generates the briefing and answers questions, grounded in the data on screen.</p></div>
+      <div class="flow-step"><div class="f-num">STEP 5 · OUTPUT</div><h3>Daily report</h3><p>A clean, downloadable report plus an audit log of every correction the automation made.</p></div>
+    </div>
+    <div class="case-grid">
+      <div class="ba"><h3>Europe Freight</h3><ul><li>Power Query daily reporting replaced ~1 hour of manual spreadsheet fixing every morning</li><li><strong>1 hr/day saved</strong> · 50+ vehicles · 3–4 cross-border Europe shipments weekly</li></ul></div>
+      <div class="ba"><h3>USA Delivery Fleet</h3><ul><li>AI reporting summarised delivery times and surfaced exceptions across 8 states in the USA</li><li><strong>2 hrs/day saved</strong> · 100+ vehicles tracked</li></ul></div>
+    </div>
+    <h3 style="font-size:15px;margin:14px 0 4px">Skills this demonstrates</h3>
+    <div class="skills"><span>Excel Power Query (M)</span><span>Data cleaning &amp; validation</span><span>Exception triage</span><span>AI API integration — Claude + OpenAI-compatible, bring-your-own-key</span><span>Leaflet / OpenStreetMap</span><span>Audit logging</span><span>Operational reporting</span></div>
+    <p class="sub">Source, Excel workbook replica, one-page case study, Power Query (M) code and sample-data CSVs are in the public repo:
+    <a href="https://github.com/sezzo3/logistics-control-tower" target="_blank" rel="noopener">github.com/sezzo3/logistics-control-tower</a>.</p>
+    <div class="btn-row">
+      <button class="btn primary" id="archTour" type="button">▶ Take the guided tour</button>
+      <button class="btn" id="archGuide" type="button">Reopen the “Start here” guide</button>
+      <a class="btn" href="https://github.com/sezzo3/logistics-control-tower" target="_blank" rel="noopener">View on GitHub ↗</a>
+    </div>
+  </section>
+
+  <!-- Case study -->
+  <section class="card" aria-label="Case study">
+    <div class="card-head"><div><h2>Case study — what this demonstrates</h2><p class="sub">Two logistics operations, shown as a working method instead of a claim.</p></div></div>
+    <div class="case-grid">
+      <div>
+        <h3>Europe Freight — cross-border shipments</h3>
+        <div class="before-after">
+          <div class="ba"><h3>Before</h3><ul><li>Daily exports arrived messy: duplicate rows, mixed date formats, inconsistent plates</li><li>~1 hour every morning fixing spreadsheets by hand</li><li>Errors slipped into the report sent onward</li></ul></div>
+          <div class="ba-arrow" aria-hidden="true">→</div>
+          <div class="ba"><h3>After</h3><ul><li>Power Query recipe: dedupe, normalise, merge lookups, flag gaps</li><li>Refresh produces the daily report</li><li>Every correction logged and auditable</li></ul></div>
+        </div>
+        <p><span class="big-save">1 hr/day</span> saved · 50+ vehicles · 3–4 cross-border Europe shipments weekly</p>
+      </div>
+      <div>
+        <h3>USA Delivery Fleet — 8 states</h3>
+        <div class="before-after">
+          <div class="ba"><h3>Before</h3><ul><li>Delivery times for 100+ vehicles chased manually across 8 states</li><li>Exceptions found late, after customers asked</li><li>Daily summary written from scratch</li></ul></div>
+          <div class="ba-arrow" aria-hidden="true">→</div>
+          <div class="ba"><h3>After</h3><ul><li>AI reporting summarises the fleet and surfaces exceptions first</li><li>Late / at-risk / silent vehicles triaged in one queue</li><li>Briefing generated from the data, not memory</li></ul></div>
+        </div>
+        <p><span class="big-save">2 hrs/day</span> saved · 100+ vehicles · delivery times across 8 states in the USA</p>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:6px">Honesty note: this page recreates the method with invented sample data so it can be shown publicly. It is not an original company system, and no real company data appears anywhere on it.</p>
+  </section>
+
+  <footer>Logistics Control Tower · sample-data demo · Map © OpenStreetMap contributors, © CARTO · AI answers use your own provider key</footer>
+</main>
+
+
+<!-- Start here guide -->
+<div class="modal-back" id="guideBack" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="modal">
+    <span class="tag ai">Start here · 2-minute demo</span>
+    <h2 id="guideTitle" style="margin-top:10px">What is this?</h2>
+    <p style="margin:8px 0 0">An interactive portfolio demo by <strong>Sezgin Baktiaya</strong> that recreates the method behind two logistics operations — so you can click through the work instead of taking a CV bullet on trust.</p>
+    <div class="guide-cols">
+      <div class="guide-col"><h3>Europe Freight</h3>A European freight operation. Excel <strong>Power Query</strong> daily reporting saved <strong>1 hour/day</strong>, tracking <strong>50+ vehicles</strong> and <strong>3–4 cross-border Europe shipments a week</strong>.</div>
+      <div class="guide-col"><h3>USA Delivery Fleet</h3>A USA delivery operation. <strong>AI reporting</strong> saved <strong>2 hours/day</strong>, tracking delivery times for <strong>100+ vehicles across 8 states in the USA</strong>.</div>
+    </div>
+    <div class="guide-note"><strong>Sample data, honestly labelled.</strong> Every vehicle, route, driver and timestamp here is fictional sample data created for this demo. No real company records appear anywhere on this page — what is real is the method.</div>
+    <h3 style="font-size:16px">Try it in 2 minutes</h3>
+    <ol class="guide-steps">
+      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) at the top. The whole page follows.</li>
+      <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline.</li>
+      <li><strong>Run the Daily Report Builder</strong> — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
+      <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Ask the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
+    </ol>
+    <div class="btn-row" style="justify-content:flex-start">
+      <button class="btn primary" id="guideTour" type="button">▶ Take the guided tour</button>
+      <button class="btn" id="guideExplore" type="button">Explore on my own</button>
+    </div>
+    <p class="sub" style="color:var(--muted);font-size:12.5px;margin-top:10px">You can reopen this guide any time with “How this demo works” at the top of the page.</p>
+  </div>
+</div>
+
+<!-- Guided tour -->
+<div id="tourSpot" aria-hidden="true"></div>
+<div id="tourCard" role="dialog" aria-modal="false" aria-labelledby="tourTitle">
+  <div class="tour-progress" id="tourProgress">Step 1 of 8</div>
+  <div class="tour-bar"><i id="tourBarFill" style="width:12.5%"></i></div>
+  <h2 id="tourTitle"></h2>
+  <p id="tourText"></p>
+  <div class="btn-row" style="justify-content:space-between">
+    <button class="btn" id="tourSkip" type="button">Skip tour</button>
+    <span style="display:flex;gap:8px">
+      <button class="btn" id="tourBack" type="button">← Back</button>
+      <button class="btn primary" id="tourNext" type="button">Next →</button>
+    </span>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-back" id="settingsBack" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal">
+    <h2 id="settingsTitle">AI Settings</h2>
+    <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Connect Claude (Anthropic) natively, or any OpenAI-compatible provider. Your key is stored only in this browser (localStorage), never hard-coded in the page, and sent only to the provider below.</p>
+    <div class="field">
+      <label for="preset">Provider preset</label>
+      <select id="preset">
+        <option value="openai">OpenAI</option>
+        <option value="claude">Claude (Anthropic)</option>
+        <option value="venice">Venice AI</option>
+        <option value="openrouter">OpenRouter</option>
+        <option value="custom">Custom endpoint</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="baseUrl">Base URL</label>
+      <input id="baseUrl" type="url" autocomplete="off" spellcheck="false">
+      <div class="hint" id="baseUrlHint">Calls go to <span class="mono">{base URL}/chat/completions</span>.</div>
+    </div>
+    <div class="field">
+      <label for="model">Model</label>
+      <input id="model" type="text" autocomplete="off" spellcheck="false">
+      <div class="hint" id="modelHint">Any chat model your provider offers. You can override the preset default.</div>
+    </div>
+    <div class="field">
+      <label for="apiKey">API key</label>
+      <input id="apiKey" type="password" autocomplete="off" placeholder="sk-…">
+      <div class="hint" id="keyHint">Stored only in this browser. Anyone with access to this browser profile could read it — use a key you can revoke, and Clear it when done on a shared machine.</div>
+    </div>
+    <div class="error-box" id="settingsError"></div>
+    <div class="ok-box" id="settingsOk"></div>
+    <div class="btn-row">
+      <button class="btn" id="clearKey" type="button">Clear key</button>
+      <button class="btn" id="testConn" type="button">Test connection</button>
+      <button class="btn" id="closeSettings" type="button">Close</button>
+      <button class="btn primary" id="saveSettings" type="button">Save settings</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+"use strict";
+/* ============ Sample data (all invented) ============ */
+function seeded(seed){var s=seed;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
+var rnd=seeded(20261218);
+function pick(a){return a[Math.floor(rnd()*a.length)];}
+function jitter(v,amt){return v+(rnd()-0.5)*amt;}
+
+var EUROPE_CITIES=[
+ {name:"Rotterdam, NL",lat:51.92,lng:4.48},{name:"Brussels, BE",lat:50.85,lng:4.35},
+ {name:"Paris, FR",lat:48.86,lng:2.35},{name:"Lyon, FR",lat:45.76,lng:4.83},
+ {name:"Milan, IT",lat:45.46,lng:9.19},{name:"Munich, DE",lat:48.14,lng:11.58},
+ {name:"Vienna, AT",lat:48.21,lng:16.37},{name:"Frankfurt, DE",lat:50.11,lng:8.68},
+ {name:"Cologne, DE",lat:50.94,lng:6.96},{name:"Hamburg, DE",lat:53.55,lng:9.99}
+];
+var USA_FLEET_CITIES=[
+ {name:"Dallas, TX",lat:32.78,lng:-96.80},{name:"Houston, TX",lat:29.76,lng:-95.37},
+ {name:"Oklahoma City, OK",lat:35.47,lng:-97.52},{name:"Tulsa, OK",lat:36.15,lng:-95.99},
+ {name:"Wichita, KS",lat:37.69,lng:-97.34},{name:"Kansas City, MO",lat:39.10,lng:-94.58},
+ {name:"St. Louis, MO",lat:38.63,lng:-90.20},{name:"Little Rock, AR",lat:34.75,lng:-92.29},
+ {name:"Shreveport, LA",lat:32.53,lng:-93.75},{name:"New Orleans, LA",lat:29.95,lng:-90.07},
+ {name:"Albuquerque, NM",lat:35.08,lng:-106.65},{name:"Denver, CO",lat:39.74,lng:-104.99},
+ {name:"Memphis, TN",lat:35.15,lng:-90.05},{name:"Nashville, TN",lat:36.16,lng:-86.78}
+];
+var STATUSES=["ok","ok","ok","ok","ok","ok","risk","risk","late","hold","silent"];
+var STATUS_META={
+ ok:{label:"On time",cls:"b-ok",color:"#1a7f4b"},
+ risk:{label:"At risk",cls:"b-risk",color:"#e8a020"},
+ late:{label:"Late",cls:"b-late",color:"#c0392b"},
+ hold:{label:"Border hold",cls:"b-hold",color:"#2563eb"},
+ silent:{label:"No update",cls:"b-silent",color:"#7a8a99"}
+};
+var DRIVERS=["M. Weber","A. Rossi","S. Dubois","J. Smith","R. Johnson","D. Brown","K. Novak","T. Wilson","E. Fischer","B. Taylor"];
+var LOADS=["Textiles","Auto parts","Furniture","Electronics","Packaged food","Machinery","Retail goods","Building materials"];
+
+function makeFleet(mode){
+  var fleet=[],n=(mode==="europe"?54:112),cities=(mode==="europe"?EUROPE_CITIES:USA_FLEET_CITIES);
+  for(var i=0;i<n;i++){
+    var ci=Math.floor(rnd()*cities.length),city=cities[ci];
+    var dest=mode==="europe"?(ci<7?"Vienna, AT":"Hamburg, DE"):pick(cities).name;
+    if(dest===city.name)dest=cities[(ci+3)%cities.length].name;
+    var status=STATUSES[Math.floor(rnd()*STATUSES.length)];
+    if(mode==="usaFleet"&&status==="hold")status="late"; /* no border holds in domestic USA mode */
+    var etaH=status==="late"?-(2+Math.floor(rnd()*20)):Math.floor(rnd()*36)+2;
+    var silentH=status==="silent"?7+Math.floor(rnd()*14):Math.floor(rnd()*4);
+    fleet.push({
+      id:(mode==="europe"?"EU-":"USA-")+(1000+i),
+      plate:mode==="europe"?("EU "+pick(["AB","CD","EF","GH","KL","MN"])+" "+(100+Math.floor(rnd()*899))):pick(["TX","OK","KS","MO","AR","LA","NM","CO"])+"-"+(1000+Math.floor(rnd()*8999)),
+      driver:pick(DRIVERS),load:pick(LOADS),
+      from:mode==="europe"?"Rotterdam, NL":pick(cities).name,
+      to:dest,at:city.name,lat:jitter(city.lat,0.55),lng:jitter(city.lng,0.55),
+      cityIdx:ci,status:status,etaH:etaH,silentH:silentH,
+      note:status==="hold"?"Awaiting border document check":status==="late"?"Behind schedule — customer notified":status==="risk"?"ETA slipping at last checkpoint":status==="silent"?"No position update received":"Running to plan"
+    });
+  }
+  return fleet;
+}
+var FLEETS={europe:makeFleet("europe"),usaFleet:makeFleet("usaFleet")};
+var state={mode:"europe",filter:"all",query:"",selected:null};
+function fleet(){return FLEETS[state.mode];}
+function etaText(v){return v.etaH<0?Math.abs(v.etaH)+"h overdue":"in "+v.etaH+"h";}
+function statusLabel(v){return (state.mode==="usaFleet"&&v.status==="hold")?"Held at depot":STATUS_META[v.status].label;}
+
+/* ============ Settings (visitor's own key, browser only) ============ */
+var PRESETS={
+ openai:{name:"OpenAI",url:"https://api.openai.com/v1",model:"gpt-4o-mini"},
+ claude:{name:"Claude",url:"https://api.anthropic.com",model:"claude-sonnet-5-5"},
+ venice:{name:"Venice AI",url:"https://api.venice.ai/api/v1",model:"llama-3.3-70b"},
+ openrouter:{name:"OpenRouter",url:"https://openrouter.ai/api/v1",model:"openai/gpt-4o-mini"},
+ custom:{name:"Custom",url:"https://api.openai.com/v1",model:""}
+};
+function loadSettings(){
+  try{return JSON.parse(localStorage.getItem("lct_ai_settings")||"null")||{preset:"openai",baseUrl:PRESETS.openai.url,model:PRESETS.openai.model,apiKey:""};}
+  catch(e){return{preset:"openai",baseUrl:PRESETS.openai.url,model:PRESETS.openai.model,apiKey:""};}
+}
+var settings=loadSettings();
+function saveSettings(){try{localStorage.setItem("lct_ai_settings",JSON.stringify(settings));}catch(e){}}
+function providerName(){return (PRESETS[settings.preset]||PRESETS.custom).name;}
+function refreshAiStatus(){
+  var live=!!settings.apiKey;
+  document.getElementById("aiDot").className="dot"+(live?" live":"");
+  document.getElementById("aiStatus").textContent=live?("AI live — "+providerName()+" · "+settings.model):"AI offline — add your key";
+  document.getElementById("briefSettings").style.display=live?"none":"";
+  document.getElementById("chatWelcome").textContent=live
+    ?"Connected via "+providerName()+" ("+settings.model+"). Ask me anything about this fleet — for example which shipments need attention first, and why."
+    :"Add your API key in Settings, then ask me anything about this fleet — for example which shipments need attention first, and why.";
+}
+
+/* ============ AI call ============ */
+function fleetContext(){
+  var f=fleet(),counts={};
+  f.forEach(function(v){counts[v.status]=(counts[v.status]||0)+1;});
+  var exceptions=f.filter(function(v){return v.status!=="ok";}).slice(0,25).map(function(v){
+    return v.id+" | "+v.plate+" | "+v.from+" -> "+v.to+" | now at "+v.at+" | "+statusLabel(v)+" | ETA "+etaText(v)+" | last update "+v.silentH+"h ago | load: "+v.load+" | note: "+v.note;
+  }).join("\n");
+  return "Operation: "+(state.mode==="europe"?"Europe Freight (a European freight operation, 50+ vehicles, 3-4 cross-border Europe shipments/week)":"USA Delivery Fleet (a USA delivery operation, 100+ vehicles, delivery times across 8 states in the USA)")+
+    "\nTotal vehicles in sample fleet: "+f.length+"\nStatus counts: "+JSON.stringify(counts)+
+    "\nException vehicles (sample data):\n"+exceptions;
+}
+function aiChatOpenAI(system,user){
+  var url=settings.baseUrl.replace(/\/+$/,"")+"/chat/completions";
+  return fetch(url,{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+settings.apiKey},
+    body:JSON.stringify({model:settings.model,messages:[{role:"system",content:system},{role:"user",content:user}],temperature:0.3})
+  }).then(function(res){
+    return res.text().then(function(text){
+      var data=null;try{data=JSON.parse(text);}catch(e){}
+      if(!res.ok){
+        var msg=(data&&data.error&&(data.error.message||data.error))||text.slice(0,300)||("HTTP "+res.status);
+        if(res.status===401||res.status===403)msg+=" — this usually means the API key is wrong, revoked, or not allowed for this model.";
+        if(res.status===429)msg+=" — rate limit or quota reached at the provider; wait a moment or check your plan.";
+        if(res.status===404)msg+=" — check the base URL and model name for this provider.";
+        throw new Error("Provider returned HTTP "+res.status+": "+msg);
+      }
+      var content=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+      if(!content)throw new Error("The provider replied, but with no message content. Check the model name supports chat completions.");
+      return content.trim();
+    });
+  }).catch(function(err){
+    if(err instanceof TypeError)throw new Error("Network error reaching "+url+". This is often a CORS block (the provider does not allow browser calls), a wrong base URL, or no connection. Try Test connection in Settings, or a provider that allows browser access such as OpenRouter or Claude (Anthropic).");
+    throw err;
+  });
+}
+/* Unified AI entry point: every feature (briefing, Ask the Fleet, alert
+   explanations, AI filter, test connection) calls aiChat(); the adapter
+   underneath is Anthropic-native for Claude, OpenAI-compatible otherwise. */
+function isAnthropic(){
+  return settings.preset==="claude"||/api\.anthropic\.com/i.test(settings.baseUrl||"");
+}
+function aiChat(system,user){
+  if(!settings.apiKey)return Promise.reject(new Error("No API key saved yet. Open AI Settings and add your key to go live."));
+  return isAnthropic()?aiChatAnthropic(system,user):aiChatOpenAI(system,user);
+}
+/* Claude via the native Anthropic Messages API (not OpenAI-compatible). */
+function aiChatAnthropic(system,user){
+  var base=settings.baseUrl.replace(/\/+$/,"").replace(/\/v1$/,"");
+  var url=base+"/v1/messages";
+  return fetch(url,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "x-api-key":settings.apiKey,
+      "anthropic-version":"2023-06-01",
+      "anthropic-dangerous-direct-browser-access":"true"
+    },
+    body:JSON.stringify({model:settings.model,max_tokens:1024,system:system,messages:[{role:"user",content:user}]})
+  }).then(function(res){
+    return res.text().then(function(text){
+      var data=null;try{data=JSON.parse(text);}catch(e){}
+      if(!res.ok){
+        var etype=(data&&data.error&&data.error.type)||"";
+        var emsg=(data&&data.error&&data.error.message)||text.slice(0,300)||("HTTP "+res.status);
+        var hint="";
+        if(etype==="authentication_error"||res.status===401)hint=" — Anthropic rejected the key. Check it is a valid sk-ant-… API key from console.anthropic.com; a Claude subscription login is not an API key.";
+        else if(etype==="permission_error"||res.status===403)hint=" — this key or workspace is not allowed to use that model. Check the model name and your Anthropic workspace permissions.";
+        else if(etype==="not_found_error"||res.status===404)hint=" — usually an unknown model name. Try a current Claude model such as claude-sonnet-5-5.";
+        else if(etype==="rate_limit_error"||res.status===429)hint=" — Anthropic rate limit reached. Wait a moment, or check your usage tier and balance at console.anthropic.com.";
+        else if(etype==="overloaded_error"||res.status===529)hint=" — Anthropic is temporarily overloaded. Wait a few seconds and try again.";
+        else if(etype==="invalid_request_error")hint=" — Anthropic rejected the request; check the model name and base URL (https://api.anthropic.com).";
+        else if(res.status>=500)hint=" — Anthropic server error; try again shortly.";
+        throw new Error("Claude API returned HTTP "+res.status+(etype?" ("+etype+")":"")+": "+emsg+hint);
+      }
+      var blocks=(data&&data.content)||[];
+      var out=blocks.filter(function(b){return b.type==="text";}).map(function(b){return b.text;}).join("").trim();
+      if(!out)throw new Error("Claude replied, but with no text content. Check the model name in Settings.");
+      return out;
+    });
+  }).catch(function(err){
+    if(err instanceof TypeError)throw new Error("Network error reaching "+url+". Check the base URL is https://api.anthropic.com and that you are online — the browser-access header Anthropic requires is already being sent.");
+    throw err;
+  });
+}
+var SYS="You are the AI analyst inside a logistics control tower demo. All fleet data is SAMPLE data. Answer only from the data provided; never invent vehicles, times or causes not in the data. Be concise, specific and operational: name vehicle IDs, say what needs action first. Plain text, short paragraphs or simple dash lists, no markdown tables.";
+
+/* ============ Map (Leaflet + OpenStreetMap/CARTO) ============ */
+var map=null,markerLayer=null,routeLine=null,markers={};
+function initMap(){
+  var dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+  map=L.map("map",{scrollWheelZoom:false});
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/"+(dark?"dark_all":"light_all")+"/{z}/{x}/{y}{r}.png",{
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
+    subdomains:"abcd",maxZoom:19
+  }).addTo(map);
+  markerLayer=L.layerGroup().addTo(map);
+  map.on("focus",function(){map.scrollWheelZoom.enable();});
+  map.on("blur",function(){map.scrollWheelZoom.disable();});
+}
+function renderMap(){
+  if(!map)return;
+  markerLayer.clearLayers();markers={};
+  if(routeLine){map.removeLayer(routeLine);routeLine=null;}
+  if(state.mode==="europe"){
+    routeLine=L.polyline(EUROPE_CITIES.map(function(c){return[c.lat,c.lng];}),{color:"#0e7c86",weight:3,dashArray:"7 7",opacity:.85}).addTo(map);
+    EUROPE_CITIES.forEach(function(c){
+      L.circleMarker([c.lat,c.lng],{radius:4,color:"#0e7c86",weight:2,fillColor:"#fff",fillOpacity:1})
+        .bindTooltip(c.name+" (checkpoint)").addTo(markerLayer);
+    });
+    map.fitBounds(L.latLngBounds(EUROPE_CITIES.map(function(c){return[c.lat,c.lng];})).pad(0.08));
+  }else{
+    map.fitBounds(L.latLngBounds(USA_FLEET_CITIES.map(function(c){return[c.lat,c.lng];})).pad(0.1));
+  }
+  fleet().forEach(function(v){
+    var m=L.circleMarker([v.lat,v.lng],{
+      radius:state.selected===v.id?11:7,
+      color:state.selected===v.id?"#14202b":"#ffffff",weight:2,
+      fillColor:STATUS_META[v.status].color,fillOpacity:.95
+    }).bindTooltip("<strong>"+v.id+"</strong> · "+v.plate+"<br>"+v.at+" — "+statusLabel(v)+"<br>ETA "+etaText(v)+" (sample)");
+    m.on("click",function(){selectVehicle(v.id,true);});
+    m.addTo(markerLayer);markers[v.id]=m;
+  });
+}
+
+/* ============ Rendering ============ */
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function renderKpis(){
+  var f=fleet(),c={ok:0,risk:0,late:0,hold:0,silent:0};
+  f.forEach(function(v){c[v.status]++;});
+  document.getElementById("kVehicles").textContent=f.length;
+  document.getElementById("kVehiclesNote").textContent=state.mode==="europe"?"50+ fleet · 3–4 shipments/week":"100+ fleet · 8 states in the USA";
+  document.getElementById("kOnTime").textContent=Math.round(c.ok/f.length*100)+"%";
+  document.getElementById("kRisk").textContent=c.risk;
+  document.getElementById("kLate").textContent=c.late+c.hold;
+  document.getElementById("kLateLabel").textContent=state.mode==="europe"?"Late / border hold":"Late";
+  document.getElementById("kSilent").textContent=c.silent;
+}
+function filtered(){
+  var q=state.query.toLowerCase();
+  return fleet().filter(function(v){
+    if(state.filter!=="all"&&v.status!==state.filter)return false;
+    if(!q)return true;
+    return (v.id+" "+v.plate+" "+v.at+" "+v.from+" "+v.to+" "+v.driver+" "+v.load+" "+statusLabel(v)).toLowerCase().indexOf(q)>-1;
+  });
+}
+function renderTable(){
+  var rows=filtered();
+  document.getElementById("tbody").innerHTML=rows.slice(0,60).map(function(v){
+    return '<tr data-id="'+v.id+'" class="'+(state.selected===v.id?"selected":"")+'" tabindex="0">'+
+      '<td class="mono">'+v.id+'</td><td class="mono">'+esc(v.plate)+'</td>'+
+      '<td>'+esc(v.from)+' → '+esc(v.to)+'</td><td>'+esc(v.at)+'</td>'+
+      '<td><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span></td>'+
+      '<td>'+etaText(v)+'</td><td>'+v.silentH+'h ago</td></tr>';
+  }).join("")||'<tr><td colspan="7">No sample vehicles match this filter.</td></tr>';
+  document.getElementById("countNote").textContent="Showing "+Math.min(rows.length,60)+" of "+rows.length+" matching sample vehicles ("+fleet().length+" tracked in this mode).";
+  Array.prototype.forEach.call(document.querySelectorAll("#tbody tr[data-id]"),function(tr){
+    tr.addEventListener("click",function(){selectVehicle(tr.getAttribute("data-id"),false);});
+    tr.addEventListener("keydown",function(e){if(e.key==="Enter")selectVehicle(tr.getAttribute("data-id"),false);});
+  });
+}
+function renderAlerts(){
+  var order={late:0,hold:1,silent:2,risk:3};
+  var alerts=fleet().filter(function(v){return v.status!=="ok";})
+    .sort(function(a,b){return order[a.status]-order[b.status]||a.etaH-b.etaH;}).slice(0,14);
+  document.getElementById("alertList").innerHTML=alerts.map(function(v){
+    return '<div class="alert '+(state.selected===v.id?"selected":"")+'" data-id="'+v.id+'" role="button" tabindex="0">'+
+      '<div class="a-top"><span class="a-title mono">'+v.id+' · '+esc(v.plate)+'</span><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span></div>'+
+      '<div class="a-meta">'+esc(v.at)+' → '+esc(v.to)+' · ETA '+etaText(v)+' · last update '+v.silentH+'h ago<br>'+esc(v.note)+' (sample)</div>'+
+      '<div style="margin-top:8px"><button class="btn small" type="button" data-explain="'+v.id+'">✦ AI: explain + action</button></div>'+
+      '<div class="ai-slot"></div></div>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#alertList .alert"),function(el){
+    el.addEventListener("click",function(e){
+      if(e.target.hasAttribute("data-explain"))return;
+      selectVehicle(el.getAttribute("data-id"),true);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-explain]"),function(btn){
+    btn.addEventListener("click",function(){explainAlert(btn.getAttribute("data-explain"),btn);});
+  });
+}
+function explainAlert(id,btn){
+  var v=fleet().filter(function(x){return x.id===id;})[0];
+  var slot=btn.closest(".alert").querySelector(".ai-slot");
+  selectVehicle(id,true);
+  if(!settings.apiKey){
+    slot.innerHTML='<div class="ai-explain">AI is offline. Add your API key in Settings and this button will ask your model to explain this alert and recommend the next action, grounded in the data above.<span class="src">Offline notice — not AI output.</span></div>';
+    return;
+  }
+  btn.disabled=true;btn.textContent="Asking "+providerName()+"…";
+  aiChat(SYS,"Explain this single exception and give the recommended next action (2-4 sentences).\n\n"+fleetContext()+"\n\nFocus vehicle: "+v.id+" | "+v.plate+" | "+v.from+" -> "+v.to+" | now at "+v.at+" | "+statusLabel(v)+" | ETA "+etaText(v)+" | last update "+v.silentH+"h ago | load "+v.load+" | note: "+v.note)
+    .then(function(text){
+      slot.innerHTML='<div class="ai-explain">'+esc(text)+'<span class="src">AI output · '+esc(providerName())+' · '+esc(settings.model)+' · from sample data</span></div>';
+    })
+    .catch(function(err){
+      slot.innerHTML='<div class="ai-explain" style="color:var(--bad)">'+esc(err.message)+'<span class="src">AI call failed — nothing was generated.</span></div>';
+    })
+    .then(function(){btn.disabled=false;btn.textContent="✦ AI: explain + action";});
+}
+function renderDetail(){
+  var box=document.getElementById("detail");
+  var v=fleet().filter(function(x){return x.id===state.selected;})[0];
+  if(!v){box.innerHTML='<p class="detail-empty">Select a marker, alert or table row to see its checkpoint timeline.</p>';return;}
+  var cities=state.mode==="europe"?EUROPE_CITIES:USA_FLEET_CITIES;
+  var steps;
+  if(state.mode==="europe"){
+    steps=cities.map(function(c,i){
+      var cls=i<v.cityIdx?"done":(i===v.cityIdx?"now":"");
+      var when=i<v.cityIdx?"Checked in":(i===v.cityIdx?"Current position · last update "+v.silentH+"h ago":"Planned");
+      return '<li class="'+cls+'"><strong>'+esc(c.name)+'</strong><div class="t-when">'+when+'</div></li>';
+    }).join("");
+  }else{
+    steps='<li class="done"><strong>Picked up — '+esc(v.from)+'</strong><div class="t-when">Departed on schedule (sample)</div></li>'+
+      '<li class="now"><strong>'+esc(v.at)+'</strong><div class="t-when">Current position · last update '+v.silentH+'h ago</div></li>'+
+      '<li><strong>Delivery — '+esc(v.to)+'</strong><div class="t-when">ETA '+etaText(v)+'</div></li>';
+  }
+  box.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">'+
+    '<strong class="mono" style="font-size:16px">'+v.id+' · '+esc(v.plate)+'</strong>'+
+    '<span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span></div>'+
+    '<div class="kv">'+
+    '<div><span>Route</span>'+esc(v.from)+' → '+esc(v.to)+'</div>'+
+    '<div><span>Now at</span>'+esc(v.at)+'</div>'+
+    '<div><span>Driver (sample)</span>'+esc(v.driver)+'</div>'+
+    '<div><span>Load</span>'+esc(v.load)+'</div>'+
+    '<div><span>ETA</span>'+etaText(v)+'</div>'+
+    '<div><span>Note</span>'+esc(v.note)+'</div></div>'+
+    '<ul class="timeline">'+steps+'</ul>';
+}
+function selectVehicle(id,pan){
+  state.selected=id;
+  renderTable();renderAlerts();renderDetail();renderMap();
+  var v=fleet().filter(function(x){return x.id===id;})[0];
+  if(v&&pan&&map){map.panTo([v.lat,v.lng]);if(markers[id])markers[id].openTooltip();}
+}
+function offlineBriefing(){
+  var f=fleet(),c={ok:0,risk:0,late:0,hold:0,silent:0};
+  f.forEach(function(v){c[v.status]++;});
+  var order={late:0,hold:1,silent:2,risk:3};
+  var worst=f.filter(function(v){return v.status!=="ok";}).sort(function(a,b){return order[a.status]-order[b.status]||a.etaH-b.etaH;}).slice(0,3)
+    .map(function(v){return v.id+" ("+v.at+", "+statusLabel(v).toLowerCase()+", ETA "+etaText(v)+")";}).join("; ");
+  var name=state.mode==="europe"?"Europe Freight":"USA Delivery Fleet";
+  return name+" — offline sample briefing (rule-based summary of the sample data, not AI output).\n\n"+
+    f.length+" vehicles tracked; "+Math.round(c.ok/f.length*100)+"% on time. "+
+    c.late+" late, "+c.hold+(state.mode==="europe"?" on border hold":" held")+", "+c.risk+" at risk, "+c.silent+" with no update for over 6 hours.\n\n"+
+    "Needs attention first: "+(worst||"nothing critical")+".\n\n"+
+    "Add your API key in Settings to replace this with a live AI briefing from your own provider.";
+}
+function renderOfflineBriefing(){
+  document.getElementById("briefing").innerHTML=esc(offlineBriefing())+'<span class="src">Offline sample — generated by fixed rules from sample data. Not live AI output.</span>';
+  var tag=document.getElementById("briefTag");tag.textContent="Offline sample";tag.className="tag off";
+}
+function renderAudit(){
+  var items=state.mode==="europe"?[
+    ["06:02","Report Builder removed 2 duplicate rows from the 12-row morning export shown above (sample)."],
+    ["06:02","Normalised 10 plates to “EU XX 123” format; all dates converted to ISO."],
+    ["06:03","Lookup merge added the route for all 10 cleaned rows."],
+    ["06:03","3 missing ETAs flagged for the ops team — not guessed."],
+    ["06:05","Daily report published to the shared folder; previous version archived."],
+    ["07:40","Border-hold exception raised automatically for a Vienna-bound shipment (sample)."]
+  ]:[
+    ["05:58","AI reporting ingested delivery times for 112 sample vehicles across 8 states."],
+    ["05:59","6 silent vehicles (>6h no update) flagged for dispatcher follow-up (sample)."],
+    ["06:01","Late deliveries grouped by state; worst lane highlighted in the briefing."],
+    ["06:02","Daily summary drafted by AI from the data; dispatcher approved before sending."],
+    ["06:15","3 ETA corrections logged with before/after values — nothing overwritten silently."]
+  ];
+  document.getElementById("auditList").innerHTML=items.map(function(i){
+    return '<li><span class="a-time">'+i[0]+'</span><span>'+esc(i[1])+'</span></li>';
+  }).join("");
+}
+function renderSuggestions(){
+  var s=state.mode==="europe"
+    ?["Which shipments need attention first?","How many vehicles are stuck at borders or checkpoints?","Summarise the Europe corridor in 3 lines"]
+    :["Which states have the worst delivery times?","Which vehicles have gone silent?","What should dispatchers do first this morning?"];
+  document.getElementById("suggest").innerHTML=s.map(function(q){return '<button type="button">'+esc(q)+'</button>';}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#suggest button"),function(b){
+    b.addEventListener("click",function(){document.getElementById("chatInput").value=b.textContent;askFleet();});
+  });
+}
+function setMode(mode){
+  state.mode=mode;state.selected=null;state.filter="all";state.query="";
+  document.getElementById("searchBox").value="";
+  document.getElementById("modeEurope").setAttribute("aria-pressed",mode==="europe");
+  document.getElementById("modeUsaFleet").setAttribute("aria-pressed",mode==="usaFleet");
+  document.getElementById("mapTitle").textContent=mode==="europe"?"Europe freight corridor":"USA — 8-state delivery network";
+  document.getElementById("mapSub").textContent=mode==="europe"
+    ?"Sample shipment positions along the Rotterdam–Vienna Europe corridor, with border and checkpoint stops."
+    :"Sample vehicle positions across TX, OK, KS, MO, AR, LA, NM, CO and neighbouring lanes.";
+  document.getElementById("chipHold").style.display=mode==="europe"?"":"none";
+  Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(ch){
+    ch.setAttribute("aria-pressed",ch.getAttribute("data-filter")==="all");
+  });
+  renderKpis();renderMap();renderTable();renderAlerts();renderDetail();renderAudit();renderSuggestions();renderOfflineBriefing();
+  hideError("briefError");hideError("chatError");hideError("nlError");
+}
+function showError(id,msg){var e=document.getElementById(id);e.textContent=msg;e.className="error-box show";}
+function hideError(id){document.getElementById(id).className="error-box";}
+
+/* ============ AI features ============ */
+document.getElementById("genBrief").addEventListener("click",function(){
+  var btn=this;hideError("briefError");
+  if(!settings.apiKey){openSettings();showError("settingsError","Add your API key here first — then Generate AI briefing will call your provider live.");return;}
+  btn.disabled=true;btn.textContent="Generating with "+providerName()+"…";
+  aiChat(SYS,"Write today's daily briefing for the operations manager from this data. Structure: 1) headline situation in one sentence, 2) exceptions needing action first (name IDs), 3) recommended actions. Max 180 words.\n\n"+fleetContext())
+    .then(function(text){
+      document.getElementById("briefing").innerHTML=esc(text)+'<span class="src">Live AI output · '+esc(providerName())+' · '+esc(settings.model)+' · grounded in the sample fleet on screen</span>';
+      var tag=document.getElementById("briefTag");tag.textContent="Live AI";tag.className="tag ai";
+    })
+    .catch(function(err){showError("briefError",err.message);})
+    .then(function(){btn.disabled=false;btn.textContent="✦ Generate AI briefing";});
+});
+function askFleet(){
+  var input=document.getElementById("chatInput"),q=input.value.trim();
+  if(!q)return;
+  hideError("chatError");
+  var log=document.getElementById("chatLog");
+  log.insertAdjacentHTML("beforeend",'<div class="msg user">'+esc(q)+'</div>');
+  input.value="";log.scrollTop=log.scrollHeight;
+  if(!settings.apiKey){
+    log.insertAdjacentHTML("beforeend",'<div class="msg ai">AI is offline — add your API key in Settings and I will answer from the fleet data on screen.<span class="src">Offline notice — not AI output.</span></div>');
+    log.scrollTop=log.scrollHeight;return;
+  }
+  var btn=document.getElementById("chatSend");btn.disabled=true;btn.textContent="…";
+  aiChat(SYS,"Question: "+q+"\n\nFleet data:\n"+fleetContext())
+    .then(function(text){
+      log.insertAdjacentHTML("beforeend",'<div class="msg ai">'+esc(text)+'<span class="src">'+esc(providerName())+' · '+esc(settings.model)+' · sample data</span></div>');
+    })
+    .catch(function(err){showError("chatError",err.message);})
+    .then(function(){btn.disabled=false;btn.textContent="Ask";log.scrollTop=log.scrollHeight;});
+}
+document.getElementById("chatForm").addEventListener("submit",function(e){e.preventDefault();askFleet();});
+document.getElementById("nlSearch").addEventListener("click",function(){
+  var q=document.getElementById("searchBox").value.trim();hideError("nlError");
+  if(!q){showError("nlError","Type a plain-English request in the search box first — e.g. “late trucks near Rotterdam” or “silent vehicles in Texas”.");return;}
+  if(!settings.apiKey){showError("nlError","AI filter needs your API key (Settings). The plain search and status chips work offline.");return;}
+  var btn=this;btn.disabled=true;btn.textContent="Filtering…";
+  aiChat("You convert a fleet search request into JSON. Reply with ONLY a JSON object: {\"status\":\"all|ok|risk|late|hold|silent\",\"query\":\"short search text or empty\"}. No other text.",
+    "Request: "+q+"\nMode: "+state.mode)
+    .then(function(text){
+      var m=text.match(/\{[\s\S]*\}/);if(!m)throw new Error("The model did not return a usable filter. Try rephrasing.");
+      var f=JSON.parse(m[0]);
+      state.filter=["all","ok","risk","late","hold","silent"].indexOf(f.status)>-1?f.status:"all";
+      state.query=(f.query||"").toString();
+      document.getElementById("searchBox").value=state.query;
+      Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(ch){
+        ch.setAttribute("aria-pressed",ch.getAttribute("data-filter")===state.filter);
+      });
+      renderTable();
+    })
+    .catch(function(err){showError("nlError",err.message);})
+    .then(function(){btn.disabled=false;btn.textContent="✦ AI filter";});
+});
+
+/* ============ Filters / search ============ */
+document.getElementById("searchBox").addEventListener("input",function(){state.query=this.value;renderTable();});
+Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(ch){
+  ch.addEventListener("click",function(){
+    state.filter=ch.getAttribute("data-filter");
+    Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(c){c.setAttribute("aria-pressed",c===ch);});
+    renderTable();
+  });
+});
+document.getElementById("modeEurope").addEventListener("click",function(){setMode("europe");});
+document.getElementById("modeUsaFleet").addEventListener("click",function(){setMode("usaFleet");});
+
+/* ============ Report builder ============ */
+var MESSY=[
+ ["euab123","18/12/2026","Rotterdam","19/12 14:00","in transit"],
+ ["EU AB 123","18/12/2026","Rotterdam","19/12 14:00","in transit"],
+ ["eucd456","2026-12-18","Brussels","","DELAYED"],
+ ["EU-CD-456","18.12.2026","brussels ","","delayed"],
+ ["euef789","18 Dec 2026","Paris","20/12 09:30","ok"],
+ ["eugh101","18/12/2026","Lyon","","border hold"],
+ ["eukl202","2026-12-18","Vienna","20/12 18:00","In Transit"],
+ ["eumn303","18.12.2026","Munich","21/12 08:15","ok"],
+ ["euab999","18/12/2026","Cologne","","AT RISK"],
+ ["eucd888","18 Dec 2026","Hamburg","19/12 22:00","border hold"],
+ ["euef777","2026-12-18","Milan","18/12 20:00","delivered"],
+ ["eugh666","18/12/2026","Frankfurt","21/12 11:45","in transit"]
+];
+var ROUTE_LOOKUP={"Rotterdam":"RTM → VIE","Brussels":"RTM → VIE","Paris":"RTM → VIE","Lyon":"RTM → VIE","Milan":"RTM → VIE","Munich":"RTM → VIE","Vienna":"RTM → VIE","Frankfurt":"RTM → VIE","Cologne":"RTM → VIE","Hamburg":"RTM → VIE"};
+function normPlate(p){var s=p.toUpperCase().replace(/[^A-Z0-9]/g,"");return s.replace(/^([A-Z]{2})([A-Z]{2})(\d+)$/,"$1 $2 $3");}
+function normCity(c){c=c.trim().toLowerCase();return c.charAt(0).toUpperCase()+c.slice(1);}
+function normStatus(s){s=s.trim().toLowerCase();return s==="delayed"?"Late":s==="ok"?"On time":s==="at risk"?"At risk":s==="border hold"?"Border hold":s==="delivered"?"Delivered":"In transit";}
+function cleanRows(){
+  var seen={},out=[],dupes=0;
+  MESSY.forEach(function(r){
+    var plate=normPlate(r[0]),city=normCity(r[2]),key=plate+"|"+city;
+    if(seen[key]){dupes++;return;}
+    seen[key]=1;
+    out.push({plate:plate,date:"2026-12-18",city:city,route:ROUTE_LOOKUP[city]||"— unmatched —",eta:r[3]||"⚠ MISSING",status:normStatus(r[4])});
+  });
+  return{rows:out,dupes:dupes,missing:out.filter(function(r){return r.eta.indexOf("MISSING")>-1;}).length};
+}
+function renderMessy(){
+  document.getElementById("messyBody").innerHTML=MESSY.map(function(r){
+    return "<tr>"+r.map(function(c){return '<td class="messy-cell">'+esc(c||"(blank)")+"</td>";}).join("")+"</tr>";
+  }).join("");
+}
+var PQ_CODE=[
+'let',
+'    Source = Excel.Workbook(File.Contents("daily_export.xlsx"), null, true),',
+'    Raw = Source{[Item="Sheet1",Kind="Sheet"]}[Data],',
+'    Promoted = Table.PromoteHeaders(Raw, [PromoteAllScalars=true]),',
+'',
+'    // 1 · Remove duplicates (same plate + city reported twice)',
+'    Deduped = Table.Distinct(Promoted, {"Plate", "City"}),',
+'',
+'    // 2 · Normalise plates ("euab123" -> "EU AB 123") and dates to ISO',
+'    Plates = Table.TransformColumns(Deduped, {{"Plate", each',
+'        Text.Upper(Text.Trim(_)), type text}}),',
+'    Dates = Table.TransformColumnTypes(Plates, {{"Date", type date}}),',
+'',
+'    // 3 · Merge the route lookup table',
+'    Merged = Table.NestedJoin(Dates, {"City"}, Routes, {"City"},',
+'        "RouteInfo", JoinKind.LeftOuter),',
+'    Expanded = Table.ExpandTableColumn(Merged, "RouteInfo",',
+'        {"Route", "Customer"}),',
+'',
+'    // 4 · Flag missing ETAs instead of guessing them',
+'    Flagged = Table.AddColumn(Expanded, "ETA flag", each',
+'        if [ETA] = null then "MISSING - chase driver" else "OK")',
+'in',
+'    Flagged'
+].join("\n");
+document.getElementById("pqCode").textContent=PQ_CODE;
+document.getElementById("runClean").addEventListener("click",function(){
+  var res=cleanRows();
+  var results=[
+    res.dupes+" duplicate rows removed ("+MESSY.length+" → "+res.rows.length+" rows).",
+    res.rows.length+" plates reformatted; all dates converted to 2026-12-18 (ISO).",
+    "Route + customer merged from the lookup for all "+res.rows.length+" rows.",
+    res.missing+" missing ETAs flagged for follow-up — never guessed."
+  ];
+  var steps=document.querySelectorAll("#steps .step");
+  steps.forEach(function(s,i){
+    s.classList.remove("active");
+    setTimeout(function(){
+      s.classList.add("active");
+      s.querySelector(".s-result").textContent=results[i];
+      if(i===steps.length-1){
+        document.getElementById("cleanOut").style.display="";
+        document.getElementById("cleanBody").innerHTML=res.rows.map(function(r){
+          return "<tr><td class='mono'>"+esc(r.plate)+"</td><td>"+r.date+"</td><td>"+esc(r.city)+"</td><td>"+esc(r.route)+"</td><td>"+esc(r.eta)+"</td><td>"+esc(r.status)+"</td></tr>";
+        }).join("");
+      }
+    },350*(i+1));
+  });
+});
+function download(name,text,type){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+function toCsv(rows){return rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\n");}
+document.getElementById("dlMessy").addEventListener("click",function(){
+  download("messy_daily_export_sample.csv",toCsv([["Plate","Date","City","ETA","Status"]].concat(MESSY)),"text/csv");
+});
+document.getElementById("dlReport").addEventListener("click",function(){
+  var res=cleanRows();
+  download("daily_report_sample.csv",toCsv([["Plate","Date","City","Route","ETA","Status"]].concat(
+    res.rows.map(function(r){return[r.plate,r.date,r.city,r.route,r.eta,r.status];}))),"text/csv");
+});
+document.getElementById("dlPQ").addEventListener("click",function(){download("power_query_daily_report.pq.txt",PQ_CODE);});
+document.getElementById("copyPQ").addEventListener("click",function(){
+  var note=document.getElementById("copyNote");
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(PQ_CODE).then(function(){note.textContent="M code copied — paste it into Power Query's Advanced Editor.";},
+      function(){note.textContent="Copy was blocked by the browser — use the download button instead.";});
+  }else{note.textContent="Copy is not available here — use the download button instead.";}
+});
+
+/* ============ Settings modal ============ */
+var back=document.getElementById("settingsBack");
+function updateSettingsHints(preset){
+  var claude=preset==="claude";
+  document.getElementById("baseUrlHint").innerHTML=claude
+    ?'Calls go to <span class="mono">{base URL}/v1/messages</span> — the native Anthropic Messages API (Claude is not OpenAI-compatible at its own endpoint).'
+    :'Calls go to <span class="mono">{base URL}/chat/completions</span>.';
+  document.getElementById("modelHint").textContent=claude
+    ?"Any Claude model your Anthropic account can use — e.g. claude-sonnet-5-5 (default), claude-opus-5-5, claude-haiku-5-5. You can override the preset default."
+    :"Any chat model your provider offers. You can override the preset default.";
+  document.getElementById("apiKey").placeholder=claude?"sk-ant-…":"sk-…";
+  document.getElementById("keyHint").innerHTML=(claude
+    ?'Anthropic API key from <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>. Note: a Claude subscription (your claude.ai login) is <strong>not</strong> an API key — API access is set up and billed separately there. '
+    :"")+"Stored only in this browser. Anyone with access to this browser profile could read it — use a key you can revoke, and Clear it when done on a shared machine.";
+}
+function openSettings(){
+  document.getElementById("preset").value=settings.preset;
+  document.getElementById("baseUrl").value=settings.baseUrl;
+  document.getElementById("model").value=settings.model;
+  document.getElementById("apiKey").value=settings.apiKey;
+  updateSettingsHints(settings.preset);
+  hideError("settingsError");document.getElementById("settingsOk").className="ok-box";
+  back.classList.add("open");
+}
+function closeSettings(){back.classList.remove("open");}
+function readSettingsForm(){
+  settings={preset:document.getElementById("preset").value,
+    baseUrl:document.getElementById("baseUrl").value.trim(),
+    model:document.getElementById("model").value.trim(),
+    apiKey:document.getElementById("apiKey").value.trim()};
+}
+document.getElementById("openSettings").addEventListener("click",openSettings);
+document.getElementById("briefSettings").addEventListener("click",openSettings);
+document.getElementById("howSettings").addEventListener("click",openSettings);
+document.getElementById("closeSettings").addEventListener("click",closeSettings);
+back.addEventListener("click",function(e){if(e.target===back)closeSettings();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSettings();});
+document.getElementById("preset").addEventListener("change",function(){
+  var p=PRESETS[this.value];
+  if(this.value!=="custom"){document.getElementById("baseUrl").value=p.url;document.getElementById("model").value=p.model;}
+  updateSettingsHints(this.value);
+});
+document.getElementById("saveSettings").addEventListener("click",function(){
+  readSettingsForm();
+  if(!settings.baseUrl||!/^https:\/\//.test(settings.baseUrl)){showError("settingsError","Base URL must start with https:// (e.g. https://api.anthropic.com for Claude, or https://api.openai.com/v1).");return;}
+  if(!settings.model){showError("settingsError","Enter a model name for this provider.");return;}
+  saveSettings();refreshAiStatus();hideError("settingsError");
+  var ok=document.getElementById("settingsOk");
+  ok.textContent=settings.apiKey?("Saved. AI is live via "+providerName()+" ("+settings.model+"). Key stored only in this browser."):"Saved without a key — AI stays offline until you add one.";
+  ok.className="ok-box show";
+});
+document.getElementById("clearKey").addEventListener("click",function(){
+  document.getElementById("apiKey").value="";
+  settings.apiKey="";saveSettings();refreshAiStatus();
+  var ok=document.getElementById("settingsOk");ok.textContent="Key cleared from this browser. AI is offline.";ok.className="ok-box show";
+});
+document.getElementById("testConn").addEventListener("click",function(){
+  readSettingsForm();hideError("settingsError");
+  document.getElementById("settingsOk").className="ok-box";
+  if(!settings.apiKey){showError("settingsError","Enter an API key first, then test.");return;}
+  if(!settings.model){showError("settingsError","Enter a model name first, then test.");return;}
+  if(!/^https:\/\//.test(settings.baseUrl)){showError("settingsError","Base URL must start with https:// so your key is never sent unencrypted.");return;}
+  var btn=this;btn.disabled=true;btn.textContent="Testing…";
+  aiChat("Reply with exactly: OK","Ping")
+    .then(function(text){
+      saveSettings();refreshAiStatus();
+      var ok=document.getElementById("settingsOk");
+      ok.textContent="Connection works — "+providerName()+" replied using model "+settings.model+". Settings saved in this browser.";
+      ok.className="ok-box show";
+    })
+    .catch(function(err){showError("settingsError","Test failed. "+err.message);})
+    .then(function(){btn.disabled=false;btn.textContent="Test connection";});
+});
+
+
+/* ============ Explanatory layer: guide + guided tour ============ */
+var guideBack=document.getElementById("guideBack");
+function openGuide(){guideBack.classList.add("open");}
+function closeGuide(){
+  guideBack.classList.remove("open");
+  try{localStorage.setItem("lct_guide_seen","1");}catch(e){}
+}
+document.getElementById("guideBtn").addEventListener("click",openGuide);
+document.getElementById("archGuide").addEventListener("click",openGuide);
+document.getElementById("guideExplore").addEventListener("click",closeGuide);
+guideBack.addEventListener("click",function(e){if(e.target===guideBack)closeGuide();});
+
+var TOUR=[
+ {sel:".modes",title:"Two operations, one method",text:"Europe Freight (Power Query reporting, 1 hr/day saved) and USA Delivery Fleet (USA, 8 states, AI reporting, 2 hrs/day saved). Switch modes and the map, alerts, table and briefing all follow."},
+ {sel:".kpis",title:"The morning numbers",text:"Fleet size, on-time rate, at-risk, late/held and silent vehicles — the five figures an ops manager checks first. Here they are computed live from the sample fleet on screen."},
+ {sel:"#map",title:"See the problem",text:"Sample positions on an open-source Leaflet/OpenStreetMap map — no Google account or map key. Click a marker and the shipment detail and table stay in sync."},
+ {sel:"#alertList",title:"Exception queue: triage, not scanning",text:"Only vehicles needing a human appear here, worst first — late, border hold, silent, at risk. Click one to see it on the map with its timeline. This ingest → validate → flag → triage pattern is the fraud/OSINT mindset applied to logistics."},
+ {sel:"#searchBox",title:"Fleet table + AI filter",text:"Search plates and cities, or filter by exception. With your own AI key, the AI filter button turns “late trucks near Rotterdam” into the right filter automatically."},
+ {sel:"#runClean",title:"Daily Report Builder — the Power Query proof",text:"This recreates a European freight operation’s morning: a messy export with duplicates, inconsistent plates, mixed dates and blank ETAs. Run the cleaning steps and watch each Power Query fix happen, then download the clean report and the M code."},
+ {sel:"#genBrief",title:"AI briefing, bring your own key",text:"Offline, this briefing is a clearly labelled rule-based sample. Add a Claude (Anthropic) key or any OpenAI-compatible key in Settings (top of page) and it becomes a live AI briefing grounded in the data on screen. Your key is stored only in your browser and sent only to your provider — nothing is baked into the page."},
+ {sel:"#auditList",title:"Audit log: trust, but verify",text:"Every automated correction is recorded — duplicates removed, ETAs flagged, values changed. Nothing is silently overwritten. That closes the loop: messy data in, clean report out, evidence throughout."}
+];
+var tourIdx=-1;
+function positionTour(){
+  if(tourIdx<0)return;
+  var el=document.querySelector(TOUR[tourIdx].sel);
+  var spot=document.getElementById("tourSpot");
+  if(!el){spot.style.display="none";return;}
+  var r=el.getBoundingClientRect(),pad=8;
+  spot.style.display="block";
+  spot.style.left=(r.left+window.scrollX-pad)+"px";
+  spot.style.top=(r.top+window.scrollY-pad)+"px";
+  spot.style.width=(r.width+pad*2)+"px";
+  spot.style.height=(Math.min(r.height,window.innerHeight*0.62)+pad*2)+"px";
+}
+function showTourStep(){
+  var step=TOUR[tourIdx];
+  document.getElementById("tourProgress").textContent="Guided tour · step "+(tourIdx+1)+" of "+TOUR.length;
+  document.getElementById("tourBarFill").style.width=((tourIdx+1)/TOUR.length*100)+"%";
+  document.getElementById("tourTitle").textContent=step.title;
+  document.getElementById("tourText").textContent=step.text;
+  document.getElementById("tourBack").disabled=tourIdx===0;
+  document.getElementById("tourNext").textContent=tourIdx===TOUR.length-1?"Finish ✓":"Next →";
+  var el=document.querySelector(step.sel);
+  if(el)el.scrollIntoView({behavior:"smooth",block:"center"});
+  setTimeout(positionTour,420);
+  positionTour();
+}
+function startTour(){
+  closeGuide();
+  tourIdx=0;
+  document.getElementById("tourCard").style.display="block";
+  showTourStep();
+}
+function endTour(){
+  tourIdx=-1;
+  document.getElementById("tourCard").style.display="none";
+  document.getElementById("tourSpot").style.display="none";
+}
+document.getElementById("guideTour").addEventListener("click",startTour);
+document.getElementById("archTour").addEventListener("click",startTour);
+document.getElementById("tourSkip").addEventListener("click",endTour);
+document.getElementById("tourBack").addEventListener("click",function(){if(tourIdx>0){tourIdx--;showTourStep();}});
+document.getElementById("tourNext").addEventListener("click",function(){
+  if(tourIdx>=TOUR.length-1){endTour();window.scrollTo({top:0,behavior:"smooth"});return;}
+  tourIdx++;showTourStep();
+});
+window.addEventListener("resize",positionTour);
+window.addEventListener("scroll",positionTour,{passive:true});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){if(tourIdx>-1)endTour();else if(guideBack.classList.contains("open"))closeGuide();}
+  if(tourIdx>-1&&e.key==="ArrowRight")document.getElementById("tourNext").click();
+  if(tourIdx>-1&&e.key==="ArrowLeft")document.getElementById("tourBack").click();
+});
+
+/* ============ Boot ============ */
+renderMessy();
+refreshAiStatus();
+if(window.L){initMap();}else{document.getElementById("map").innerHTML='<p style="padding:18px;color:var(--muted)">Map library could not load (network). The table, alerts and AI features below still work.</p>';}
+setMode("europe");
+try{if(!localStorage.getItem("lct_guide_seen"))openGuide();}catch(e){openGuide();}
+</script>
+</body>
+</html>

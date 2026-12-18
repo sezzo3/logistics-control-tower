@@ -1,0 +1,63 @@
+SAMPLE DATA — fictional demo recreation of method. Not Europe Freight or USA Delivery Fleet client records.,,,,,
+Europe raw input as it arrives — 58 rows for 54 vehicles (sample),,,,,
+"Duplicates, plate spacing/case errors, status typos, three date formats and missing ETAs — exactly what Power Query must fix in one refresh. Scale: 50+ vehicles; 3–4 Europe shipments depart weekly (sample).",,,,,
+vehicle, plate ,route,status_raw,eta_raw,checkpoint
+EU-001, eu bk 1000 ,Vienna-Hamburg,delayd,20/12/2026,Rotterdam depot
+EU-001, eu bk 1000 ,Vienna-Hamburg,delayd,20/12/2026,Rotterdam depot
+EU-002,EUBK1001,Bursa-Manchester,AT CUSTOMS,2026-12-21,Rotterdam border
+EU-003,EU BK 1002,Milan-Rotterdam,In Transit,22 Dec 2026,Motorway services
+EU-004, eu bk 1003 ,Rotterdam-Felixstowe,In Transit,23/12/2026,Destination depot
+EU-005,EUBK1004,Munich-Brussels,deliverd,,Rotterdam ferry
+EU-006,EU BK 1005,Rotterdam-Glasgow,delayd,25 Dec 2026,Rotterdam ferry
+EU-007, eu bk 1006 ,Vienna-Hamburg,in transitt,20/12/2026,Sofia transit
+EU-008,EUBK1007,Bursa-Manchester,IN TRANSIT,2026-12-21,Destination depot
+EU-009,EU BK 1008,Milan-Rotterdam,IN TRANSIT,22 Dec 2026,Motorway services
+EU-010, eu bk 1009 ,Rotterdam-Felixstowe,DELIVERED,23/12/2026,Rotterdam depot
+EU-011,EUBK1010,Munich-Brussels,delayd,2026-12-24,Sofia transit
+EU-012,EU BK 1011,Rotterdam-Glasgow,In Transit,25 Dec 2026,Sofia transit
+EU-013, eu bk 1012 ,Vienna-Hamburg,In Transit,20/12/2026,Sofia transit
+EU-014,EUBK1013,Bursa-Manchester,in transit,,Rotterdam depot
+EU-014,EUBK1013,Bursa-Manchester,in transit,,Rotterdam depot
+EU-015,EU BK 1014,Milan-Rotterdam,AT CUSTOMS,22 Dec 2026,Rotterdam ferry
+EU-016, eu bk 1015 ,Rotterdam-Felixstowe,no update,23/12/2026,Destination depot
+EU-017,EUBK1016,Munich-Brussels,LOADING,2026-12-24,Rotterdam border
+EU-018,EU BK 1017,Rotterdam-Glasgow,deliverd,25 Dec 2026,Rotterdam ferry
+EU-019, eu bk 1018 ,Vienna-Hamburg,in transit,20/12/2026,Motorway services
+EU-020,EUBK1019,Bursa-Manchester,in transit,2026-12-21,Destination depot
+EU-021,EU BK 1020,Milan-Rotterdam,delivered,22 Dec 2026,Rotterdam customs
+EU-022, eu bk 1021 ,Rotterdam-Felixstowe,NO UPDATE,23/12/2026,Sofia transit
+EU-023,EUBK1022,Munich-Brussels,in transitt,,Rotterdam customs
+EU-024,EU BK 1023,Rotterdam-Glasgow,deliverd,25 Dec 2026,Rotterdam customs
+EU-025, eu bk 1024 ,Vienna-Hamburg,DELAYED,20/12/2026,Rotterdam depot
+EU-026,EUBK1025,Bursa-Manchester,in transit,2026-12-21,Sofia transit
+EU-027,EU BK 1026,Milan-Rotterdam,In Transit,22 Dec 2026,Motorway services
+EU-028, eu bk 1027 ,Rotterdam-Felixstowe,delivered,23/12/2026,Rotterdam depot
+EU-028, eu bk 1027 ,Rotterdam-Felixstowe,delivered,23/12/2026,Rotterdam depot
+EU-029,EUBK1028,Munich-Brussels,loading,2026-12-24,Motorway services
+EU-030,EU BK 1029,Rotterdam-Glasgow,delivered,25 Dec 2026,Sofia transit
+EU-031, eu bk 1030 ,Vienna-Hamburg,delivered,20/12/2026,Rotterdam customs
+EU-032,EUBK1031,Bursa-Manchester,In Transit,,Sofia transit
+EU-033,EU BK 1032,Milan-Rotterdam,AT CUSTOMS,22 Dec 2026,Rotterdam ferry
+EU-034, eu bk 1033 ,Rotterdam-Felixstowe,AT CUSTOMS,23/12/2026,Sofia transit
+EU-035,EUBK1034,Munich-Brussels,at customs,2026-12-24,Rotterdam ferry
+EU-036,EU BK 1035,Rotterdam-Glasgow,in transitt,25 Dec 2026,Rotterdam border
+EU-037, eu bk 1036 ,Vienna-Hamburg,delayd,20/12/2026,Rotterdam depot
+EU-038,EUBK1037,Bursa-Manchester,deliverd,2026-12-21,Rotterdam depot
+EU-039,EU BK 1038,Milan-Rotterdam,DELIVERED,22 Dec 2026,Destination depot
+EU-040, eu bk 1039 ,Rotterdam-Felixstowe,in transitt,23/12/2026,Rotterdam border
+EU-041,EUBK1040,Munich-Brussels,IN TRANSIT,,Rotterdam ferry
+EU-042,EU BK 1041,Rotterdam-Glasgow,In Transit,25 Dec 2026,Destination depot
+EU-042,EU BK 1041,Rotterdam-Glasgow,In Transit,25 Dec 2026,Destination depot
+EU-043, eu bk 1042 ,Vienna-Hamburg,deliverd,20/12/2026,Rotterdam depot
+EU-044,EUBK1043,Bursa-Manchester,no update,2026-12-21,Rotterdam ferry
+EU-045,EU BK 1044,Milan-Rotterdam,deliverd,22 Dec 2026,Rotterdam customs
+EU-046, eu bk 1045 ,Rotterdam-Felixstowe,in transitt,23/12/2026,Rotterdam border
+EU-047,EUBK1046,Munich-Brussels,In Transit,2026-12-24,Destination depot
+EU-048,EU BK 1047,Rotterdam-Glasgow,delivered,25 Dec 2026,Sofia transit
+EU-049, eu bk 1048 ,Vienna-Hamburg,In Transit,20/12/2026,Sofia transit
+EU-050,EUBK1049,Bursa-Manchester,In Transit,,Rotterdam border
+EU-051,EU BK 1050,Milan-Rotterdam,at customs,22 Dec 2026,Rotterdam depot
+EU-052, eu bk 1051 ,Rotterdam-Felixstowe,DELIVERED,23/12/2026,Rotterdam border
+EU-053,EUBK1052,Munich-Brussels,IN TRANSIT,2026-12-24,Motorway services
+EU-054,EU BK 1053,Rotterdam-Glasgow,IN TRANSIT,25 Dec 2026,Rotterdam depot
+"Planted issues: 4 duplicate rows, mixed plate spacing/case, status typos (transitt/deliverd/delayd/no updte), 3 ETA date formats, 6 missing ETAs.",,,,,

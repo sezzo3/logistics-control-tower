@@ -194,7 +194,14 @@ button,select,input{min-height:38px}
 .chat-row{display:flex;gap:8px}
 .chat-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--panel)}
 .suggest{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
-.suggest button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:12.5px;min-height:36px}
+.suggest button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:12.5px;line-height:1.35;text-align:left;min-height:36px}
+.suggest button:hover{border-color:var(--accent)}
+/* Map grid columns stretch to the same height: the last card in each
+   column fills the column, so no empty gap under the shorter side. */
+.grid>div{display:flex;flex-direction:column}
+.grid>div>.card:last-child{flex:1}
+#followCard{display:flex;flex-direction:column}
+#followCard .chat-log{flex:1;min-height:72px}
 .error-box{display:none;background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad);border-radius:10px;padding:10px 13px;font-size:13.5px;margin-top:10px;white-space:pre-wrap}
 .error-box.show{display:block}
 .ok-box{display:none;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok);border-radius:10px;padding:10px 13px;font-size:13.5px;margin-top:10px;white-space:pre-wrap}
@@ -543,7 +550,7 @@ body.map-fullscreen-open{overflow:hidden}
       </section>
 
       <!-- Follow & analyse the fleet -->
-      <section class="card" aria-label="Follow and analyse the fleet">
+      <section class="card" id="followCard" aria-label="Follow and analyse the fleet">
         <div class="card-head">
           <div><h2>Follow &amp; Analyse the Fleet</h2></div>
           <span class="tag ai">AI</span>
@@ -2628,8 +2635,8 @@ function renderAudit(){
 }
 function renderSuggestions(){
   var s=state.mode==="europe"
-    ?["Which shipments need attention first?","How many vehicles are stuck at borders or checkpoints?","Summarise the Europe corridor in 3 lines"]
-    :["Which states have the worst delivery times?","Which vehicles have gone silent?","What should dispatchers do first this morning?"];
+    ?["Which shipments need attention first?","How many vehicles are stuck at borders or checkpoints?","Summarise the Europe corridor in 3 lines","Which vehicles have gone silent longest?","Who arrives in the next 2 hours?","Which border holds risk missing delivery windows?","What is the average delay across late vehicles?","Which route is performing worst today?","Any vehicle stopped unexpectedly?","Summarise risks by destination"]
+    :["Which states have the worst delivery times?","Which vehicles have gone silent longest?","What should dispatchers do first this morning?","Who arrives in the next 2 hours?","Which deliveries risk missing their window?","What is the average delay across late vehicles?","Which lane is performing worst today?","Any vehicle stopped unexpectedly?","Which drivers should I chase first?","Summarise risks by state"];
   document.getElementById("suggest").innerHTML=s.map(function(q){return '<button type="button">'+esc(q)+'</button>';}).join("");
   Array.prototype.forEach.call(document.querySelectorAll("#suggest button"),function(b){
     b.addEventListener("click",function(){document.getElementById("chatInput").value=b.textContent;askFleet();});

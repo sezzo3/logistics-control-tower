@@ -557,13 +557,12 @@ body.map-fullscreen-open{overflow:hidden}
         <div id="detail"><p class="detail-empty">Select a marker, alert or table row to see its checkpoint timeline.</p></div>
       </section>
 
-      <!-- Ask the fleet -->
-      <section class="card" aria-label="Ask the Fleet">
+      <!-- Follow & analyse the fleet -->
+      <section class="card" aria-label="Follow and analyse the fleet">
         <div class="card-head">
-          <div><h2>Ask the Fleet</h2><p class="sub">Questions answered by your AI model, grounded only in the sample data on screen.</p></div>
+          <div><h2>Follow &amp; Analyse the Fleet</h2></div>
           <span class="tag ai">AI</span>
         </div>
-        <p class="explain"><strong>Bring your own key:</strong> questions go from your browser straight to the provider you choose in Settings (Claude, OpenAI, Venice AI, OpenRouter or custom). No key is built into this page, so there is nothing for a visitor to extract or spend.</p>
         <div class="suggest" id="suggest"></div>
         <div class="chat-log" id="chatLog">
           <div class="msg ai" id="chatWelcome">Add your API key in Settings, then ask me anything about this fleet — for example which shipments need attention first, and why.</div>
@@ -795,7 +794,7 @@ body.map-fullscreen-open{overflow:hidden}
       <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key with the “🗺 Add map key” button at the top of the page (Settings → Map — CARTO API key) for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the demo default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
       <li><strong>Check Device Link</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× time by default; 1× real time and fast-forward options are on the map toolbar; cruise 78–85 km/h in Europe, 95–102 km/h in the USA) while pings land.</li>
       <li><strong>Run the Daily Report Builder</strong> — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
-      <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Ask the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
+      <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Follow &amp; Analyse the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
     </ol>
     <div class="btn-row" style="justify-content:flex-start">
       <button class="btn primary" id="guideTour" type="button">▶ Take the guided tour</button>
@@ -1615,7 +1614,7 @@ function aiChatOpenAI(system,user){
     throw err;
   });
 }
-/* Unified AI entry point: every feature (briefing, Ask the Fleet, alert
+/* Unified AI entry point: every feature (briefing, Follow & Analyse the Fleet, alert
    explanations, AI filter, test connection) calls aiChat(); the adapter
    underneath is Anthropic-native for Claude, OpenAI-compatible otherwise. */
 function isAnthropic(){

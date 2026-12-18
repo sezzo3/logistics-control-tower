@@ -203,6 +203,26 @@ tbody tr{cursor:pointer}
 tbody tr:hover{background:var(--panel2)}
 tbody tr.selected{background:var(--info-bg)}
 .count-note{font-size:12.5px;color:var(--muted);margin-top:8px}
+/* Shipments & vehicles: short, internally scrollable table.
+   Search + chips stay fixed above; header pins inside the scroll area. */
+.table-scroll-hint{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.table-scroll-hint strong{color:var(--accent)}
+.shipments-shell{position:relative;border-radius:11px}
+.shipments-shell::after{content:"";position:absolute;left:1px;right:12px;bottom:12px;height:36px;
+  pointer-events:none;z-index:3;border-radius:0 0 11px 11px;
+  background:linear-gradient(to bottom,transparent,var(--panel));opacity:1;transition:opacity .2s}
+.shipments-shell.at-bottom::after,.shipments-shell.not-scrollable::after{opacity:0}
+.table-wrap.shipments-scroll{max-height:440px;overflow:auto;overscroll-behavior:contain;
+  scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--accent) var(--panel2)}
+.table-wrap.shipments-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.table-wrap.shipments-scroll::-webkit-scrollbar{width:10px;height:10px}
+.table-wrap.shipments-scroll::-webkit-scrollbar-track{background:var(--panel2);border-radius:99px}
+.table-wrap.shipments-scroll::-webkit-scrollbar-thumb{background:var(--accent);border-radius:99px;border:2px solid var(--panel2)}
+.table-wrap.shipments-scroll table{border-collapse:separate;border-spacing:0}
+.table-wrap.shipments-scroll thead th{position:sticky;top:0;z-index:2;background:var(--panel2);
+  box-shadow:0 1px 0 var(--line),0 6px 10px -8px rgba(13,27,41,.45)}
+@media (max-width:620px){.table-wrap.shipments-scroll{max-height:360px}}
+@media (prefers-reduced-motion:reduce){.shipments-shell::after{transition:none}}
 
 /* Detail */
 .detail-empty{color:var(--muted);font-size:14px}
@@ -514,11 +534,14 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
           <button class="chip" data-filter="ok" aria-pressed="false" type="button">On time</button>
         </div>
         <div class="error-box" id="nlError"></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>ID</th><th>Vehicle</th><th>Route</th><th>Now at</th><th>Status</th><th>ETA</th><th>Last update</th></tr></thead>
-            <tbody id="tbody"></tbody>
-          </table>
+        <p class="table-scroll-hint" id="tableScrollHint" aria-live="polite"></p>
+        <div class="shipments-shell" id="shipmentsShell">
+          <div class="table-wrap shipments-scroll" id="shipmentsScroll" tabindex="0" role="region" aria-label="Shipments and vehicles — scrollable table">
+            <table>
+              <thead><tr><th>ID</th><th>Vehicle</th><th>Route</th><th>Now at</th><th>Status</th><th>ETA</th><th>Last update</th></tr></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
         </div>
         <p class="count-note" id="countNote"></p>
       </section>
@@ -1915,20 +1938,61 @@ function filtered(){
     return (v.id+" "+v.plate+" "+v.at+" "+v.from+" "+v.to+" "+v.driver+" "+v.load+" "+statusLabel(v)).toLowerCase().indexOf(q)>-1;
   });
 }
-function renderTable(){
+/* Fade hint at the foot of the shipments table: visible while more
+   rows sit below the fold, gone once scrolled to the bottom. */
+function updateShipmentsScrollFade(){
+  var wrap=document.getElementById("shipmentsScroll"),shell=document.getElementById("shipmentsShell");
+  if(!wrap||!shell)return;
+  var scrollable=wrap.scrollHeight>wrap.clientHeight+4;
+  shell.classList.toggle("not-scrollable",!scrollable);
+  shell.classList.toggle("at-bottom",scrollable&&wrap.scrollTop+wrap.clientHeight>=wrap.scrollHeight-4);
+}
+/* Bring the selected row into view inside the scrollable table only —
+   never scrolls the page, and leaves an already-visible row untouched
+   (so clicking a row, or simulation re-renders, don't yank the list). */
+function revealSelectedRow(){
+  var wrap=document.getElementById("shipmentsScroll");
+  if(!wrap||!state.selected)return;
+  var row=wrap.querySelector('tr[data-id="'+state.selected+'"]');
+  if(!row)return;
+  var wrapRect=wrap.getBoundingClientRect(),rowRect=row.getBoundingClientRect();
+  var head=wrap.querySelector("thead th");
+  var topLimit=wrapRect.top+(head?head.getBoundingClientRect().height:0);
+  if(rowRect.top>=topLimit&&rowRect.bottom<=wrapRect.bottom)return;
+  var delta=rowRect.top<topLimit?(rowRect.top-topLimit-6):(rowRect.bottom-wrapRect.bottom+6);
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  wrap.scrollTo({top:wrap.scrollTop+delta,behavior:reduce?"auto":"smooth"});
+}
+function renderTable(resetScroll){
   var rows=filtered();
-  document.getElementById("tbody").innerHTML=rows.slice(0,60).map(function(v){
+  /* All matching rows render into the capped, scrollable container
+     (54 Europe / 112 USA) — the section stays short, nothing is cut off.
+     Re-renders (selection, simulation ticks) keep the scroll position
+     because only the tbody content is replaced, not the container. */
+  document.getElementById("tbody").innerHTML=rows.map(function(v){
     return '<tr data-id="'+v.id+'" class="'+(state.selected===v.id?"selected":"")+'" tabindex="0">'+
       '<td class="mono">'+v.id+'</td><td class="mono">'+esc(v.plate)+(deviceForVehicle(v.id)?' <span class="badge b-ok" title="Tracking device linked (simulated feed)">GPS</span>':'')+'</td>'+
       '<td>'+esc(v.from)+' → '+esc(v.to)+'</td><td>'+esc(v.at)+'</td>'+
       '<td><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span></td>'+
       '<td>'+etaText(v)+'</td><td>'+lastUpdateText(v)+'</td></tr>';
   }).join("")||'<tr><td colspan="7">No sample vehicles match this filter.</td></tr>';
-  document.getElementById("countNote").textContent="Showing "+Math.min(rows.length,60)+" of "+rows.length+" matching sample vehicles ("+fleet().length+" tracked in this mode).";
+  var hint=document.getElementById("tableScrollHint");
+  if(!rows.length)hint.textContent="No vehicles match — clear the search or choose “All”.";
+  else if(rows.length>8)hint.innerHTML="<strong>↕ Scroll inside the table</strong> to see all "+rows.length+" matching vehicles — the header stays pinned.";
+  else hint.textContent=rows.length+" matching vehicle"+(rows.length===1?"":"s")+" — all shown below.";
+  document.getElementById("countNote").textContent=!rows.length
+    ?"0 matching sample vehicles ("+fleet().length+" tracked in this mode)."
+    :rows.length>8
+      ?"All "+rows.length+" matching sample vehicles are in the scrollable table above ("+fleet().length+" tracked in this mode) — scroll inside it for the full list."
+      :"All "+rows.length+" matching sample vehicles are shown in the table above ("+fleet().length+" tracked in this mode).";
   Array.prototype.forEach.call(document.querySelectorAll("#tbody tr[data-id]"),function(tr){
     tr.addEventListener("click",function(){selectVehicle(tr.getAttribute("data-id"),false);});
     tr.addEventListener("keydown",function(e){if(e.key==="Enter")selectVehicle(tr.getAttribute("data-id"),false);});
   });
+  var wrap=document.getElementById("shipmentsScroll");
+  if(wrap&&resetScroll){wrap.scrollTop=0;wrap.scrollLeft=0;}
+  if(window.requestAnimationFrame)requestAnimationFrame(updateShipmentsScrollFade);
+  else updateShipmentsScrollFade();
 }
 function renderAlerts(){
   var order={late:0,hold:1,silent:2,risk:3};
@@ -2007,6 +2071,7 @@ function selectVehicle(id,pan,device){
   else if(focusVehicleId!==id)focusVehicleId=null;
   /* keepView: selection must never refit bounds or fight the focus move */
   renderTable();renderAlerts();renderDetail();renderMap(true);refreshSpecialMap(true);
+  if(window.requestAnimationFrame)requestAnimationFrame(revealSelectedRow);else revealSelectedRow();
   var v=fleet().filter(function(x){return x.id===id;})[0];
   if(v&&pan)focusVehicleOnMap(v,device||deviceForVehicle(id));
 }
@@ -2071,7 +2136,7 @@ function setMode(mode){
   Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(ch){
     ch.setAttribute("aria-pressed",ch.getAttribute("data-filter")==="all");
   });
-  renderKpis();renderMap();refreshSpecialMap();renderTable();renderAlerts();renderDetail();renderAudit();renderSuggestions();renderOfflineBriefing();
+  renderKpis();renderMap();refreshSpecialMap();renderTable(true);renderAlerts();renderDetail();renderAudit();renderSuggestions();renderOfflineBriefing();
   populateDeviceVehicles();renderDevices();renderPingLog();updateSimStatus();
   hideError("briefError");hideError("chatError");hideError("nlError");
 }
@@ -2127,21 +2192,25 @@ document.getElementById("nlSearch").addEventListener("click",function(){
       Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(ch){
         ch.setAttribute("aria-pressed",ch.getAttribute("data-filter")===state.filter);
       });
-      renderTable();
+      renderTable(true);
     })
     .catch(function(err){showError("nlError",err.message);})
     .then(function(){btn.disabled=false;btn.textContent="✦ AI filter";});
 });
 
 /* ============ Filters / search ============ */
-document.getElementById("searchBox").addEventListener("input",function(){state.query=this.value;renderTable();});
+/* Filter/search changes restart the short table at the top; plain
+   re-renders (selection, simulation) preserve the scroll position. */
+document.getElementById("searchBox").addEventListener("input",function(){state.query=this.value;renderTable(true);});
 Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(ch){
   ch.addEventListener("click",function(){
     state.filter=ch.getAttribute("data-filter");
     Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(c){c.setAttribute("aria-pressed",c===ch);});
-    renderTable();
+    renderTable(true);
   });
 });
+document.getElementById("shipmentsScroll").addEventListener("scroll",updateShipmentsScrollFade,{passive:true});
+window.addEventListener("resize",updateShipmentsScrollFade);
 document.getElementById("modeEurope").addEventListener("click",function(){setMode("europe");});
 document.getElementById("modeUsaFleet").addEventListener("click",function(){setMode("usaFleet");});
 

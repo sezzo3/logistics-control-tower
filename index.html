@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>Logistics Control Tower — AI-powered tracking demo</title>
+<title>Logistics Control Tower — fleet tracking demo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -283,7 +283,7 @@ pre{background:var(--navy);color:#cfe6f5;border-radius:10px;padding:13px;overflo
 .audit li{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--line)}
 .audit li:last-child{border-bottom:none}
 .audit .a-time{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);white-space:nowrap;padding-top:2px}
-.case-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ops-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .ba{border:1px solid var(--line);border-radius:11px;padding:13px;background:var(--panel2)}
 .ba h3{font-size:14px;margin-bottom:6px}
 .ba ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
@@ -366,7 +366,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
   .grid{grid-template-columns:minmax(0,1fr)}
   .kpis{grid-template-columns:repeat(3,1fr)}
   .steps{grid-template-columns:1fr 1fr}
-  .case-grid{grid-template-columns:minmax(0,1fr)}
+  .ops-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:620px){
   .modes{grid-template-columns:minmax(0,1fr)}
@@ -416,7 +416,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
         <div class="brand-mark" aria-hidden="true">CT</div>
         <div>
           <h1>Logistics Control Tower</h1>
-          <p>AI-powered fleet tracking &amp; daily reporting — a working recreation of the method behind two logistics operations.</p>
+          <p>Fleet tracking &amp; daily reporting — a working recreation of the method behind two logistics operations.</p>
         </div>
       </div>
       <div class="top-actions">
@@ -764,13 +764,13 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
       <div class="flow-step"><div class="f-num">STEP 4 · EXPLAIN</div><h3>AI API briefing</h3><p>Your own Claude or OpenAI-compatible key generates the briefing and answers questions, grounded in the data on screen.</p></div>
       <div class="flow-step"><div class="f-num">STEP 5 · OUTPUT</div><h3>Daily report</h3><p>A clean, downloadable report plus an audit log of every correction the automation made.</p></div>
     </div>
-    <div class="case-grid">
+    <div class="ops-grid">
       <div class="ba"><h3>Europe Freight</h3><ul><li>Power Query daily reporting replaced ~1 hour of manual spreadsheet fixing every morning</li><li><strong>1 hr/day saved</strong> · 50+ vehicles · 3–4 cross-border Europe shipments weekly</li></ul></div>
       <div class="ba"><h3>USA Delivery Fleet</h3><ul><li>AI reporting summarised delivery times and surfaced exceptions across 8 states in the USA</li><li><strong>2 hrs/day saved</strong> · 100+ vehicles tracked</li></ul></div>
     </div>
     <h3 style="font-size:15px;margin:14px 0 4px">Skills this demonstrates</h3>
     <div class="skills"><span>Excel Power Query (M)</span><span>Data cleaning &amp; validation</span><span>Exception triage</span><span>AI API integration — Claude + OpenAI-compatible, bring-your-own-key</span><span>GPS device ingestion — Traccar / webhook / MQTT</span><span>Leaflet / OpenStreetMap / CARTO (bring-your-own-key)</span><span>Audit logging</span><span>Operational reporting</span></div>
-    <p class="sub">Source, Excel workbook replica, one-page case study, Power Query (M) code and sample-data CSVs are in the public repo:
+    <p class="sub">Source, Excel workbook replica, Power Query (M) code and sample-data CSVs are in the public repo:
     <a href="https://github.com/sezzo3/logistics-control-tower" target="_blank" rel="noopener">github.com/sezzo3/logistics-control-tower</a>.</p>
     <div class="btn-row">
       <button class="btn primary" id="archTour" type="button">▶ Take the guided tour</button>

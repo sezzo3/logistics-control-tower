@@ -42,6 +42,39 @@ validated exceptions out, report written automatically.
 - **Excel workbook** — `logistics-control-tower-workbook.xlsx` in this repo: messy raw data, cleaned outputs, daily report, KPI dashboard and full Power Query M code.
 - **Audit log** — every correction the automation makes, listed.
 
+
+## Screenshots
+
+**Europe Freight dashboard** — KPIs and exception queue.
+![Europe Freight dashboard](screenshots/01-europe-dashboard.jpg)
+
+**USA Delivery Fleet dashboard** — 112 vehicles, 8 states.
+![USA Delivery Fleet dashboard](screenshots/02-usa-dashboard.jpg)
+
+**Europe map, full screen** — trucks on real highways.
+![Europe map full screen](screenshots/03-europe-map-fullscreen.jpg)
+
+**USA map, full screen** — delivery lanes across 8 states.
+![USA map full screen](screenshots/04-usa-map-fullscreen.jpg)
+
+**Map + Follow & Analyse the Fleet** — ask the fleet questions.
+![Map and Follow and Analyse the Fleet](screenshots/05-map-and-follow-analyse.jpg)
+
+**Fleet table** — searchable, status filters, GPS badges.
+![Fleet table](screenshots/06-fleet-table.png)
+
+**Daily briefing** — exceptions first, generated from the data.
+![Daily briefing](screenshots/07-daily-briefing.png)
+
+**Report Builder** — messy export cleaned step by step.
+![Report Builder](screenshots/08-report-builder.png)
+
+**Device Link** — how GPS pings feed the tower.
+![Device Link](screenshots/09-device-link.jpg)
+
+**How it works** — messy export to daily report.
+![How it works](screenshots/10-how-it-works.png)
+
 ## Architecture
 
 ```

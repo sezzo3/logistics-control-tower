@@ -1,6 +1,6 @@
 # Logistics Control Tower
 
-**AI-powered fleet tracking and automated daily reporting — an interactive
+**Fleet tracking and automated daily reporting — an interactive
 portfolio demo by [Sezgin Baktiaya](https://github.com/sezzo3), London.**
 
 > **Sample data notice:** every vehicle, plate, route and delivery in this

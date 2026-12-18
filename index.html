@@ -278,20 +278,17 @@ details{margin-top:12px;border:1px solid var(--line);border-radius:11px;padding:
 summary{font-weight:700;cursor:pointer;padding:8px 0;min-height:36px}
 pre{background:var(--navy);color:#cfe6f5;border-radius:10px;padding:13px;overflow-x:auto;font-size:12px;line-height:1.55;max-width:100%}
 
-/* Audit + case study */
+/* Audit */
 .audit{list-style:none;margin:0;padding:0;font-size:13.5px}
 .audit li{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--line)}
 .audit li:last-child{border-bottom:none}
 .audit .a-time{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);white-space:nowrap;padding-top:2px}
 .case-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.before-after{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin:12px 0}
 .ba{border:1px solid var(--line);border-radius:11px;padding:13px;background:var(--panel2)}
 .ba h3{font-size:14px;margin-bottom:6px}
 .ba ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
-.ba-arrow{display:grid;place-items:center;font-size:22px;color:var(--accent);font-weight:800}
 .method{margin:0;padding-left:20px;font-size:14px}
 .method li{margin-bottom:7px}
-.big-save{font-family:Archivo;font-size:34px;font-weight:800;color:var(--accent)}
 
 /* Settings modal */
 .modal-back{position:fixed;inset:0;background:rgba(5,12,20,.62);display:none;place-items:center;z-index:1000;padding:14px}
@@ -375,8 +372,6 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
   .modes{grid-template-columns:minmax(0,1fr)}
   .kpis{grid-template-columns:1fr 1fr}
   #map,#googleMap,#appleMap{height:340px}
-  .before-after{grid-template-columns:1fr}
-  .ba-arrow{transform:rotate(90deg)}
   .steps{grid-template-columns:1fr}
   .kv{grid-template-columns:1fr 1fr}
   table{min-width:640px}
@@ -782,32 +777,6 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
       <button class="btn" id="archGuide" type="button">Reopen the “Start here” guide</button>
       <a class="btn" href="https://github.com/sezzo3/logistics-control-tower" target="_blank" rel="noopener">View on GitHub ↗</a>
     </div>
-  </section>
-
-  <!-- Case study -->
-  <section class="card" aria-label="Case study">
-    <div class="card-head"><div><h2>Case study — what this demonstrates</h2><p class="sub">Two logistics operations, shown as a working method instead of a claim.</p></div></div>
-    <div class="case-grid">
-      <div>
-        <h3>Europe Freight — cross-border shipments</h3>
-        <div class="before-after">
-          <div class="ba"><h3>Before</h3><ul><li>Daily exports arrived messy: duplicate rows, mixed date formats, inconsistent plates</li><li>~1 hour every morning fixing spreadsheets by hand</li><li>Errors slipped into the report sent onward</li></ul></div>
-          <div class="ba-arrow" aria-hidden="true">→</div>
-          <div class="ba"><h3>After</h3><ul><li>Power Query recipe: dedupe, normalise, merge lookups, flag gaps</li><li>Refresh produces the daily report</li><li>Every correction logged and auditable</li></ul></div>
-        </div>
-        <p><span class="big-save">1 hr/day</span> saved · 50+ vehicles · 3–4 cross-border Europe shipments weekly</p>
-      </div>
-      <div>
-        <h3>USA Delivery Fleet — 8 states</h3>
-        <div class="before-after">
-          <div class="ba"><h3>Before</h3><ul><li>Delivery times for 100+ vehicles chased manually across 8 states</li><li>Exceptions found late, after customers asked</li><li>Daily summary written from scratch</li></ul></div>
-          <div class="ba-arrow" aria-hidden="true">→</div>
-          <div class="ba"><h3>After</h3><ul><li>AI reporting summarises the fleet and surfaces exceptions first</li><li>Late / at-risk / silent vehicles triaged in one queue</li><li>Briefing generated from the data, not memory</li></ul></div>
-        </div>
-        <p><span class="big-save">2 hrs/day</span> saved · 100+ vehicles · delivery times across 8 states in the USA</p>
-      </div>
-    </div>
-    <p class="sub" style="margin-top:6px">Honesty note: this page recreates the method with invented sample data so it can be shown publicly. It is not an original company system, and no real company data appears anywhere on it.</p>
   </section>
 
   <footer>Logistics Control Tower · sample-data demo · device feed simulated in-browser · Map data © OpenStreetMap contributors · CARTO basemap optional with your own key · AI answers use your own provider key</footer>

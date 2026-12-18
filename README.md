@@ -26,7 +26,6 @@ validated exceptions out, report written automatically.
   hold / no-update), searchable fleet table with shipment timelines.
 - **Map providers, bring your own key** — CARTO is the default (Voyager / Positron / Dark Matter / No Labels; CARTO tiles require a free API key since Sep 2026, added in Settings). Also OpenStreetMap Standard/Humanitarian and Esri Satellite keyless, plus TomTom, Mapbox, Google Maps and Apple Maps with your own key/token. No key saved = clean OpenStreetMap fallback. Keys stay in your browser.
 - **Device Link** — how tracking actually works: GPS tracker / driver phone sends position pings (Traccar/OsmAnd, JSON webhook, MQTT) to an ingestion endpoint feeding the map, table, exceptions and AI briefing. Link a device to a vehicle and run the simulated live feed to see markers move and ping logs fill (demo simulation; in production the endpoint is your own server/Traccar).
-  table and alert selection. No map API key required.
 - **Daily Report Builder** — watch the Power Query cleaning steps run on
   messy sample data: dedupe, plate/date normalisation, lookup merge,
   missing-ETA flags — then download the daily report as CSV. The M code is
@@ -34,11 +33,13 @@ validated exceptions out, report written automatically.
 - **AI layer (bring your own key)** — add your own API key in
   Settings — native Claude (Anthropic) support, plus any OpenAI-compatible
   provider (presets for OpenAI, Venice AI and OpenRouter, or a custom
-  endpoint) to generate the **AI daily briefing**, use **Ask the Fleet**
+  endpoint) to generate the **AI daily briefing**, use **Follow & Analyse the Fleet**
   chat, get per-alert explanations, and filter the fleet in natural
   language. Your key is stored only in your browser and calls go directly
   from your browser to your provider. Without a key, a clearly labelled
   offline sample briefing is shown instead.
+- **Realistic heavy-vehicle movement** — trucks drive baked-in OSRM highway geometry at HGV speeds (Europe cruise 78–85 km/h), 3x time by default with 1x real-time option, travelled vs remaining route, fullscreen map.
+- **Excel workbook** — `logistics-control-tower-workbook.xlsx` in this repo: messy raw data, cleaned outputs, daily report, KPI dashboard and full Power Query M code.
 - **Audit log** — every correction the automation makes, listed.
 
 ## Architecture

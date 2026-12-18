@@ -24,8 +24,8 @@ validated exceptions out, report written automatically.
 
 - **Control tower** — KPI cards, exception queue (late / at-risk / customs
   hold / no-update), searchable fleet table with shipment timelines.
-- **Open-source map** — Leaflet + OpenStreetMap/CARTO. Europe route with
-  checkpoints in Europe mode, USA vehicle markers in USA mode, synced with
+- **Map providers, bring your own key** — CARTO is the default (Voyager / Positron / Dark Matter / No Labels; CARTO tiles require a free API key since Sep 2026, added in Settings). Also OpenStreetMap Standard/Humanitarian and Esri Satellite keyless, plus TomTom, Mapbox, Google Maps and Apple Maps with your own key/token. No key saved = clean OpenStreetMap fallback. Keys stay in your browser.
+- **Device Link** — how tracking actually works: GPS tracker / driver phone sends position pings (Traccar/OsmAnd, JSON webhook, MQTT) to an ingestion endpoint feeding the map, table, exceptions and AI briefing. Link a device to a vehicle and run the simulated live feed to see markers move and ping logs fill (demo simulation; in production the endpoint is your own server/Traccar).
   table and alert selection. No map API key required.
 - **Daily Report Builder** — watch the Power Query cleaning steps run on
   messy sample data: dedupe, plate/date normalisation, lookup merge,

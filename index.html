@@ -86,7 +86,7 @@ button,select,input{min-height:38px}
 .tag.off{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
 
 /* Map */
-#map{height:460px;border-radius:11px;border:1px solid var(--line);z-index:0;background:var(--panel2)}
+#map,#googleMap,#appleMap{height:460px;border-radius:11px;border:1px solid var(--line);z-index:0;background:var(--panel2)}
 .map-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
 .map-legend span{display:inline-flex;align-items:center;gap:6px}
 .lg-dot{width:11px;height:11px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
@@ -191,6 +191,35 @@ pre{background:var(--navy);color:#cfe6f5;border-radius:10px;padding:13px;overflo
 .field input,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
 .field .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
 .modal .btn-row{justify-content:flex-end}
+.settings-h{font-size:16px;margin:20px 0 2px}
+.settings-section{border-top:1px solid var(--line);margin-top:20px;padding-top:4px}
+.map-status{font-size:13px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:12px}
+.map-note-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}
+.map-note-row .map-note{margin-top:0;flex:1 1 280px}
+.map-style-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.map-style-row label{font-weight:700;font-size:13.5px}
+.map-style-row select{border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:var(--panel);min-height:38px;max-width:100%}
+
+/* Device Link */
+.device-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.device-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+.device-grid>*{min-width:0}
+.device-grid h3{font-size:15px;margin-bottom:4px}
+.endpoint-box{border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--panel2);margin-top:14px;font-size:13px}
+.endpoint-box code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;word-break:break-all}
+.endpoint-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}
+.endpoint-row code{flex:1 1 220px;min-width:0}
+.device-list{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.device-row{border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:var(--panel2)}
+.device-row .d-top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.device-row .d-id{font-weight:700;font-size:14px}
+.device-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 12px;font-size:12.5px;margin-top:8px;color:var(--muted)}
+.device-meta span{display:block;color:var(--ink);font-weight:600}
+.device-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.sim-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sim-status{font-size:13px;color:var(--muted)}
+.ping-log{list-style:none;margin:10px 0 0;padding:0;font-family:"IBM Plex Mono",monospace;font-size:12px}
+.ping-log li{padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);margin-bottom:6px;word-break:break-word}
 footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
 
 @media (max-width:980px){
@@ -202,7 +231,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
 @media (max-width:620px){
   .modes{grid-template-columns:minmax(0,1fr)}
   .kpis{grid-template-columns:1fr 1fr}
-  #map{height:340px}
+  #map,#googleMap,#appleMap{height:340px}
   .before-after{grid-template-columns:1fr}
   .ba-arrow{transform:rotate(90deg)}
   .steps{grid-template-columns:1fr}
@@ -235,8 +264,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
 .tour-progress{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
 .tour-bar{height:5px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;margin:10px 0 2px;overflow:hidden}
 .tour-bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
-@media (max-width:980px){.flow{grid-template-columns:1fr 1fr}}
-@media (max-width:620px){.flow{grid-template-columns:1fr}.guide-cols{grid-template-columns:1fr}}
+@media (max-width:980px){.flow{grid-template-columns:1fr 1fr}.device-flow{grid-template-columns:1fr 1fr}.device-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.flow{grid-template-columns:1fr}.device-flow{grid-template-columns:1fr}.guide-cols{grid-template-columns:1fr}.device-meta{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -255,7 +284,9 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
       <div class="top-actions">
         <span class="pill"><span class="dot" id="aiDot"></span><span id="aiStatus">AI offline — add your key</span></span>
         <button class="btn ghost-dark" id="guideBtn" type="button">? How this demo works</button>
-        <button class="btn ghost-dark" id="openSettings" type="button">⚙ AI Settings</button>
+        <a class="btn ghost-dark" href="#deviceLink" style="text-decoration:none">📡 Device Link</a>
+        <button class="btn ghost-dark" id="openMapSettings" type="button">🗺 Add map key</button>
+        <button class="btn ghost-dark" id="openSettings" type="button">⚙ Settings — AI + Map key</button>
       </div>
     </div>
     <div class="sample-banner"><strong>Sample data throughout.</strong> Every vehicle, shipment and timestamp on this page is invented demo data. This is a recreation demonstrating the reporting method — not an original company system and not real company data.</div>
@@ -296,8 +327,42 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
           <div><h2 id="mapTitle">Europe freight corridor</h2><p class="sub" id="mapSub">Sample shipment positions along the route. Click a marker, alert or table row — everything stays in sync.</p></div>
           <span class="tag">Sample data</span>
         </div>
-        <p class="explain"><strong>Why a map?</strong> Position makes problems obvious: a cluster stuck at a border or a vehicle far from its route stands out instantly. Click any marker to load that shipment in the detail panel. Open-source Leaflet + OpenStreetMap — no map API key needed.</p>
-        <div id="map" role="application" aria-label="OpenStreetMap fleet map"></div>
+        <p class="explain"><strong>Why a map?</strong> Position makes problems obvious: a cluster stuck at a border or a vehicle far from its route stands out instantly. Click any marker to load that shipment in the detail panel. Positions arrive from vehicle devices — see the <a href="#deviceLink">Device Link</a> section below for how trackers and driver phones feed this map. Pick a map style below — map providers are bring-your-own-key like AI, and CARTO is the demo default (Voyager, Positron/Light, Dark Matter, Voyager No Labels; free key in Settings, CARTO tiles require a key since Sep 2026). OpenStreetMap and Esri Satellite work keyless; TomTom, Mapbox, Google Maps and Apple Maps use your own keys from Settings.</p>
+        <div class="map-style-row">
+          <label for="mapStyleSelect">Map style</label>
+          <select id="mapStyleSelect" aria-label="Map style">
+          <optgroup label="CARTO (default) — needs your CARTO key">
+            <option value="carto-voyager">CARTO Voyager (default)</option>
+            <option value="carto-light">CARTO Positron / Light</option>
+            <option value="carto-dark">CARTO Dark Matter</option>
+            <option value="carto-voyager-nolabels">CARTO Voyager No Labels</option>
+          </optgroup>
+          <optgroup label="OpenStreetMap — keyless">
+            <option value="osm">OpenStreetMap Standard</option>
+            <option value="osm-hot">OpenStreetMap Humanitarian</option>
+          </optgroup>
+          <optgroup label="Satellite">
+            <option value="esri">Esri World Imagery — Satellite (keyless)</option>
+            <option value="tomtom-sat">TomTom Satellite (needs TomTom key)</option>
+            <option value="mapbox-sat">Mapbox Satellite (needs Mapbox token)</option>
+          </optgroup>
+          <optgroup label="TomTom — needs your TomTom key">
+            <option value="tomtom">TomTom Streets</option>
+          </optgroup>
+          <optgroup label="Mapbox — needs your Mapbox token">
+            <option value="mapbox">Mapbox Streets</option>
+          </optgroup>
+          <optgroup label="Google — needs your Google Maps key">
+            <option value="google">Google Maps</option>
+          </optgroup>
+          <optgroup label="Apple — needs your MapKit token">
+            <option value="apple">Apple Maps</option>
+          </optgroup>
+          </select>
+        </div>
+        <div id="map" role="application" aria-label="Fleet map"></div>
+        <div id="googleMap" role="application" aria-label="Google Maps fleet map" style="display:none"></div>
+        <div id="appleMap" role="application" aria-label="Apple Maps fleet map" style="display:none"></div>
         <div class="map-legend">
           <span><i class="lg-dot" style="background:#1a7f4b"></i>On time</span>
           <span><i class="lg-dot" style="background:#e8a020"></i>At risk</span>
@@ -305,7 +370,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
           <span><i class="lg-dot" style="background:#2563eb"></i>Border hold</span>
           <span><i class="lg-dot" style="background:#7a8a99"></i>No update</span>
         </div>
-        <p class="map-note">Open-source map: Leaflet + OpenStreetMap data (CARTO basemap). No map API key needed.</p>
+        <div class="map-note-row"><p class="map-note" id="mapNote">Using OpenStreetMap Standard tiles — add a CARTO key in Settings to activate CARTO styles.</p><button class="btn small" id="mapSettingsBtn" type="button">Add CARTO key in Settings</button></div>
       </section>
 
       <!-- AI briefing -->
@@ -390,6 +455,82 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
     </div>
   </div>
 
+  <!-- Device Link -->
+  <section class="card" id="deviceLink" aria-label="Device Link — vehicle tracking">
+    <div class="card-head">
+      <div><h2>Device Link — how the vehicles are tracked</h2>
+      <p class="sub">No device feed, no tracking: without pings from the vehicles, a control tower only has yesterday's daily export. This section shows how positions get in — and simulates the feed so you can watch it work.</p></div>
+      <span class="tag">Simulated feed (demo)</span>
+    </div>
+    <p class="explain"><strong>How it works:</strong> a GPS tracker fitted to the vehicle (or the driver's phone app) sends a position ping every few seconds or minutes. An ingestion endpoint receives those pings, matches each device to its vehicle, and the tower plots the latest position on the map, refreshes the table's “last update”, raises a silent-device exception when pings stop, and feeds the same data to the AI briefing.</p>
+    <div class="device-flow">
+      <div class="flow-step"><div class="f-num">1 · DEVICE</div><h3>GPS tracker / driver phone</h3><p>A hard-wired tracker, OBD dongle or driver phone app in each vehicle, identified by device ID / IMEI.</p></div>
+      <div class="flow-step"><div class="f-num">2 · PINGS</div><h3>Position pings</h3><p>Latitude, longitude, speed, heading, battery and timestamp — sent every few seconds to minutes while moving.</p></div>
+      <div class="flow-step"><div class="f-num">3 · INGESTION</div><h3>Ingestion endpoint</h3><p>Your server or Traccar instance receives pings via Traccar/OsmAnd HTTP, a generic JSON webhook, or MQTT, and stores the latest fix per device.</p></div>
+      <div class="flow-step"><div class="f-num">4 · TOWER</div><h3>Map · table · exceptions · AI</h3><p>The tower reads the latest positions: markers move, “last update” refreshes, silent devices join the exception queue, and the briefing uses the same feed.</p></div>
+    </div>
+    <div class="device-grid">
+      <div>
+        <h3>Link a device</h3>
+        <p class="sub" style="color:var(--muted);font-size:13.5px;margin:0">Register a tracker or phone against a vehicle in the current operation. Linked devices are saved in this browser only.</p>
+        <form id="deviceForm">
+          <div class="field">
+            <label for="deviceIdInput">Device ID / IMEI</label>
+            <input id="deviceIdInput" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. DEMO-GPS-042 or 356938035643809">
+          </div>
+          <div class="field">
+            <label for="deviceVehicle">Assign to vehicle</label>
+            <select id="deviceVehicle" aria-label="Assign device to vehicle"></select>
+          </div>
+          <div class="field">
+            <label for="deviceProtocol">Protocol</label>
+            <select id="deviceProtocol" aria-label="Device protocol">
+              <option value="Traccar / OsmAnd HTTP">Traccar / OsmAnd HTTP</option>
+              <option value="HTTP webhook (JSON POST)">HTTP webhook (JSON POST)</option>
+              <option value="MQTT">MQTT</option>
+              <option value="Driver phone app">Driver phone app</option>
+            </select>
+            <div class="hint">Traccar/OsmAnd devices send <span class="mono">GET /?id=DEVICE&amp;lat=…&amp;lon=…&amp;speed=…</span>; webhooks POST the JSON below; MQTT publishes to a topic such as <span class="mono">fleet/DEVICE-ID/pings</span>.</div>
+          </div>
+          <div class="btn-row"><button class="btn primary" id="linkDeviceBtn" type="submit">📡 Link device</button></div>
+          <div class="error-box" id="deviceError"></div>
+          <div class="ok-box" id="deviceOk"></div>
+        </form>
+        <div class="endpoint-box">
+          <strong>Example ingestion endpoint</strong>
+          <div class="endpoint-row"><code id="endpointUrl">https://your-server.example/api/pings</code><button class="btn small" id="copyEndpoint" type="button">Copy endpoint</button></div>
+          <p style="margin:4px 0;color:var(--muted)">In production this endpoint is your own server or Traccar instance — this static demo has no server, so it simulates the feed in your browser instead. Nothing you link here leaves this page.</p>
+          <details>
+            <summary>Example ping payload (JSON)</summary>
+            <pre id="pingPayload">{
+  "deviceId": "DEMO-GPS-001",
+  "vehicleId": "EU-1000",
+  "lat": 50.8503,
+  "lng": 4.3517,
+  "speedKmh": 62,
+  "heading": 118,
+  "battery": 88,
+  "ts": "2026-12-18T09:41:07Z"
+}</pre>
+            <div class="btn-row"><button class="btn small" id="copyPayload" type="button">Copy payload</button></div>
+          </details>
+          <p class="count-note" id="deviceCopyNote"></p>
+        </div>
+      </div>
+      <div>
+        <h3>Linked devices <span class="tag" style="vertical-align:2px">Sample devices pre-linked</span></h3>
+        <p class="sub" style="color:var(--muted);font-size:13.5px;margin:0">Start the simulated feed and online devices ping every few seconds: markers move along their route, last-ping times and battery refresh, and the ping log fills. Silent devices stay silent — that is exactly what the exception queue is for.</p>
+        <div class="sim-row">
+          <button class="btn primary" id="simToggle" type="button" aria-pressed="false">▶ Start live simulation</button>
+          <span class="sim-status" id="simStatus" role="status" aria-live="polite">Simulated feed (demo) — paused. Sample positions are static until you start it.</span>
+        </div>
+        <div class="device-list" id="deviceList"></div>
+        <h3 style="margin-top:16px">Ping log <span class="tag" style="vertical-align:2px">Simulated feed (demo)</span></h3>
+        <ul class="ping-log" id="pingLog"><li>No pings yet — start the live simulation above and the latest pings will appear here.</li></ul>
+      </div>
+    </div>
+  </section>
+
   <!-- Report builder -->
   <section class="card" aria-label="Daily Report Builder">
     <div class="card-head">
@@ -448,9 +589,9 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
         <li><strong>You bring the key.</strong> Settings accepts Claude (Anthropic) natively via its Messages API, plus any OpenAI-compatible provider — OpenAI, Venice AI, OpenRouter or a custom endpoint. The key is stored only in your browser and sent only to the provider you choose. (Claude keys come from console.anthropic.com; a Claude subscription is not an API key.)</li>
         <li><strong>Grounded, not guessing.</strong> Each request includes the fleet data currently on screen and instructs the model to answer from that data only.</li>
         <li><strong>Labelled output.</strong> Every AI answer names the provider and model that produced it. With no key, the briefing is a clearly labelled offline sample — never dressed up as live AI.</li>
-        <li><strong>Open map.</strong> Leaflet + OpenStreetMap/CARTO tiles — no Google account, no map key, works for every visitor.</li>
+        <li><strong>Map basemap.</strong> Leaflet map that works keyless on OpenStreetMap for every visitor. Add your own free CARTO key in Settings for the CARTO style family (Voyager default, Positron/Light, Dark Matter, Voyager No Labels) — CARTO tiles require a key since Sep 2026, and your key is stored only in your browser. OpenStreetMap and Esri Satellite work keyless; TomTom, Mapbox, Google Maps and Apple Maps are bring-your-own-key too.</li>
       </ol>
-      <div class="btn-row"><button class="btn" id="howSettings" type="button">Open AI Settings</button></div>
+      <div class="btn-row"><button class="btn" id="howSettings" type="button">Open Settings</button></div>
     </section>
   </div>
 
@@ -460,9 +601,9 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
     <div class="card-head"><div><h2>How it works — from messy export to daily report</h2>
     <p class="sub">The pipeline this demo recreates. In real operations it ran in Excel Power Query and AI reporting tools; here the same steps run visibly in your browser on sample data.</p></div></div>
     <div class="flow">
-      <div class="flow-step"><div class="f-num">STEP 1 · INPUT</div><h3>Raw, messy data</h3><p>Daily exports and driver updates arrive inconsistent: duplicates, mixed formats, missing ETAs.</p></div>
+      <div class="flow-step"><div class="f-num">STEP 1 · INPUT</div><h3>Device pings + raw exports</h3><p>GPS trackers / driver phones ping positions via Traccar, webhook or MQTT (see Device Link), while daily exports still arrive inconsistent: duplicates, mixed formats, missing ETAs.</p></div>
       <div class="flow-step"><div class="f-num">STEP 2 · CLEAN</div><h3>Power Query clean &amp; validate</h3><p>Dedupe, normalise plates and dates, merge route lookups, flag gaps instead of guessing them.</p></div>
-      <div class="flow-step"><div class="f-num">STEP 3 · SEE</div><h3>Control tower + map</h3><p>KPIs, exception queue and a Leaflet/OpenStreetMap view show what needs action, worst first.</p></div>
+      <div class="flow-step"><div class="f-num">STEP 3 · SEE</div><h3>Control tower + map</h3><p>KPIs, exception queue and a Leaflet map view (OpenStreetMap keyless, optional CARTO key) show what needs action, worst first.</p></div>
       <div class="flow-step"><div class="f-num">STEP 4 · EXPLAIN</div><h3>AI API briefing</h3><p>Your own Claude or OpenAI-compatible key generates the briefing and answers questions, grounded in the data on screen.</p></div>
       <div class="flow-step"><div class="f-num">STEP 5 · OUTPUT</div><h3>Daily report</h3><p>A clean, downloadable report plus an audit log of every correction the automation made.</p></div>
     </div>
@@ -471,7 +612,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
       <div class="ba"><h3>USA Delivery Fleet</h3><ul><li>AI reporting summarised delivery times and surfaced exceptions across 8 states in the USA</li><li><strong>2 hrs/day saved</strong> · 100+ vehicles tracked</li></ul></div>
     </div>
     <h3 style="font-size:15px;margin:14px 0 4px">Skills this demonstrates</h3>
-    <div class="skills"><span>Excel Power Query (M)</span><span>Data cleaning &amp; validation</span><span>Exception triage</span><span>AI API integration — Claude + OpenAI-compatible, bring-your-own-key</span><span>Leaflet / OpenStreetMap</span><span>Audit logging</span><span>Operational reporting</span></div>
+    <div class="skills"><span>Excel Power Query (M)</span><span>Data cleaning &amp; validation</span><span>Exception triage</span><span>AI API integration — Claude + OpenAI-compatible, bring-your-own-key</span><span>GPS device ingestion — Traccar / webhook / MQTT</span><span>Leaflet / OpenStreetMap / CARTO (bring-your-own-key)</span><span>Audit logging</span><span>Operational reporting</span></div>
     <p class="sub">Source, Excel workbook replica, one-page case study, Power Query (M) code and sample-data CSVs are in the public repo:
     <a href="https://github.com/sezzo3/logistics-control-tower" target="_blank" rel="noopener">github.com/sezzo3/logistics-control-tower</a>.</p>
     <div class="btn-row">
@@ -507,7 +648,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
     <p class="sub" style="margin-top:6px">Honesty note: this page recreates the method with invented sample data so it can be shown publicly. It is not an original company system, and no real company data appears anywhere on it.</p>
   </section>
 
-  <footer>Logistics Control Tower · sample-data demo · Map © OpenStreetMap contributors, © CARTO · AI answers use your own provider key</footer>
+  <footer>Logistics Control Tower · sample-data demo · device feed simulated in-browser · Map data © OpenStreetMap contributors · CARTO basemap optional with your own key · AI answers use your own provider key</footer>
 </main>
 
 
@@ -525,7 +666,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
     <h3 style="font-size:16px">Try it in 2 minutes</h3>
     <ol class="guide-steps">
       <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) at the top. The whole page follows.</li>
-      <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline.</li>
+      <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key with the “🗺 Add map key” button at the top of the page (Settings → Map — CARTO API key) for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the demo default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
+      <li><strong>Check Device Link</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed and watch markers move and pings land.</li>
       <li><strong>Run the Daily Report Builder</strong> — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
       <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Ask the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
     </ol>
@@ -556,8 +698,79 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
 <!-- Settings modal -->
 <div class="modal-back" id="settingsBack" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="modal">
-    <h2 id="settingsTitle">AI Settings</h2>
-    <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Connect Claude (Anthropic) natively, or any OpenAI-compatible provider. Your key is stored only in this browser (localStorage), never hard-coded in the page, and sent only to the provider below.</p>
+    <h2 id="settingsTitle">Settings</h2>
+    <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Bring your own keys — map first, then AI. Keys are stored only in this browser (localStorage), never hard-coded in the page, and sent only to the provider you choose.</p>
+    <div class="settings-section" id="mapSettingsSection" style="border-top:none;margin-top:6px;padding-top:0">
+      <h3 class="settings-h">Map — style &amp; API keys (CARTO default)</h3>
+      <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Map providers are bring-your-own-key like AI; CARTO is the demo default and needs your free CARTO API key (CARTO raster tiles require a key since Sep 2026) — get one at <a href="https://carto.com/basemaps/apikey" target="_blank" rel="noopener">carto.com/basemaps/apikey</a>. OpenStreetMap and Esri Satellite work keyless. There is no public Starlink basemap, so the Satellite styles cover that look. Every key below is stored only in this browser, separately, and sent only to its own provider.</p>
+      <div class="field">
+        <label for="mapStyleSettingsSelect">Map style</label>
+        <select id="mapStyleSettingsSelect" aria-label="Map style">
+          <optgroup label="CARTO (default) — needs your CARTO key">
+            <option value="carto-voyager">CARTO Voyager (default)</option>
+            <option value="carto-light">CARTO Positron / Light</option>
+            <option value="carto-dark">CARTO Dark Matter</option>
+            <option value="carto-voyager-nolabels">CARTO Voyager No Labels</option>
+          </optgroup>
+          <optgroup label="OpenStreetMap — keyless">
+            <option value="osm">OpenStreetMap Standard</option>
+            <option value="osm-hot">OpenStreetMap Humanitarian</option>
+          </optgroup>
+          <optgroup label="Satellite">
+            <option value="esri">Esri World Imagery — Satellite (keyless)</option>
+            <option value="tomtom-sat">TomTom Satellite (needs TomTom key)</option>
+            <option value="mapbox-sat">Mapbox Satellite (needs Mapbox token)</option>
+          </optgroup>
+          <optgroup label="TomTom — needs your TomTom key">
+            <option value="tomtom">TomTom Streets</option>
+          </optgroup>
+          <optgroup label="Mapbox — needs your Mapbox token">
+            <option value="mapbox">Mapbox Streets</option>
+          </optgroup>
+          <optgroup label="Google — needs your Google Maps key">
+            <option value="google">Google Maps</option>
+          </optgroup>
+          <optgroup label="Apple — needs your MapKit token">
+            <option value="apple">Apple Maps</option>
+          </optgroup>
+        </select>
+        <div class="hint">CARTO Voyager is the default when a CARTO key is saved. Selecting a provider without its key prompts for that key and falls back to OpenStreetMap Standard — never a watermarked or broken map. Your choice is remembered in this browser.</div>
+      </div>
+      <div class="field">
+        <label for="cartoKey">CARTO API key</label>
+        <input id="cartoKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your CARTO key">
+        <div class="hint">Stored only in this browser (separate from your AI settings), never hard-coded in the page, and sent only as the <span class="mono">?key=</span> parameter to basemaps.cartocdn.com tile requests. Clear it when done on a shared machine.</div>
+      </div>
+      <div class="field">
+        <label for="tomtomKey">TomTom API key</label>
+        <input id="tomtomKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your TomTom key">
+        <div class="hint">For TomTom Streets / Satellite tiles. Sent only to api.tomtom.com.</div>
+      </div>
+      <div class="field">
+        <label for="mapboxToken">Mapbox access token</label>
+        <input id="mapboxToken" type="password" autocomplete="off" spellcheck="false" placeholder="pk.…">
+        <div class="hint">For Mapbox Streets / Satellite tiles. Sent only to api.mapbox.com. Use a public (pk.) token, ideally URL-restricted.</div>
+      </div>
+      <div class="field">
+        <label for="googleKey">Google Maps API key</label>
+        <input id="googleKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Google Maps key">
+        <div class="hint">Loads the official Google Maps JavaScript API (Maps JavaScript API must be enabled for the key). Sent only to maps.googleapis.com.</div>
+      </div>
+      <div class="field">
+        <label for="appleToken">Apple MapKit token (JWT)</label>
+        <input id="appleToken" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your MapKit JS token">
+        <div class="hint">MapKit JS token from your Apple Developer account. Used only to authorise Apple Maps in this browser.</div>
+      </div>
+      <p class="map-status" id="mapKeyStatus" role="status" aria-live="polite">Using OpenStreetMap Standard tiles — add a CARTO key in Settings to activate CARTO styles.</p>
+      <div class="btn-row">
+        <button class="btn" id="clearMapKey" type="button">Clear map keys</button>
+        <button class="btn primary" id="applyMapKey" type="button">Save &amp; apply map keys</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+    <h3 class="settings-h">AI</h3>
+    <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Connect Claude (Anthropic) natively, or any OpenAI-compatible provider.</p>
     <div class="field">
       <label for="preset">Provider preset</label>
       <select id="preset">
@@ -586,10 +799,14 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
     <div class="error-box" id="settingsError"></div>
     <div class="ok-box" id="settingsOk"></div>
     <div class="btn-row">
-      <button class="btn" id="clearKey" type="button">Clear key</button>
+      <button class="btn" id="clearKey" type="button">Clear AI key</button>
       <button class="btn" id="testConn" type="button">Test connection</button>
+      <button class="btn primary" id="saveSettings" type="button">Save AI settings</button>
+    </div>
+
+    </div>
+    <div class="btn-row">
       <button class="btn" id="closeSettings" type="button">Close</button>
-      <button class="btn primary" id="saveSettings" type="button">Save settings</button>
     </div>
   </div>
 </div>
@@ -657,6 +874,68 @@ var state={mode:"europe",filter:"all",query:"",selected:null};
 function fleet(){return FLEETS[state.mode];}
 function etaText(v){return v.etaH<0?Math.abs(v.etaH)+"h overdue":"in "+v.etaH+"h";}
 function statusLabel(v){return (state.mode==="usaFleet"&&v.status==="hold")?"Held at depot":STATUS_META[v.status].label;}
+function lastUpdateText(v){
+  if(v.lastPingTs&&Date.now()-v.lastPingTs<120000)return "just now";
+  return v.silentH+"h ago";
+}
+
+/* ============ Device Link (simulated feed, browser only) ============
+   In production, trackers/phones ping an ingestion endpoint (Traccar,
+   JSON webhook or MQTT) on your own server. This static demo has no
+   server, so linked devices and their pings are simulated in-browser
+   and labelled as such. Linked devices persist in localStorage. */
+var DEVICE_STORAGE="lct_linked_devices";
+function seedDevices(mode){
+  var f=FLEETS[mode],used={},picked=[];
+  ["ok","late","risk","silent"].forEach(function(st){
+    var v=f.filter(function(x){return x.status===st&&!used[x.id];})[0]||f.filter(function(x){return !used[x.id];})[0];
+    if(v){used[v.id]=1;picked.push(v);}
+  });
+  var protocols=["Traccar / OsmAnd HTTP","HTTP webhook (JSON POST)","Driver phone app","MQTT"];
+  var batteries=[88,64,47,23],signals=[-67,-74,-81,-92];
+  return picked.map(function(v,i){
+    var silent=v.status==="silent"||i===3;
+    return {
+      deviceId:"DEMO-GPS-"+(mode==="europe"?"EU":"US")+"-00"+(i+1),
+      vehicleId:v.id,protocol:protocols[i],sample:true,
+      status:silent?"silent":"online",
+      battery:batteries[i],signal:signals[i],
+      lastPingTs:Date.now()-(silent?(v.silentH||9)*3600000:(i+2)*60000)
+    };
+  });
+}
+function loadDevices(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(DEVICE_STORAGE)||"null");
+    if(raw&&Array.isArray(raw.europe)&&Array.isArray(raw.usaFleet)){
+      /* Sample devices get fresh relative ping times on each visit so
+         "online" never shows a days-old last ping; user-linked
+         devices keep their stored timestamps. */
+      ["europe","usaFleet"].forEach(function(mode){
+        raw[mode].forEach(function(d,i){
+          if(d.sample)d.lastPingTs=Date.now()-(d.status==="silent"?9*3600000:(i+2)*60000);
+        });
+      });
+      return raw;
+    }
+  }catch(e){}
+  return {europe:seedDevices("europe"),usaFleet:seedDevices("usaFleet")};
+}
+var devices=loadDevices();
+function saveDevices(){try{localStorage.setItem(DEVICE_STORAGE,JSON.stringify(devices));}catch(e){}}
+saveDevices();
+function deviceForVehicle(vehicleId){
+  return devices[state.mode].filter(function(d){return d.vehicleId===vehicleId;})[0]||null;
+}
+function relTime(ts){
+  var s=Math.max(0,Math.round((Date.now()-ts)/1000));
+  if(s<8)return "just now";
+  if(s<60)return s+"s ago";
+  var m=Math.round(s/60);if(m<60)return m+" min ago";
+  var h=Math.round(m/60);if(h<48)return h+"h ago";
+  return Math.round(h/24)+"d ago";
+}
+var pingLog=[],simTimer=null;
 
 /* ============ Settings (visitor's own key, browser only) ============ */
 var PRESETS={
@@ -692,6 +971,9 @@ function fleetContext(){
   }).join("\n");
   return "Operation: "+(state.mode==="europe"?"Europe Freight (a European freight operation, 50+ vehicles, 3-4 cross-border Europe shipments/week)":"USA Delivery Fleet (a USA delivery operation, 100+ vehicles, delivery times across 8 states in the USA)")+
     "\nTotal vehicles in sample fleet: "+f.length+"\nStatus counts: "+JSON.stringify(counts)+
+    "\nLinked tracking devices (simulated demo feed): "+devices[state.mode].length+" linked, "+
+    devices[state.mode].filter(function(d){return d.status==="online";}).length+" online, "+
+    devices[state.mode].filter(function(d){return d.status!=="online";}).length+" silent"+
     "\nException vehicles (sample data):\n"+exceptions;
 }
 function aiChatOpenAI(system,user){
@@ -726,7 +1008,7 @@ function isAnthropic(){
   return settings.preset==="claude"||/api\.anthropic\.com/i.test(settings.baseUrl||"");
 }
 function aiChat(system,user){
-  if(!settings.apiKey)return Promise.reject(new Error("No API key saved yet. Open AI Settings and add your key to go live."));
+  if(!settings.apiKey)return Promise.reject(new Error("No API key saved yet. Open Settings and add your AI key to go live."));
   return isAnthropic()?aiChatAnthropic(system,user):aiChatOpenAI(system,user);
 }
 /* Claude via the native Anthropic Messages API (not OpenAI-compatible). */
@@ -770,18 +1052,288 @@ function aiChatAnthropic(system,user){
 }
 var SYS="You are the AI analyst inside a logistics control tower demo. All fleet data is SAMPLE data. Answer only from the data provided; never invent vehicles, times or causes not in the data. Be concise, specific and operational: name vehicle IDs, say what needs action first. Plain text, short paragraphs or simple dash lists, no markdown tables.";
 
-/* ============ Map (Leaflet + OpenStreetMap/CARTO) ============ */
-var map=null,markerLayer=null,routeLine=null,markers={};
+/* ============ Map providers (bring-your-own-key, browser only) ============
+   CARTO is the demo default. TomTom/Mapbox are Leaflet tile layers;
+   Google Maps (official JS API) and Apple MapKit JS render in their
+   own containers with markers/route roughly synced. No Starlink
+   basemap exists publicly, so Satellite styles cover that look. */
+var MAP_KEY_FIELDS={
+  carto:{storage:"lct_carto_api_key",field:"cartoKey",label:"CARTO API key"},
+  tomtom:{storage:"lct_tomtom_api_key",field:"tomtomKey",label:"TomTom API key"},
+  mapbox:{storage:"lct_mapbox_access_token",field:"mapboxToken",label:"Mapbox access token"},
+  google:{storage:"lct_google_maps_api_key",field:"googleKey",label:"Google Maps API key"},
+  apple:{storage:"lct_apple_mapkit_token",field:"appleToken",label:"Apple MapKit token"}
+};
+function loadMapKeys(){
+  var keys={};
+  Object.keys(MAP_KEY_FIELDS).forEach(function(name){
+    try{keys[name]=localStorage.getItem(MAP_KEY_FIELDS[name].storage)||"";}
+    catch(e){keys[name]="";}
+  });
+  return keys;
+}
+var mapKeys=loadMapKeys();
+var MAP_STYLE_STORAGE="lct_map_style";
+var OSM_ATTRIBUTION='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+var MAP_STYLES={
+  "carto-voyager":{label:"CARTO Voyager",keyName:"carto",carto:"voyager"},
+  "carto-light":{label:"CARTO Positron / Light",keyName:"carto",carto:"light_all"},
+  "carto-dark":{label:"CARTO Dark Matter",keyName:"carto",carto:"dark_all"},
+  "carto-voyager-nolabels":{label:"CARTO Voyager No Labels",keyName:"carto",carto:"voyager_nolabels"},
+  "osm":{label:"OpenStreetMap Standard",
+    url:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution:OSM_ATTRIBUTION,maxZoom:19},
+  "osm-hot":{label:"OpenStreetMap Humanitarian",
+    url:"https://tile-{s}.openstreetmap.fr/hot/{z}/{x}/{y}.png",subdomains:"abc",
+    attribution:OSM_ATTRIBUTION+', Tiles style by <a href="https://www.hotosm.org/" target="_blank" rel="noopener">Humanitarian OpenStreetMap Team</a> hosted by <a href="https://openstreetmap.fr/" target="_blank" rel="noopener">OpenStreetMap France</a>',
+    maxZoom:19},
+  "esri":{label:"Esri World Imagery — Satellite",
+    url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attribution:'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a> — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+    maxZoom:18},
+  "tomtom":{label:"TomTom Streets",keyName:"tomtom",
+    tileUrl:"https://api.tomtom.com/map/1/tile/basic/main/{z}/{x}/{y}.png?key=",
+    attribution:'&copy; <a href="https://www.tomtom.com/" target="_blank" rel="noopener">TomTom</a>',maxZoom:19},
+  "tomtom-sat":{label:"TomTom Satellite",keyName:"tomtom",
+    tileUrl:"https://api.tomtom.com/map/1/tile/sat/main/{z}/{x}/{y}.png?key=",
+    attribution:'&copy; <a href="https://www.tomtom.com/" target="_blank" rel="noopener">TomTom</a>',maxZoom:19},
+  "mapbox":{label:"Mapbox Streets",keyName:"mapbox",
+    tileUrl:"https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=",
+    attribution:'&copy; <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">Mapbox</a> '+OSM_ATTRIBUTION,maxZoom:19},
+  "mapbox-sat":{label:"Mapbox Satellite",keyName:"mapbox",
+    tileUrl:"https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=",
+    attribution:'&copy; <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">Mapbox</a> '+OSM_ATTRIBUTION,maxZoom:19},
+  "google":{label:"Google Maps",keyName:"google",special:"google"},
+  "apple":{label:"Apple Maps",keyName:"apple",special:"apple"}
+};
+function loadMapStyle(){
+  try{
+    var v=localStorage.getItem(MAP_STYLE_STORAGE);
+    return MAP_STYLES[v]?v:"carto-voyager";
+  }catch(e){return "carto-voyager";}
+}
+var mapStyle=loadMapStyle();
+function basemapConfig(keys,styleId){
+  var style=MAP_STYLES[styleId]||MAP_STYLES["carto-voyager"];
+  var key=style.keyName?(keys[style.keyName]||""):"";
+  if(style.keyName&&!key){
+    var fb=MAP_STYLES.osm;
+    return {url:fb.url,attribution:fb.attribution,maxZoom:fb.maxZoom,
+      label:fb.label,requestedLabel:style.label,needsKey:true,
+      keyName:style.keyName,keyLabel:MAP_KEY_FIELDS[style.keyName].label,
+      fieldId:MAP_KEY_FIELDS[style.keyName].field};
+  }
+  if(style.special){
+    return {special:style.special,label:style.label,needsKey:false,
+      keyName:style.keyName,keyLabel:MAP_KEY_FIELDS[style.keyName].label};
+  }
+  if(style.carto){
+    return {
+      url:"https://{s}.basemaps.cartocdn.com/rastertiles/"+style.carto+"/{z}/{x}/{y}{r}.png?key="+encodeURIComponent(key),
+      attribution:OSM_ATTRIBUTION+' &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
+      subdomains:"abcd",maxZoom:19,label:style.label,needsKey:false,keyName:"carto",
+      keyLabel:MAP_KEY_FIELDS.carto.label};
+  }
+  if(style.tileUrl){
+    return {url:style.tileUrl+encodeURIComponent(key),attribution:style.attribution,
+      maxZoom:style.maxZoom,label:style.label,needsKey:false,keyName:style.keyName,
+      keyLabel:MAP_KEY_FIELDS[style.keyName].label};
+  }
+  return {url:style.url,attribution:style.attribution,subdomains:style.subdomains,
+    maxZoom:style.maxZoom,label:style.label,needsKey:false};
+}
+function updateMapStatus(message){
+  var cfg=basemapConfig(mapKeys,mapStyle);
+  var text=message||(cfg.needsKey
+    ?"Using OpenStreetMap Standard tiles — add your "+cfg.keyLabel+" in Settings to activate "+cfg.requestedLabel+"."
+    :(cfg.keyName
+      ?"Using "+cfg.label+(cfg.special?"":" tiles")+" — your "+cfg.keyLabel+" is active (saved only in this browser)."
+      :"Using "+cfg.label+" tiles."+(mapKeys.carto?" Your CARTO key is saved — pick a CARTO style to use it.":" CARTO styles need a key in Settings.")));
+  var status=document.getElementById("mapKeyStatus");
+  if(status)status.textContent=text;
+  var note=document.getElementById("mapNote");
+  if(note)note.textContent=text;
+  ["mapStyleSelect","mapStyleSettingsSelect"].forEach(function(id){
+    var sel=document.getElementById(id);
+    if(sel&&sel.value!==mapStyle)sel.value=mapStyle;
+  });
+  var btn=document.getElementById("mapSettingsBtn");
+  if(btn)btn.textContent=mapKeys.carto?"CARTO key active — manage in Settings":"Add map key in Settings";
+  var headBtn=document.getElementById("openMapSettings");
+  if(headBtn)headBtn.textContent=mapKeys.carto?"🗺 Map key active":"🗺 Add map key";
+}
+function setMapStyle(styleId){
+  if(!MAP_STYLES[styleId])return;
+  mapStyle=styleId;
+  try{localStorage.setItem(MAP_STYLE_STORAGE,mapStyle);}catch(e){}
+  var cfg=basemapConfig(mapKeys,mapStyle);
+  if(cfg.needsKey){
+    openSettings(true,cfg.fieldId);
+    applyBasemap("“"+cfg.requestedLabel+"” needs your "+cfg.keyLabel+" — showing OpenStreetMap Standard for now. Paste it below and Save & apply to activate it.");
+    return;
+  }
+  applyBasemap();
+}
+
+/* ============ Leaflet map + Google/Apple containers ============ */
+var map=null,markerLayer=null,routeLine=null,markers={},baseLayer=null;
+function createBaseLayer(){
+  var cfg=basemapConfig(mapKeys,mapStyle);
+  if(!cfg.url)cfg=basemapConfig({},"osm"); /* special provider: keep an OSM layer ready underneath */
+  return L.tileLayer(cfg.url,{attribution:cfg.attribution,subdomains:cfg.subdomains||"abc",maxZoom:cfg.maxZoom});
+}
+function showMapContainer(which){
+  document.getElementById("map").style.display=which==="leaflet"?"":"none";
+  document.getElementById("googleMap").style.display=which==="google"?"":"none";
+  document.getElementById("appleMap").style.display=which==="apple"?"":"none";
+  if(which==="leaflet"&&map)setTimeout(function(){map.invalidateSize();},60);
+}
+function applyBasemap(message){
+  updateMapStatus(message);
+  var cfg=basemapConfig(mapKeys,mapStyle);
+  if(cfg.special&&!cfg.needsKey){showSpecialMap(cfg.special);return;}
+  showMapContainer("leaflet");
+  if(!map||!window.L)return;
+  var next=createBaseLayer();
+  next.addTo(map);
+  if(baseLayer&&baseLayer!==next)map.removeLayer(baseLayer);
+  baseLayer=next;
+  /* Tile layers render in the tile pane, below markers/route, so the
+     selection, route and current view are untouched by the swap. */
+  if(routeLine&&routeLine.bringToFront)routeLine.bringToFront();
+}
 function initMap(){
-  var dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
   map=L.map("map",{scrollWheelZoom:false});
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/"+(dark?"dark_all":"light_all")+"/{z}/{x}/{y}{r}.png",{
-    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
-    subdomains:"abcd",maxZoom:19
-  }).addTo(map);
+  baseLayer=createBaseLayer().addTo(map);
   markerLayer=L.layerGroup().addTo(map);
   map.on("focus",function(){map.scrollWheelZoom.enable();});
   map.on("blur",function(){map.scrollWheelZoom.disable();});
+  updateMapStatus();
+}
+
+/* Google Maps / Apple MapKit (minimal demo sync: markers, route, fit) */
+var googleMapObj=null,googleMarkers=[],googleRoute=null;
+var appleMapObj=null,appleAnnotations=[],appleRoute=null,appleInited=false;
+var scriptLoads={};
+function loadScriptOnce(name,src){
+  if(scriptLoads[name])return scriptLoads[name];
+  scriptLoads[name]=new Promise(function(resolve,reject){
+    var sc=document.createElement("script");
+    sc.src=src;sc.async=true;
+    sc.onload=function(){resolve();};
+    sc.onerror=function(){delete scriptLoads[name];reject(new Error("script load failed"));};
+    document.head.appendChild(sc);
+  });
+  return scriptLoads[name];
+}
+function modeCities(){return state.mode==="europe"?EUROPE_CITIES:USA_FLEET_CITIES;}
+function specialFailed(kind){
+  var label=kind==="google"?"Google Maps":"Apple Maps";
+  var hint=kind==="google"
+    ?"check the key and that the Maps JavaScript API is enabled for it"
+    :"check the MapKit token (JWT) and its origin restrictions";
+  showMapContainer("leaflet");
+  if(map&&window.L){
+    var next=L.tileLayer(MAP_STYLES.osm.url,{attribution:OSM_ATTRIBUTION,maxZoom:19});
+    next.addTo(map);
+    if(baseLayer&&baseLayer!==next)map.removeLayer(baseLayer);
+    baseLayer=next;
+  }
+  updateMapStatus(label+" could not load — "+hint+". Showing OpenStreetMap Standard instead; your other map styles still work.");
+}
+function showSpecialMap(kind){
+  showMapContainer(kind);
+  if(kind==="google"){
+    if(window.google&&window.google.maps){initGoogleMap();return;}
+    window.gm_authFailure=function(){specialFailed("google");};
+    loadScriptOnce("google","https://maps.googleapis.com/maps/api/js?key="+encodeURIComponent(mapKeys.google))
+      .then(function(){initGoogleMap();})
+      .catch(function(){specialFailed("google");});
+  }else{
+    loadScriptOnce("apple","https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js")
+      .then(function(){initAppleMap();})
+      .catch(function(){specialFailed("apple");});
+  }
+}
+function initGoogleMap(){
+  try{
+    if(!googleMapObj){
+      var c=modeCities()[0];
+      googleMapObj=new google.maps.Map(document.getElementById("googleMap"),{
+        center:{lat:c.lat,lng:c.lng},zoom:5,mapTypeControl:true,streetViewControl:false});
+    }
+    refreshGoogleMap();
+  }catch(e){specialFailed("google");}
+}
+function refreshGoogleMap(keepView){
+  if(!googleMapObj||!(window.google&&window.google.maps))return;
+  googleMarkers.forEach(function(m){m.setMap(null);});googleMarkers=[];
+  if(googleRoute){googleRoute.setMap(null);googleRoute=null;}
+  if(state.mode==="europe"){
+    googleRoute=new google.maps.Polyline({
+      path:EUROPE_CITIES.map(function(c){return{lat:c.lat,lng:c.lng};}),
+      strokeColor:"#0e7c86",strokeWeight:3,strokeOpacity:.85,map:googleMapObj});
+  }
+  fleet().forEach(function(v){
+    var m=new google.maps.Marker({
+      position:{lat:v.lat,lng:v.lng},map:googleMapObj,
+      title:v.id+" · "+v.plate+" — "+statusLabel(v)+" (sample)",
+      icon:{path:google.maps.SymbolPath.CIRCLE,scale:state.selected===v.id?9:6,
+        fillColor:STATUS_META[v.status].color,fillOpacity:1,strokeColor:"#ffffff",strokeWeight:2}});
+    m.addListener("click",function(){selectVehicle(v.id,true);});
+    googleMarkers.push(m);
+  });
+  var bounds=new google.maps.LatLngBounds();
+  modeCities().forEach(function(c){bounds.extend({lat:c.lat,lng:c.lng});});
+  if(!keepView)googleMapObj.fitBounds(bounds);
+}
+function initAppleMap(){
+  try{
+    if(!appleInited){
+      mapkit.init({authorizationCallback:function(done){done(mapKeys.apple);}});
+      appleInited=true;
+    }
+    if(!appleMapObj){
+      appleMapObj=new mapkit.Map("appleMap",{showsMapTypeControl:true});
+    }
+    refreshAppleMap();
+  }catch(e){specialFailed("apple");}
+}
+function refreshAppleMap(keepView){
+  if(!appleMapObj||!window.mapkit)return;
+  try{
+    if(appleAnnotations.length)appleMapObj.removeAnnotations(appleAnnotations);
+    appleAnnotations=[];
+    if(appleRoute){appleMapObj.removeOverlay(appleRoute);appleRoute=null;}
+    if(state.mode==="europe"){
+      appleRoute=new mapkit.PolylineOverlay(
+        EUROPE_CITIES.map(function(c){return new mapkit.Coordinate(c.lat,c.lng);}),
+        {style:new mapkit.Style({lineWidth:3,strokeColor:"#0e7c86"})});
+      appleMapObj.addOverlay(appleRoute);
+    }
+    fleet().forEach(function(v){
+      var ann=new mapkit.MarkerAnnotation(new mapkit.Coordinate(v.lat,v.lng),{
+        color:STATUS_META[v.status].color,
+        title:v.id+" · "+v.plate,subtitle:statusLabel(v)+" (sample)",
+        selected:state.selected===v.id});
+      ann.addEventListener("select",function(){selectVehicle(v.id,true);});
+      appleAnnotations.push(ann);
+    });
+    appleMapObj.addAnnotations(appleAnnotations);
+    var cities=modeCities();
+    var lats=cities.map(function(c){return c.lat;}),lngs=cities.map(function(c){return c.lng;});
+    var centerLat=(Math.min.apply(null,lats)+Math.max.apply(null,lats))/2;
+    var centerLng=(Math.min.apply(null,lngs)+Math.max.apply(null,lngs))/2;
+    if(!keepView)appleMapObj.region=new mapkit.CoordinateRegion(
+      new mapkit.Coordinate(centerLat,centerLng),
+      new mapkit.CoordinateSpan(
+        Math.max(2,(Math.max.apply(null,lats)-Math.min.apply(null,lats))*1.35),
+        Math.max(2,(Math.max.apply(null,lngs)-Math.min.apply(null,lngs))*1.35)));
+  }catch(e){specialFailed("apple");}
+}
+function refreshSpecialMap(keepView){
+  if(mapStyle==="google")refreshGoogleMap(keepView);
+  else if(mapStyle==="apple")refreshAppleMap(keepView);
 }
 function renderMap(){
   if(!map)return;
@@ -833,10 +1385,10 @@ function renderTable(){
   var rows=filtered();
   document.getElementById("tbody").innerHTML=rows.slice(0,60).map(function(v){
     return '<tr data-id="'+v.id+'" class="'+(state.selected===v.id?"selected":"")+'" tabindex="0">'+
-      '<td class="mono">'+v.id+'</td><td class="mono">'+esc(v.plate)+'</td>'+
+      '<td class="mono">'+v.id+'</td><td class="mono">'+esc(v.plate)+(deviceForVehicle(v.id)?' <span class="badge b-ok" title="Tracking device linked (simulated feed)">GPS</span>':'')+'</td>'+
       '<td>'+esc(v.from)+' → '+esc(v.to)+'</td><td>'+esc(v.at)+'</td>'+
       '<td><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span></td>'+
-      '<td>'+etaText(v)+'</td><td>'+v.silentH+'h ago</td></tr>';
+      '<td>'+etaText(v)+'</td><td>'+lastUpdateText(v)+'</td></tr>';
   }).join("")||'<tr><td colspan="7">No sample vehicles match this filter.</td></tr>';
   document.getElementById("countNote").textContent="Showing "+Math.min(rows.length,60)+" of "+rows.length+" matching sample vehicles ("+fleet().length+" tracked in this mode).";
   Array.prototype.forEach.call(document.querySelectorAll("#tbody tr[data-id]"),function(tr){
@@ -851,7 +1403,7 @@ function renderAlerts(){
   document.getElementById("alertList").innerHTML=alerts.map(function(v){
     return '<div class="alert '+(state.selected===v.id?"selected":"")+'" data-id="'+v.id+'" role="button" tabindex="0">'+
       '<div class="a-top"><span class="a-title mono">'+v.id+' · '+esc(v.plate)+'</span><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span></div>'+
-      '<div class="a-meta">'+esc(v.at)+' → '+esc(v.to)+' · ETA '+etaText(v)+' · last update '+v.silentH+'h ago<br>'+esc(v.note)+' (sample)</div>'+
+      '<div class="a-meta">'+esc(v.at)+' → '+esc(v.to)+' · ETA '+etaText(v)+' · last update '+lastUpdateText(v)+'<br>'+esc(v.note)+' (sample)</div>'+
       '<div style="margin-top:8px"><button class="btn small" type="button" data-explain="'+v.id+'">✦ AI: explain + action</button></div>'+
       '<div class="ai-slot"></div></div>';
   }).join("");
@@ -892,12 +1444,12 @@ function renderDetail(){
   if(state.mode==="europe"){
     steps=cities.map(function(c,i){
       var cls=i<v.cityIdx?"done":(i===v.cityIdx?"now":"");
-      var when=i<v.cityIdx?"Checked in":(i===v.cityIdx?"Current position · last update "+v.silentH+"h ago":"Planned");
+      var when=i<v.cityIdx?"Checked in":(i===v.cityIdx?"Current position · last update "+lastUpdateText(v):"Planned");
       return '<li class="'+cls+'"><strong>'+esc(c.name)+'</strong><div class="t-when">'+when+'</div></li>';
     }).join("");
   }else{
     steps='<li class="done"><strong>Picked up — '+esc(v.from)+'</strong><div class="t-when">Departed on schedule (sample)</div></li>'+
-      '<li class="now"><strong>'+esc(v.at)+'</strong><div class="t-when">Current position · last update '+v.silentH+'h ago</div></li>'+
+      '<li class="now"><strong>'+esc(v.at)+'</strong><div class="t-when">Current position · last update '+lastUpdateText(v)+'</div></li>'+
       '<li><strong>Delivery — '+esc(v.to)+'</strong><div class="t-when">ETA '+etaText(v)+'</div></li>';
   }
   box.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">'+
@@ -909,12 +1461,14 @@ function renderDetail(){
     '<div><span>Driver (sample)</span>'+esc(v.driver)+'</div>'+
     '<div><span>Load</span>'+esc(v.load)+'</div>'+
     '<div><span>ETA</span>'+etaText(v)+'</div>'+
-    '<div><span>Note</span>'+esc(v.note)+'</div></div>'+
+    '<div><span>Note</span>'+esc(v.note)+'</div>'+
+    (function(){var d=deviceForVehicle(v.id);return '<div><span>Device link</span>'+(d?esc(d.deviceId)+' · '+esc(d.protocol)+' · '+d.status+' · battery '+d.battery+'% · last ping '+relTime(d.lastPingTs)+(d.sample?' (sample device)':''):'No device linked — link one in Device Link below')+'</div>';})()+
+    '</div>'+
     '<ul class="timeline">'+steps+'</ul>';
 }
 function selectVehicle(id,pan){
   state.selected=id;
-  renderTable();renderAlerts();renderDetail();renderMap();
+  renderTable();renderAlerts();renderDetail();renderMap();refreshSpecialMap();
   var v=fleet().filter(function(x){return x.id===id;})[0];
   if(v&&pan&&map){map.panTo([v.lat,v.lng]);if(markers[id])markers[id].openTooltip();}
 }
@@ -942,13 +1496,15 @@ function renderAudit(){
     ["06:03","Lookup merge added the route for all 10 cleaned rows."],
     ["06:03","3 missing ETAs flagged for the ops team — not guessed."],
     ["06:05","Daily report published to the shared folder; previous version archived."],
-    ["07:40","Border-hold exception raised automatically for a Vienna-bound shipment (sample)."]
+    ["07:40","Border-hold exception raised automatically for a Vienna-bound shipment (sample)."],
+    ["07:42","Device Link: 3 sample trackers pinging online; 1 silent device flagged into the exception queue (simulated feed)."]
   ]:[
     ["05:58","AI reporting ingested delivery times for 112 sample vehicles across 8 states."],
     ["05:59","6 silent vehicles (>6h no update) flagged for dispatcher follow-up (sample)."],
     ["06:01","Late deliveries grouped by state; worst lane highlighted in the briefing."],
     ["06:02","Daily summary drafted by AI from the data; dispatcher approved before sending."],
-    ["06:15","3 ETA corrections logged with before/after values — nothing overwritten silently."]
+    ["06:15","3 ETA corrections logged with before/after values — nothing overwritten silently."],
+    ["06:17","Device Link: 3 sample trackers pinging online; 1 silent device flagged for dispatcher follow-up (simulated feed)."]
   ];
   document.getElementById("auditList").innerHTML=items.map(function(i){
     return '<li><span class="a-time">'+i[0]+'</span><span>'+esc(i[1])+'</span></li>';
@@ -976,7 +1532,8 @@ function setMode(mode){
   Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(ch){
     ch.setAttribute("aria-pressed",ch.getAttribute("data-filter")==="all");
   });
-  renderKpis();renderMap();renderTable();renderAlerts();renderDetail();renderAudit();renderSuggestions();renderOfflineBriefing();
+  renderKpis();renderMap();refreshSpecialMap();renderTable();renderAlerts();renderDetail();renderAudit();renderSuggestions();renderOfflineBriefing();
+  populateDeviceVehicles();renderDevices();renderPingLog();updateSimStatus();
   hideError("briefError");hideError("chatError");hideError("nlError");
 }
 function showError(id,msg){var e=document.getElementById(id);e.textContent=msg;e.className="error-box show";}
@@ -1048,6 +1605,177 @@ Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(
 });
 document.getElementById("modeEurope").addEventListener("click",function(){setMode("europe");});
 document.getElementById("modeUsaFleet").addEventListener("click",function(){setMode("usaFleet");});
+
+/* ============ Device Link UI + simulated live feed ============ */
+function populateDeviceVehicles(){
+  var sel=document.getElementById("deviceVehicle");
+  if(!sel)return;
+  sel.innerHTML=fleet().map(function(v){
+    return '<option value="'+v.id+'">'+v.id+' · '+esc(v.plate)+' · '+esc(v.at)+' · '+statusLabel(v)+'</option>';
+  }).join("");
+}
+function renderDevices(){
+  var box=document.getElementById("deviceList");
+  if(!box)return;
+  var list=devices[state.mode];
+  if(!list.length){
+    box.innerHTML='<p class="detail-empty">No devices linked in this operation yet. Link a tracker or driver phone with the form — until then this fleet has no live positions, only daily exports.</p>';
+    return;
+  }
+  box.innerHTML=list.map(function(d){
+    var v=fleet().filter(function(x){return x.id===d.vehicleId;})[0];
+    var online=d.status==="online";
+    return '<div class="device-row">'+
+      '<div class="d-top"><span class="d-id mono">'+esc(d.deviceId)+'</span>'+
+      '<span><span class="badge '+(online?"b-ok":"b-silent")+'">'+(online?"● Online":"○ Silent")+'</span>'+
+      (d.sample?' <span class="badge b-hold">Sample</span>':'')+'</span></div>'+
+      '<div class="device-meta">'+
+      '<div>Vehicle<span>'+(v?esc(v.id+" · "+v.plate):esc(d.vehicleId))+'</span></div>'+
+      '<div>Protocol<span>'+esc(d.protocol)+'</span></div>'+
+      '<div>Last ping<span>'+relTime(d.lastPingTs)+'</span></div>'+
+      '<div>Battery<span>'+d.battery+'%</span></div>'+
+      '<div>Signal<span>'+d.signal+' dBm</span></div>'+
+      '<div>Last position<span class="mono">'+(v?v.lat.toFixed(4)+", "+v.lng.toFixed(4):"—")+'</span></div>'+
+      '</div>'+
+      '<div class="device-actions">'+
+      '<button class="btn small" type="button" data-locate="'+esc(d.deviceId)+'">Show on map</button>'+
+      '<button class="btn small" type="button" data-unlink="'+esc(d.deviceId)+'">Unlink</button>'+
+      '</div></div>';
+  }).join("");
+}
+function renderPingLog(){
+  var box=document.getElementById("pingLog");
+  if(!box)return;
+  if(!pingLog.length){
+    box.innerHTML="<li>No pings yet — start the live simulation above and the latest pings will appear here.</li>";
+    return;
+  }
+  box.innerHTML=pingLog.map(function(p){
+    return "<li>"+esc(p.time)+" · "+esc(p.deviceId)+" → "+esc(p.vehicleId)+" · "+p.lat.toFixed(4)+", "+p.lng.toFixed(4)+" · "+p.speedKmh+" km/h · "+p.heading+"°</li>";
+  }).join("");
+}
+function updateSimStatus(message){
+  var el=document.getElementById("simStatus");
+  if(!el)return;
+  if(message){el.textContent=message;return;}
+  var online=devices[state.mode].filter(function(d){return d.status==="online";}).length;
+  el.textContent=simTimer
+    ?"Simulated feed (demo) — live: "+online+" online device"+(online===1?"":"s")+" pinging every few seconds in "+(state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+"."
+    :"Simulated feed (demo) — paused. "+online+" online device"+(online===1?"":"s")+" ready in "+(state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+"; positions are static until you start it.";
+}
+function moveVehicle(v){
+  var cities=modeCities();
+  var dest=cities.filter(function(c){return c.name===v.to;})[0];
+  var dLat,dLng;
+  if(dest){dLat=dest.lat-v.lat;dLng=dest.lng-v.lng;}
+  else{dLat=(rnd()-0.5);dLng=(rnd()-0.5);}
+  var len=Math.sqrt(dLat*dLat+dLng*dLng)||1;
+  var step=0.025+rnd()*0.03;
+  if(len>0.05){v.lat+=dLat/len*step;v.lng+=dLng/len*step;}
+  else{v.lat+=jitter(0,0.02);v.lng+=jitter(0,0.02);}
+  v.heading=Math.round((Math.atan2(dLng,dLat)*180/Math.PI+360)%360);
+  v.speedKmh=Math.round(35+rnd()*55);
+}
+function simTick(){
+  var now=Date.now(),statusChanged=false,selectedPinged=false,pinged=0;
+  devices[state.mode].forEach(function(d){
+    if(d.status!=="online")return; /* silent devices stay silent — that is the exception */
+    var v=fleet().filter(function(x){return x.id===d.vehicleId;})[0];
+    if(!v)return;
+    moveVehicle(v);
+    v.silentH=0;v.lastPingTs=now;
+    if(v.status==="silent"){
+      v.status="ok";v.note="Position update received via Device Link (simulated feed)";
+      statusChanged=true;
+    }
+    d.lastPingTs=now;
+    if(rnd()<0.2&&d.battery>3)d.battery-=1;
+    d.signal=Math.max(-95,Math.min(-55,d.signal+Math.round((rnd()-0.5)*4)));
+    pingLog.unshift({time:new Date(now).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}),
+      deviceId:d.deviceId,vehicleId:v.id,lat:v.lat,lng:v.lng,speedKmh:v.speedKmh,heading:v.heading});
+    pinged++;
+    if(state.selected===v.id)selectedPinged=true;
+    if(markers[v.id]){
+      markers[v.id].setLatLng([v.lat,v.lng]);
+      markers[v.id].setTooltipContent("<strong>"+v.id+"</strong> · "+v.plate+"<br>"+v.at+" — "+statusLabel(v)+"<br>ETA "+etaText(v)+" · device ping just now (simulated)");
+    }
+  });
+  pingLog=pingLog.slice(0,8);
+  saveDevices();
+  renderDevices();renderPingLog();renderTable();
+  if(statusChanged){renderKpis();renderAlerts();}
+  if(selectedPinged)renderDetail();
+  refreshSpecialMap(true);
+  updateSimStatus(pinged
+    ?"Simulated feed (demo) — live: "+pinged+" ping"+(pinged===1?"":"s")+" received at "+new Date(now).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+". Markers, table and device list updated."
+    :"Simulated feed (demo) — running, but no online devices in this operation. Link a device or check the silent ones.");
+}
+function setSimulation(on){
+  var btn=document.getElementById("simToggle");
+  if(on&&!simTimer){
+    simTick();
+    simTimer=setInterval(simTick,3000);
+  }else if(!on&&simTimer){
+    clearInterval(simTimer);simTimer=null;
+  }
+  btn.textContent=simTimer?"⏸ Pause live simulation":"▶ Start live simulation";
+  btn.setAttribute("aria-pressed",simTimer?"true":"false");
+  if(!simTimer)updateSimStatus();
+}
+document.getElementById("simToggle").addEventListener("click",function(){setSimulation(!simTimer);});
+document.getElementById("deviceForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  hideError("deviceError");document.getElementById("deviceOk").className="ok-box";
+  var id=document.getElementById("deviceIdInput").value.trim();
+  var vehicleId=document.getElementById("deviceVehicle").value;
+  var protocol=document.getElementById("deviceProtocol").value;
+  if(!id){showError("deviceError","Enter a device ID or IMEI first — that is how the ingestion endpoint knows which vehicle a ping belongs to.");return;}
+  var dupe=devices[state.mode].filter(function(d){return d.deviceId.toLowerCase()===id.toLowerCase();})[0];
+  if(dupe){showError("deviceError","Device “"+id+"” is already linked to "+dupe.vehicleId+" in this operation. Unlink it first if it has moved vehicles.");return;}
+  devices[state.mode].push({
+    deviceId:id,vehicleId:vehicleId,protocol:protocol,sample:false,
+    status:"online",battery:76+Math.floor(rnd()*20),signal:-62-Math.floor(rnd()*25),
+    lastPingTs:Date.now()
+  });
+  saveDevices();renderDevices();renderTable();updateSimStatus();
+  document.getElementById("deviceIdInput").value="";
+  var ok=document.getElementById("deviceOk");
+  ok.textContent="Device "+id+" linked to "+vehicleId+" via "+protocol+" (saved in this browser). Start the live simulation to see its pings move the marker.";
+  ok.className="ok-box show";
+});
+document.getElementById("deviceList").addEventListener("click",function(e){
+  var locate=e.target.getAttribute&&e.target.getAttribute("data-locate");
+  var unlink=e.target.getAttribute&&e.target.getAttribute("data-unlink");
+  if(locate){
+    var d=devices[state.mode].filter(function(x){return x.deviceId===locate;})[0];
+    if(d){
+      selectVehicle(d.vehicleId,true);
+      document.getElementById("map").scrollIntoView({behavior:"smooth",block:"center"});
+    }
+  }
+  if(unlink){
+    devices[state.mode]=devices[state.mode].filter(function(x){return x.deviceId!==unlink;});
+    saveDevices();renderDevices();renderTable();renderDetail();updateSimStatus();
+    hideError("deviceError");
+    var ok=document.getElementById("deviceOk");
+    ok.textContent="Device "+unlink+" unlinked. Its vehicle keeps its last known position but receives no new pings.";
+    ok.className="ok-box show";
+  }
+});
+function copyDeviceText(text,label){
+  var note=document.getElementById("deviceCopyNote");
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(
+      function(){note.textContent=label+" copied.";},
+      function(){note.textContent="Copy was blocked by the browser — select the text and copy it manually.";});
+  }else{note.textContent="Copy is not available here — select the text and copy it manually.";}
+}
+document.getElementById("copyEndpoint").addEventListener("click",function(){
+  copyDeviceText(document.getElementById("endpointUrl").textContent.trim(),"Endpoint URL");
+});
+document.getElementById("copyPayload").addEventListener("click",function(){
+  copyDeviceText(document.getElementById("pingPayload").textContent.trim(),"Ping payload");
+});
 
 /* ============ Report builder ============ */
 var MESSY=[
@@ -1172,14 +1900,28 @@ function updateSettingsHints(preset){
     ?'Anthropic API key from <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>. Note: a Claude subscription (your claude.ai login) is <strong>not</strong> an API key — API access is set up and billed separately there. '
     :"")+"Stored only in this browser. Anyone with access to this browser profile could read it — use a key you can revoke, and Clear it when done on a shared machine.";
 }
-function openSettings(){
+function openSettings(focusMap,focusFieldId){
   document.getElementById("preset").value=settings.preset;
   document.getElementById("baseUrl").value=settings.baseUrl;
   document.getElementById("model").value=settings.model;
   document.getElementById("apiKey").value=settings.apiKey;
+  Object.keys(MAP_KEY_FIELDS).forEach(function(name){
+    document.getElementById(MAP_KEY_FIELDS[name].field).value=mapKeys[name]||"";
+  });
   updateSettingsHints(settings.preset);
+  updateMapStatus();
   hideError("settingsError");document.getElementById("settingsOk").className="ok-box";
   back.classList.add("open");
+  if(focusMap===true){
+    setTimeout(function(){
+      var modal=document.querySelector("#settingsBack .modal");
+      var field=document.getElementById(focusFieldId||"cartoKey");
+      if(modal&&(!focusFieldId||focusFieldId==="cartoKey"))modal.scrollTop=0;
+      else if(field)field.scrollIntoView({block:"center"});
+      try{field.focus({preventScroll:true});}
+      catch(e){field.focus();}
+    },60);
+  }
 }
 function closeSettings(){back.classList.remove("open");}
 function readSettingsForm(){
@@ -1232,6 +1974,49 @@ document.getElementById("testConn").addEventListener("click",function(){
 });
 
 
+/* ============ Map key save / clear ============ */
+document.getElementById("mapSettingsBtn").addEventListener("click",function(){openSettings(true);});
+document.getElementById("openMapSettings").addEventListener("click",function(){openSettings(true);});
+["mapStyleSelect","mapStyleSettingsSelect"].forEach(function(id){
+  document.getElementById(id).addEventListener("change",function(){setMapStyle(this.value);});
+});
+document.getElementById("applyMapKey").addEventListener("click",function(){
+  Object.keys(MAP_KEY_FIELDS).forEach(function(name){
+    var value=document.getElementById(MAP_KEY_FIELDS[name].field).value.trim();
+    mapKeys[name]=value;
+    try{
+      if(value)localStorage.setItem(MAP_KEY_FIELDS[name].storage,value);
+      else localStorage.removeItem(MAP_KEY_FIELDS[name].storage);
+    }catch(e){}
+  });
+  var cfg=basemapConfig(mapKeys,mapStyle);
+  if(cfg.needsKey){
+    applyBasemap("Saved — but “"+cfg.requestedLabel+"” still needs your "+cfg.keyLabel+". Paste it above and Save & apply to activate it; showing OpenStreetMap Standard meanwhile.");
+    var field=document.getElementById(cfg.fieldId);
+    if(field){field.scrollIntoView({block:"center"});field.focus();}
+    return;
+  }
+  applyBasemap(cfg.keyName
+    ?"Applied — using "+cfg.label+(cfg.special?"":" tiles")+", your "+cfg.keyLabel+" is active. Keys saved only in this browser."
+    :"Map keys saved in this browser — currently using "+cfg.label+" tiles (keyless). Pick a CARTO style to use your CARTO key.");
+});
+document.getElementById("clearMapKey").addEventListener("click",function(){
+  Object.keys(MAP_KEY_FIELDS).forEach(function(name){
+    document.getElementById(MAP_KEY_FIELDS[name].field).value="";
+    mapKeys[name]="";
+    try{localStorage.removeItem(MAP_KEY_FIELDS[name].storage);}catch(e){}
+  });
+  var cfg=basemapConfig(mapKeys,mapStyle);
+  applyBasemap(cfg.needsKey
+    ?"Map keys cleared — using OpenStreetMap Standard tiles. Add your "+cfg.keyLabel+" in Settings to activate "+cfg.requestedLabel+"."
+    :"Map keys cleared — using "+cfg.label+" tiles.");
+});
+Object.keys(MAP_KEY_FIELDS).forEach(function(name){
+  document.getElementById(MAP_KEY_FIELDS[name].field).addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();document.getElementById("applyMapKey").click();}
+  });
+});
+
 /* ============ Explanatory layer: guide + guided tour ============ */
 var guideBack=document.getElementById("guideBack");
 function openGuide(){guideBack.classList.add("open");}
@@ -1247,7 +2032,8 @@ guideBack.addEventListener("click",function(e){if(e.target===guideBack)closeGuid
 var TOUR=[
  {sel:".modes",title:"Two operations, one method",text:"Europe Freight (Power Query reporting, 1 hr/day saved) and USA Delivery Fleet (USA, 8 states, AI reporting, 2 hrs/day saved). Switch modes and the map, alerts, table and briefing all follow."},
  {sel:".kpis",title:"The morning numbers",text:"Fleet size, on-time rate, at-risk, late/held and silent vehicles — the five figures an ops manager checks first. Here they are computed live from the sample fleet on screen."},
- {sel:"#map",title:"See the problem",text:"Sample positions on an open-source Leaflet/OpenStreetMap map — no Google account or map key. Click a marker and the shipment detail and table stay in sync."},
+ {sel:"#map",title:"See the problem",text:"Sample positions on a Leaflet map that works keyless on OpenStreetMap; add your free CARTO key in Settings for the CARTO styles (CARTO tiles require a key since Sep 2026), or pick OpenStreetMap, Satellite, TomTom, Mapbox, Google or Apple in the Map style picker (providers are bring-your-own-key like AI; CARTO is the demo default). Click a marker and the shipment detail and table stay in sync."},
+ {sel:"#deviceLink",title:"Device Link: where positions come from",text:"GPS trackers and driver phones ping lat/lng, speed, heading and battery to an ingestion endpoint (Traccar/OsmAnd, JSON webhook or MQTT). Without that device feed the tower only has daily exports. Link a device here, start the simulated live feed, and watch markers move — silent devices are what the exception queue catches."},
  {sel:"#alertList",title:"Exception queue: triage, not scanning",text:"Only vehicles needing a human appear here, worst first — late, border hold, silent, at risk. Click one to see it on the map with its timeline. This ingest → validate → flag → triage pattern is the fraud/OSINT mindset applied to logistics."},
  {sel:"#searchBox",title:"Fleet table + AI filter",text:"Search plates and cities, or filter by exception. With your own AI key, the AI filter button turns “late trucks near Rotterdam” into the right filter automatically."},
  {sel:"#runClean",title:"Daily Report Builder — the Power Query proof",text:"This recreates a European freight operation’s morning: a messy export with duplicates, inconsistent plates, mixed dates and blank ETAs. Run the cleaning steps and watch each Power Query fix happen, then download the clean report and the M code."},
@@ -1312,6 +2098,7 @@ renderMessy();
 refreshAiStatus();
 if(window.L){initMap();}else{document.getElementById("map").innerHTML='<p style="padding:18px;color:var(--muted)">Map library could not load (network). The table, alerts and AI features below still work.</p>';}
 setMode("europe");
+applyBasemap();
 try{if(!localStorage.getItem("lct_guide_seen"))openGuide();}catch(e){openGuide();}
 </script>
 </body>

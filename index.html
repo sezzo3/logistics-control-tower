@@ -141,6 +141,17 @@ button,select,input{min-height:38px}
 .live-badge.paused{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
 .live-badge:not(.paused){animation:livePulse 1.6s ease-in-out infinite}
 .live-clock{font-size:12.5px;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+.road-status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;padding:6px 11px;border-radius:999px;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok);white-space:nowrap}
+.road-status.loading{background:var(--info-bg);color:var(--info);border-color:var(--info)}
+.road-status.fallback{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.speed-ctl{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel2)}
+.speed-ctl .speed-label{font-size:12px;font-weight:700;color:var(--muted);padding:0 4px 0 10px;white-space:nowrap}
+.speed-ctl button{border:none;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:800;padding:7px 10px;cursor:pointer;min-height:34px}
+.speed-ctl button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.speed-ctl button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#followBtn[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.lg-route-done{width:22px;height:0;border-top:5px solid #0e7c86;display:inline-block;border-radius:2px}
+.lg-route-rest{width:22px;height:0;border-top:5px solid #0e7c86;opacity:.35;display:inline-block;border-radius:2px}
 @keyframes livePulse{0%,100%{opacity:1}50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.lg-live,.live-badge{animation:none}}
 .leaflet-container{font-family:"IBM Plex Sans",sans-serif}
@@ -493,6 +504,9 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
           </select>
           <span class="live-badge paused" id="liveBadge" aria-live="polite">● Paused — sample positions</span>
           <span class="live-clock" id="liveClock"></span>
+          <span class="road-status loading" id="roadStatus" role="status" aria-live="polite">⏳ Loading road routes (OSRM)…</span>
+          <span class="speed-ctl" role="group" aria-label="Simulation speed (time compression)"><span class="speed-label">Sim speed</span><button type="button" data-sim-speed="1" aria-pressed="false" title="Real time: trucks move at true road speed">1×</button><button type="button" data-sim-speed="10" aria-pressed="false" title="10× time">10×</button><button type="button" data-sim-speed="20" aria-pressed="true" title="20× time (default): 1 real second = 20 simulated seconds">20×</button><button type="button" data-sim-speed="60" aria-pressed="false" title="60× time: 1 real second = 1 simulated minute">60×</button></span>
+          <button class="btn small" id="followBtn" type="button" aria-pressed="false" title="Keep the selected vehicle centred while the simulation runs">◎ Follow selected</button>
           <button class="btn primary" id="mapFullscreenBtn" type="button" aria-pressed="false" aria-controls="mapCard" title="Show the map full screen (Esc to exit)">⛶ Full screen</button>
         </div>
         <div id="map" role="application" aria-label="Fleet map"></div>
@@ -509,7 +523,9 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
           <span><i class="lg-ep"><span class="ep-badge" style="background:#9a3412;border-radius:50%"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 21V4h2v2.2h9.5L15 10l2.5 3.8H8V21z"/></svg></span></i>Destination</span>
           <span><i class="lg-ep"><span class="ep-badge" style="width:21px;height:21px;border-radius:50%;background:#fff;color:#0e7c86;border-color:#0e7c86"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 13 4.5 4.5L19 8"/></svg></span></i>Checkpoint</span>
           <span><i class="lg-ep"><span class="ep-badge" style="background:#6d28d9;border-radius:50%"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3l7 2.6V12c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V5.6z"/><rect x="8" y="10.4" width="8" height="2.2" fill="rgba(13,27,41,.55)"/></svg></span></i>Border / customs</span>
-          <span><i class="lg-route"></i>Road route (OSRM) — trucks stay on it; arrow = direction of travel; selected = thick</span>
+          <span><i class="lg-route"></i>Highway route (OSRM road geometry) — trucks drive on it; arrow = direction of travel</span>
+          <span><i class="lg-route-done"></i>Travelled (selected / device-linked)</span>
+          <span><i class="lg-route-rest"></i>Remaining route</span>
         </div>
         <p class="map-note" id="routeCountNote"></p>
         <div class="map-note-row"><p class="map-note" id="mapNote">Using OpenStreetMap Standard tiles — add a CARTO key in Settings to activate CARTO styles.</p><button class="btn small" id="mapSettingsBtn" type="button">Add CARTO key in Settings</button></div>
@@ -665,10 +681,10 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
       </div>
       <div>
         <h3>Linked devices <span class="tag" style="vertical-align:2px">Sample devices pre-linked</span></h3>
-        <p class="sub" style="color:var(--muted);font-size:13.5px;margin:0">Start the simulated feed and trucks drive their road routes at realistic speed (60× simulated time: 1 real second = 1 simulated minute, ~80 km/h, slower near cities, stopped on hold/silent — no random movement). Online devices ping their exact on-route position and speed every few seconds; last-ping times and battery refresh, and the ping log fills. Silent devices stay silent — that is exactly what the exception queue is for.</p>
+        <p class="sub" style="color:var(--muted);font-size:13.5px;margin:0">Start the simulated feed and trucks drive their road routes at realistic speed (20× simulated time by default: 1 real second = 20 simulated seconds, so an ~80 km/h truck glides about 0.44 km per real second along the highway; slower near cities, stopped on hold/silent — no random movement. Sim speed control is on the map toolbar). Online devices ping their exact on-route position and speed every few seconds; last-ping times and battery refresh, and the ping log fills. Silent devices stay silent — that is exactly what the exception queue is for.</p>
         <div class="sim-row">
           <button class="btn primary" id="simToggle" type="button" aria-pressed="false">▶ Start live simulation</button>
-          <span class="sim-status" id="simStatus" role="status" aria-live="polite">Simulated feed (demo) — paused. Sample positions are static until you start it (60× time, realistic truck speed on road routes).</span>
+          <span class="sim-status" id="simStatus" role="status" aria-live="polite">Simulated feed (demo) — paused. Sample positions are static until you start it (20× time by default, realistic truck speed on highway routes).</span>
         </div>
         <div class="device-list" id="deviceList"></div>
         <h3 style="margin-top:16px">Ping log <span class="tag" style="vertical-align:2px">Simulated feed (demo)</span></h3>
@@ -813,7 +829,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 0}
     <ol class="guide-steps">
       <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) at the top. The whole page follows.</li>
       <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key with the “🗺 Add map key” button at the top of the page (Settings → Map — CARTO API key) for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the demo default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
-      <li><strong>Check Device Link</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed and watch trucks drive their road routes at realistic speed (60× time) while pings land.</li>
+      <li><strong>Check Device Link</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed and watch trucks drive their highway routes at realistic speed (20× time by default) while pings land.</li>
       <li><strong>Run the Daily Report Builder</strong> — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
       <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Ask the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
     </ol>
@@ -1005,10 +1021,22 @@ var LOADS=["Textiles","Auto parts","Furniture","Electronics","Packaged food","Ma
    72-87 km/h in Europe (88-102 km/h, about 55-63 mph, in the USA),
    slow to roughly 45-60 km/h near cities/checkpoints, stop on border
    hold or when silent, and accelerate/brake gently. The demo runs at
-   a labelled 60x time compression (1 real second = 1 simulated
-   minute), so an 80 km/h truck covers about 1.3 km per real second:
-   visible on the whole-region view, a realistic crawl at street zoom. */
-var SIM_TIME_SCALE=60;
+   a labelled 20x time compression by default (1 real second = 20
+   simulated seconds; 1x/10x/20x/60x control on the map toolbar), so
+   an 80 km/h truck covers about 0.44 km per real second: a calm,
+   believable glide at working zoom, still visible region-wide.
+   Road geometry is PRECOMPUTED from OSRM and baked into this page
+   (encoded polyline per lane, simplified to <=28 m from the true
+   road), so trucks are on the highway from first paint with no
+   network dependency. If baked geometry ever fails validation, the
+   page falls back to fetching OSRM live (validated, auto-retried)
+   and only then to the straight checkpoint line, labelled as such. */
+var SIM_TIME_SCALE=20;
+function simScaleText(){
+  return SIM_TIME_SCALE+"× time (1 real second = "+
+    (SIM_TIME_SCALE===60?"1 simulated minute":SIM_TIME_SCALE+" simulated second"+(SIM_TIME_SCALE===1?"":"s"))+
+    "; ~80 km/h ≈ "+(80*SIM_TIME_SCALE/3600).toFixed(2)+" km per real second)";
+}
 var EUROPE_MAIN_ROUTE=["Rotterdam, NL","Brussels, BE","Paris, FR","Lyon, FR","Milan, IT","Munich, DE","Vienna, AT"];
 var EUROPE_HAMBURG_ROUTE=["Rotterdam, NL","Cologne, DE","Frankfurt, DE","Hamburg, DE"];
 var USA_CORRIDORS=[
@@ -1114,6 +1142,73 @@ function advanceVehicle(v,dtSimSec,simSec){
     }
   }
 }
+/* Precomputed OSRM driving geometry per lane (overview=full from
+   router.project-osrm.org, Douglas-Peucker simplified at 0.00025
+   degrees = max ~28 m from the true road, encoded polyline6).
+   Route data (c) OpenStreetMap contributors via OSRM. */
+var BAKED_ROAD_GEOMETRY={
+ "europe|Rotterdam, NL>Brussels, BE>Paris, FR>Lyon, FR>Milan, IT>Munich, DE>Vienna, AT":"}g}_bBafmpGnnC}kA}kAqrJx_Aq]ss@ynGza@mf@avBkyJoH_rCjwBmnOv`D}zK_@_sH~cCyjPgYkrF~Za}Af|Zu_Th|BgjEj_FezPn`BwrBh{BwtAp|QiaGhsCkbBx~DeoDlyG}uJh_Qsh]|tCiiEpdFwrFrlj@ayh@xoHgrE`kRejI|mBa~A~gDafH`_Ey`S`oAk`CveBk~A`fDoo@bdHpi@vuCfm@pqCiWz}F`EdwOyeBzmHxUj}Wv{D`rJlzBtzf@fsR`rJxuCtfFpy@psFyWfrC{|@bmTi_LppDc}BdzMg{KrpP}eI|eK_mIx~CauAjuDsbGrbX{_Vz}wBqmsAfvQ_wFv}CiMfvLfS`rJkmAliZu}JbfD}p@|{J_qGlgGm~BjsEwaAxiIyx@dxNy[d}T}qFfoEeo@roFeNfpGfXl}SdbBpcM~qClzg@drTdtOdaFpx[`sItx_An~\\r_KllFxmJjhIlvHfvJ`gb@hxn@d|e@`xm@ruk@t_r@vuL~jQdeHrxMpeH|ePfaZt_w@r~S~bn@`jNn~Z`fC~bFjqFx|H|xT|fTbcGnrJl_BbdEhsAl|Fp}@pvJ?j~IgvA`mX`kAhlb@x}BtxNbrEtpK|eEtrEv`JbwC~oEtN`iK}bAfnE|pAxuAmDzaCkgCfwEodN~hP}jVx|Bi~AtmBei@fwCbCdbBph@|zVhoT`~M~mH`oCljDnnBtdGvtA|fJbDftDaz@`{Jb_@deEph@nvA`qC|eDvtGljWtbA|sBboAz_ArtaDjkk@r}Hp~BziF`rDtlNleTfyEpbEf~wBzg{@n{Dps@`boBtbB|`DkUplCa`An_CweB|}PmrTt~BqdBziHk`BnlIyzF|cHi_Dran@ebPnwDk|E~lBuuEbl@s{ClfAkiA`mA{Evm@bWvwDjuE|wDxXzfEkp@dlCs}Axd@jTxeJ_yFvl@wDvyKzeI`}A`bCz~I~lGlwBieLlcCpkA_g@f}B`fFfkBvuBpsCcfEhpG_z@hfCpwCfoCvq@fpAhw@h[rt@eEnrOwuD|_@pUn@tsGf}KnvOrt@nnHdaEdoLhvH|cL~wB`YteCgKbqExy@tObtFbi@h|@piH`oBziB}D~|J}uIzjB{r@jaDjmBj{Bfr@naO|k@|}HrnA~_Kx{DdsTbbN|uZbgM|}Dv`DxdJrzK~iEvyCrwDjmApmPnqB|{Mx~DzvCvb@tbFoAbwDuq@bmD_zAvsEosDnqCssDhlConFthI_}ZntBk`FbrC{tEd|D_hEncH{~EbuFufCplHarBxqHwk@vrIbLduPd{@laVlsB`a`@toAtoElkAhiCrpAnuJ`xHxvCb_Bp{D`mAfeE|c@~bEsE~xFwgAhtDmdBxuKelHdcHksBf}DgTh}BbOpxG`lCtsKxcHbdC`_CdqG|dLzeGzmNtlLjv\\d}HtlXxlDndQzfEfm[~sCfiL`hExhKxkv@zp~AfoCtwHvdCrsM`hLprdAdkYt{sBjg@jpHah@|qLa{Sze~Ag_@~fKvd@ziKhpAliHpiEt`OpnBntJxfAt}JjeAvlVzrB|qJb~BzoEn|B~|B|mS`eJvmDzvCnxCxtD~mDb|GjrBdeGliBlbJ|u@bnHz]~_LhmAb}kDxtBplmDtuAlmZzvCpqZxzDzxVfwGhe[fyJxqYd_I`vQ~oJzlPhmKdzMj~KzzJduLnfH|cL|cEruXpsGbmFr_CpxEd`DraIbjId|Wjn^voYl_[fhGj`KtsCh~J~s@hxKy`@bjIc{BfkKyg@zjFxAl~FvgBtzWvH|oJkYryG{}Dldc@o[p{H`_@~zUhwAn{UveB`gK`gDbqKxhVtkf@fxFv}Nx~B`kJ`pIxcf@xuJx{]diGziMdsUdyXr_S``]r{CtfEtwGhuFp~NdrG`uGbeE`tHfnH``HzaKtyEtcKfsJpwY`tMv`\\pvUza{@fhJvyUpmVxwa@ziQvwa@bjHbfMrkIfkJ~|\\pcXf}EzvFxcEdpG|cEptI|kDv|Jv~Ifz`@hyD|bMfhFlhLhsQbmZvtQ`ff@riFpbJxn[r|b@~~Op{UnmLt_SnsLzkUl_JhqTxgGzmTbrAbwGpz@hjLp~B`jIb_ExpWfzMbbq@~yExnRplVbln@dkQdzi@trDxfHhdS|g[jvD`gCdxIzmBz{HvoCtaE|k@vxNvt@zcGdpAv{h@ziUbuO`gJ|{G~vB`g]dxC||Vg@zkm@|wCrkIzzB~mRzzLjkIhqCbzxAnpNbcJpyArfo@nqVlcF|~CtsNzkMzwGngD|reAraUj~n@jkRdwh@tfSvqDll@`qFrObvo@go@zgFhU|vEnaAfcs@xtTfpUrgEjyIx}@|ud@dWttJlfAl|\\`fJrqeAxg`@|_j@dcOngnBl}VvgFbgB`uZj{OlhHtfCn}E|cAl_PjcA|mw@fjCv|Fgm@jen@wzOxrJis@bbSrI~|X~sDd}y@voYl_VnhEfaFev@juJ_jGlmTaiDvwOwcFxnD_TpqDpe@`sg@hqXd{F~nFpeSx~\\rzRxtSpnCh~Dn`Svxh@noDxnLthDbyGbfH|nItiPftKriDtmAdfE`Oj~JaxB~dEoA|yDv_AtoJr|FbtCfj@`zHhYj}DzwAlyDbkDnup@fx}@xhGvgFlnF|fBjlNpzArrPrxFp}QnhB`qDpCtvv@uuC~xDFttD`e@pnLbeEzmMt~Bz|JpvEniU|uGvqm@vtVbnH`|EdyYz`\\bwG|wJpek@||aAt~^hrz@jfCjiKr_Mjv{@vh@~kI|^daZpg@vdHbiGt{_@tpAn}BvzA`Y~pt@kjC|j@rx[teK}iIh{NhBvfRcfPd|GjpDdnGvcCleA||HbZpc@fc@ww@pnBfm@r|A{iHltBzgA`O~dC`c@nVb}GqkVt`@a\\bcCgNbbCo`ErbCyjCrwAcdDfcC{mD`_HcaIhkLugPt}BegBdy@geCjxCdpJn|Eb|JbnHfmZhKhdM`qD|wC~jDzvGtmJfwIdhEz_AzbHsXleD}k@dqGnj@pyHgaCd_Du\\lpU|uAp_ErsBzaDbi@peDzmBblJvfKb`d@pf`@fdz@rdUr|Cz@xdD_qBduNs`VzhVg~RphB}rBpiFokMbaGg|HznCm|FtcBo~FpcCaxOz|Nca[lrDo}Ezv_@ef`@prb@wmw@~uFinFzkl@{q\\riDwkCzlCmgDt{QgeZhaRshOhvCsdDn`DcaGfhH{dRn`FejGn|CwaBtfYw`In{g@gaKdd\\acNbbCgQjc[Xl_L_aB~dIubCbvSzQjkF{eAzbDktB||I_yJpyCoyBp|YahPn}SalFn~KuwDv_D{uBrzOyiN|mCq_BbzB_o@zrCkRbmJvaArwEoQ`~JcnDttKqgF~qJabAzqDcqAhjDoyC~lZcvb@pgFokD|yLytD`fEe|BpyXyrX|fFgiHxdDqiHlbC_fIx|Jy~i@xtIqf_@|`EgjIhkOazQdlBa|CbiNqvd@fyDybJxkLmoQbhFmtG~vEuoEhbQc}M|}F{gGpjTkb]ltEmaG|g]_c[fwGmqH|wImaOh{O{v_@daS_f\\fvIqcQ`tJyjW|fPgik@`cE{rJvxPew[xyPwwg@viEmbIdhQgbU~uGk_Oh{BenI~{Ac_JbqDu_g@haCcnOl_Eu~LxxKukShwDaoJtbD}`NvjIesf@toC{~Jp~CgmH~_FcbI|}S{eWzlHoaLxzDolIpxTa|k@bq[q{k@xkKwvV~_CujEhmFsrFtxQ{qKjePeqPvnb@i_p@h`M{bVddH{wKfeEqyEtpM{vKpjEqjFz`Ve}\\zlQ_l[zmPwuSn_IsuOndCgdC~|N_tJr}Cs~DddCqfF|lCosKzgBmoU|bCqlLryE}qJzqIggIhoBsjChvBs|EvqAs}Ffo@smLesA{z_@lc@ysMxiCqhLrlLucZtrCulMvrAyhOh]wca@xaA{iOnaEygUduPecl@vkEawSzcBwfQpj@_x_@bhA_gMdbCs_JrtKgzT`uDgePfkAgmOJooZtn@mmK~|BiuKjcIi~Rx}A{eKtJi`Ig}@ooSkWweSlp@aoSflCm{PhhFskOzyGknK|uQezRb|CucCbpDs_BvlD_p@v_DqGhmIxe@nzEak@dxCcuApnIsfGxaEa~EbvCgbIdyIkxd@|rBmmH~nDs~GznNylQzoCwsFf`Ci~GzcCqqLvzBsnYvwDmqVzjBktGdoCsyEfoEesDvmFstAfiE~GxpK`lCb}Dd\\pdFk[fkFcjBr{CeyBloCs_DnrI{vOpjRgjYr}DqeIfxCusIhwBcaJ~gGmc^r~Pwig@lyKc~l@|pF}qRtmFezLfnHsdLhiGgyGntRefPf~DkmFxxDucKjqGul\\fsBifFztCwnEngGqaFvvGglBvbDkL~zQra@|d`@srDneU_Gx`HukAvjG{nC|aEm{Cp`DgjDf{MstTtzEezFn_FktDxyQeoIzaDgjCdbFqjIj}EwjEd|AuvBrmAs_DtdDudNzpEukHnh`@um[hlFwsCf~M_uFzoCggC|kC_zD||DyjJ~hD}lMpcCiaO``AmaMrLorJu|@_{^cEw|`@eiAqg`@|SakLriAayLjgD}iQf}Qshs@dvB{fKtxKm|aAb_QscdAfnMmxbAfsCsmJriU_lf@hoJc_h@`rBsoG~rIstLfgRge\\rwKsvMdyMmtUdd^cyd@fkWyrZrwHuuLt`ImxRliHotTfiKuy^btMe{^~{Jk{a@joEc`N`hI}`Phk[gvc@~cI}vJhjN}pN`nIohGfdHy_ChfaAugSjpIuuEptHk_JdnDsuHnlCyuJxlKssy@`xCqvLpxCs}FvwDmiExdVmkO`|IimH``HamIrcGqhKryEwmL|}DqyNfqKiys@p~Iuk^lxDi{HzhJ__JxgFgfLp_KkvGjyG}eMlyFwxDn{DgvGz`C{cBpaC_W~mIh{@n~Gw~AbxFkKjpE}kBbkDm_@dxE`PnzGhfBnrCr[`mL}`@`xEuxBrvPoiPpsPueHvhCw_DzzAe~FnIyqG{}AsqKaIqxD~o@uhF~uBqqEr~IsaLrdGcbFprGg_M|`BymBnsBqx@r_GwYzdGygCbxF]tcBq[`bCemBvbHioJliDosG~zA}jKkj@wyMfHqjMs~@efQrt@czLeJygK|^qxDx|@{gCjzAiiBzvA_r@twF{iAfnC_wCpjMq_a@|vM}|^roAurCzvAibBpoBqcAdxByThjBlT~iDflAlwq@rdZdzl@v|^boEldBx|U|sG`ck@trVxwH|~BxoFh`AxcGjc@ztH}D|tGkg@buRaxCjgIoSjy[liEtuElX~hK}It~G{u@xrHehBftYghMhgGmiBv}I_oAf}HwOr~Lt|@`yr@|jKjpWjjHlsYxd@xlE}iAv~[efQjsJujCxrhAw`OhweA_kK~cMuqDduXm|MfkIgrB|tHuf@zpO|Yj~JasA~`Izc@`pD{d@~lDemB~hEwoEdgGyrI~lUmg_@nyJqiLfeHe{FnvEqdB|sDwRloCrVdfXvrGxuDl@vyEm}@lbEexAdjDm`CxwB}pCjvLsySteF}uFvdCqrArvCmt@blN_h@dsCbUv_Dry@xkMfvGxdSxcIdiVngQjoR`pJfsk@zl\\ltKt{EvlJ|qCl{If`Bzz]xgCzeIbqA|gL~dE`zPvgKdsDr`Bp_ElcArcThxCvuMblEftN|{IlgRvtRbzE`iDt|FpmBz}Nx{Cb~NtrGzcOvwC|pDh_BlzDbbF~aElmMt_Df~FbjIftHzuHf{Dhv~@jiMb}Jbh@`wE}ZbqFwoAnrUgmLlsFunBjrG_l@b|Fda@xhe@ptN~gfAbja@vxInbC|hJbh@pg_@}bAbdKrPxcKnhAp_V``Fta_@beD|uEhv@|vDjuAlzC`jBnySt}Rh_JzqF`nHjjBt_XviBjiQj`D||Q~jGtnTx_LhsIrqBxf[zsAfyEqHdxEyeAfsWg}Iv|IiwDj}E}oAzhH_n@dqSpFlhDtk@feDraBjkHnxGlt[x_WfpFl}AfrFo@vyCas@jeDkiBdiLe|MxhEmsBz|DyCh|I`uDnoBnUhlBsHt}f@wuG|e`@_tN`_G}zAjrFim@fr^_`BvbJg~AjfFmlB~sE}hCv{SopRxtI}oFhyHukCtzh@_aMdkTm|ShsDk~BnwE{gBn~AmJ|dBlp@lwDb|DpxBz^z|A}i@plEwaFhuFm|LxyMc}UxbEchL~`IceMtzD}xDcJkt@euBgoBccDqlAw|EenEavE{zAu@uaDrcDz}@tkGr}GpkJr}Db~AqiHnVebEfeb@yflBv{G_p|@deC}vOznEciMr}OonY`nF_dLjuOcgc@jxQqo`@huDoiKzrC_tLpeFqs[rvCclNxjYqr`Ar{M_ni@x{Hkym@pnDihSryAwyFzgCe_Y~yBixLndDgpJhtReq_@f_JgoV`tK{_WfuCkhJjlC_rNfcDc}a@bbFujYraMm`dAt`IopZ~_Ec{UbzCinGjqDsqDnxDyaBnaIueBvvBgpApiCqmDzwAcjEneBigMhSuoQp[spExkHsb[lmA}lIdfB{w]rnCah]xfBafMpNknHcxAitq@mNutc@neBmpLrVynHr_BqiKvGipDk~Ai|LiuDyxOqjByqPqFggT{r@{tRNyoZqeBubOahAwiW}mEaka@}@clHbaAqmX}oAkec@g|Ay}KwuIorXu}@gcIeMqeIf}@erMvdGclZ`gC}n^jwBuvH|pHsqQ`jEkqSla@u~FxRa{S|hDwlQt{@efN{aAghO~}Fqci@fCkuC_UmzBubAmfC}pGi_FuoCowFum@whEuqAaxXmfAerHulAoiEkoAomB_`BobA_rAySc~DjFa_Cqr@sqBy_CabAmdD{q@goGwIkhJlyBkhu@g_AmlNkeB__Mm_CmxE_fEkjCi{F}u@wpKde@{lDuGo_Cio@mvBovBakA_`D{_@m`EdMkvDthAocG`[oxEsKkhFs`AkyHxxCmaGgu@owClG_{@zcB{p@rmF}z@t~DaeC`eF_kGdtDkiGfhE{nKnqEavDjiEijMruFcdXhuFksKx}Dc|J~jEmiCfgEa^pxAsk@~dLk_OrjNwlGxjOqtLhaQ_yJjmEkkDlcCyhDbjBmfEpoHmf]nwAq{Cv_BgrGnrE{zIjdHa~HfsIifFpaIimCfdCiRx{DzK`oBss@`yAcfBh{AcmDb|@_jIeUwfEqlAuiEa}Iw_LgpEyjK}}BsqJozBo~Q{jAaxFweBswEwvJ_uQ_wHweYeiL}rQagMq|KsdL}lOyaEgcHuxT_nc@isAadFehCs~P_oFspO}`BaiNk{CyuNsxAwvQqbA_sEegFipOevDiv[tUejExcFoiUbhAizCb|FgmKn|AkbImLchI_jDalNqt@ioHcXokQ|jAaxJxuCcjIdaCirDvyDciCryGwgA`hCixAbhG_fNbpGggGhrGceArqS{KlmIhz@pjH|jBb~G`fDpyKnwH|dNprCx|[~tMfuCta@~}BaEtrJocC~{JeyAtsBvBlvBrv@fiDfeD`eB||@r~H~jBrzKrbBp|DjmAdbFvmF|}Hv{BjrDpzFrcBlgAllCfAf~Cm|Ad|AqO`fI~lCdcCzCngNytB`xFvAtvEipAnfNac@n{^m`Sl_D{i@r{KdE`{Fq{AdzCgrBv{B_hCr{LutUftGqaIvqY}|PlhDqhA~pE}h@zdAmi@jvGedNp|Hw{T|eM{lOjhCo_JraAwdB~tBkhAtoKkjAl|BdIdcEprAbwAL|kLikEtsCepEd~FoxVdzF}hKbsBijF`eAugAlwBifAlqH_eBx`IebK|tAqyDzvA}{MfdCawIhjAccIf}AivFxv@ksO~v@eoDbn@adAxmGazErcDuhLriBooC`sKsoInnGim@lzAqfA~pEsiJ~}B{mQt`B{fG|qAufCr`EmoDtpAc}BrS{rCo`A_uTo[w`]hcB{_Qfm@whBt|C{kEp~@{eErlB{vw@se@c~GqrDeaKiN}hGzpBy_TvlEmyRzx@u`M|cB_tIfr@c`UfpDwcRx}CwjFpP}dIr_@mlCt|D}jIrb@cwIjrAmxI_TqiDyoBebG_k@u}DgrDyoMm[y|Hm^kx@_dAmm@mYsaAeBgrDpgA_aDdjBa`CnsB{~@bxSih@|qDpDzoa@fyEzeHcRjk{@qoVvqdAkje@|tBa@vrEteC~pBpVfsDubBdhD_vD`pJkwG|{C}zEroEylEp~HovTdgDuhDzyEqpHhiFcrOnwCcoRjGmaH_ZeiF~RkgDf`Ak~E~dDurFrv@klCrO}bLrf@kpGfpCexNdf@w}G}S}wIc{CmvWul@geOspFyxYsuBwhEsuHicGcpD{yGesDcjJmsFexHuoG{vLmyC}tHgw@c}IqnA_qDaaC_zBa_M_sCkkDeaC}}BgmEgzFotTc|LwcJawJanOeyFckScxJsmRkuAkyDaiAu}GuyAolVsfAm{EmfCiaEcsLecJsy@smAgx@m_ElDgeJsx@elEm}@q{AijHueHmpSqbZcgA{sCgZ_bD`Ku{Cp}A{bH~\\irD|^}hNgUimJtKyvE|yCs`Sc@ubCyl@_fFlHeuCxv@c`DljCyjEpwEeqPbYkdFmaAmfJxGuqDljEifNdbCcaOldGg`RfnAikKrl@is[we@mdJiiA}uGq`Jg~]cfB_sL_GaiD`hGewc@xtGmmRpt@mrDjd@ozWbkCeuYnqA}pEtqGizMrpGsn`@rHyuEkv@gwJ{_@{oTs`AwuSb}@cpHh}DguInbA}xDtbAyhViKilEq|AisP}HctLqcBkzUnFexNhsAq}IbtB{oIpoBu~CxqMkfMdbB_tDny@a{E`yDwde@rvCurh@xaBsaPgy@uoUf@{nUpjCmow@|hA{eFjuHwcKdjAe}FqmBskUetBw{NmKslEtu@gv\\tjDorRdLgtGzo@{w@bj@`]{Wh`As{@aj@utA_`G{{AemDi|W}p^wgBc|DomN_ju@ubRyti@cgS__~@yl@svFmsDc``AyaAo_IatDs~PnH_sFqz@gkDoqB{}CacAe`FdGmvBz`AwfBpgBmj@fuCpr@tp@iFxm@keAwEoaBueCowBokCalGcshBgfsEiiK}pYor`@aulAoih@otcBqeTe}|@a}FsbQ{~H}hP{eKgzNy`~GimvH}bQy~Tg`KohQihEipJe_DwbJ_fI{|[{tFed^chMoxrAm{[mwoD}nAsxRitBo|u@ioB{cgA{_SihnGsIm`OdT{qK|aHmq|@ht@u_WboB}adF_Js`OwwBa|o@cv@ywk@mgAmkL{xBq{K_bMqu`@ijQysr@a~KulfA{oJmzjB}uG}ajB_~JixnBsiC}_yAfNyiDtkAupHxgFq{JffAih@jgFwn@|nRxBzsDgmJbbVcq\\voJzGtW~Shf@kgAnEy{DbUyPlyDfPvbBweDt]mqKjp@uzB}_@w_Pj{@{mA`dInrDviDeaGdtA{tD``BieM_bB_dJcsDthHor@kAj{Df{@znJrw@yf@nvQ}pEznG_|HbnOyeKmmC|Jji@{a@pkB}\\`_KqlAb~B_x@|c@_wC{EiTaRcEz`Fy[tr@exKoF{aQxyVmdCzyAkdEfdM}l@|QupRiQ}dE|h@ceBhqA_hH`dMma}@`yrBgyAz|Bipm@~lwA{|AdxBkuB~sAsrBfZsoXce@ik_EesI{yaBur[wnE_lBifYahSsr`@k_JwzAaBybNo{BgiC~ZksI~eDo`C~KwlC}Y{cYkjO}_E{wCkjB}TwsDx{Bq`Cj]}_Afv@soC`tF}zCx_Jg_KbaIegCrq@wrBcQoeAwl@wwBg_Da~@q[qoAfY}t@fcAge@beBoYxlEnu@vmC`gA~m@~b@xxAaMv{Pqu@tiFs|Dt_G}{@leDaFn}C|`ApbNg^rxFivDrvJimApyIoiAvlDynJ|nL{jEr`I}lEr}CyqDff@wgEcq@itP__N_iEcaBsmCiL}_ClXotBrw@}pFhpDumEdg@udHk_Be_Gw|Dy}JcfE}eFoYonEqx@koDl]kfN|aIw~QbwIsaB|eB_rChyFmuBviBe|Cvk@q~Hwv@u~Ah`@cvA~fAixAfyDwt@`rL{eAtzGkpAlpC_gD`xDg}Ad`EkbBjpUux@ryCmmA~aBqgBn}@e}BtBgtGimDsiIwtBgsFyzCevB}YenBrP{cCdqAgiBnjC}bDrrM{tAbuCquDjwCwqDd|AieMne@cjGyy@uvVqnJ}}RggKesEugAapEbUssGbbEs}Djr@srCoZgiFc|Bu{Ckn@e_MvQgzIqiAqjBl@_rEp`BehInoIofBpm@ckBjL{qDc^ikFq{AceFm~B_uL{qH}oCmy@cpD_^qmErQmoCro@urNn}GaiCftByhDj~EmcCbaBetChc@irCkYsoRmcJkiBacBsfA_~Buk@mzDqFgsK{f@szJ~EmuMemAi~FcoEklG_aAefD}n@_pKpg@kkJwRqlEidA{rDe}D{|FwbDiaHqwAmsAkuAqc@onMfa@avDqi@}`Cm|@iwDsdCm_NkqMqy[gjRssIspHsvBk|C_{EicOc|A{aIyrAkoCs}CovBonGgl@mdBagBm{@gqD}iAe{P}tHky\\gcAomKw~C_uJgj@u{Dfl@aoQ_z@cp[bwEcjd@uFoqEwu@}cFqlA{aDcyBwrCusM}gGcyB}mBofBs_Da}EyaMmhI}sJcj\\kkS}vCi~FmjAgmAugC}z@egF}Y}~Dy~CelB}x@ouQk|B}_C{w@azJkhKwbd@ir\\qpJqxFa}Cij@ooFyNsyAeg@_mBk_BodHefJgiAqt@o~BoRq|Gr}AqqDu[uzHycFqgG_xAibEqvFkcCyhAyuDkAwyFxaCufBMqsIe}HayL}aGy|CqaAax@xa@c@fyAhgBjoAviAlKnK`f@kRn[ujAsU_rCxDayHbjBuzCbT{nKk\\k{DyjBaqCjf@_aAav@mVo|AlhCksHgR_u@cv@bzCk|CbFw}Ax|A}JhpBjaA`eGqXjbAid@oBc\\ml@_wA_eFy@u_CgX{YqWd`@zObqDiOxvBs^lvB_q@ju@{kJ}X{gBnk@i\\qO~Emk@r_Be`@xgDqmEvfAsr@lIyc@yS}W{cAn_AkqEzuBglFdc@kbCdcBkoBhcF}|Dd~EwsBrfHgpCxmFhGncAdi@hp@~hCc\\vl@ff@buCxrK`Cd}Bab@vsD{n@h_BwxBjwAopAd`CezBlj@weApw@axB_c@{vAd^cgFzIceDxoAywCuIgoBh`@wsEor@ieBbnBg|JjzF}cc@xuF{jf@cPc`c@gwGkcIqcGquBaoGaNa{NcwAihGd[{_Fq|A_nJ{tJwnYzm@{hNgc@ejH_Jg~Nm}@crExDknFw}AwvJoKkuRs|@k`GysBa~GiaAseHju@uaOcfDknNtHspPu{EwlL_dCscNunCqlEibBukKmlEchJanA_yIa_@wb@mpBwh@kjB__G}w@akHehA}eEan@u`HwiCcbFeh@sbCea@cjHdd@a}Fjw@meAhlEw|@tt@ueBeHmbBobB_jCe]s{BffBybJ`T_mKk~@gdC_yBopAio@mcA}iD_qO_dA_t@m}BeRekAaaAsuAiZ_r@_~@o|@wnEtK}qAriAw}CcC{_Ag_@qo@ov@iHyvOvuBufD_jB}{Dzv@enDm`DivCi}Am|E|u@_fBcLotAko@edCeeCeoAqe@iuAcA}kE|bA{bDuZuxEpMscCwhAkyCwj@{dHeqEwiBqQkeE~TmrEkhCmrDuf@uqAynA{gBsyEosA}~A}yAon@yhC_U_oE_~Cu}DqfA{l@fDko@ph@ijAnpD}fCtl@adBbkBe_Av]}bBoWu~BcaDy`CuwAcbCdLmbFhyBuoDae@urBhZcrC`pCqlD`rKohBh{A{`Bv[y~AkJklBkcAkkGc`JaoB_yAysOmqDmnDkRggF~mAo_LtdJcbCjkAw|D`m@ecKab@{vDff@}gC~lA{jHdrF{pe@t`S{zHt_C_vOh{B{|M~}Gk_Cf\\szBaJwwNmkDyvDoDk`Ep[yoDlz@siDtzAkzUpsPueCvr@w}BsM_uA_v@{jAs|AiiCypI_nDasCwiAcqBu`BofGqsCooT}qDqmLujCisRtXqzJyJsgD_wGqiYotAorParC{oUyMagOeeAmuDkkCssBaqQw`Bg`EgsBobCm`EuaLyn]uqBuiDckB_fBgxCitAg}IqyA_vHogEqtN{mFazRooLsoCikDynEuhIirCcwCg}CytAekIckAomItLebGx`CisCxpCc_KjdP_lCtuBc{C`~@iyG`VixEqR}rWmtIa{Ei|@qwFx[ebFddCadFthFytc@n`j@ioGlpFenLnuHotBpvB{jAfwBwcAfrDmxAr|RkgAnmFazA|cEyjYtoj@_bIfiIcvAfs@_dB}e@coKowIgrEqeBizFmNcfNf~BiiCgVovBylAiyBgmD_}EysP}jKw~SqrIqdV}iCaxF}zCohE{vDafDydEstBmfEs`A{qHgKwtMnyAwySftDm{R||Ee|I~{CkpHtkDyc[jkSgtKxsFw~PtsF{vNbyBk`MzJo|JkyA{aIg}Cg}UwrM{zVc~G}sHscEicRemOqjGsdE_nTyeK{tMo{Hg`GokBalLeZgdEawA_eDs_EqnGykQosDoqFkuHk{Em}N_oDgbE{nCixPeaZmkIekTcrEc`GezFwbD}un@y~Q_ySmgPsiB}eCm_Ba~DvqFklMnDqqCmcAcoGxh@wnE`cA}yAfoB~@yp@w`M`QqdE_vCoyAumGqyHynPg_]stLciRaxFqhFi_NkhFypEckDihE}zF_kKamS{yI}uK_dIe`GqxQ_yIqjNkoK_aG{eCqwIifBkoHwq@ovFrIs_NjiBm}BqRomByt@kmBiaBuuAiwBq|Em|NwjEwxEs}EwjBk~QutB{jD{tAy}CiiCyrDilG}eIo{VkaDipEisD{jCmsCw~@{jDs^{hd@{vAwsFdRg~DhqAydE`mDomDnxGsaN~kk@ekD`cEakErvAcvD_R_qJwyDkkEyg@ktCtNqfJpyBivDpa@k{EwEuvK_nAoqEnBcdE~m@mvL`sD}aH`MiqJcgAm_HgtAmsVcyHmbPchA}fE{_BmxDegCklEa`EetCccE}~Rqfa@csE}nGu_HgcHsyF{dEksFolCytEeaAqjMsoAssF{iBueKsmHicMojGelDsbDcyBo{CsgD}oHwwB_xI{_D{n^oaA{bF}iHydWev@wgHgi@icRiqAcjHo|BoaHgaCorE}bK_yNeuLykU}eN}mO}eIukKgfLmeK_{U_`_@wyHg`QmcE{eW_kDgiLknB}pDmuDolE{xK_mGkoBcqBiqCmsFadEg|Mi_EuwG{iC}fC}xCihBu`HqbBitL}u@{vKqSmae@d~@{gCsa@miCcrAmhDq_EorGodNwlIm_I}pBwtCafEc_L}hEuvIu}B}xHkpBqqDseIa{I}dWc`PqdB}_B}dDasFc|E_mOewCmtEehEyaDgjMaxDmbFgrDqsEqqG}qSwc_@adG{bHowDiuB{wHmbCymKssFcyKquCirEgfBiuh@cc^g_IilIwnH{_LspDyiIaoEizOufC_zPk~@}{QzYgniAt_@a~Mi_@}vIs|@ccFspCqtJipLsc^_tB}lEizI{wLwzByaIkvE{yf@{wC}kOsW_vZmgGw|s@gaNixfAsy@siMyB{sKre@cpVng@okNrbCagVdlC__mA`_BmkMfxGglUvp@uoHrDoeFkYqiGylH_uv@ocC}dh@gtAwgIysEcvPezCi_Oc|AuvKoqA}xOcKqzKpgBctg@aFezn@vi@atNdeAmjJrvDedRbnHqcZh{BgzMjzIisr@vRipMoqCuzToPaqQ}p@}}GizBixH}bIwaOakC_gM}|@szRisC{vSiYm_Z}sBaeOwx@ecRe{De~Sn_@cbXiz@ifLmlBuiHsqDumGyvDq~CadJy{EivDmeEssBmjG_vAorLyB{uIfu@_}HfjAkwEdeG_zOxtAmrGnx@wsHvX_hM_i@ibTd{A}lOsAwsOvr@edTgsCul[kjAqwb@mf@kiH{vAmsJc|EiqTmlAqzJ_RqaIt]}}PcXkcGknAc|FqiIw`TwcB_yLdHojMfuDipXfA}fMwoBuqTsv@}oQ_uAobNgd@ogRm_C_|R{sAgeb@weAayFwkE}~LylAsmJ~BmiIr`BscK|[}gGolBmx[cJi`a@qpBo`Yom@yeWcsGweVesAoaJk@qqFd`AwoK}Kg{I`SowImXiyDwhBcmIoNgoDvbAaqNxDanJaaAalPycCu}PwMqqTi]g_HggBmoKmzB}nGgkByhDk|Ia~KciDi`Jo~J_eh@qb@kq[e|AwzO_mCq~H{gHayGwpBagDewAypFaeAcuJvAycN`wCqcNfa@yyDes@}aK|B{vD~pDciPjdAedVdVirWeK_gVeqBqaS}KgdEzlC}bd@_c@saAeiAt}@m~@si@krLo_UqmEi|@{qEsPz`Ayx[dpAqJfG_z\\kHgVyjByT}r@sy@ccCqvKggDuoA_c@qo@{@g|ChiBusJhgD|m@aVhfB`wCrbAjwCazWvr@wf@tMwt@_XeyAfW{pCtA{tLat@{lHs{@siUcw@_cFc_A}ru@fS_hRthByfUpFmxFat@k}HkkEurQcs@spLnN{jc@}fAm{j@jb@{xn@yRkmHmjAmjHyjF}kNc~Bq|Kci@abIoN_gQ_f@ikG_tA{oHs}Fe_TeuCmhPmzAwwQuxAkrd@ev@{qLubCepQq`EcePifD_zI_nIs_QqqSi|]orHcvHm}NuxIonEeeFcfIwaPikLg`QwoJarVumDujFgfKscLemBmeE{fAk~Dq`AuxIaE_uUct@suJ{zBekJ_aKcnTi|AezGgu@e}GekCerm@aDcvXyv@ygXzPghS{NqeJavBgcU}zFulYg_AmgJlEufGxrBi`Us@siJgmAmdKiyFa|S{bAihKiKagMnz@koNbdBskKv|GmqXvgAibNgNykLgoC{~SyYwtJfn@ckJrqC}mMvx@caHbuAyiw@o]ayIc{CerXq\\mfRxy@aiQtyEcaZrk@{zHuN_{Wvd@ubYoeDeza@cViuNvy@cbOr}D_zUtPobIibAucM}gCs}Q_hB{vJyiBkuFk~ByxDivCcnCkkCopAgtHstBkpCkjBcoCk`EcoB_xG{r@a|JmTmza@_}@wgNuoEc|a@ek@g_PFsmQfmDexo@tK_x[j^qxNzdCgsXl}CevPzbDglLj|DcjK~uIibRhsCgmIftBgyIpy@_qH|OskKod@otRz|@crTeZ{{Qt_Ay~QmVsnEcwBkxJmf@cvFQcaF`o@_wMay@u`T``@owFlt@wqDtkE}`KnzAkiFnt@spFtSazFo[ycNilC}aWeq@kkLkVqdr@jm@iaGpsCqdN`r@qdTb|Dgce@tAeqRdp@mePs~@ut^py@iwU~wAidOj_DotRvoMkzh@|wBikL`wBo`Rvf@glO{NytJ}v@a~JsvAqwIquBuyHciGedNuzXctb@qfAgsC_WuvBhSimEtsGyxUp{Cs}E~jFyfD~|@_rFmmA}uMhHky@_h@cn@mjLee`@shB}}LozFmsTe`@shE~JobE~mBwlOhw@c|AfpC{kBlo@ueD}LeoBkrCqsLsfB{yNcuDyrNgKkhT{jBsrTpr@_gGz_E}`GrbBcnEf_@epCaGoqEgoBuaKey@ynKzm@_`Ofk@esB`zCu{Fzw@{yFlTokG{|A}sTbZosHa_@khBkmAuuAcy@_Mu_CvWebBaj@}qBggCeiAiiCglAmwFsy@ipHm_Bgo_@ugDigFyzFgrD{uBeoEqwB{fHuh@{U{m@oyAcmDq|W}kNoe_@emPoyj@cwHa`NutAamDij@wpDy_A{sSwbCydJyaD{xGirEuiGyrPsrMutIezIswHspKie@qaCjJabBxh@urAz}G}rG`rIogVhzB{nQz`@qaKkLodHcjAkkK`_Ak|Avr@_pCjpD}bEzoCouEjtDelLfxAelLn`@qwUjp@gmKnaBytKdpC{wJ`nGkfMh{DguEdaDqkCh`IyvDblQifEnvDypB`rDytCjtHkcJvsKcjQpeDm}CtaKk}G`}BwrC|bCkrEzkCczIhsBcxNnbEo`r@huBcxRjgDgyQbgFquS~mEmkNjsGslPd{Scpa@d~DkbGj}DyoEz~SuhQbeFcpIv{AceF|`AipGpp@{r[|dBgfOpyD}kMf|MibW|rBgqKjNqqKi~Cswu@ke@w}y@{s@syKmlDiuOuq@yuGkEekHraA}uR{iBymXtOmqEd}@exF~wHyuPdz@gpDp\\o}D{Oa_I_aD{vQ{d@{xHlNgwHrgBkrT`EmvP_l@w}JuvAq|JumCsfK}|IwvUoqA}iIib@}oJnLsaJdkAqlTeXooNtLsdEvzCc`Pp{AupQtbGy~Rnr@woHdD{vF_XmyDqjBccKmzCwzZkkBw|Iy}EcdP}jAa_Hyh@guI}y@{zf@pg@qkSdeCo_UxxBsjKvbCwfIh|KwaWnpBgpGtbBu_MpG{eOuj@sdHmxAgwHcdXw_{@{iEut]_lDo{QeeAq|Iia@acOtk@mhOn{BaqNzfG}xRvOwvC{PocCajAs|CieDynCyqAapBwuHayRca^g`eAq~^qxaAstA_nH_aCyp\\sIqhThwBo~]rvBieMvjCe{Hb}KgcUvnDqfJphXyreA|q@utG`sBcw_@vtCs|UbqGufsA|bBuaLneEwfJvkSaz\\poEkxFrxGgdEdkQssGvgWaxNrsCgbCdxDwuFfdK}|TxkJcfMtvCegFtoBaaHv~BeoR`xAobGh`DirGj~NciUnsBkbGj^c{E{HqkDcbDsbRgTcgHzc@ctF~`Hkzb@lqA}tTm\\qpUmhEsee@wo@esd@kdFkb_@k~@y|MvHi_NnmC{u]scAka\\iX{{Xe_AegFu}H_lWygAuvBsfKwrMwtGowTquImtRsqAi}Hgi@}{NasA_rcAnLwaJbnAwtIfyI}cUdxAilIjVoeIcm@cuXtBijItsCk~l@zoBm~Q`oH}s^`bAchLcViwN}pGgdz@uhA{~I_nBevIwhf@eeyAkxBkoIekAcqMwrCct~@_gAuzJipB_kJotL_cb@__BwrDgeD{dD_kJ}_De_FeoDaeE}pG}wC{wJq_L{{w@cLcxHfz@_|Vmm@utIu_C_fIqhU_uh@ulBi_GeyA{uHmd@ofMpdBaoQrDklGmn@cuFquDwfOk^gaFbyA_il@dmA}dJrhAwoCr{AcqBl_Rc_LlpE_{F~xBmfGzxLo`e@|eBocNpkB{`m@~fAidNb`Iu}c@tcRsip@`{@}hGrcBe_UbF{wJub@}lHabOy`iA}~@moPdv@onb@qn@c}q@jtBeuwAcH_qLkaBwkPucM{jk@ex@udLpr@qa^ybAek\\yPy|x@voCkcx@kmAqhe@ha@y`Ulc@w`GtpIoz[txH{qg@zdA}}Q}`Ac~TrgAodLbaCsjJn`C_`EniP_aLrkCqoC|xB_wEzsAwdHtMqfLgyAetk@yw@sxNsbCcoVaJmvEni@edJrnGutY|x@uwJiTa|F_rA}bGyyByzDq{FupFogA_|Bms@k|CkZasHjeAieQsLusFikAqsEs`Gq`Kw|AaiFe|BeoX{hFgnUs{Bk_VoJkaDvYeqKkQqoDiwDgyPqJw{D`TymCxeDipKtz@_|FtFqsEs{@_lVpcDu{U~M{`Fm_AosQmqFame@wnBs~YojCobLwnLecT{`GkgS}kAiiBs{FgrEqoBcjC}jCcnGwrAutH|b@{}FaGu|KpnBcsGf|AkvOm`@}qJxkBesGmwDkeDfIqzEze@olE~yAmyFz_BmzM`vA_kXqg@wnP}|A_sQmF{hUj[ymK}mCgdO_k@idHmuGv\\yrCk}AusFuy@}kDi}AiNgmHfc@}zQrl@omHofGwxPpeB}zCn_DixBxaAdwArbAk@~hBzkCb_@keAzl@nx@wStd@eMeOa[b[",
+ "europe|Rotterdam, NL>Cologne, DE>Frankfurt, DE>Hamburg, DE":"}g}_bBafmpGnnC}kA}kAqrJx_Aq]ss@ynGza@mf@avBkyJoH_rCjwBmnOv`D}zK_@_sH~cCyjPgYkrF~Za}Af|Zu_Th|BgjEj_FezPn`BwrBh{BwtAjoOuyEr}CgyAjwOgbNxnA}xBdxBgfHxyHmyOxsAkyAjwDcgBv~AmfDnZujEeXo{Ox@oij@w|@axb@uH_xTzRk{FjtAo_InjKq`Vx~Jym]|nBy`KhsSqnuAxbAy_Kb{FwelAjcGw_c@je@a|Jya@obZ_oCusVi|Aofg@kaAyuGe|Kkoc@qhFs~[_eCyvZtBgtTaWgfF}~A}}IwoFm{QkiAi{Kem@u~}@pmA}bSnaCq|OzxAawS`lC{l|@dHybaAwy@wnM{gH_|a@gqBuuOsn@qiJfc@gol@oqAkez@~Uiyb@ksEexf@kbHcqZkdBagPml@iwf@oU_~oAq[qwI}mIgtn@wjBgfJgdZmqt@eu[ek|@_vCoyKowA_{Kor@i}K{jCebiAimJmzo@goEsuQvBqyCgaA_zDpcAkcBvrFsvEprDelB``D}~@btGucAz_Gy[ja]gKtpFpQzoAqc@rlAwiAd|A{dE|TiyFcmDkuh@kHamQhhBc}VlB}rWpu@mfDbzC}zEvi@goF{^ebWgaAcqTe|Icx}AdC_wL~eHgvu@tiUclaA`bBuxE`u@_bNfkFqvi@~hNsov@zv@whCxw@gu@|dAoDr|EbrDr`Dd{AbaDlp@dtDzGxqCoX`vDyfAzvPsvHvrGmsE~hHsaHvqF_bHdfFsmIf{KqfWvnOwxe@lmBsqD|vC_`DzrFsaCfaOuJxkG_`@rde@_aHd}IcbCbzEy~CpgEazEd_DetFfyHm|PjdCqpDbpCujCzyCydBnxJgkD|hFeyC~bFwhEztJwlKzvHwhF`_g@ijS~t@sBvxBpgAn|@ew@fwAe}YrrEo}`@x_@mgTutCqay@otA{sSmxDupX}wHceZitA{cOje@ey{@znBkmu@sxBcbf@aBmbNlc@omIdbAkaIx{Pybw@|pE}aYfuCu{UbyIgr}@z{B}uZldBq`a@naA{af@xjAq|RjlEq{Yf`CcoJloDqpKls^ivy@dvR}tf@did@{u}@f~DyjK`wE{tPnhN_js@b{T{w_BhsAyoQdzCcnv@xkEamc@vgG_b^r~G}{[vaCgsI|cGgtN~uCu{E`lGc`IrvQmjS`xDc`CbbFy|Ax{Fo_@|}Ep^`lFjdBxvMbnIhnEfnBvpGv}@vjHy^thEcaAbzDwcBbfO}oKdqJeoEfbMuyC~`OgnAdcD}z@hbEi`CzlLioKxyHa}Ct_Hsk@jcXmr@zhg@hoBljFcFndEen@rnEknBlmDa{CdxJudPbyEkpFzkFyhDzaFsxAvfJ_p@hjK_DxzIpf@jtK`zAldIjDhlFydAnxQ{oG`hSktBtw[eoIlkF_EzkOv{BpnEgOh~DusAn|K}zH`pGctAptXgZdrChv@nkKnhF~tIh|A~xb@w_AjxDup@zkEi_Bt|LakH~qWioLheOgoIvbSwwQbqBkzEd_Fw~p@qLutGmqAoeIzBatCze@uyBznEo_KfgDk}W~uBmqI|iE_iIpwU{wVhgLmaPlpGsvM`}LcwZxwHgfMf}IwdItvJ}hEjeIuhAv}MuBxzEaYdeFieAbbGcgC`uEacDlzDoxDrlYmg]vyEc{DruFa}Cx|D{uAl|FqiAnaWkjBhyG}|@z{HecCjqG{sDrqFo~El{Em~Fz}Tuka@zuKugQzve@qdq@zeJolLhiOo`Of|NunH|sLi~KhqGeoC`cIgeIxrDg`@vo@{bC`RouGaq@ioDvaBukBns@k`Lkm@mtFtkA}vA|yAk~Ejt@d[`HzzCzwBkPiBx_Bb_BViAzrAjk@v@hFasAzpC_B_CeuBsq@sfDgNooNzqCvAdvBk[lnC_mBzwAwzBucB}rGBe`GzYieCjgHqkWzTw~E}\\g`LzTu|CliDwdJbkAw~Ibv@aqCf|A_yBvqDebBreAqhAfnD}aLngDs~Lhv@ivEvp@eu_@rnAwcJ|lNgx\\xoD{dGvyBsxBjqCmcB`{Ga|AbxGup@rny@koErdIhSrgVd|E`tCeA|vCur@r|BgzAjlCg}CdrIqvOz~Ew{LljKkt\\l`FumKjoCawCjkXc_SbsBqv@tYfa@qIhr@i`AuAqdCuaC{kBomDadAwoDcfAsbStLqdIvjA_rH~sGqqTtiFuoYbxIkrVb`BsiGnvG}kg@tcAgW`dA`g@jwI~aJbzC~vBxrCj~@zsDhRztF}hA|~S{oLlhD{iAdeEk`@laVuBbdNa_BxcF{pAjlFqoCniF}tEbmEegGzxKgzSjjc@wfd@fxB_~FhbGuoWn~F_hLdrHmpU|tDeiFpqXqtU~vDyuGbsJg~UxoCs~KlpHalk@dwBgsFdbHufI|pBcqE`wRek`An_DibEz|PwxGpbDixCrqAw`Db~AypJlaAiaDxdTqma@ngD_nIzpAinHrZ_hPbn@icGbuG}cRvfCiwS~xA{cHjlOcoa@xbDa`N|dBc~Qbx@ima@paB_}KllBsgFdrK_cSjlS{bRjlDq`FhbLioSduEybPpzAyzLf|@}nUa}@_w{A`]ejGhgA_|Et|BihEfsImdJnhN_d[h{A_dGxoAcbPj_Cm}FzoC}uBv|GqaBt~BsnBhzNcw\\`bFwnHxoFu|Dj{XwgJfsBkgAbbCeuCdcFwfK`fBwiBroGmlEraC{`Fdo@{}Dv_Dggh@a`Aaaa@|QceQiWieTgPc~Eaw@shEqlIw~N_kBybJqVa_Xhs@c|Vd`AoyIviAymEjqH{xRhyEifHbtD}}BtmMqwDxcBy}AxpE_tGriBwtAt_Bib@~aKqt@riBwm@`pBwhBjbBipDpbA{tIoy@{nQ`kAmwt@_BgoUnjA_vJt{HyoWhnBqgNvSs~GxKuaz@j\\}eRzg@cqEbsE}jQhbCkwEjuB{hB|uWifNncBybBn}AutCbub@gdyAjaJolj@fqAs`DznXcud@|qO{se@rsLwvb@l_Em|FntSsiP|uDm{Bbo_@}hOl`CeYzmQw^~|Bc`@haUgfPzpBkv@~wBsJpeBlY~zGjlEtiCtq@teIyWfoKj_BpxIcFb_Dih@v{GseDjdNyyBd_CcEnlJdaAvlNcrBpjIswBfmGytCpiHe`F|aJu_ItwImcElaDc{CnaCeaFlqHcvX|sBmwEv|BywCtbGimFnmGuuJrsO}eOztA}vDps@kbIru@iaD~gKumMfo\\shS|zDabAzjKc]jgE{{@rjq@mg[xpSuoNn{TqpY`jUqtQrh@k@dHvy@uc@fNkRoy@zHmh`BpUm_Jgr@amH{iOmvWqlLc`Vy|QejXmeBa`AooBaIk|QrcEugCuj@giBmtB_bm@}f|Bo`My|a@{FkjFj_A{zEppRa`VboAcuDteCcvMbGu|GmgAiqNlX_vNqpAszHyKgrCr}AozOz`Beba@tkFapPwgCa~I{uA{nCr_J_hHei@}`CgcA|XeYwnCaq@cfBeKsrB~`@xKlGxy@li@uS~K`PhRbbCiw@ls@`Nr{BylB`lBtvDpnPuhCffIguFn{KhBd_Ahe@py@{]ldM{q@faQixAd_NxClvC~tA|yIib@~cNly@z|LoG~lA{|@l{DksArvAchPtgJwsEnxA}gGqKajyAwgp@ysGgrDceG{yHeoc@mz}@srFskG{pGg}CitFuk@sftAve@qcEo^wmaAubV{{EwkDe~QopTcaHm}Duvc@yrGygFfXy~NtpD}pCxIirDkZ{wFawBkvTwgPonCsbAi}C{e@khEh@_~{BhxTomEoa@_~BiwAglBueCamLgr[ekCc_Ew}C_yC}wDyuBc`qAkkj@{`Ky}GseRozP_|n@c}p@ezG{rEm`]}pQa_NupJocLcoDuuJafHwgWwbKstCqjBkaOg}MkyAklCylAaoEug@}pGEmav@sj@ajIagA_tFihUw}z@_wWeslAg}@odKyzAmvi@wiCeu\\k}CyiTsvRo_`@cgEomFafDo_CkwOaxG}eR_wLe`JqbLwjOcdFumKa}HuoEsaHgaHq_TqvCoeGqkA{ZadAxe@qeBlpFa_Dx~CmiAlxBmy@doEwGrhJw_@vmE{qDz~MueBdfEidEnqEwzIxtCoeGrbEaxBnj@guBf@mzBei@iqB_tAmcDusF}tCmxNqaB{bEq{DcpDarBuf@cdBY}sBfe@{~AtaAa{Er{Ga`CblBwgBvj@w|Gdt@uqDrhBqaDfoD_uEhhJgmBfiBiqB~p@slFRw_Cpm@}sBjcBewDteGiuBpuA}hCr\\ciCyf@mcDiaDinDioKe{F}kJgeBggFwcEszRomBwpD}qCsjCm_EonAm{DbL_mCdeA}~JlfH}bCf{@ulCtYytCiLguCsx@mjC{aB{dC}rCuyCoqGskBsuHqdC}uQekBqeWkeA_mIkdBmsH}gHa{TyqDaxWqsBsoHwgDonFs_EmwCe_Duv@_gImHqoDog@caEoaB{gEmkD}{CgfEmtB{lEajBefGslC_eNkmAamCw{Aw_BclBe}@agBoOcpIdsBuiE{`@acEohDwoFqdLarBmcCceBmbAebBe^cqLp^ayDscAicDg{Cu_GegK{nCejD{~E}sDwvGsqDuxLs}DeoLuhAwoFsmAqfF_bCerMwhJo|Hy_Dc`HwhA_zMiYmlEatAebCohBwtBqkC}|KsvVa_FgjHq~KamJgbGipDklI_xDmkOckEgkKgwAmoIKe_Ol_DwdDhTkyFyf@mfFs{BmsFwrFcxFwoKco\\go_AmoHiiQonDq~FyiEaiFwjE}yDiiEelCwbFufBcqDgk@_vEyKsfF|a@s|IjwC}uT|`M}hCj|@s`CpVouE{]c_D{gAirCmhB}{CsbDicEucIswEamUg{H{gRqkDmkWy|AufHi|IwvScnBqfG{hBgrJ}hGwji@umAs~EicBomDq_C{dCs|Eg{BqhBk|AoiBy{CozCw_IqsEsrEolLobFuyH{w@omCg}@qpCksBowGklI_tBa~A_nCkh@}qGhSihCgv@_`SctSkyOecJweIwlJy{GeuFaaLm_Oa}AsyDy|AyjM{bA{cDilDmuEmhFgoCa|AsxBchAywF{~@sz[xHowKfy@}nJlfCgwKbmDqnHviC{oC|bG{bDhi@pr@uWd{@wt@il@}m`@qbz@myCqpDskD_rAsaDzAsmL`sC{uCxSsbBoR}bLkzD}dCmeB{no@}{dAir]az]gzAusButBwxFw}Osas@u|C_rHcmD_gD_u[_gPi`Cs_CgrBixDg`BqmGib@srG`NekFtxAeyMwQ}eJg}@}vEskDkcIaiIyhY_pA{`JkSkuIbe@kpPr`AaiJrlBogIrfOywe@tbAaiIcFyaI_m@kpEk{Vg}iAqgMkzZ{sEo}GmnGskEapU{pGcvDy~A{gCqjB{c]cq\\uyEiaCebGmxAg`z@chM{lGkg@kp~@slActz@oFeiCa`@cpDckCqeCiiFi~@k}EgtA_nPsqBajH_cGwmJchCm`Ci`CaeAyhCqSsuC`d@siOfyK_|C~`Ai}C|QojD{^}~L}uDqaLywAwc]cvSk`Ccp@i_NcrA{sB~AgmZvjJguDfJmkBuf@}la@maRexN{sCwpBwwAifGahH}oF{`DiwEe{@wtP{c@sjEq_Am}D}cBipEu_Dk}FozGegEu_IuoBkmFgyOsol@gnAu`JauAkiUicAuwEooB{oEqgBq{BuaCu`BceSggGqrEefCakQidRq`Sm{Mo}CotDekCy}Ei`EgrKouC}uLmmBcjNo}Bgr\\yuAmsGmfCs}FozC_tDwhLmkJ_~N}_UouH}oH{~Wi{Lw~W_qJw}LwtCqwKseB}c`@oeC}p^_bGedj@orEc{IkmCacQo~Jw|HqnB_{F}W_vF~a@ugSloFwpFn}@i_E~GgbE_a@ueH_nC}_MeqJ_sH}{DsbLorC{yWk`Cq_HeqAsbH_rCcdNc{IidHopDed^guKivGq`E{kScuQukLgdGyjHqeByvFif@}rFfPw|G~}Ay{EffCymFxtEa`F~fG}_FziIs_GvqN_xN|qf@}iHfaPerOxdWs|D~rKigB|vJo{@lkLqOnww@mvAnjWakCd}OmjHnyV}_CdnK{}BhiOiaEnn`@cgEfoPclGxeLebGhsFgpE``Cyjd@ttQ}|Gd_Ek`E~oD_{IdfMeyXjkn@kcEdgGooF|eFilExyB_bGzjAur]zl@yjMrdBmtK|cE_`]ntQs`[jhImxJj{DkiJpqGybIhuIm}GhjK{rPnf[gtJfdMmuFjuEcvE`oC}yF~yBgcHdvAqjGv\\oxHwVmfI{}AidGicCklE_rCuoFecFgfQeqVgeHosHo~HsbEy_QsmEw_Q_yCasH{_@aoHn@_mHza@yxHpfAuzO`sEy_MvkGc`MbkJahIpoIqoQf}T_{Hd~GcbFjcCabD`{@iaNriAqjE`x@w_EzrAabFthCy_K~aIsw[t`^g}MfkLieJfjF{eV|pJ}wH`tD}`I|`Fo|ZldU_h^~fQycLvcHo_Hn~FwiGd{Gc}Znee@szM~{Ns_lA~z}@snPvwLu}L`zHgkWdhMo`TvkHqdTlxEswj@|fHc|PhcD_uSltGszUf{KsnGn_C}gLpeC}yJps@ilKyF}|Ic}@snaB{v_@uyd@_oFmtGg|B_sG}uE{}EgeG}kDq}Hs|M{dm@s{G{nRmhGwnKcv[ccc@iqYslk@_aYsb^onGeiKcqEecKioCejIyiYcthAmuGszRwqcAsllBozCenEufFmaEsdGmgBw{a@pKejFwi@szCyy@_fEcqBcci@cp]ymFytCcuDqiAyjEol@qqc@}uDspI_rB}vJitE{ueAofn@mhGozB_tPwpD_lJwvEapDa}CcwE_{FigE}sHezCiwHczDanOs}Nusz@amDgkM{kE_rKuwGwtKe~HorImkJ_eHuyL}sFeiFux@weFfFgzSfmF_xOxoAk~QbjCghJ`Rg`Hag@sjHe_By`b@shQyxHgz@gsIhm@ir_@j|Kai`@xmIosZ|lIgoGbpFmh[nbg@qcFjoFyyDzqB{_Drr@o~j@nxC{_Dhw@scCj|AobC|vCksEvjLibBdtCsoJrpHucBnk@alBqVqiH{oEyeUexHk}b@sbHevOmqFw_BaUgoChR_nW~rGobQtbAum[|`GeaSviCgdDpJoiEswAa}`@m_[uzBar@qeDdHetDzxAkuGpeEeqYlaV}uBvA}fDwyA}oFq|EwHu]tS{UkGb}Amp@jZwr@`}CqeAdfBo_CkeAgdB|hNmpA|mUi~Fd~Dzr@pjE}rEdt@fUzsHuh@hDsm@uv@qaBl}CxGbR",
+ "usaFleet|New Orleans, LA>Shreveport, LA>Dallas, TX>Oklahoma City, OK>Wichita, KS>Kansas City, MO>St. Louis, MO":"_h_cx@zymxjDtYlFubB|nK{tGxcS|l@reBeIrcAs_Uhd^i{C~_DgbF`uBq{ZjoIeuI`g@ynBz}AymBddEq{BdupAoaC`o_Aa_B~fJufIdgPaeAlyFmkBltu@fdEhuqA{RziLunAfyJoxBlgIkmDj}Hci~Bdg{Daqd@btaCcpQlmx@edAneIev^diaJo_AhzNo{CvsRopg@hneCk}A`zLonJregAi~Y~|aB_eGpmUeyp@jbfBifFvmJ__GnrGk}j@tkc@woIhoF_e|@paa@_dLzoDejKbmBs{p@hjHsbL~zDipEfuCg~EllEisk@~il@wis@p`j@{eGzwF{uCfzD{nf@te|@{gf@jkp@e~FxcM{qBvcJmv@lcHocF`{bAuq@fwE}eBzhFsdDjzEonHbbF}rD~q@ys@ppAhEpcRcmBrqt@gs@dwEgaEhnO}iA|pI{p@rjKebBrmFy~Bpo@kvIh}EssCbn@msv@ddB_~Aje@cwAlgAkkElwHtcHzcSl\\`uC_MndEufpA|spFebDtvJqyDfqSyu_@zx_Bm`@hcEasFzc|Hio@r{PbK~r_@dkJz|yCdmDxpSf~Orbf@lf@zoEu~Ph_yBw^nnIGjgXbzA|hh@|BntrC|dAxgWmmB|_t@lLtub@pd@frEnuKbzh@z|Dvps@|}@f}C`pD~qGcGfr@uuAvy@shByO}_C_nB_dI{tKeuDgkB}vDmi@uoiBcsKudLIihs@tkBstChm@mnCxrAa}e@hq`@qoFxfDe_Gh|B}nd@bhMmrE`tBe|Dx|C}qb@zud@}r^vxo@mtjAjsaBkpGrfHylr@vfq@}{IvbHgoKxfGwfHtuCac[zhKafLlmBcdG~Ms}cB{wBmxBbOagCbw@mkClbB_dw@~ht@_xgB~pvAgpEjlFsuCphGm`x@lpoCauMz}\\gnGftLubG~aHcsI|qG}cyAh{q@mpM~qDwjLh}@_hKwUuu[avCmfJ~h@gcF~wAwwTxnLczDj{@kdM`fAw{HpkBgkz@lz_@u|Gz|AemL|m@}~G{a@kcGwdAe}e@e|LauGesDg`E{pFerBijG{rFimd@{t@}jD{bA_cBy{AimAotEqs@}hCnd@ydIxuFgwHd|Cm`_AdcMsuQntE{sGjpCitNloKaeO|~HcvB|lC{w@naC_pNbou@shErpGaiLrgH_cC|iFycIdzfAibNzyd@wr@n{H?nfPmUnmE{kN`us@klHjvl@}~Lt}e@sc@poGpVvw^}g@nmFymAjrEucA~{BqzsAjxvBgbq@~zv@wsD`}Eg~BthEiwBdmFwmBjyHomVvasAufB`fHakF`lLkke@rpr@_qEtgJq|k@jxnBuaFpvZivAdjFwgCbnFgsClsDapPfhMooEhmE}`d@llm@klCppGolAdvFcrA~aTaz@zuFixDjfKgeFlpGkya@tc\\oiwE`siEqbHraFmd|C`xlBkqI|xG_{WhnW{mC~`EwqBfyEqzlBd{hFitD~|Hmyl@`xfAuva@vmeAilDjwFs|EhlF_aEr{CktE~_CyqFdhBc}E`|@qbPju@}~IdvAoiK~mEu_J`rH_ec@lil@yjExkIctDrsMstIf_j@q~AxgHweFh~LejHhnJg|GzcFatE~xBawc@lrLaiIvkDorHtjEumrD~jqCo~JzcKm~o@l`z@ajqBtsjB}lErfFutKl~PeqEhuF}fG|~E{}]rsTy~Kz}GweGhfC}dHx~AioJbh@uvUwDatWslC}kc@fc@ogF`~@krKnaFkkEzf@}z}ChNocDgUk}J{fCc`BsIiyBzb@sxHxbEkuEneBylLjmBgnj@nWssJgpAmyj@sMogCls@a{FptEazCth@mfBaT{oBotAyvBzi@u}L~BirC}qFuqFj{FiyJ`oAkp@wNmhAwwAe_B}wDmgC{xDqkBcWedBgfAp\\kx@oB_kAjhAjNbzDttCr~ApHxxG}cCxpJ}_KrqCrkE~oDepDjjAyHjrJ~zF`yEbyGx}Lr|_@``AbeBtwB~_BfcHzdBjaCllAtoCnsCf`Gf`J`uPrnw@`rEhwMl{WxvnApmMhwoCnNvaPk{Dv~bAeh@~lFk`E~pSmx@zpHs[p~f@ek@dzHm|Bf_Km}[`bz@aoNtwf@un]juyCih@hwObnAxqi@etFp_tAztNvt}JlT|`a@phF~pwChcYn{fCdhZtnxDpcB||Itgb@`{bBppGj`^lu@|cJsAjaImqEp|u@tRft`@uP|kRxkBzcf@f~@xcj@wTbvsBs{Chi{@agDlzjCi|F~`fApMlvFpyGre{@e_@jpc@gnAjkKy`Otdk@clAjsJeDteHxpAteV{FxlFwzG~he@uq@r`Mvs@ded@{k@~i{@rm@~yd@wOx_Hc}Hbyw@ugHnx`@cjJzka@{{@leIpb@`zg@_d@zwbCs~Abpn@}{@jrGcrOjoq@a{G|fjAk{S~djA_bFvc`@y`@fcG{zA`m}@crHhda@szOny{Am|A``HcjXdaw@uj_@bmyAejHnvVkjNz}q@kcW~x|@ebFrdNaoDdiOksg@|mcBe_AntHi~@j{d@y_AlsJ_tSfwr@ea`@xt`Bica@j_zA{i[pqmB{rCveMsrCx{PosBdoQsi_Ajc`GohA|zEinVd{t@ucAzrF_bBjsc@tRlpIz_Bx_K|bApmDhfRpj`@bwAbcEvoIlru@qShfmAalEntl@reCn|v@}gEx~w@vg@nmo@uwCdq_@qbC`vaApaDvmu@xNzqV~cBvmEduLluHxd@bq@tErgAszMj|\\grCxpNctDxiY_t@zaCgcq@l`jAsaG``G{`NnpPmlAnbCetC|ja@bHhyStpC~kNuKhcCef@dgBssApkBehB~nAutLr`Da}HrgDucRn{EwfGph@afKxvIgxBvhEaQvzDrmCniTz{Aa^yQkvAm|AlZxjB``O~w@diAvTfhCq^rYaqFeEwfFt^k~PppDkaBfuAejF``L_rBbsPamOz|a@}e@zbEcRfkOme@thCs`AhvBsyF~_EqsWr_IycQdoBqgNvmEufCbiB_uQf_SkxF|}DcqIhnDsyGtp@oks@V}aF|Rq_Fwr@{wBpm@_{IsDeyDh`@_dNlfD{}ZzeCy|ItiCuuWxfO{p^bdQugR~fQqnCluD{we@xrdAosEdeIgjE~cEg~\\zoUsp[n_^slEdsB}fK|iBybVvqGkv[jpRsoGpuBu_UpuBqjY{aAerGhn@c|D~~AixWflOw`ChkBmrr@h_q@agP~hYs`a@j|n@ofNbuRmxAbrEydGj|h@kr@jhDyjJzrOkzIxzVifC~dFgmC~fCu_Dt~Akqi@nbMs}m@f|Ag{l@pIqab@aXeo^|}C}olArcCijEwk@yzIasDm`GgbAoleB_gCweDujAucTijP_tBuw@snBwRegf@fHenf@seCwpP`Sk}o@d_FmrSnW}fPtJceQih@aeP~Jws|@kb@i_a@e}IizEc_DwnIiqJu}C}xAafCk\\coDvNgyXp}HotF~k@c|^|@aoEmr@ibPsjFuoDuUuiGhKcoC~k@md`@dhReeDd~@shRl^ykTwoBkdHyKenIpYgwB_p@_cKiaK{rKmtQ{dDekEqxGwbFaeHyiCykJu}@mg|AHykL}jAiuPm_EidJag@{dIje@ivQjnDmuLjt@mzg@yM}||@l]ss_@uz@q}ZjmAup_@zJk{Xkv@_w]zH}~HheAidWbzG}aYbpCsuw@pxMa~G~Im`XipAqsU~`Awe]Cmto@vaBusXlwFisIv}@gzGfEgpWgw@_fFrN{wDzn@s}DfvA_pDxsBwlGxfF}wF`rCa{EnqAwmGxo@yjVmP}}OgjD_{Fuo@wcj@uTi{\\wpCq`KdOu|VlmDsxMv^ocHgc@md_@}lFovKs_AmvNeVqqQj`@ykHoc@wdN_xCgwU{{C{_XcjImkEoz@_gEwOwbLj}@{_FoA{gOo`CcwLymAazT}gE_bGkW{{M|BkgIql@sx\\sgF_`MknEefN}pCisJcxDeiGaG{oBn[ycCdpAypg@zbf@}uEjpD}xG~{CwbNzwCilHlmCq~o@tda@m`PnkIgkJxlCemRbcD{j^byDikI|yA}{Y`gK{bYt|GinUdtI_zIv|BeqRxbCijLlvCerGfeAi_Sdq@c`WvwC_jYrxAqze@jwJuiHfpBqiKbjEutHfpEasQhpOk}GflEwhHbxCknWpoHomNtzG_yLjdJitXloYavGxzEmdJr_Fkge@ntQc_SrcJygH`aCuoMziCkf`@bnEccJxpBozKlpDaiLrnFarTrxMuiHl_Dm`I|bCuf`@b}IkyIt|CiuKtlGgdSroPoiIh{DqlVjgFko`@lbOqhNduCogZxfAw`sAfmKy_jAzZgaDpYyeDd_AscFpbDqdrArqnAs}rC|~gCgsGleDoxClh@ajDvIczCqTceD_y@qcCgrAg}VuoRs`D_wAqtDmd@w}Enf@ixK~uFkmEr~@mhtBbGqoIcnAqj^btIu_dAbNkpCn_@sjOprE}nFrl@uhhBrW_|Eml@oef@ktN{he@gEubGl~@aoTvhHszC|`C}k@vuCxw@jiGfHx{VmwBxKs@`oKc}IX_@hb@^ib@gcG}HnJkkPkdGJ@gcB{sAL}cJnpBioIbY}rI`vC_nRpe@{bJl|@{sLzgCwuDiRuoFykBcnFmaEuTedNgb@oxCqsAo}Dm~DoeFmv@{qBqIi`E~qBsmHfDsgDqmGgeSec@a|DiMkwJccBmnEufDyeBkdh@o}JicmAo{p@icEoxA_{C_WaxlAoPad_@wkDk~H}aBw{M}|D}mJe_AsiuCFulQyYkeoA~[upEqPuoFmsA{hFuaDmsQgdU__DkyCc|Fo|CmeEcaAclE}XyjqByKitDoTglEuy@uiFysBkdnB}paAw_JuoCmahBm`Qe~f@iUcpo@tNojuAuQgzEwo@qoFa~Aesn@aiY{mEmhA{{Eqd@ihu@~kAcoc@}a@_xr@`McbKc_@ir\\{yCesQvnBahIfb@ult@jMqk^lc@}yQ}Joaj@ymAwolGnHiuEtYgoFjcAkhWngJwpGpbBmcGvw@oyLnYwyFvh@}`HncByuPbkGaqF~aA{dHpe@{jrA~Gi~P_TauYtWghuIbLc`Oa]on_@eoDmjJsTyxoAbjDabJ|cAy_SvwDu}VxcDuwP~sB_xI|^mlIgZw`qAepNyaiAmIujJy^wiIicAs`_@kyHqmJyp@atwDr]qhdAvn@s~dAdIc~N`lCsyBmEctKgiBo`XuIkdOccAmgUTijIcZwaPp]ijX~CinQxrAeyoAjLq`Mct@swIQmsDmk@stDkiBymVwlV}xEqsCyaFyv@kwVpGcpJui@qaMrvAsul@ziE{~Fc]o`YepF{tGwb@q|^rK{avA`iB{eSbl@mbzApc@k|Ux{Agk_AhBs_OsqBe}NxHogCgkBcq@uHa`LzcDir@uc@w_@xLmAblQa`d@xSmnC}a@srC~y@wvIwKsxHzaA{~{AvFnNtyHpsA_BnPaTgAobH|bQ}ApAcc[ih@mbd@dMat\\_TqkJlOszoD~b@ouA|l@jHlQp_@yQxfAi}@h@{}FedG_sZinl@u{Lsl^{aLc`ZmoOiye@wpNci`@uyI{|]a{EqsUauQkdk@}|Ge`_@gnJsjb@onGeaUciGmyd@knBmsEm|Go}JegV_~m@kaCoiEey_@i}f@wjPsaPwaFwuLinj@o}s@oxKwxKucUmgXo`BsaAuvQsxD{nCwnAm|Dq|DyjJc_Pwud@e_SajGu_Fa_D}tFaoWcet@qpYm{g@ihC_hIgzDgeTkmLihTgmvAc}xAgj{AiccBq_WeeWogy@mtyAqaCoaDo|]ijYwjIgpD_eV}zFe_Fq_Dk{EqwFmoAebCgzEegOkfRyk[uyG_vSg}GqkLcrJczc@q}BuwOwdA{fC}jYuiWofI}lJkgFytDknImgPaxHktH}}VmgYujCalBwiHoeDiaIu~HkhCas@gtMasAuqBalAo_Hg`HkuB_hF}~DsvYqt@evC_lJ{oQ_nCacCykEgpB}hTcwBwxEyeBwdV{_VswPccMk~]kg`@c}QgcLixNkfPyah@}eaAugQmaSsyB{hBibQcxJ{nb@i__@aqRcpJa~Pc`RmsxAc__Agmf@oiq@c~Q{kNisGo{H_xIcbE_fCcnBeuk@}gq@e`D_rB}mhAyff@ilFglDob{@upbAsjp@ojo@__RseVqtGiyFucPadMy}QqzFetQ}kK{kL}cKadb@}aYw}IiwLe{CesCg~|@yik@_|W_pZgpxAuyqAkqq@yi_@q`TuiPefXssIiqXobOc|Cy{DciPoyZyt]gd[yaKesXu}`@yuc@ygIaiHgiIkkLkvH_aQ_|VoxZkad@asd@kgCqsEwwFihO__Cu~DwzSsySwfWqbUafCqzEukEqxOapCqjFumE_hEo}Vw_Ou|QwnTsw@{fBo]w_CeTiu\\}wJcrWqdBs`DqqLkmOktMmwUgaQwpRc}Aa}CwsIggZ{h@qyDxm@knOsj@q~\\jx@k{c@zl@_uG`pSu|hA|l@gk_Ad_@aoFnaIioi@puQka`Af~@}vIhgB{}f@pGszkApfDgt\\v}@csb@eR_tHe{AgsRnWom}@neA}}KtrJy`f@`j@klIyLm~F}bFs`q@mEelr@w`F_p`@wcQioc@unHei]_qGyqNmrDoyLwuHypK{if@eycAs}Omqi@_`G_sZkzLul\\_tEykS{yA_g^cmZ}scCqpBcib@gbGqzR_}@wtOclHej_@wnFuci@gsIamc@o}AccNcvAwj|@rtBam~@cOihm@khAehYzR}ie@vo@_mWcx@}}ZhlAiba@lzAilJf`F}qL~eAoiEt~AabLxw@{xPppEyeO~`A{_R}Nw_D_qAc{CgcA{w@gdFkbBuiAylBeJeqC|`@i_Fx[yjW{GcUwaBdJw_@erB|~@_tu@zyA`CpIimAvrAehBb[{eBl[og\\wdA}iHnE_`Dtx@iyBvxAmmAbyCmf@fjFwoBhbJ}RrhJu|Fz_DaaApy@_z@lWuyAjWweMx|DcyYbmf@shtAxhA_tFvzEmt_DljRaeoCvtYm|}Eh}@gdg@tmE}ic@v[ihw@hg@qyUhhFcoj@`fEq|iFjVy~Trn@kxLiRqgP~gJmceHlKien@daA_ygAvgAkqKdoIoyYzlAiaIjnAwolB~oBymSh]wmKqnBkwh@eoDqta@eDetDraDqex@xvCumZf{AgxdAhh@epM~wNcuoAxpBcwsA~L_d^l}BqjaAlqFk{_Ffr@a~Lbt@mq\\jj@mlHlhNkrs@hbZqsqKzj@kqDtaAmaCpxRmvX~oAw_EjVgbD_nBmifDsE_oiDqnH}~nLca@a{DorAqoDmae@ity@yxPif\\m~Aq_FihAu_Gms@ayMbyDghgEbu@okc@roBcvd@``FutSfSw_Dua@y{FkgEutLe}@qwGxy@ozs@zfA}tNlbGqjQlhAydIvjBknnAi@k}q@faB}`Z}Jorp@nPimTdgFqgi@hc@smIl`Ci_vEyDimhCnp@icF|xIivWlsAcaKraAeb`CtcMq{s@va@ymFeMqeHexCy{]lOguJfbAe}I|cp@cotDfqAc`_Cp}@c~Djm[eww@|eAyzFoBo`EudOq~`BalAsm[{tFakYah@uoGr@{rInsKg~cC`m`@stuBlmEm}RxwDm{J`{CscOhgOavj@hPguEqhBs_NqK}gExyT}clAbnB{hGzbHkaNpgEsqSp~Byl\\{Kyil@f~@yqKvxA{bFlbBkhDtiRegUreFkfJxmCi{IntJ{pf@xo@wqc@c~Bkvc@_D_jGpw@usLbpCmjNpEq_]swFsx`Au~Iqsr@oIw`Wq~AqrZg_@uyRhm@_qFdkC}bIdhP{mnAdyAwbWtzMadw@`{Hocn@|Pk|J}l@{qHsoH}oVwe@itK@mxFrX{yB|n@_jBbpCgkEpx@{bE}Wgaa@lcBciKt{AwgFnrfAu_tBrfGqnHrh}@guy@f~FcfHnqFqcJvuF{cNnrDgfOfxAujJhkGstm@nv@k}B`rKgdH|}EccIhbA{z@xh]knIpeD_uA~bDmcDxzAkmElvD{px@dgFyvvAzrBcaGpmIa_KnwIqcIpoB_fDtgAigDvxDepSveHqwn@t_J_~m@vw@ouIjQwkHxAsdcAjXcqGkW_dQxwD_jl@lBgt]eq@_zMxo@q|DtsDwdGps@cpD`j@mhXfeAiuMmbBwyRvpBukNjYwjn@jw@ydOko@gqH}}DafLm^ouCfv@yyV`cAsqHlcAy_UcUgvCs{BkvJ~EovCv_A}|FcDcwIegBqsR`tDgb]piC_qL|rFyt\\{`L{|CbDmW",
+ "usaFleet|Houston, TX>Dallas, TX>Tulsa, OK>Kansas City, MO>St. Louis, MO>Memphis, TN>Nashville, TN":"{_lww@ho|{tDr{@kcBxn@pc@{_AfjBc}AigAac@hbCeh@zNauD_xGixIwpCoeJttDgxM|b@kvHpxDcgU~J}yPhpBagY`kJyyKrxBmyMdfJmgh@dj[wp^b}Oa`H|zAqajA`p@suWoo@kbHtLmpa@jlJyhUpj@k}\\`wEqt|@bbJqjZ~tA}w[hTs`pA~uMmcQmfB{`a@lRgqJ|sBgrGngEw~EnwAozjAhjN{ot@hmD}m^~}D}x{@~nDunKuT_|KevAqix@mBquFbnAg|IdeFuaF|bBgr`ApxTktm@vjPyyy@bjCs~m@fs@}iFfn@c`s@tgNqukAdqAqgz@c}Gsv_@}r@ur{Av_U{vpDf|Nc_Fzv@}wXfdMwgD~sCaaGroKqgTvmj@k|BfsDyfQxbMuwh@jh[mgNvePikwBrxuD_m]bs]esq@vfo@erm@tc}@uo{Av_jAenC~pCiq~AtydDmmCveE{ul@vfk@gzpBh_sAeeEj`Bq}rBrrf@abb@bnSyml@jyKc`~Bzo[{lLia@{z[g`CmhNmbCw`PsgE}ei@msBw|H~~Amld@b|QyfbD`tk@wwmAp}q@ccoAbkfAw`Ex}AazmAnuXmgfAp~m@gy[jbO{xu@nxb@iii@hyL{iiAh_D}zwArpMw|Cjp@ufZrfKslr@`vOc`Gr{Du~t@jur@g_^xib@kwThd^grs@hqy@otBdbBi|_@|eQazn@ntl@{`CjbFkhM`qf@unAfwCy_d@noc@_d`@jj|@{j\\x|n@ufBpkCmsEjiEkkGvbLalBpcBkgBpf@}bBn@{ri@c`H{oKbG{}LjiByyYvzBqzfAbw\\{y_@lpKkcl@fqKexE}SmyCc`A{cTyhP}wD_pBcqFwfAwlGzCkjq@~_J}rDvz@wgr@`l`@iyOjoHmlwAloJuoCli@gjuAn`j@s}JpkFgx^t}OsfD`~BasDh|FqvfApczCihCn{EwxB~`CgkMr}Js{]l}Ti{e@`{Vmdf@vy_@gheArwXiqGlYerL_`B_xFSmaDfg@cpXnvHa|Ddg@mlE_E_qh@weFkfFhYykJxkCkiE~c@whz@mu@k|De`@yoRyuEci\\w`@gnG|k@g}]~hJmbr@`lWwm\\xwName@ltPics@``Y_}CheD_gK`gV{jC~dEq|h@bmd@goD`wBgj`@lrKmkSnvDw|UdiJypw@bePyiNbiF_pPxfEifErRmqAh_@cxIrhHm}CjjGyG||CrmCniTz{Aa^oaCsfRwgClh@uiB{PehDbMq`E`w@cgNte@kjLlNgbDiW}~c@ozQokF_uCkmGs|AiqD{eCwhMerFqqLazC}aGgb@kow@qLc{Lmx@ar`@oO}|C{\\y{OsaEewFanCsuDsdDuvc@ofl@s{V{~NybMafMkkQqpJuwU}aI{dc@cmDe~Qpa@{hMhaBo~CcGmwDcp@ut|@ci_@ece@ukNiti@_{KgxL{{DmvX_qNqrXckVcdDktBiu|@adV{lJyeAshbAggCurw@c}MuyDwfBolD{}Cgpj@aew@ydFurDexF}}AgjcBizDkr`BmlPszg@io@waJjIi~Gpz@yjHjxBqezBtfbAykF~pA}mGro@ynXlA_gHe_@w{[snEcsKe~Am`MeyC}akAyeQ{~Fgi@gk_@fzBshLbtA}tPdmGa`Mui@c_EzQmb\\`{GczHjiCunErSwgGizAwhLcoEg}Q|Y}tb@}{DmxDcq@_`EagB}rv@ytd@muGilB}z_B_SaxRgq@qpGagAcpEybCuxBiwB_lDekGwaRinw@s~D}cMexBcvCyvBelAi`C_c@afS~^kwEa{@}`X}yP{fEeeEcoHupJc_CwiBk`DsyAyeHqdAgmZwQifE{`AceEi}BoxEoqFca\\whf@svMijTeeCgkCifJahHolImcKmr^{lr@k}GiqH}hSm{Q}`FkrBidEmi@wqt@oEgzGi`AgubBal`AorGe|GweQ_|Y{tFovGuay@cnj@g|MexLk|Wks]ge\\wk_@s}Yuqd@{`GsnGokIikGsnIqhE}se@qzQolEi|Byi}Bqr|@c_RakFirq@kxTswv@i`_@weFsnEctGsxLoqC_sDczVkjRc~OahHqyc@gmWyvYsoJspc@eeWobDotCgv^gwLsgHuvM}eFeyDeiZsh[sv]elg@_hFwuEg`IgaDejQgiBypC_`Ac~AweAyiSgoTs~NojJe{Bon@mru@gvIajf@svVme]qtHgfj@caWgsDamC}fWm{XkfY{x`@mmF}rFifGedDklZuoK{~aAw|q@ucu@usPqcBgw@{lCs}CaxRyi`@qfDceDmcz@u}WyyFw^ohLrkAofFmXsdl@}yOs}f@{iOkgMckGwmbAelu@apGedJ}or@cai@msQu|R}@iaArm@uY~c@vl@qStz@gxLrfJa~EjsBc{Dbh@mdx@z{DmiKvoBgb{@hy]csl@vhOs~z@vk^whf@diNmo_@rzOahGvfBczGju@ahHQibq@i}Gi~HaI}uD~Vc{F|fAkn\\d_LsbG`uA}_Hxf@iw`@zd@ocFxd@{|I`bCodp@pqZgbnAzl[ecHjs@svJ~Caui@gNsiVwzAwjFlQguGluBc}e@tiYaxIzgEe~tAfe_@kyI|cAigWdIswe@u{AmdIbU{mGhdAirz@jyRs`XrjIcmFpp@gkJuEcfUm{EgdOwj@osAcn@ohC_cCuqGu{@k}FgnDqiCur@sqLsk@{uMppCysDeFidH_kCkfFsvFutCodA{j{BwmJameAxhMomPreDm~Ete@uke@IkrDaqAskOoDmbGn_BocpAtCm`Ev^ujDddAifEfnC{m_@tv`@yxGjzC_zMpwBsaC~|@ezAjnAetGxgJ{fSvsNsgCdq@o~IpUi|Dfr@yya@l{OooFnaAi}wDa@kk}Ali@ygFsd@cnIk}C}xFav@g}kEqXwaGkb@qkZwhEgjWccAe_sAiAwvEzo@mqPjzFgfBpTk_GmdA}kF{mBebN}NsoGxVkgR_yB}sJc|Hy}@i\\yEiuGstCaiL`{@y^|Knc@nz@o^saDsnMqIm`Cod@oUoz@bV}mGxDeqBafAyX}gVmbB{zKb`@msW~j@kaHl\\w{n@ge@ijDurCk{Fes@oxDLysP`y@_zHvCmrV_mC_jWsTa`M_dBo|Tyi@}eYrr@wrG|~F_lMta@ueCgnAy{KxAkuyAe\\kux@t}@ugLej@ybDciA{qAk~Aad@wsH|gAmtTsDswBwZigB{dA}hzAg_oBu}qBagvB_hDskFwgC{{FazmA_|qDi~CuoMevN_`}@cdDsqK{vE_|IqxFuyG_rfDomzCuaE}lEy}DogGoyfB}blDqbvAalcB}gKodJoj|A{v_A{gH}lGm~F{xH_nDywGaxCa|HkwL_xe@aoGi~PelGqmKu~n@ir_AkuEywJ}z{Ag_aFqtf@}hmB{aDugIcxDsbGqdGaaGa`H_zDwzjDihoAosc@i_Qyk|@yb[asJuuFspIihJinDepGi{Bi_Gwak@okjB}qi@ourCy{CeuKawFoyKoq}@_qoA{oZ{h]mgG}aMooBovJmhFhhEi_@jAm|GntGavVxxb@upBptF}m@vlGaDpi]rk@l~[kCbe[}`@hwE_gAr{DaeBtvCkmCrwBwdb@rkR{mF|oEkpB~_DchBxzE{fFrdZsxCycAuwC_qBocUkgUagWin[erC{~Ag}BoZaplDzEyreFbdAexuAqIgkE|`@ihJnxDakFf\\kt^oEgjXilCazAxPsjBlaA}jJxrLizBdkBayZntM}|A`PsxA}PifDg_Bs|Dcu@ugm@ioZm{@afAyHksBu}iC~B_uGxw@kvI`cG_hDxs@y|KcFgsJmx@uiWgEctBws@c_G_uEg{Du}@ayW_Am|Sdr@ahyBioCczp@lOkxMsNqxRfm@ocR\\mgIj`@{mTkV{xq@vo@ikp@iNizKppAehZaxA}d`A|bAk`CgsAmmH}HatCwkB}pAmXyeAvK}`FrhCc`BpWagHgjC{xd@wCcmV|wC}|XuE{oLph@al[euC}rVbnAciO`KeuOhmDwto@paBw|Fis@otIyfEyaD_r@san@hv@w_]kkAyfVkDerBbSylIpzCebD~p@wlZ|m@ufl@bhEylTtyB{heBrX_lDi\\odEgqAgcGcqEepV}sT}bBir@_}Cac@uuT^ccEt^qs[ffMqaGl}AsnZdI{zEaj@u~^srPmzI}gFuvY_kGu`Buq@sfCiuBwuHgvLcvCsvCwoPymJmcFmqA_lBmJkpDvIa_D|m@en\\jnMmyEh}@_mdAjBodDbU{vDb`Aua]pzM_qEnt@g}~A|Zsk]eSwdw@y`BqqS~\\woSoc@{iQ`t@ijTtH{dUjiAoxGk]urPm~BcgQmOerSsu@gpPz`AymQdvHwc]|uImnFr_@}l^utCyr\\sCwx]~cAyo[wgAk}EigAu_\\_yNm~CqOaw]po@_jEuZibTyqCkkPu_I}aEes@alsAo@gzQ~`Aywu@jZq}t@_jDwg_@zhA{yMvlAmhSmiAmyf@hpAavVaqAqkn@pEupCxb@o{BbhBcfAzuBkwEdrPeaDn`HisGteImwGhiEeaF~eBqlHp`AgcTo_@w`\\`h@ylEr`BetJ`kJ}dDrp@iyRPerCgn@_bBqcAyv\\el[i~DatBggC}`@whd@{_CiqNsvBe_Iq}BsfHq`GawCgtGsp@yxKk_Dg|J{sM_tr@g_E{sFenG{nNi_Aoo@sbEgjAs_KywKavGumBmwBmuBkr@uqBmiCmxQpk@i`Lm`A}dEswAkvAuuBo{@g`[cvDi}@mq@m\\ibAorGcKn]eh[zyA`CpIimAvrAehBb[{eBl[og\\chAeeItXuuDjnBokCjmDwq@tpEyhBz{J{YrhJu|Fz_DaaApy@_z@lWuyAjWweMx|DcyYbmf@shtAxhA_tFjqE}u|CxsRqcrCvtYm|}Elv@ije@xvEc|e@nYapv@bn@kiXb_Fknf@lhEomkFjVy~Trn@kxLiRqgP~gJmceHlKien@daA_ygAvgAkqKdoIoyYzlAiaIjnAwolB~oBymSh]wmKqnBkwh@eoDqta@eDetDraDqex@xvCumZf{AgxdAhh@epM~wNcuoAxpBcwsA~L_d^l}BqjaAtnFw}}E~t@u{Nbt@mq\\bdAk_LtnMm_p@hbZqsqKzj@kqDtaAmaCpxRmvX~oAw_EjVgbD_nBmifDsE_oiDqnH}~nLca@a{DorAqoDmae@ity@yxPif\\m~Aq_FihAu_Gms@ayMbyDghgEbu@okc@roBcvd@``FutSfSw_Dua@y{FkgEutLe}@qwGxy@ozs@zfA}tNlbGqjQlhAydIvjBknnAi@k}q@faB}`Z}Jorp@nPimTdgFqgi@hc@smIl`Ci_vEkB_kiC`n@seE|xIivWlsAcaKraAeb`CtcMq{s@va@ymFeMqeHexCy{]lOguJfbAe}I|cp@cotDfqAc`_Cp}@c~Djm[eww@|eAyzFoBo`EudOq~`BalAsm[{tFakYah@uoGr@{rInsKg~cC`m`@stuBlmEm}RxwDm{J`{CscOhgOavj@hPguEqhBs_NqK}gExyT}clAbnB{hGzbHkaNpgEsqSp~Byl\\{Kyil@f~@yqKvxA{bFlbBkhDtiRegUreFkfJxmCi{IntJ{pf@xo@wqc@c~Bkvc@_D_jGpw@usLbpCmjNpEq_]swFsx`Au~Iqsr@oIw`Wq~AqrZg_@uyRhm@_qFdkC}bIdhP{mnAdyAwbWtzMadw@`{Hocn@|Pk|J}l@{qHsoH}oVwe@itK@mxFrX{yB|n@_jBbpCgkEpx@{bE}Wgaa@lcBciKt{AwgFnrfAu_tBrfGqnHrh}@guy@f~FcfHnqFqcJvuF{cNnrDgfOfxAujJhkGstm@nv@k}B`rKgdH|}EccIhbA{z@xh]knIpeD_uA~bDmcDxzAkmElvD{px@dgFyvvAzrBcaGpmIa_KnwIqcIpoB_fDtgAigDvxDepSveHqwn@t_J_~m@vw@ouIjQwkHxAsdcAjXcqGkW_dQxwD_jl@lBgt]eq@_zMxo@q|DtsDwdGps@cpD`j@mhXfeAiuMmbBwyRvpBukNjYwjn@jw@ydOko@gqH}}DafLm^ouCfv@yyV`cAsqHlcAy_UcUgvCs{BkvJ~EovCv_A}|FcDcwIegBqsR`tDgb]piC_qL|rFyt\\{`L{|CfPgqArl@dNgPrqAz}R|wFil@|~El|KfoBns@loA`wKdaDtsQnyCjyBaLroDmaBlxAmUhxBfU||Aj`A|nNtdXn_FhaFxkD`|GntBrlBj}GrjD`eCd~CloFrjV`lBzwCr~D~|CfbAduBxaCzq`@dyTvkl@~mBz_D|n^ph^vtAjvChoBz`K|oA|uCp}CtzBpsS`iE`~ExvBl}C`pCbuLvcOzcs@pri@|sBzhAd~fAlvU~cUrbGvtBnTt_CyE|gCak@jnNovHjzDqiAhfLgEb`ZgmCncDhGfaDj~@nji@pfYf_FdhBrva@djGrpk@lkCf_D~q@h_G`_C|xBr[zjEqO`~HmnCtnCsWnlWlhArzViiB~ji@pOfaV~mAxkKn~BvxDlXv{a@uzD`eGorDxuQqiOpwb@w~f@vlNabUvdQcbJbjBexA`xBeaEdiGweVboZq}j@frBseCdbCaxAjoCmx@`rhAgzWzaZ_wJhlBmcAlw[on[`~f@god@vw\\}lm@r`[axRj{b@sok@ryb@_n[tkAutBhiX}}u@vdR{{]|nNsd^jtPmbXxzHig_@`mBwgDjcDyeC|qBatCzdH_oUjdBgpBbxNilIjzC{kCvec@sis@bm^ip]hxi@mjq@|}i@yzu@zsp@ell@`}iByqgA~xq@w}Xdqj@coc@fabBynfAf{l@op`Adwl@en{@`t{AckvA|vuBiu{Bp{DutCx}pKo|}DbsFyw@fugAuj@rqDii@voEgmCjw^sod@lkEi{CbeEsnBlnJw_CrwH{c@ts{UexIpdrAmc@v_H~dAviNzvGvpFfm@l|k@iQhscDle@lyHrDxfEjc@rlaDd_qAdrcBxej@jvaDlizC~dEbfBbgnAp}_@h_Gv\\`|}Ceb@f_KnzBlpmAvao@rrEz|@bfe@|wCviBtvAh~Xh`^zrGlhE~~DdpAdjIpv@zldCct@nmHlh@vuIreCz|E`qCppFncF`m}Czh~D~tHxuIbsNx_NhxD~|A~pCjUfe`Ek^hjEx~@jdBvvAviBdyC~zu@`rqAf}F~`Gv~bKd`gGnymG~{bEll`GhzvCd~CjoC~oCfiEpe^|l{@hpBp{B`vCr|AfwCn\\jah@fVh}Gut@rq~EwouBn}}B}~k@zbLujBj~AirAl~@uqB~_Ao~FbbYwfcAl\\{nFeh@gdHu{@ctc@|dFyij@hAw|uAvc@kkFnx@wrBr}@pX``AomFk|DskAvq@emEpcBy`XhSyiLim@kgBsxAu|@uePc|AmtE{gAy_i@{wAikDy`Bs_Cm{Dg|@_{EkfAchZxmDotbBw[ecIa`C}oPqNo~EjW_eGh_@{_BdqAk|Bt}}@i_o@x`DkfEtnDarG~XsjAoEuuBwi@klAkaHaxGotCudFigYwcbAors@mdtB_xEctLoxU{_l@kkf@koaAeybBgz~DksE_lIk`iAsoeBskI_mOcbhAgk}Cq`Co_JcvUuxhAgxCuuJi~DkeJsxbB}s`DgjTy}^asj@e{gAc|A{vByzCgeC}aDcpAycMqtBw{vAaz[urBchAigBqpC}bLoqx@}mWu{}@{~iA}|}Fyx_@stsA}zb@o~nBamc@{e|BobRmwp@urTmkaAezTwx|Bc_@q{bA}a@qwFgoOkkg@efb@swyAo|g@g_bC}qYafr@ynCsvJerBe{Oa}P{jfBaa`@s~`C}h\\ynoAghEy}_@imKga`@wcA_{FytIcuhAmaIev^sdQoiqA_DwzFhzFoymA|MyrKwa@{hOqzHsbbAzrA{cf@{HwnEoj@s|EcnO{d~@kwA_aGudkAenlCyjAumDaw@k}EeR}wHjmC{pqA{I_b]ioAufOqJkjG~k@ehHlqFoeYUorColAgkMxJcwH`a@_iDz{BwrHvQajFkw@cjMyJipQek@wzEwkDajPJ}`Oy[ogEy{J_yTgvCqtKwpEabJwr@wyDmLawy@|f@ueG|qBctLhVguF{uHgfz@xc@uhFz`HslTrbAi{F`~Eu`_AoYayJgxAs}FwcMuzZeu@gyF_k@wx_@uq@wyHgnAqtFezPc|i@}eX{vi@am\\}tc@adC}nGulC_jM_iBwdCktEqtCqiBesBebA{`CswA{uH_tA}qCocIotHinG_`LucCwsCgvCctBwcKiwEkdDg}CoiBksCoqF{lPafGemJ{_B_xDodLuro@i|BefFuoGsuIc}BurEkvN{_i@ks@muFeHunFbmD{if@~Cy}Eoj@svGu{Bw`IkxPmye@qo@weEsgBqs\\wt@ejGu|F}kVwhG}xPew@a|FLy}b@muGgaw@wa@wv\\lDkfOwxAsuRnUapDrbL_yk@he@wtFlAedFsc@edGuoCkzRexJq`[koEqkLaa@enDtW{~ClpEmxM~dD_zN|S_`CmJmzBsiVcrn@olIumSgnB_gDi`F}sE}eO_{H}xBm`BcmLgbMkmP_uNezDquFo`IayPigBgiGmvHehx@_i@qoPrt@}oZtoN{dZd_BcsHfg@oeNscAsweAnj@ifGxbE}mQ~ImiDqWuzCweWsgr@enBuqDuoEs`Ei_PcbG_lFowDivWiu_@}yK}_LkaFkrKucLssK{aUqr\\gqEw|HumA_yFss@ykK}rCwyT{~@evd@weDgcSotAcmBknLurFqtDkaEuvAifEifAc~LkfBclFrHcoA~o@ymAhcIyhF||Bq|@zoHyqApuEkpDunGi~Q",
+ "usaFleet|Houston, TX>Shreveport, LA>Little Rock, AR>Memphis, TN>Nashville, TN":"{_lww@ho|{tDr{@kcBxn@pc@{_AfjBc}AigAac@hbCmo@|J}nCcvFywDetBub@go@h~@adJmvDmyN{@ixFby@gbG}IamCan@_n@m_C}Z}dy@eE_}Ckk@ueG{cEscCon@i}_@vEofTyxBg``@hLe~MoT{vB{Y{vBiq@w~`Akde@ojFwxAcjVutDcyOugJkoFyvBo}aBoxj@{tf@gdNeo[_wKap]wnKuej@sfIyeSiuDemnB}m`@kfg@ezKqzfBukcAi~z@_bh@kf_@qzOmxT_xRwrl@ec^wlYwqTsn]eaV__f@mkUckGgv@g`NnG}sDsl@ogCy_AcvQ}iK{vXkvUskH}hIetJujGgxhDauaBygO}wEmeBevBuoBe}HgfCa{Ei`IakKysE{~Cug[m}NgoGu~@ygL`IgtDyj@sxC_eAuxvBgwlAkpD{p@awc@sgAkeJwdB}oDuQyyEjl@olNxeF__E|n@o~u@uyCk|o@fnJkdF\\ceKupA_oCBwnB`b@c_KloE_vBv_@mdg@yeB_nBox@qxAopA}{^gjh@gyKehKu_}@aiv@oat@{rc@shCgpAwfDqx@}_Ms]u}B_^a}TysKsudBuqi@aij@k`UozNkuJwlCyf@q}pA_}BalTlpAoel@|~A}_SjQmvFmsBy{U}oAoaRwp@yoe@w]ybDfRerN|hCefEbHsbDa]ykrAg{Xyss@ijAybRspCsfEy_B{mQmtKm{ButCehBwzDcyBmmMysBgpEu|m@i~j@qwImdJowCihBugEqw@gpDzJup{@hvV_`Cfc@ayAs@}uByo@wmUonP}dJksFw`TcbMojGcrCgqa@ygVg~Bgm@mgf@}_GiqD|Jmy@_SiqB{xDagC}zK{yCotPkTuqGgl@_{BuhG_vEssFc{He}CaaBatH{aA_lS|fB{uBb`Am}DzoDe_DrcBcvD`jAkhNn~AoiBfi@iuCtzBswE~bIebCzbBo|Ox_Dg~KbwDmeT`_FcwKnzAotQr`Am_^`cJguvAsQeiD_s@wxVe}Ksi^m}[grDg`CknUwfIq{\\u`E_mE}cAexR}gH{kWi~Mou^{yNc{@j}Fs|BzxCgcNfxAsyPv_JoyBla@_xQoq@stHwtAsjJy^_e`@~bAinFw^acj@inL_}DexAytK{lGelJe~@izAeeAavF{jH_]rkDyaFdgDi~^`oLasIjfBogqA}hD{ybA`xC_yOi@ctPxf@aw[`gDyqf@nV{zLwb@ceQ~C}oUieAsx]dqA}j{@aw@wnVjzC_Oq]osC{{@gmUazL{~LunH{rLi}Csgr@{nWkkc@qc_@gjD}pEm{S{`PobPaoXokFmwHmrI_rRqrRwmQsky@ewyAa|Xkx{@ec\\kn`AmzAqpGmdRwll@uamAeikD{iDyaSorEgzG}fDw|[lh@wkJoK_uBuza@w~qAsuh@crt@g}g@ej[_vN{t]gpBy~Cq_CgmAapq@e~I_rCylAeeuAmqtAasA_sBqsBwiHi{EswJelKu|Fag\\ww_@{pJozNcpUmhi@kaTgc]ihBe`GouEqaUgsNafe@yoBmmSuf@eiQa[y~AwyKufMkfg@sav@stb@itWukCmk@cy[gcCqpNokCsxAqkBkU{cAjEwfCloDg`_AmGy~JyjLkylC_s@ivHqzVaxjAypFg|OknPuaw@otAwiCgkHqfJ_pCezAqjHygBwyBubBo|AokDuiDmjM{xB}hB}gD{DqzAui@{pBbj@u}L~BirC}qFuqFj{FwnKdmAkdBseBe_B}wDmgC{xDqkBcWedBgfAp\\kx@oB_kAjhAjNx~Ef`DvuA{JxrCerA}rCtu@eWtlCmiAfzAbbCjeFai]nw\\wac@n~R`c@f~Ad_EvcFdDli@c|BxsCwiIviEwqDx_EkuTntp@itBzeDgiDz|B{jFv|@cfuB`aRy_NhrBit_Bzbf@_~qBrpo@urGr~A_oFrr@gcJdb@c}JcM__x@woHohEokA}ppAaig@o}Gu`BwpGec@qfs@uEeeGrp@ihHloB_iFrhCoiE|`D_aFvsFkt[bee@g~ClyCipDtrBgbGrzAcaPl}@ccKvvAatr@`uRuwH`_A}hKpSciHoZilJkuAmva@}_MutK_hAgat@bYwnFd\\i}]n_F{}D`@ktBg`@_wCmrAmkLoeL_pF{_Bsta@reAood@iyEubO~zBgaCnIakd@elHymEejBg|OuiOo}G_uByjt@mTgcGgc@q}MsrC{nGut@ssp@kViuDttAytCt{Cu~KnqXs_B|hCydNneHspMzh@wwDfbBetnAd~pAk`h@hnf@o~DpmFacc@~daA{iCtyDgpD|xCo_ErbBiiV~lFe}D|fBwyKriHqpCrf@gyAqT}eFm|Bk}T{{P}nBwn@ae}@kz@yuXdrJg_CdZgpCcSkdGynBccIwtA}qAelAau@{jBiIi_Iw]cxBmuGqaNgxA}zAe_QwyKgx_BuivBe~CurGajZogx@}u@auE}kAkxTad@uwBcfAksBm_m@gvh@wzQktJ_qb@wse@e~@{pCcuDoxR{mDivM_uBgsDo`Lk_MawByiFgvNyzdBu_B{oMmxBmmLgpu@}lrCunEakMksEurJot_BskdC}pFydLajViyn@odI{zOeq`E}ggGafQedTsdUara@ahuBog_DiaSetZydIe~NcoVyq\\atMcrOsyI}|PmfvAotuAugy@q_|@i}GieGcwnBcodAiyJsrGwqkA{}g@m`LgjCgybAg_KwtDy~Akse@}zp@mxOiiYqcLkwOst{@kl}@}hbAmucAs_P_zKalt@yzb@asa@m|b@wxCq|EyeGygQmsFmpJ{lBe|Icz@_gB_sHy{HokU{vc@imEapGqrYa{WipCocDqrZ}an@mwK_mPkmDq_Eueb@sx^adb@qsk@gfp@aa{@wuQ{rVodO}aUabZc`YigTobRab\\kmW}uIcsD}lBeeBgx@qhBgd@{_Dy{Ai|f@e`Fqq[mcAotD_hC{fFqh[yx^ohAioCi{B_nJmc[yki@_bQgg]waCucDehHkcHiaEibHkdMmkc@obQwrw@kyPobc@yxh@kojBocFkx[aoB}vDibS{fVu_DqgH_dTqyx@kzG{sTwPqaDvBgmaAkt@c~GssB_sGwhB}zCk~Cw_D}kZucPi}DowDsdB{jDy`AexDyaFsx_@sbA{wBk`BysAkdCii@}zKui@uoV{dMgzAo@u_@ns@aMrnFcfDlqGk{Dx{QmrAtwCib@rMeRql@qdNk|AsVl`AkxB|iBuf@ttFjy@[nc@}{DvmChdKwmCidKoc@|{Dky@Zjm@_rFxvByeBpXafApn@~G|p@cqJ{wPenBsvBup@eTaxAbJqqQkqBfYydUg_@clEw`C}dB}nEkKmeIf|Aqhd@e{Dao_@zoBeif@_AuqFsfW_z~EexB_k{@euAgqLqpI{v_@geA}cHw|@upZskCqhhBi@cdnA}v@kkmA`XwwHtzG{tr@j|Aie}By`HozsAhe@{g}@stAqgKmbXyox@k{A{aJyZ_taBw{@{}h@t[w|wBwj@{kF}hM}{l@ygBsbGi{HccQgiAi~Dc~Eyj[{tCkdN{sAuyNq_Fyl]_k@}`Od`@afuAg[wxG{vEave@goBss[{qBg|I_zTy{l@cpMgly@ywCqrKu}EoxJsxf@kkt@qmFmmL{aEarNobBywJ}eAi{LypAusv@_rAw{OmaB}tImjGexUuhFouc@ohMcte@qbHct{@ubAepHm{Nmdk@ghFsca@m~u@cxrDwx@wxHu_E}bt@kz`@}oqAa|Ousl@{rs@eiuAqzDqwJodBkrHycA_oJ_~Ao{_@jCkw`@jk@uvH|uGs|e@?_cIaj@ceFqiCsyHsr_@ifn@{sSkta@whi@y|{@kmCk~FupBypGgyg@wp|B}bi@iixB_tAgzNkwCu_`CulBk~Ii~Ywjw@qdA_oGyLyaInkE_teCx^uhpBipf@m~aCaiD_kI}]knDdlAk~GxnZazfA`YakCoaBe}o@|dFyij@hAw|uAvc@kkFnx@wrBr}@pX``AomFk|DskAvq@emEpcBy`XdVgsKgg@yqBqaByhAuePc|AmtE{gAu|f@ilA}_EefAobCwnCgyAu|E_uAiy\\rnDai`B{e@ihM{cCyvQtCgjGf_@skDbbAwbChtB_qBdv{@qam@`cIwlM~XsjAoEuuBwi@klAkaHaxGotCudFigYwcbAors@mdtB_xEctLoxU{_l@kkf@koaAeybBgz~DksE_lIk`iAsoeBskI_mOcbhAgk}Cq`Co_JcvUuxhAgxCuuJi~DkeJsxbB}s`DgjTy}^asj@e{gAc|A{vByzCgeC}aDcpAycMqtBw{vAaz[_}CouBesAk}CwlKiwv@}mWu{}@{~iA}|}Fyx_@stsA}zb@o~nBamc@{e|BipR{~q@yvTm`bAghTi|zBc_@q{bA}a@qwFgoOkkg@efb@swyAo|g@g_bC}qYafr@ynCsvJerBe{Oa}P{jfBaa`@s~`C}h\\ynoAghEy}_@imKga`@wcA_{FytIcuhAmaIev^sdQoiqA_DwzFhzFoymA|MyrKwa@{hOqzHsbbAzrA{cf@sc@}hJ{~Oih`AkwA_aGudkAenlCyjAumDo_AivGwI__GjmC{pqA{I_b]ioAufOqJkjG~k@ehHlqFoeYUorColAgkMxJcwH`a@_iDz{BwrHrS_bEgy@erNyJipQek@wzEwkDajPJ}`Oy[ogEy{J_yTgvCqtKy|Ew}Jsi@euDoI}_y@|f@ueG|qBctLhVguFykHkov@mGuoDdb@{nDz`HslTtv@szD|lFqveAm\\{cF}t@_nDsvLerYmmA{bF{\\suEie@sp]uq@wyHgnAqtFezPc|i@}eX{vi@{}\\sod@gsBgtFyrAmcImoAmhD{jBuwB}{Dw~BywA_zA}sAazCc`CahKslAufBkbHqmGqmIemNu{Eu{Di{K}iFylCsjCoiBksCoqF{lPafGemJ{_B_xDodLuro@i|BefFuoGsuIc}BurEkvN{_i@ks@muFeHunFbmD{if@~Cy}Eoj@svGu{Bw`IkxPmye@qo@weEsgBqs\\wt@ejGu|F}kVwhG}xPew@a|FLy}b@muGgaw@wa@wv\\lDkfOwxAsuRnUapDrbL_yk@he@wtFlAedFsc@edGuoCkzRexJq`[koEqkLaa@enDtW{~ClpEmxM~dD_zN|S_`CmJmzBsiVcrn@olIumSgnB_gDi`F}sE}eO_{H}xBm`BcmLgbMkmP_uNezDquFo`IayPigBgiGmvHehx@_i@qoPrt@}oZtoN{dZd_BcsHfg@oeNscAsweAnj@ifGxbE}mQ~ImiDqWuzCweWsgr@enBuqDuoEs`Ei_PcbG_lFowDivWiu_@}yK}_LkaFkrKucLssK{aUqr\\gqEw|HumA_yFss@ykK}rCwyT{~@evd@weDgcSotAcmBknLurFqtDkaEuvAifEifAc~LkfBclFrHcoA~o@ymAhcIyhF||Bq|@zoHyqApuEkpDunGi~Q",
+ "usaFleet|Houston, TX>Dallas, TX>Oklahoma City, OK>Albuquerque, NM>Denver, CO":"{_lww@ho|{tDr{@kcBxn@pc@{_AfjBc}AigAac@hbCeh@zNauD_xGixIwpCoeJttDgxM|b@kvHpxDcgU~J}yPhpBagY`kJyyKrxBmyMdfJmgh@dj[wp^b}Oa`H|zAqajA`p@suWoo@kbHtLmpa@jlJyhUpj@k}\\`wEqt|@bbJqjZ~tA}w[hTs`pA~uMmcQmfB{`a@lRgqJ|sBgrGngEw~EnwAozjAhjN{ot@hmD}m^~}D}x{@~nDunKuT_|KevAqix@mBquFbnAg|IdeFuaF|bBgr`ApxTktm@vjPyyy@bjCs~m@fs@}iFfn@c`s@tgNqukAdqAqgz@c}Gsv_@}r@ur{Av_U{vpDf|Ng_HluAywVteLq{DfmDgmFjvJqgTvmj@k|BfsDyfQxbMuwh@jh[mgNvePikwBrxuD_m]bs]esq@vfo@erm@tc}@uo{Av_jAenC~pCiq~AtydDmmCveE{ul@vfk@gzpBh_sAeeEj`Bq}rBrrf@abb@bnSyml@jyKc`~Bzo[{lLia@{z[g`CmhNmbCw`PsgE}ei@msBw|H~~Amld@b|QyfbD`tk@wwmAp}q@ccoAbkfAw`Ex}AazmAnuXmgfAp~m@gy[jbO{xu@nxb@iii@hyL{iiAh_D}zwArpMw|Cjp@ufZrfK_hn@t}My`D~fA}bF~kDu~t@jur@g_^xib@kwThd^grs@hqy@otBdbBi|_@|eQazn@ntl@{`CjbFkhM`qf@unAfwCy_d@noc@_d`@jj|@{j\\x|n@ufBpkCmsEjiEkkGvbL{_Bb|Ak_Bpi@etBjEkvf@mvGisIqIohDtIkpLfgByyYvzBqzfAbw\\{y_@lpKkcl@fqKexE}SmyCc`A{cTyhP}wD_pBcqFwfAwlGzCkjq@~_J}rDvz@wgr@`l`@iyOjoHmlwAloJkbCxc@qwuAbfj@s}JpkFgx^t}OsfD`~BasDh|FqvfApczCihCn{EwxB~`CgkMr}Js{]l}Ti{e@`{Vemb@lh]ioCb~Aq}dApmXypGrTidL}~A_xFSmaDfg@cpXnvHyiEjh@u~DeFobh@geFyyEjRoaL`zCesFh]}zy@q{@a`Dkc@oiNcuDqoDo_@erZsXs`Gxk@o}_@~dKebp@`pVwm\\xwName@ltPk}r@d|X}bDdiD_gK`gV{jC~dEq|h@bmd@goD`wBgj`@lrKmkSnvDw|UdiJypw@bePyiNbiF_pPxfEcsGno@kbJjqHkfClrEqXjzAu@dtBrmCniT|zAub@{PwqAm|AlZxjB``O~w@diAvTfhCq^rYaqFeEwfFt^k~PppDkaBfuAejF``L_rBbsPoyN~c`@oy@v{FiZztP_kApyDoaBtgBk}Db}BmtW`~HqpPvgBiuMncE}xCjsB_uQf_SmdClmB{bDjjBsdI~~CevFbe@oks@VihDlSifCmD{qCym@{wBpm@gxJoA}{Cd]_dNlfD{}ZzeCy|ItiCuuWxfO{p^bdQugR~fQ_dDpwEkqd@trbAqdFdcJgjE~cEg~\\zoUkbXf}ZaeCxrBytDraB}fK|iBybVvqGkyYliQ}|F|`CexFpcAevOplAqjY{aAgeEjVaiG|vBalZ|mQm`t@|ir@agP~hYs`a@j|n@}xMr`R_fBrfFydGj|h@kr@jhDyjJzrOqbM~w\\klDxoD}}DvjByif@lbL_zDne@}kj@viAg{l@pIqab@aXeo^|}CuyjAxfCq`G}n@yzIasDm`GgbAoleB_gCweDujAucTijP_tBuw@snBwRegf@fHenf@seCwpP`Sk}o@d_FmrSnW}fPtJceQih@aeP~Jws|@kb@i_a@e}IizEc_DwnIiqJu}C}xAafCk\\coDvNgyXp}HotF~k@c|^|@aoEmr@ibPsjFuoDuUo{GxMspCvs@}eb@leSaiDvb@mmPtPqvQmiBc|ImPq`I`Zu~AaWykNmkNgpIwcO{dDekEgmI{bGklHy{ByoHqk@mg|AHykL}jAiuPm_EidJag@{dIje@ivQjnDmuLjt@mzg@yM}||@l]ss_@uz@q}ZjmAup_@zJk{Xkv@_w]zH}~HheAidWbzG}aYbpCsuw@pxMa~G~Im`XipAqsU~`Awe]Cmto@vaBusXlwFisIv}@gzGfEgpWgw@_fFrN{wDzn@s}DfvA_pDxsBwlGxfFu{Ix|Dk}IpsAq|P`FkmIwl@{{JmdCgbGax@cgk@{Xi{\\wpCq`KdOu|VlmDsxMv^ocHgc@md_@}lFovKs_AwrJyUayRr_@agHcQwyRgwDecTsnCw`]c}JqrFgXwbLj}@{_FoA{gOo`CcwLymAazT}gE_bGkW{{M|BsgLabAkxYcrE_`MknEefN}pCisJcxDeiGaG{oBn[ycCdpAypg@zbf@}uEjpD}xG~{CwbNzwCilHlmCq~o@tda@m`PnkIgkJxlCemRbcD{j^byDikI|yA}{Y`gK{bYt|GinUdtI_zIv|BeqRxbCijLlvCerGfeAi_Sdq@c`WvwC_jYrxAqze@jwJuiHfpBqiKbjEutHfpEasQhpOk}GflEwhHbxCknWpoHomNtzG_yLjdJitXloYavGxzEmdJr_Fkge@ntQc_SrcJygH`aCuoMziCkf`@bnEccJxpBozKlpDaiLrnFarTrxMuiHl_Dm`I|bCuf`@b}IkyIt|CiuKtlGgdSroPoiIh{DqlVjgFko`@lbOqhNduCogZxfAw`sAfmKy_jAzZgaDpYyeDd_AscFpbDqdrArqnAs}rC|~gCgsGleDoxClh@ajDvIczCqTceD_y@qcCgrAg}VuoRw}DgaBqjDoZsjExf@ixK~uFkmEr~@mhtBbGqoIcnAqj^btIu_dAbNkpCn_@sjOprE}nFrl@uhhBrW_|Eml@oef@ktNkwd@sF}jFdp@ixUjxHeyB|{Acw@zkAgUzmBxw@jiGfHx{VmwBxKs@`oKc}IXoL`b@nLab@x`CFcAtlQf}BhStt@~w@`rKyA_~DrvYoQ~hDTt|Lvt@~{Ppo@|`m@\\fybAqTxrWzQ`b~BgPbjIylAfxKksChrKo_L|~VmkMtb]}lNxoYieGzvNwfN`_`@{yChlOyk@dzLkC~{g@hfA|`hA}rA|ho@to@jwe@a`@voXoC|ziAuiAxaIgxNvhi@arD||\\ctCfeQgzWlwcAoiAnhJj@nvrAte@p}b@y_@d}XuD`o_@giAbni@psA`_m@zEnrcAaf@fbJyyN`fiA{SrsFvb@xcGhkAjmEt{Vphh@nsAvnGv[poH}YjhGccIv|g@cp@tmKgIv}gBs\\~lWpYr~VwRdcbAfGvcjCecAbrUudHnnd@kbAx}PtDl`cFr`@pdD``AjjC|iHruLt}J~vJvtAv|C`e@vdDtKth\\dnA|kV_nBxx\\iVrj}Cbn@bqMjqGnh`@bbAp}LpKhjmBxk@hvG|vAlwGpcVxvp@p|A`lGvd@neIgf@f}ShShvIjoI~|s@xgBhjGxpBbqEh|H|gLnkCrfFj{B`~GfuAhyHzk@hbMaGtpvCrWxnGpaCnhK~|H|cVd}CriHddDvhFhga@b~e@`zGnsLfxDx~MlqDryXdqBtuIrrCnoHfkQxq]x|Bj~GlkAbcGjz@d`MG`{|@gr@vxHsgEj}Q{s@dmMfr@zmMnkEfmQzr@byHvUtanB|xAl~IzaDb`H~ur@fnt@vsDvnGncBh~Ghc@nrH_@d_l@cq@v|f@xm@dy[hCpcfA~U`pDp{@lxCn~\\|bv@~yXl}c@`f^f{w@fmHp}KlrWlbTz~IboFrnIpqCbjbAp`TfaFzhCxzCfdC~oCraD`kCtpEbuDtnLvmAdhMuA~{eBrd@jxN~wAfeOduChyOhwEpvOxud@|cdAjmCbzJvjBxiMbn@tdN`Tt}l@luD|ey@j^n~[wWlhoBcaAbaPq|Epjc@aj@bqRx_@xjOreGbf}@bYz`f@{@lnkKuXdeFopFv_`@sSxhGhaHfdlA_EpicC_aA|{JcvAvm`@jS|uElkBtuIbSpnCqExcjGjZ|p\\|FtdeBaY`|o@s_Cn`b@jf@d`GfqRha~@xt@dmGxzFt|wAyM~gE_}A~sLyDvySxuCdbVxOpjGwRdoEw{Bv}NlI~lGvxA~vEziI`vIjuBfkDtmIjxU`yUr_\\vgOdz^pu@naEd]rtF}IhoEgvC~lYgqBpq[db@bjIzxEhdSfn@ftJuIvjNkjE~fVa`@rsFkBxlzBpuBhc\\otClpp@kcVto}BkvBdhHgqOd_TkgJz_RcsAxoE_g@xqFnO|uGt_Ip~s@zh@neNyD|muB_SjuLbR~zJqFhdaGucA~sKgwUnhx@qw@v{EeSphErMh}}D|o@xe_DqIrie@pYlcDdx@~hCzxT|w\\zbAr~CpVruE_A~x_AjnDpfg@~d@pkCtbAr`C``O`oRd~@fhC|]zrEzHjssDqn@rfM@`{Qtr@ntW`DnfY_pDf}h@IxfWpf@|_Ef_Dl~Gd_@`iBdCv|ZhjAnaY|b@jrDfyClvMvd@llIkdArtsArg@viPwU|_D{uAfzEe^n_EqlDrgcF_a@`fFkrApsGsv[dwwB{f@bal@d@vf\\goAhupAmav@xbeH_Cx|J~wC~i^qLlfJy`BzwI}rQzya@odBnvGasLrpfAwqAvhPaoAh|H{kPdd{A_n@voKwfBbkKa~Dp~_@wNp~JzdBp|lBtpBzvSvb@t|c@ckAbzUvcAdrgAnl@~zIf|AjbJlgQfvr@`eK`k[vgBdsTl~Fzm[veBn}^xhb@riaBn{R`rnAlk\\tm`Atl\\zmrAvu@zkG~bGvzeAoEdyE{uAbyS}w@pxk@vPftIny@jvIjuPpvv@jaL~qm@~taAzraEprPvsi@jjPva{@llAleKlUhwIv{@x}yBgv@blK}maAfvaDwdChiEccUdoWqqBhkD{aR|qh@ecAtxEya@ftGuD`zcCvp@nlg@pf@xmqDfm@|tExcAxqDnqL|uTnoR|~h@jvArrGp[prGaLzcq@}h@bwFc|F`qX{RvpFbs@jsErwH~dR|uArkFziD`ie@xhJhsj@ziBzmG`pi@frlA|rAfsHaDx~EipQpv_CiM~fKxh@txKplp@`exDpcJ~}WbhBznVjzp@|ohE`d@lrH_@`cM}~En~u@bKbhS`tM~{hCjqA|dKflP|b_AjbHj~jAbv@tsCz{Sbqf@~pc@d}qA`tB~~ItrFjyd@uMhxy@rnHlle@`{nB~ziFvwCr{NbjF`~j@ak@|fGilFvtNwm@rhDfAfbB~{Dvs[vIfyEq`@dtGwkBrtHqzXruk@qdD~qL{aAp`JwsBt`e@mWheTy{BzhSip@tyhCyxXfsuN_r_@`q`TkaIfidAwiB|~`A`d@d|VlxDjnMtr@tuIcbPlzdHvm@pvHplHl~Tlv@`{Gy~@zsiGo`BbksB`Il}G~aBjxRjPncHAbnmCmoCxzT{oA|pj@ak@|jIio@rvE}mQhht@_ae@rvtAeq`@narAiz_@t_xAsum@pyrByqGr~P_lAvkMuzBfyM{oAvsCgrFxuHyxDd}OyyBj}Eso@bqKvCjaCvl@pdCrsOz{VhvEdsLt}@vzEpgCrjYzm@neClwB~cCjbEfwA`_BpmAlyBzvDbyDxlD~qIhxN~|@lhGvDdnOgYlvG|XdsC|sAvwCdhX~w\\naAveEtgAlpRltCnaQzi@bkZ}dCl~OdVljPqWvbF_sEluM}mk@`srBqfZvjbA}d@f_Em\\dg[kdErh\\hKxqHb|A|oP~}@nmBnw@~WraCwBjoDrd@|sOn`EpfQtjC|vAln@g~AhaVxxBjWoH`iAo{@{JdpBstZocSonBwfa@_iKuh_@_~KicDieCgxBooCux\\uno@syAcbBwuBwhAyazEkfq@k}D_uA{yMepHkwWg_Jean@k{_@udFmlA_|Lep@khFw`Bime@cd]kx~@s~lAuxj@k`w@kiHa~QobM{e_@e|AiyCogFs|GobX{xl@_yg@mnw@qamAom{DckFa_Iqx\\e{\\ceCmyCyyAetCitRw`h@_vAsnHw}@cgN{h@msTneAgcm@uLkzDwhAkkF}koCwkyEefBm{DgjJ{pYsgMioSebBa}EemE_cSyvDknMclB_tLg}BwrJk_ByaM{kJ_y[aaDidPkrFcsTye@_xFsb@_uUxwA{sHfdD{_FnuOmqIz~PuzDrmi@euWf~T_~GfqKkaFlgPuxQtie@gxXr_DwnCfiD}pFj|HwqS~QkrFso@kjFa~Qwsi@{jBauD__Em{FglGkfDscAylAy`GuiSo{D}uGigEkmDwbO{eGwaDmlBgyIggKsvIcbGu`A_}ByTk`DlZipCpmAu`ErwAe`Bbip@}nc@biCqoCdiAm}C`{BciOdlEo~Lbz@meTtlCwaPhqBstEjsSy{TlbK{{Jn}CwyBpz]oqL~~b@o`RzsUkvDxiD{jBv_Bi{BloWgqg@vaCkrC`rJu`IphEieF`uTgb`@~}Xy``@xkCssGb{@uxEpeMcllAd`Au~E`dGmnOrm@okDuFufc@~a@mtFjyYwehAxaGqca@vpA{`nA}tCi~a@sO}iH`lKsebBsHouH{jBgeX}f@e}Fy`Aq~DgyA{sCwwCquCsmc@awX_du@whk@yrDkmBejIupBkfv@o|GkzLgfDm_Gk{C_lv@qhe@mhCesEyyAazJibBk|EamDu{EyjDilBav_AucNisD{bCmfHekLsfCaaBgiAiXi_KpDo}D_Te`z@axOswDgJgpJz]{hEkh@w_cAkz_@__HitD}rDqzCypDwbE{vCmuE_lC{}FoeBoxFyle@{_}Ba|CiwKoyCetGomnAygxBmcHiaJacw@gjz@ktCovAo|d@ehN_dYi}KecU}hM{aEsuDocVwx\\seUaqp@k~`@uqiBcqA{hEchBwjDctcEws`Fuj]}jc@uqa@ir_@ko^go^q}CadBsb`Bc_Meer@yrBswl@eCmfG_f@a_rDkiv@qmoD{s_AkdxAyof@onf@wxFufDyeAumH_yDi{DgdAmtCgTwl[cF{oqBZsvDiU{fGg|CotcCmpeBgkBga@s|G_A{dNqcB_{UctAefOgm@iw]ga@qyC{i@__bAkel@m}OgwN{tDauBorGmsAgxP~NcfBkx@suGgyG_dDikAaoC{D{kPpiBsuDyTonyAaxf@_uBmuAcsAqjBqfHwcRsjBumBiwBiaA_lkBm{e@cmGmImhfAv{Iu}bA}gFmoFccAiqdAsg[ixLej@{iC|k@k{BxkCylFrsY}zHjzOaiBnwBgnFjoCwwCnxCenEhsCc_En~G{kCzjCss`@~`PifP`qAozFhaCwvJts@uaD~cAcmHrvDgrGt_BcjCrOkbBeRu|EonDq|Ao`@m}AhNurCpdB_cAbOu}Qq_Do_OloDwkAd~@cy@j{AyoD~|Qer@x~AefAvr@yiDxi@sjCp{BkoCvg@qbA~j@m~OnuRceLluOivBxdB}{Cn}@isJI_dE~XsqHq~FqhKoiBsaRdsBojB`r@sqCxrBc~Ax^mmB}YclEaeD}lDqTe`Blg@}qJrfGudCzb@ywA}LgpJ}`DgnFap@o~Qyb@{fNngAytOcnBcjVeEsbDo~@o~GaoFytFqxCyrJqnBscJabJctGs`Ic~AgbAybX}iAyf`Ae{Iu}F`Su~Hp|BouBpaAsvDxpDy~Azr@gfUzwCyhWpoG{mJl`EuvQbqM_jfAvwlAqo_Ajpe@wr~AxtvAmir@~te@s}nAznh@ofs@|fPkhLfxFscDbfDqqJxjUguFveGow~@dtj@wdkDhplBavj@pwl@anDjdC{vpDzsjAml^ch@yuaA_mKixnEzQmsFgiAgwi@m|RgvAgu@klA}kBs}AatKiqAmxBs}]ofKcjDamBi~BesBqvYqt]{mOsoKwjHaqHqaVagY_~u@aim@}|Gm`C_tMmmAatCceAysH{kEacKg}CqjCqwAiyLoyJgt\\erO}fdAqi~@{rFyyB_qSqrBizBkx@swb@inZupWe|UopRu{LgiB}x@maFabAkzh@muBy}UyzFuqBsgAyqG_nG{dJqmLamCwwAayOga@muHyuBwoC_BouCha@{uCa^ayD_@aeEy}BssDse@kzFa_Fwy@iY{~L}`@qeG|a@qjFuoAgsCQ_{EpmAedJpFgtFl_Am}Ol~Hi{A``@mr[pzDyrU`q@}bXfsFgcr@laA_~b@i}B}zPvbAesDm`@iez@oaUsrXikBeyQqa@qtMr`Ak_e@zpNetm@h|Tws^~iEw{Cbr@w|~@nm_@_jh@paRi~U|bTyxd@trSsoZzbRmnDnaAywo@zoIqp`@~fLefErmBwzVdqQ{dD|eBkfZloK}_Y`rEipZxyJmrEdlDme{@t`|@qcMnpQwzFb~FkdHlnEwqLfrEscZnjUyzSxuI}mEdiDgwKffP{vA`uDou@jiFs[zoMwcAd_F}xExiHa{B`rAsiBpEyiLweBu{A_|@kxBmeC{rBebAinJs\\sqWt}CgiGfbB}`DRobFgn@msFr@}tW|}C_wG{a@scOqyFo~ZmwJ_kB{pAcaJy}LugD}jBkr]ggDawD|EsaM`wAuaEgf@}rDeuCmrFamKc|AcjBajCytAweDmY_aCl\\qvi@p`Tesb@rjLaotBjbeAg}CrhA}v{@jkMmkg@ljCe}o@eeGaez@imTqfIyb@gfWt\\ywGzlB}rShrL}tOxuYa~D`bFeqBfwAg`Edq@ihVwxAovNxNkwCnvAm~HnlI{dWjlP{nKb{Dg|MrqA{aCgB}qUw{BclQs`Ie{dBcvc@miNmmF_s^}sHmsE{eB_yCoh@kfIkAuwK{m@}uIfaAmmS~~G}vd@`hXwrDpz@wdIil@qsGgtC}jB{`@q`X{R__c@coDssWmBg`[rxByfCUqrCej@ydVcuJqnCu^evy@xiCome@ngEonEvk@grLhvCqy`Bxlw@qhJhfDimHloEeqVzxLqaWv}Iy`V|dOcpH|tGm{BlkFyuBl_PiFhnWyq@x}EkgIb_SwmL~oNgkp@aVilE~_FcgClwEk~DhwCiOyPivNREweB"
+};
+function decodePolyline6(str){
+  var points=[],index=0,lat=0,lng=0;
+  function readDelta(){
+    var result=0,shift=0,b;
+    do{
+      if(index>=str.length)throw new Error("polyline truncated");
+      b=str.charCodeAt(index++)-63;
+      result|=(b&0x1f)<<shift;shift+=5;
+    }while(b>=0x20);
+    return (result&1)?~(result>>1):(result>>1);
+  }
+  while(index<str.length){
+    lat+=readDelta();lng+=readDelta();
+    points.push({lat:lat/1e6,lng:lng/1e6});
+  }
+  return points;
+}
+/* A road geometry is only trusted if it really is this lane's road:
+   enough points, endpoints at the lane ends, and a total length in
+   the plausible band vs the straight checkpoint line. Anything else
+   (empty, swapped lat/lng, poisoned cache) is rejected, never drawn. */
+function geometryLooksValid(geom,route){
+  if(!geom||!geom.points||geom.points.length<50)return false;
+  var first=geom.points[0],last=geom.points[geom.points.length-1];
+  var o=route[0],d=route[route.length-1];
+  if(Math.abs(first.lat-o.lat)>0.08||Math.abs(first.lng-o.lng)>0.08)return false;
+  if(Math.abs(last.lat-d.lat)>0.08||Math.abs(last.lng-d.lng)>0.08)return false;
+  var straight=0;
+  for(var i=1;i<route.length;i++)straight+=haversineKm(route[i-1],route[i]);
+  if(!(geom.totalKm>straight*0.9&&geom.totalKm<straight*1.9))return false;
+  for(var j=0;j<geom.points.length;j++){
+    var p=geom.points[j];
+    if(!isFinite(p.lat)||!isFinite(p.lng)||Math.abs(p.lat)>90||Math.abs(p.lng)>180)return false;
+  }
+  return true;
+}
+function bakedGeometryFor(key,route){
+  var encoded=BAKED_ROAD_GEOMETRY[key];
+  if(!encoded)return null;
+  try{
+    var geom=buildGeometry(decodePolyline6(encoded),route,"osrm");
+    return geometryLooksValid(geom,route)?geom:null;
+  }catch(e){return null;}
+}
+/* Travelled / remaining sub-polylines split at the vehicle's exact
+   distance along the road (navigation-app style). */
+function subLatLngs(geom,distKm){
+  var d=Math.max(0,Math.min(geom.totalKm,distKm));
+  var lo=0,hi=geom.cum.length-1;
+  while(lo<hi-1){var mid=(lo+hi)>>1;if(geom.cum[mid]<=d)lo=mid;else hi=mid;}
+  var pos=pointOnGeometry(geom,d);
+  var done=geom.latlngs.slice(0,lo+1);done.push([pos.lat,pos.lng]);
+  var rest=[[pos.lat,pos.lng]].concat(geom.latlngs.slice(lo+1));
+  return{done:done,rest:rest};
+}
 function makeFleet(mode){
   var fleet=[],n=(mode==="europe"?54:112),cities=(mode==="europe"?EUROPE_CITIES:USA_FLEET_CITIES);
   for(var i=0;i<n;i++){
@@ -1134,8 +1229,12 @@ function makeFleet(mode){
     var driver=pick(DRIVERS),load=pick(LOADS);
     var laneKey=laneKeyFor(mode,route);
     if(!laneGeoms[laneKey]){
-      laneGeoms[laneKey]=buildGeometry(route,route,"checkpoint");
-      laneGeomState[laneKey]="checkpoint";
+      var baked=bakedGeometryFor(laneKey,route);
+      if(baked){laneGeoms[laneKey]=baked;laneGeomState[laneKey]="road";}
+      else{
+        laneGeoms[laneKey]=buildGeometry(route,route,"checkpoint");
+        laneGeomState[laneKey]="checkpoint";
+      }
     }
     var geom=laneGeoms[laneKey];
     var progress0=Math.max(0.03,Math.min(0.97,
@@ -1155,19 +1254,24 @@ function makeFleet(mode){
       note:status==="hold"?"Awaiting border document check":status==="late"?"Behind schedule — customer notified":status==="risk"?"ETA slipping at last checkpoint":status==="silent"?"No position update received":"Running to plan"
     };
     syncVehiclePosition(v);
+    v.displayHeading=v.heading;
     fleet.push(v);
   }
   return fleet;
 }
 var FLEETS={europe:makeFleet("europe"),usaFleet:makeFleet("usaFleet")};
 
-/* Real road geometry per lane from the public OSRM demo server
-   (no key). Loaded async without blocking first render: the
-   checkpoint polyline is the placeholder, then vehicles swap onto
-   the road geometry at the same route fraction. Cached in
-   localStorage; on failure the checkpoint line stays and markers
-   remain exactly on it. */
-var OSRM_CACHE_KEY="lct_osrm_lanes_v1";
+/* Live OSRM fetch — FALLBACK ONLY. Baked geometry (above) is the
+   primary source, so this runs only if a lane has no valid baked
+   geometry. Hardened after the "trucks in fields" failure: cache key
+   versioned (v1 discarded), cached/fetched geometry validated before
+   use, failures NEVER cached, lanes fetched in parallel with a 25 s
+   timeout, and automatic retry with backoff while any lane is on the
+   checkpoint-line fallback. The map toolbar chip always states which
+   state the user is in. */
+var OSRM_CACHE_KEY="lct_osrm_lanes_v2";
+try{localStorage.removeItem("lct_osrm_lanes_v1");}catch(e){}
+var laneGeomRetryCount={},laneGeomRetryTimer=null;
 function simplifyPoints(points,eps){
   if(points.length<=2)return points.slice();
   var keep=new Array(points.length);
@@ -1186,6 +1290,7 @@ function simplifyPoints(points,eps){
   return points.filter(function(_,i){return keep[i];});
 }
 function roadGeometryFromCoords(coords,route){
+  /* OSRM GeoJSON coordinates are [lng,lat] — convert explicitly. */
   var points=coords.map(function(c){return{lat:c[1],lng:c[0]};});
   var eps=0.00012,simplified=simplifyPoints(points,eps);
   while(simplified.length>5200&&eps<0.004){eps*=1.8;simplified=simplifyPoints(points,eps);}
@@ -1193,6 +1298,7 @@ function roadGeometryFromCoords(coords,route){
 }
 function applyRoadGeometry(key,geom){
   laneGeoms[key]=geom;laneGeomState[key]="road";
+  laneGeomRetryCount[key]=0;
   ["europe","usaFleet"].forEach(function(mode){
     FLEETS[mode].forEach(function(v){
       if(v.laneKey!==key)return;
@@ -1206,39 +1312,66 @@ function applyRoadGeometry(key,geom){
     renderMap(true);refreshSpecialMap(true);
     if(state.selected)renderDetail();
   }
+  updateRoadStatus();
   if(typeof devices!=="undefined"&&devices&&typeof updateRouteCountNote==="function")
     updateRouteCountNote();
 }
-function ensureLaneGeometry(mode){
+function scheduleLaneRetry(mode){
+  if(laneGeomRetryTimer)return;
+  var attempts=0;
+  Object.keys(laneGeomRetryCount).forEach(function(k){
+    if(k.indexOf(mode+"|")===0)attempts=Math.max(attempts,laneGeomRetryCount[k]||0);
+  });
+  var delays=[4000,10000,25000,60000];
+  var delay=delays[Math.min(attempts,delays.length-1)];
+  laneGeomRetryTimer=setTimeout(function(){
+    laneGeomRetryTimer=null;
+    ensureLaneGeometry(mode,true);
+  },delay);
+}
+function ensureLaneGeometry(mode,force){
   var lanes={};
   FLEETS[mode].forEach(function(v){lanes[v.laneKey]=v.route;});
   var cache={};
   try{cache=JSON.parse(localStorage.getItem(OSRM_CACHE_KEY)||"{}")||{};}catch(e){}
-  var queue=[];
+  var queue=[],cacheDirty=false;
   Object.keys(lanes).forEach(function(key){
     if(laneGeomState[key]==="road"||laneGeomState[key]==="loading")return;
+    /* Baked geometry may exist even if makeFleet ran before it was
+       defined in some future edit — check again before any network. */
+    var baked=bakedGeometryFor(key,lanes[key]);
+    if(baked){applyRoadGeometry(key,baked);return;}
     if(cache[key]&&cache[key].length>1){
-      try{applyRoadGeometry(key,roadGeometryFromCoords(cache[key],lanes[key]));return;}catch(e){}
+      try{
+        var cachedGeom=roadGeometryFromCoords(cache[key],lanes[key]);
+        if(geometryLooksValid(cachedGeom,lanes[key])){
+          applyRoadGeometry(key,cachedGeom);return;
+        }
+      }catch(e){}
+      delete cache[key];cacheDirty=true; /* poisoned cache: discard, refetch */
     }
-    if(laneGeomState[key]==="fallback"&&Date.now()-(laneGeomRetryAt[key]||0)<60000)return;
+    if(laneGeomState[key]==="fallback"&&!force&&
+       Date.now()-(laneGeomRetryAt[key]||0)<60000)return;
     queue.push(key);
   });
-  /* Sequential with a small gap: a handful of lanes, no burst
-     against the public demo server. */
-  var chain=Promise.resolve();
+  if(cacheDirty){try{localStorage.setItem(OSRM_CACHE_KEY,JSON.stringify(cache));}catch(e){}}
+  /* Parallel: at most 4 lanes, each independently retried. Sequential
+     fetching + a 9 s abort was part of the original failure. */
   queue.forEach(function(key){
     laneGeomState[key]="loading";
-    chain=chain.then(function(){return fetchLaneGeometry(key,lanes[key],cache);});
+    fetchLaneGeometry(key,lanes[key],cache,mode);
   });
+  updateRoadStatus();
   if(queue.length&&typeof devices!=="undefined"&&devices&&
      typeof updateRouteCountNote==="function")updateRouteCountNote();
 }
-function fetchLaneGeometry(key,route,cache){
+function fetchLaneGeometry(key,route,cache,mode){
+  /* OSRM wants lng,lat pairs in waypoint order. */
   var coords=route.map(function(c){return c.lng+","+c.lat;}).join(";");
   var url="https://router.project-osrm.org/route/v1/driving/"+coords+
     "?overview=full&geometries=geojson";
   var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
-  var timer=ctrl?setTimeout(function(){ctrl.abort();},9000):null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},25000):null;
   return fetch(url,ctrl?{signal:ctrl.signal}:undefined)
     .then(function(r){if(!r.ok)throw new Error("OSRM "+r.status);return r.json();})
     .then(function(json){
@@ -1247,6 +1380,7 @@ function fetchLaneGeometry(key,route,cache){
         json.routes[0].geometry&&json.routes[0].geometry.coordinates;
       if(!coordsOut||coordsOut.length<2)throw new Error("OSRM empty route");
       var geom=roadGeometryFromCoords(coordsOut,route);
+      if(!geometryLooksValid(geom,route))throw new Error("OSRM geometry failed validation");
       cache[key]=geom.points.map(function(p){
         return[Math.round(p.lng*1e5)/1e5,Math.round(p.lat*1e5)/1e5];
       });
@@ -1257,10 +1391,39 @@ function fetchLaneGeometry(key,route,cache){
       if(timer)clearTimeout(timer);
       laneGeomState[key]="fallback";
       laneGeomRetryAt[key]=Date.now();
+      laneGeomRetryCount[key]=(laneGeomRetryCount[key]||0)+1;
+      updateRoadStatus();
       if(typeof devices!=="undefined"&&devices&&
          typeof updateRouteCountNote==="function")updateRouteCountNote();
-    })
-    .then(function(){return new Promise(function(res){setTimeout(res,250);});});
+      scheduleLaneRetry(mode||key.split("|")[0]);
+    });
+}
+/* Visible road-geometry state in the map toolbar — the user can see
+   at a glance whether trucks are on real highways or on the labelled
+   checkpoint-line fallback. */
+function updateRoadStatus(){
+  var el=document.getElementById("roadStatus");
+  if(typeof state==="undefined"||!FLEETS[state.mode])return;
+  var laneKeys={},road=0,loading=0,fallback=0;
+  FLEETS[state.mode].forEach(function(v){
+    if(laneKeys[v.laneKey])return;
+    laneKeys[v.laneKey]=true;
+    if(laneGeomState[v.laneKey]==="road")road++;
+    else if(laneGeomState[v.laneKey]==="loading")loading++;
+    else fallback++;
+  });
+  var total=Object.keys(laneKeys).length;
+  var text,cls;
+  if(road===total){text="🛣 Road routes loaded (OSRM) — trucks on highways";cls="road-status";}
+  else if(fallback>0&&loading===0){
+    text="⚠ Checkpoint-line fallback — retrying road routes (OSRM)";cls="road-status fallback";
+  }else{
+    text="⏳ Loading road routes (OSRM)… "+road+"/"+total+" lanes";cls="road-status loading";
+  }
+  if(el){el.textContent=text;el.className=cls;}
+  var mapEl=document.getElementById("map");
+  if(mapEl)mapEl.setAttribute("data-road-status",
+    road===total?"osrm":(fallback>0&&loading===0?"fallback":"loading"));
 }
 var state={mode:"europe",filter:"all",query:"",selected:null};
 function fleet(){return FLEETS[state.mode];}
@@ -1574,6 +1737,7 @@ function setMapStyle(styleId){
 
 /* ============ Leaflet map + Google/Apple containers ============ */
 var map=null,markerLayer=null,routeLayer=null,markers={},routes={},deviceRings={},baseLayer=null;
+var splitLines={},followSelected=false,followLastTs=0;
 var focusRing=null,focusVehicleId=null,pulseRaf=null;
 function createBaseLayer(){
   var cfg=basemapConfig(mapKeys,mapStyle);
@@ -1615,6 +1779,7 @@ function initMap(){
   map.on("focus",function(){map.scrollWheelZoom.enable();});
   map.on("blur",function(){map.scrollWheelZoom.disable();});
   map.on("zoomend",updateZoomTier);
+  map.on("dragstart",function(){if(followSelected)setFollowSelected(false);});
   updateZoomTier();
   updateMapStatus();
 }
@@ -1793,18 +1958,23 @@ function refreshGoogleMap(keepView){
   fleet().forEach(function(v){
     if(drawnLanes[v.laneKey])return;
     drawnLanes[v.laneKey]=true;
+    var gPath=geomFor(v).points.map(function(c){return{lat:c.lat,lng:c.lng};});
     googleRoutes.push(new google.maps.Polyline({
-      path:geomFor(v).points.map(function(c){return{lat:c.lat,lng:c.lng};}),
-      strokeColor:"#0e7c86",strokeWeight:2.5,strokeOpacity:.3,map:googleMapObj}));
+      path:gPath,strokeColor:"#10222e",strokeWeight:6.5,strokeOpacity:.5,map:googleMapObj}));
+    googleRoutes.push(new google.maps.Polyline({
+      path:gPath,strokeColor:"#0e7c86",strokeWeight:3.5,strokeOpacity:.9,map:googleMapObj}));
   });
   fleet().forEach(function(v){
     var sel=state.selected===v.id,linked=!!deviceForVehicle(v.id);
     if(!sel&&!linked)return;
+    var gSplit=subLatLngs(geomFor(v),v.distKm);
+    var gDone=gSplit.done.map(function(c){return{lat:c[0],lng:c[1]};});
+    var gRest=gSplit.rest.map(function(c){return{lat:c[0],lng:c[1]};});
+    var gColor=sel?STATUS_META[v.status].color:"#0e7c86";
     googleRoutes.push(new google.maps.Polyline({
-      path:geomFor(v).points.map(function(c){return{lat:c.lat,lng:c.lng};}),
-      strokeColor:sel?STATUS_META[v.status].color:"#0e7c86",
-      strokeWeight:sel?5:3,strokeOpacity:sel?.95:.6,
-      map:googleMapObj}));
+      path:gRest,strokeColor:gColor,strokeWeight:sel?5.5:4,strokeOpacity:.38,map:googleMapObj}));
+    googleRoutes.push(new google.maps.Polyline({
+      path:gDone,strokeColor:gColor,strokeWeight:sel?6:4.5,strokeOpacity:1,map:googleMapObj}));
   });
   fleet().forEach(function(v){
     var sel=state.selected===v.id,linked=!!deviceForVehicle(v.id);
@@ -1866,18 +2036,23 @@ function refreshAppleMap(keepView){
     fleet().forEach(function(v){
       if(drawnLanes[v.laneKey])return;
       drawnLanes[v.laneKey]=true;
-      overlays.push(new mapkit.PolylineOverlay(
-        geomFor(v).points.map(function(c){return new mapkit.Coordinate(c.lat,c.lng);}),
-        {style:new mapkit.Style({lineWidth:2.5,strokeColor:"#0e7c86",strokeOpacity:.3})}));
+      var aCoords=geomFor(v).points.map(function(c){return new mapkit.Coordinate(c.lat,c.lng);});
+      overlays.push(new mapkit.PolylineOverlay(aCoords,
+        {style:new mapkit.Style({lineWidth:6.5,strokeColor:"#10222e",strokeOpacity:.5})}));
+      overlays.push(new mapkit.PolylineOverlay(aCoords,
+        {style:new mapkit.Style({lineWidth:3.5,strokeColor:"#0e7c86",strokeOpacity:.9})}));
     });
     fleet().forEach(function(v){
       var sel=state.selected===v.id,linked=!!deviceForVehicle(v.id);
       if(!sel&&!linked)return;
+      var aSplit=subLatLngs(geomFor(v),v.distKm);
+      var aColor=sel?STATUS_META[v.status].color:"#0e7c86";
       overlays.push(new mapkit.PolylineOverlay(
-        geomFor(v).points.map(function(c){return new mapkit.Coordinate(c.lat,c.lng);}),
-        {style:new mapkit.Style({lineWidth:sel?5:3,
-          strokeColor:sel?STATUS_META[v.status].color:"#0e7c86",
-          strokeOpacity:sel?.95:.6})}));
+        aSplit.rest.map(function(c){return new mapkit.Coordinate(c[0],c[1]);}),
+        {style:new mapkit.Style({lineWidth:sel?5.5:4,strokeColor:aColor,strokeOpacity:.38})}));
+      overlays.push(new mapkit.PolylineOverlay(
+        aSplit.done.map(function(c){return new mapkit.Coordinate(c[0],c[1]);}),
+        {style:new mapkit.Style({lineWidth:sel?6:4.5,strokeColor:aColor,strokeOpacity:1})}));
     });
     appleRoutes=overlays;
     appleMapObj.addOverlays(appleRoutes);
@@ -1930,17 +2105,17 @@ function updateRouteCountNote(){
   });
   var laneCount=Object.keys(laneKeys).length;
   var routeSource=roadLanes===laneCount
-    ?"routes follow real roads (OSRM driving geometry)"
+    ?"Road routes loaded (OSRM) — every route follows real highways"
     :roadLanes>0
-      ?roadLanes+" of "+laneCount+" routes follow real roads (OSRM); the rest use checkpoint lines until road geometry loads"
+      ?roadLanes+" of "+laneCount+" routes on real highways (OSRM); the rest use checkpoint lines until road geometry loads"
       :loadingLanes>0
-        ?"loading real road routes (OSRM) — checkpoint lines shown meanwhile"
-        :"road geometry unavailable right now — checkpoint lines shown; routes follow roads (OSRM) when available";
+        ?"loading road routes (OSRM) — checkpoint lines shown meanwhile"
+        :"Checkpoint-line fallback — road geometry unavailable right now, retrying automatically (OSRM)";
   el.textContent=fleet().length+" vehicles on "+laneCount+" route"+(laneCount===1?"":"s")+
     " ("+(state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+") — "+routeSource+
-    "; every truck sits exactly on its route and drives it at realistic speed ("+
-    SIM_TIME_SCALE+"× simulated time, ~80 km/h, slower near cities, stopped on hold/silent). "+
-    "The selected route is thick, "+linked+" device-linked routes are stronger, the rest are subtle. "+
+    "; every truck sits exactly on its highway route and drives it at realistic speed ("+
+    simScaleText()+", slower near cities, stopped on hold/silent). "+
+    "Selected and "+linked+" device-linked routes show travelled (solid) vs remaining (light); all routes are cased for contrast. "+
     "Truck icons stay readable at whole-region zoom; depot, destination, checkpoint and border icons show for selected and device-linked vehicles."+
     (map&&window.L?"":" Routes and markers draw as soon as the map library loads.");
   var mapEl=document.getElementById("map");
@@ -1949,6 +2124,7 @@ function updateRouteCountNote(){
     mapEl.setAttribute("data-road-lanes",String(roadLanes));
     mapEl.setAttribute("data-marker-count",String(markerCount));
   }
+  updateRoadStatus();
 }
 function addFocusRing(v){
   if(!map||!window.L||!markerLayer)return;
@@ -2035,7 +2211,7 @@ function vehicleIcon(v,linked,sel){
   var cls="trk st-"+v.status+(sel?" sel":"")+(linked?" linked":"")+(live?" live":"")+(muted?" muted":"");
   var html='<div class="'+cls+'" style="color:'+color+'" data-vehicle="'+v.id+'" data-status="'+v.status+'">'+
     (live?'<span class="trk-ring"></span>':'')+
-    '<span class="trk-dir" style="transform:rotate('+(v.heading||0)+'deg)"><i></i></span>'+
+    '<span class="trk-dir" style="transform:rotate('+Math.round(v.displayHeading!=null?v.displayHeading:(v.heading||0))+'deg)"><i></i></span>'+
     '<span class="trk-badge" style="background:'+color+'">'+TRUCK_SVG+'</span>'+
     (live?'<span class="trk-live-dot"></span>':'')+
     (muted?'<span class="trk-moon">'+MOON_SVG+'</span>':'')+
@@ -2071,20 +2247,26 @@ function renderMap(keepView){
   if(!markerLayer)markerLayer=L.layerGroup().addTo(map);
   if(!map.hasLayer(routeLayer))routeLayer.addTo(map);
   if(!map.hasLayer(markerLayer))markerLayer.addTo(map);
-  routeLayer.clearLayers();routes={};
+  routeLayer.clearLayers();routes={};splitLines={};
   markerLayer.clearLayers();markers={};deviceRings={};focusRing=null;
   var linkedIds={};
   devices[state.mode].forEach(function(d){linkedIds[d.vehicleId]=d;});
-  /* 1 · Road route geometry per lane (OSRM when loaded, checkpoint
-     polyline otherwise), drawn once per lane, subtle; selected and
-     device-linked vehicle routes overlaid stronger on the same road
-     line the trucks drive. */
+  /* 1 · Highway route geometry per lane (baked OSRM road geometry;
+     checkpoint polyline only as labelled fallback), drawn once per
+     lane with a dark casing so the line is unmistakable on OSM and
+     CARTO at working zoom — the line under the trucks IS the road
+     they drive. Selected / device-linked vehicles get a navigation-
+     style split: travelled portion solid, remaining portion light,
+     split at the truck's exact position. */
   var drawnLanes={};
   fleet().forEach(function(v){
     if(drawnLanes[v.laneKey]){routes[v.id]=drawnLanes[v.laneKey];return;}
     var geom=geomFor(v);
+    L.polyline(geom.latlngs,{
+      color:"#10222e",weight:6.5,opacity:.5,interactive:false,lineJoin:"round"
+    }).addTo(routeLayer);
     var line=L.polyline(geom.latlngs,{
-      color:"#0e7c86",weight:2.5,opacity:.3,interactive:false
+      color:"#0e7c86",weight:3.5,opacity:.9,interactive:false,lineJoin:"round"
     });
     line.addTo(routeLayer);
     drawnLanes[v.laneKey]=line;routes[v.id]=line;
@@ -2092,13 +2274,25 @@ function renderMap(keepView){
   fleet().forEach(function(v){
     var sel=state.selected===v.id,linked=!!linkedIds[v.id];
     if(!sel&&!linked)return;
-    var line=L.polyline(geomFor(v).latlngs,{
-      color:sel?STATUS_META[v.status].color:"#0e7c86",
-      weight:sel?5:3,opacity:sel?.95:.6,interactive:true
-    }).bindTooltip("<strong>"+v.id+"</strong> · "+esc(v.plate)+"<br>"+esc(v.from)+" → "+esc(v.to)+
-      "<br>"+Math.round(v.progress*100)+"% of route · speed "+speedText(v)+" · "+statusLabel(v)+" (sample)");
-    line.on("click",function(){selectVehicle(v.id,true);});
-    line.addTo(routeLayer);routes[v.id]=line;
+    var geom=geomFor(v),split=subLatLngs(geom,v.distKm);
+    var color=sel?STATUS_META[v.status].color:"#0e7c86";
+    L.polyline(geom.latlngs,{
+      color:"#10222e",weight:sel?9.5:7.5,opacity:.55,interactive:false,lineJoin:"round"
+    }).addTo(routeLayer);
+    var tip="<strong>"+v.id+"</strong> · "+esc(v.plate)+"<br>"+esc(v.from)+" → "+esc(v.to)+
+      "<br>"+Math.round(v.progress*100)+"% of route · speed "+speedText(v)+" · "+statusLabel(v)+" (sample)";
+    var rest=L.polyline(split.rest,{
+      color:color,weight:sel?5.5:4,opacity:.38,interactive:true,lineJoin:"round"
+    }).bindTooltip(tip);
+    var done=L.polyline(split.done,{
+      color:color,weight:sel?6:4.5,opacity:1,interactive:true,lineJoin:"round"
+    }).bindTooltip(tip);
+    [rest,done].forEach(function(line){
+      line.on("click",function(){selectVehicle(v.id,true);});
+      line.addTo(routeLayer);
+    });
+    splitLines[v.id]={done:done,rest:rest};
+    routes[v.id]=done;
   });
   /* 2 · Depot / destination / checkpoint / border icons on the
      routes of selected + device-linked vehicles (all routes would
@@ -2143,6 +2337,17 @@ function renderMap(keepView){
   }
   updateRouteCountNote();
   startPulseLoop();
+}
+/* Keep travelled/remaining splits glued to the trucks while they
+   glide (throttled by the caller; setLatLngs on existing lines). */
+function updateSplitLines(){
+  Object.keys(splitLines).forEach(function(id){
+    var v=fleet().filter(function(x){return x.id===id;})[0];
+    if(!v)return;
+    var split=subLatLngs(geomFor(v),v.distKm);
+    splitLines[id].done.setLatLngs(split.done);
+    splitLines[id].rest.setLatLngs(split.rest);
+  });
 }
 function startPulseLoop(){
   if(pulseRaf||!map||(!simTimer&&!focusRing))return;
@@ -2386,6 +2591,7 @@ function setMode(mode){
     ?"Sample trucks on real road routes (OSRM) along the Rotterdam–Vienna and Rotterdam–Hamburg corridors, driving at realistic speed when the simulation runs."
     :"Sample trucks on real road routes (OSRM) across TX, OK, KS, MO, AR, LA, NM, CO and neighbouring lanes, driving at realistic speed when the simulation runs.";
   ensureLaneGeometry(mode);
+  updateRoadStatus();
   document.getElementById("chipHold").style.display=mode==="europe"?"":"none";
   Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(ch){
     ch.setAttribute("aria-pressed",ch.getAttribute("data-filter")==="all");
@@ -2517,10 +2723,11 @@ function renderPingLog(){
   }).join("");
 }
 /* ============ Simulated live feed: continuous realistic movement ====
-   A requestAnimationFrame loop advances every moving vehicle along
-   its road route at its modelled speed (60x time). Device pings every
-   3 real seconds (= 3 simulated minutes) report the exact on-route
-   position and speed at that moment. */
+   One requestAnimationFrame loop driven by real elapsed time
+   (performance.now delta, clamped) advances every moving vehicle
+   along its highway route at its modelled speed (20x time by
+   default). Pause preserves exact progress. Device pings every
+   3 real seconds report the exact on-route position and speed. */
 var simRaf=null,simLastTs=null,simClockSec=0,simClockBase=null,simClockShown="";
 var simLastPingTs=null,simLastPinged=0;
 function simClockText(){
@@ -2541,8 +2748,8 @@ function updateLiveBadge(lastPingTs,pinged){
   }else{
     badge.className="live-badge paused";
     badge.textContent="● Paused — sample positions";
-    if(clock)clock.textContent="start the simulation: "+SIM_TIME_SCALE+
-      "× time, trucks at realistic road speed on their routes";
+    if(clock)clock.textContent="start the simulation: "+simScaleText()+
+      ", trucks at realistic road speed on highways";
   }
 }
 function updateSimStatus(message){
@@ -2552,7 +2759,7 @@ function updateSimStatus(message){
   if(!el)return;
   if(message){el.textContent=message;return;}
   el.textContent=simTimer
-    ?"Simulated feed (demo) — live at "+SIM_TIME_SCALE+"× time (1 real second = 1 simulated minute): trucks drive their road routes at realistic speed (~80 km/h, slower near cities, stopped on hold/silent); "+online+" online device"+(online===1?"":"s")+" pinging exact on-route positions in "+(state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+"."
+    ?"Simulated feed (demo) — live at "+simScaleText()+": trucks drive their highway routes at realistic speed (slower near cities, stopped on hold/silent); "+online+" online device"+(online===1?"":"s")+" pinging exact on-route positions in "+(state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+"."
     :"Simulated feed (demo) — paused. "+online+" online device"+(online===1?"":"s")+" ready in "+(state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+"; positions are static until you start it.";
 }
 function simFrame(ts){
@@ -2564,18 +2771,33 @@ function simFrame(ts){
   simClockSec+=dtSim;
   fleet().forEach(function(v){
     advanceVehicle(v,dtSim,simClockSec);
+    /* Heading eases along the shortest arc (359 -> 1 is a 2-degree
+       turn, never a spin) and freezes when stopped, so the arrow
+       tracks the road without jitter. Applied straight to the icon
+       DOM — no setIcon rebuild per frame. */
+    if(v.speedKmh>3){
+      var dh=((v.heading-(v.displayHeading||0)+540)%360)-180;
+      v.displayHeading=((v.displayHeading||0)+dh*Math.min(1,dtReal*2.5)+360)%360;
+    }
     var marker=markers[v.id];
     if(marker){
       marker.setLatLng([v.lat,v.lng]);
       if(deviceRings[v.id])deviceRings[v.id].setLatLng([v.lat,v.lng]);
       if(focusVehicleId===v.id&&focusRing)focusRing.setLatLng([v.lat,v.lng]);
-      var dh=Math.abs(((v.heading-(v._iconHeading||0)+540)%360)-180);
-      if(dh>=6&&ts-(v._iconTs||0)>400){
-        v._iconHeading=v.heading;v._iconTs=ts;
-        marker.setIcon(vehicleIcon(v,deviceForVehicle(v.id),state.selected===v.id));
-      }
+      var el=marker.getElement&&marker.getElement();
+      var dir=el&&el.querySelector(".trk-dir");
+      if(dir)dir.style.transform="rotate("+Math.round(v.displayHeading||0)+"deg)";
     }
   });
+  /* Travelled/remaining splits + follow camera at ~5 Hz. */
+  if(ts-(simFrame._splitTs||0)>200){
+    simFrame._splitTs=ts;
+    updateSplitLines();
+    if(followSelected&&state.selected&&map&&window.L&&ts-followLastTs>250){
+      var fv=fleet().filter(function(x){return x.id===state.selected;})[0];
+      if(fv){followLastTs=ts;map.panTo([fv.lat,fv.lng],{animate:true,duration:.3});}
+    }
+  }
   /* Google/Apple markers follow at 4 Hz (their APIs are heavier). */
   if(ts-(simFrame._specialTs||0)>250){
     simFrame._specialTs=ts;
@@ -2673,12 +2895,43 @@ function setSimulation(on){
     simRaf=null;simLastTs=null;
   }
   renderMap(true);
+  updateSplitLines();
   btn.textContent=simTimer?"⏸ Pause live simulation":"▶ Start live simulation";
   btn.setAttribute("aria-pressed",simTimer?"true":"false");
   updateSimStatus();
   if(simTimer)updateLiveBadge(simLastPingTs,simLastPinged);
 }
 document.getElementById("simToggle").addEventListener("click",function(){setSimulation(!simTimer);});
+/* Sim speed control: 1x real time / 10x / 20x (default) / 60x.
+   Changing speed only changes time compression — truck road speed
+   stays a realistic ~80 km/h and positions stay on the highway. */
+function setSimSpeed(scale){
+  SIM_TIME_SCALE=scale;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-sim-speed]"),function(b){
+    b.setAttribute("aria-pressed",Number(b.getAttribute("data-sim-speed"))===scale?"true":"false");
+  });
+  if(window.LCT_DEBUG)window.LCT_DEBUG.SIM_TIME_SCALE=scale;
+  updateLiveBadge(simTimer?simLastPingTs:null,simLastPinged);
+  updateSimStatus();
+  updateRouteCountNote();
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-sim-speed]"),function(b){
+  b.addEventListener("click",function(){setSimSpeed(Number(b.getAttribute("data-sim-speed")));});
+});
+function setFollowSelected(on){
+  followSelected=!!on;
+  var btn=document.getElementById("followBtn");
+  if(btn)btn.setAttribute("aria-pressed",followSelected?"true":"false");
+  if(followSelected&&state.selected&&map&&window.L){
+    var fv=fleet().filter(function(x){return x.id===state.selected;})[0];
+    if(fv)map.panTo([fv.lat,fv.lng],{animate:true,duration:.4});
+  }
+}
+document.getElementById("followBtn").addEventListener("click",function(){
+  setFollowSelected(!followSelected);
+  if(followSelected&&!state.selected)
+    setMapFocusStatus("Follow is on — select a vehicle (marker, alert or table row) and the camera will keep it centred while the simulation runs. Dragging the map turns follow off.");
+});
 document.getElementById("deviceForm").addEventListener("submit",function(e){
   e.preventDefault();
   hideError("deviceError");document.getElementById("deviceOk").className="ok-box";
@@ -2989,7 +3242,7 @@ var TOUR=[
  {sel:".modes",title:"Two operations, one method",text:"Europe Freight (Power Query reporting, 1 hr/day saved) and USA Delivery Fleet (USA, 8 states, AI reporting, 2 hrs/day saved). Switch modes and the map, alerts, table and briefing all follow."},
  {sel:".kpis",title:"The morning numbers",text:"Fleet size, on-time rate, at-risk, late/held and silent vehicles — the five figures an ops manager checks first. Here they are computed live from the sample fleet on screen."},
  {sel:"#map",title:"See the problem",text:"Sample positions on a Leaflet map that works keyless on OpenStreetMap; add your free CARTO key in Settings for the CARTO styles (CARTO tiles require a key since Sep 2026), or pick OpenStreetMap, Satellite, TomTom, Mapbox, Google or Apple in the Map style picker (providers are bring-your-own-key like AI; CARTO is the demo default). Click a marker and the shipment detail and table stay in sync."},
- {sel:"#deviceLink",title:"Device Link: where positions come from",text:"GPS trackers and driver phones ping lat/lng, speed, heading and battery to an ingestion endpoint (Traccar/OsmAnd, JSON webhook or MQTT). Without that device feed the tower only has daily exports. Link a device here, start the simulated live feed, and watch trucks drive their road routes at realistic speed (60× simulated time, ~80 km/h, no random movement) — silent devices are what the exception queue catches."},
+ {sel:"#deviceLink",title:"Device Link: where positions come from",text:"GPS trackers and driver phones ping lat/lng, speed, heading and battery to an ingestion endpoint (Traccar/OsmAnd, JSON webhook or MQTT). Without that device feed the tower only has daily exports. Link a device here, start the simulated live feed, and watch trucks drive their highway routes at realistic speed (20× simulated time by default, ~80 km/h, no random movement) — silent devices are what the exception queue catches."},
  {sel:"#alertList",title:"Exception queue: triage, not scanning",text:"Only vehicles needing a human appear here, worst first — late, border hold, silent, at risk. Click one to see it on the map with its timeline. This ingest → validate → flag → triage pattern is the fraud/OSINT mindset applied to logistics."},
  {sel:"#searchBox",title:"Fleet table + AI filter",text:"Search plates and cities, or filter by exception. With your own AI key, the AI filter button turns “late trucks near Rotterdam” into the right filter automatically."},
  {sel:"#runClean",title:"Daily Report Builder — the Power Query proof",text:"This recreates a European freight operation’s morning: a messy export with duplicates, inconsistent plates, mixed dates and blank ETAs. Run the cleaning steps and watch each Power Query fix happen, then download the clean report and the M code."},
@@ -3055,7 +3308,10 @@ window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
   advanceVehicle:advanceVehicle,pointOnGeometry:pointOnGeometry,geomFor:geomFor,
   vehicleStopped:vehicleStopped,targetSpeedKmh:targetSpeedKmh,SIM_TIME_SCALE:SIM_TIME_SCALE,
   roadGeometryFromCoords:roadGeometryFromCoords,applyRoadGeometry:applyRoadGeometry,
-  ensureLaneGeometry:ensureLaneGeometry};
+  ensureLaneGeometry:ensureLaneGeometry,decodePolyline6:decodePolyline6,
+  bakedGeometryFor:bakedGeometryFor,geometryLooksValid:geometryLooksValid,
+  subLatLngs:subLatLngs,setSimSpeed:setSimSpeed,simScaleText:simScaleText,
+  updateRoadStatus:updateRoadStatus,BAKED_ROAD_GEOMETRY:BAKED_ROAD_GEOMETRY};
 
 /* ============ Boot ============ */
 renderMessy();

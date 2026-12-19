@@ -546,6 +546,31 @@ body.map-fullscreen-open{overflow:hidden}
 @media (prefers-color-scheme:dark){.b-driver{color:#8ab8ff}.b-maint{color:#f0c36d}}
 @media (max-width:980px){.dm-form{grid-template-columns:minmax(0,1fr)}}
 
+
+/* Fuel, notifications, bulk import, admin lock */
+.badge.b-fuel{background:var(--warn-bg);color:var(--warn)}
+.fuel-months{display:flex;flex-direction:column;gap:8px}
+.fuel-month{display:flex;align-items:center;gap:10px;font-size:13.5px;flex-wrap:wrap}
+.fuel-month-label{width:92px;font-weight:700;flex:none}
+.fuel-bar{flex:1 1 140px;height:16px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.fuel-bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.fuel-month-val{color:var(--muted)}
+.notify-cats{display:flex;flex-wrap:wrap;gap:8px}
+.notify-cat[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.toast-box{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:1500;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 28px))}
+.toast{text-align:left;background:var(--navy);color:#eaf2f9;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:11px 13px;box-shadow:var(--shadow);cursor:pointer;font-size:13.5px}
+.toast strong{display:block;font-size:14px;margin-bottom:2px}
+.toast span{color:#b9cbdc}
+.imp-map{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.imp-map-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--panel2)}
+.imp-map-row select{flex:0 1 52%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel)}
+.imp-req{color:var(--bad);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+.imp-preview-wrap{overflow-x:auto}
+table.imp-preview{min-width:560px}
+@media (max-width:700px){.imp-map{grid-template-columns:1fr}}
+.main-nav a{padding:11px 10px}
+@media (max-width:620px){.main-nav a{padding:9px 7px;font-size:13px}}
+
 /* Device Link */
 .device-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
 .device-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
@@ -629,6 +654,7 @@ body.map-fullscreen-open{overflow:hidden}
 .main-nav a:hover{color:#fff}
 .main-nav a[aria-current="page"]{color:#fff;border-bottom-color:var(--accent)}
 .page[hidden]{display:none}
+[hidden]{display:none!important}
 .page{padding-top:4px}
 .dash-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
 .dash-grid>*{min-width:0}
@@ -676,6 +702,7 @@ body.map-fullscreen-open{overflow:hidden}
       <div class="top-actions">
         <button class="pill" id="serverPill" type="button" title="Connect your own GPS server in Settings"><span class="dot" id="serverDot"></span><span id="serverStatus">Sample data — connect your server</span></button>
         <span class="pill"><span class="dot" id="aiDot"></span><span id="aiStatus">AI offline — add your key</span></span>
+        <button class="btn ghost-dark" id="lockHeaderBtn" type="button" title="Optional admin login for this browser — set it up in Settings">🔐 Admin login</button>
         <button class="btn ghost-dark" id="guideBtn" type="button">? How it works</button>
       </div>
     </div>
@@ -692,6 +719,7 @@ body.map-fullscreen-open{overflow:hidden}
       <a href="#/routes" data-nav="routes">Routes</a>
       <a href="#/geofences" data-nav="geofences">Geofences</a>
       <a href="#/maintenance" data-nav="maintenance">Maintenance</a>
+      <a href="#/fuel" data-nav="fuel">Fuel</a>
       <a href="#/devices" data-nav="devices">Devices</a>
       <a href="#/reports" data-nav="reports">Reports</a>
       <a href="#/admin" data-nav="admin">Admin</a>
@@ -1023,6 +1051,40 @@ body.map-fullscreen-open{overflow:hidden}
     </div>
   </section>
   </div>
+  <div class="page" data-page="fuel" hidden>
+  <section class="card" id="fuelCard" aria-label="Fuel and costs">
+    <div class="card-head"><div><h2 id="fuelHeading">Fuel &amp; costs</h2><p class="sub">Fills per vehicle, consumption between fills, cost per km. <span class="count-note" id="fuelCount"></span></p></div>
+    <span class="tag data-tag" data-sample="Sample entries labelled" data-live="Live server">Sample entries labelled</span></div>
+    <div class="ok-box adm-msg-box" role="status" aria-live="polite"></div>
+    <div class="jobs-summary" id="fuelSummary"></div>
+    <div id="fuelSection">
+      <h3 class="admin-h" id="fuelFormTitle">Add fuel entry</h3>
+      <div class="dm-form">
+        <div class="field"><label for="fuelVehicle">Vehicle</label><select id="fuelVehicle"></select></div>
+        <div class="field"><label for="fuelDate">Date</label><input id="fuelDate" type="date"></div>
+        <div class="field"><label for="fuelAmount">Amount</label><input id="fuelAmount" type="number" min="0" step="0.1" placeholder="e.g. 320"></div>
+        <div class="field"><label for="fuelUnit">Unit</label><select id="fuelUnit"><option value="L">Litres</option><option value="gal">Gallons (US)</option></select></div>
+        <div class="field"><label for="fuelCost">Total cost</label><input id="fuelCost" type="number" min="0" step="0.01" placeholder="e.g. 512.00"></div>
+        <div class="field"><label for="fuelCurrency">Currency</label><select id="fuelCurrency"><option value="€">€ EUR</option><option value="£">£ GBP</option><option value="$">$ USD</option></select></div>
+        <div class="field"><label for="fuelOdometer">Odometer (km)</label><input id="fuelOdometer" type="number" min="0" step="1" placeholder="e.g. 284500"></div>
+        <div class="field"><label for="fuelStation">Station / place</label><input id="fuelStation" type="text" placeholder="e.g. Shell Rotterdam"></div>
+        <div class="field"><label for="fuelNotes">Notes</label><input id="fuelNotes" type="text" placeholder="Optional"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="fuelSaveBtn" type="button">Add entry</button>
+        <button class="btn" id="fuelClearBtn" type="button">Clear form</button>
+        <button class="btn" id="fuelCsvBtn" type="button">⬇ Fuel entries (CSV)</button>
+      </div>
+      <p class="count-note" id="fuelFormStatus" role="status" aria-live="polite"></p>
+      <h3 class="admin-h" style="margin-top:18px">Per vehicle</h3>
+      <div class="dm-list" id="fuelVehicleList"></div>
+      <h3 class="admin-h" style="margin-top:18px">Monthly summary</h3>
+      <div id="fuelMonthly"></div>
+      <div class="filters" style="margin-top:16px"><input type="search" id="fuelSearch" placeholder="Search vehicle, station, date…" aria-label="Search fuel entries"></div>
+      <div class="dm-list" id="fuelList"></div>
+    </div>
+  </section>
+  </div>
   <div class="page" data-page="routes" hidden>
   <div class="map-slot" id="mapSlotRoutes"></div>
   <section class="card" id="routesCard" aria-label="Routes">
@@ -1331,6 +1393,7 @@ body.map-fullscreen-open{overflow:hidden}
           <div class="field"><label for="admLicenceWarn">Licence expiry warning (days)</label><input id="admLicenceWarn" type="number" min="1" max="365" step="1"></div>
           <div class="field"><label for="admMaintWarnDays">Maintenance due warning (days)</label><input id="admMaintWarnDays" type="number" min="1" max="365" step="1"></div>
           <div class="field"><label for="admMaintWarnKm">Service due warning (km)</label><input id="admMaintWarnKm" type="number" min="50" max="20000" step="50"></div>
+          <div class="field"><label for="admFuelAbnormal">Fuel use abnormal over vehicle average (%)</label><input id="admFuelAbnormal" type="number" min="5" max="200" step="5"></div>
         </div>
         <p class="count-note" id="admRulesNow"></p>
         <div class="btn-row">
@@ -1352,6 +1415,23 @@ body.map-fullscreen-open{overflow:hidden}
           <button class="btn" id="admSecretsToggle" type="button" aria-pressed="false">Include secret keys/tokens in export: Off</button>
         </div>
         <p class="count-note" id="admSecretsNote">Export excludes API keys and tokens by default. Turn this on only for a private backup you control.</p>
+      </div>
+      <div class="admin-box">
+        <h3>Alert notifications</h3>
+        <dl class="adm-kv"><dt>Status</dt><dd id="admNotifyStatus">Off</dd></dl>
+        <div class="btn-row">
+          <button class="btn" id="admNotifyBtn" type="button">Notification settings</button>
+          <button class="btn" id="admNotifyMute" type="button" aria-pressed="false">Mute: Off</button>
+        </div>
+      </div>
+      <div class="admin-box">
+        <h3>🔐 Admin login</h3>
+        <dl class="adm-kv"><dt>Status</dt><dd id="admLockStatus">No admin login set</dd></dl>
+        <div class="btn-row">
+          <button class="btn" id="admLockBtn" type="button">Set up admin login</button>
+          <button class="btn" id="admLockNowBtn" type="button" hidden>Lock now</button>
+        </div>
+        <p class="count-note">Locks management pages in this browser only.</p>
       </div>
     </div>
     <div class="ok-box adm-msg-box" id="admMsg" role="status" aria-live="polite"></div>
@@ -1389,6 +1469,25 @@ body.map-fullscreen-open{overflow:hidden}
       </div>
     </div>
   </section>
+  <section class="card" id="bulkImportCard" aria-label="Bulk import">
+    <div class="card-head"><div><h2>Bulk import (CSV)</h2>
+    <p class="sub">Vehicles, drivers or jobs from a spreadsheet export. Nothing is applied until you check the mapping and confirm.</p></div></div>
+    <div class="ok-box adm-msg-box" role="status" aria-live="polite"></div>
+    <div class="dm-form">
+      <div class="field"><label for="impType">Import</label>
+        <select id="impType"><option value="vehicles">Vehicles</option><option value="drivers">Drivers</option><option value="jobs">Jobs</option></select></div>
+      <div class="field"><label for="impFile">CSV file</label><input id="impFile" type="file" accept=".csv,text/csv,text/plain"></div>
+      <div class="field"><label>Template</label><div><button class="btn" id="impTemplateBtn" type="button">⬇ Download CSV template</button></div></div>
+    </div>
+    <div class="field"><label for="impPaste">…or paste CSV here</label>
+      <textarea id="impPaste" rows="5" spellcheck="false" placeholder="plate,driver,device_id&#10;EU ZZ 500,J. Novak,GPS-042" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);font-family:'IBM Plex Mono',monospace;font-size:12.5px"></textarea></div>
+    <div class="btn-row">
+      <button class="btn primary" id="impParseBtn" type="button">Check &amp; preview</button>
+      <button class="btn" id="impClearBtn" type="button">Clear</button>
+    </div>
+    <p class="count-note" id="impStatus" role="status" aria-live="polite"></p>
+    <div id="impPreview"></div>
+  </section>
   </div>
   <div class="page" data-page="settings" hidden>
   <section class="card settings-card" aria-label="Settings">
@@ -1399,6 +1498,8 @@ body.map-fullscreen-open{overflow:hidden}
       <button class="settings-tab" type="button" role="tab" data-settings-tab="server" aria-selected="true">Server</button>
       <button class="settings-tab" type="button" role="tab" data-settings-tab="map" aria-selected="false">Map</button>
       <button class="settings-tab" type="button" role="tab" data-settings-tab="ai" aria-selected="false">AI</button>
+      <button class="settings-tab" type="button" role="tab" data-settings-tab="alerts" aria-selected="false">Alerts</button>
+      <button class="settings-tab" type="button" role="tab" data-settings-tab="security" aria-selected="false">🔐 Admin login</button>
     </div>
     <div class="settings-section" id="serverSettingsSection" data-settings-panel="server">
       <h3 class="settings-h">Server — your GPS fleet (live)</h3>
@@ -1573,6 +1674,58 @@ body.map-fullscreen-open{overflow:hidden}
     <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:10px">If Test connection reports a network error inside an embedded preview (such as the Muse Space), the preview itself may be blocking direct provider calls. <a href="https://sezzo3.github.io/logistics-control-tower/" target="_blank" rel="noopener">Open the live page</a> in a normal browser tab and test there — keys are stored per site, so paste your key again on that page.</p>
 
     </div>
+
+    <div class="settings-section" id="alertsSettingsSection" data-settings-panel="alerts" hidden>
+    <h3 class="settings-h">Alerts — browser notifications</h3>
+    <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">While this page is open, new exceptions can pop up as browser notifications. Each alert fires once until it clears. If the browser blocks notifications, an in-page toast shows instead.</p>
+    <p class="map-status" id="notifyStatus" role="status" aria-live="polite">Notifications off.</p>
+    <div class="btn-row" style="justify-content:flex-start">
+      <button class="btn primary" id="notifyToggle" type="button" aria-pressed="false">Turn notifications on</button>
+      <button class="btn" id="notifyMute" type="button" aria-pressed="false">Mute: Off</button>
+      <button class="btn" id="notifyTest" type="button">Send test alert</button>
+    </div>
+    <h4 class="admin-h" style="margin-top:16px">Alert types</h4>
+    <div class="notify-cats" id="notifyCats"></div>
+    </div>
+
+    <div class="settings-section" id="securitySettingsSection" data-settings-panel="security" hidden>
+    <h3 class="settings-h">Admin login — optional password lock</h3>
+    <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Set up an admin login here. Optional — when set, Admin, Settings, Routes, Geofences, Drivers, Maintenance and Fuel need this password to open; Dashboard, Map, Fleet, Jobs, History and Reports stay viewable. This locks <strong>this browser only</strong> — it is not multi-user security, which needs your own server. The password is stored only as a salted PBKDF2 hash, never in plain text and never in configuration exports. <strong>Forgotten password?</strong> There is no reset — clear this site's browser data to remove the lock (your saved settings in this browser go with it).</p>
+    <p class="map-status" id="lockStatus" role="status" aria-live="polite">No admin password set.</p>
+    <div class="field"><label for="lockUsername">Username (optional)</label>
+      <input id="lockUsername" type="text" autocomplete="username" placeholder="e.g. admin"></div>
+    <div class="field" id="lockCurrentWrap" hidden><label for="lockCurrent">Current password</label>
+      <input id="lockCurrent" type="password" autocomplete="current-password"></div>
+    <div class="field"><label for="lockNew">New password</label>
+      <input id="lockNew" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
+    <div class="field"><label for="lockConfirm">Confirm new password</label>
+      <input id="lockConfirm" type="password" autocomplete="new-password"></div>
+    <div class="field"><label for="lockIdle">Auto-lock after idle (minutes)</label>
+      <input id="lockIdle" type="number" min="1" max="240" step="1" value="15"></div>
+    <div class="error-box" id="lockError"></div>
+    <div class="ok-box" id="lockOk"></div>
+    <div class="btn-row" style="justify-content:flex-start">
+      <button class="btn primary" id="lockSaveBtn" type="button">Set admin password</button>
+      <button class="btn danger" id="lockRemoveBtn" type="button" hidden>Remove password</button>
+      <button class="btn" id="lockNowBtn" type="button" hidden>Lock now</button>
+    </div>
+    </div>
+  </section>
+  </div>
+  <div class="page" data-page="lock" hidden>
+  <section class="card settings-card" aria-label="Admin login">
+    <div class="card-head"><div><h2>🔒 Admin login</h2>
+    <p class="sub" id="lockPageSub">This section is locked. Enter the admin password for this browser.</p></div></div>
+    <div class="field" id="lockLoginUserWrap" hidden><label for="lockLoginUser">Username</label>
+      <input id="lockLoginUser" type="text" autocomplete="username"></div>
+    <div class="field"><label for="lockLoginPass">Password</label>
+      <input id="lockLoginPass" type="password" autocomplete="current-password"></div>
+    <div class="error-box" id="lockLoginError"></div>
+    <div class="btn-row" style="justify-content:flex-start">
+      <button class="btn primary" id="lockLoginBtn" type="button">Unlock</button>
+      <button class="btn" id="lockBackBtn" type="button">Back to Dashboard</button>
+    </div>
+    <p class="count-note">This lock protects this browser only. Forgotten password: clear this site's browser data to remove the lock.</p>
   </section>
   </div>
 </main>
@@ -1591,11 +1744,11 @@ body.map-fullscreen-open{overflow:hidden}
     <div class="guide-note"><strong>Sample data, honestly labelled — until you connect your server.</strong> The sample operations are fictional. Connect your own GPS server in Settings (Traccar or any JSON API) and the same tower runs on your live fleet; the banner and tags switch from SAMPLE to LIVE SERVER.</div>
     <h3 style="font-size:16px">Try it in 2 minutes</h3>
     <ol class="guide-steps">
-      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Jobs, Drivers, History, Routes, Geofences, Maintenance, Devices, Reports, Admin, Settings.</li>
+      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Jobs, Drivers, History, Routes, Geofences, Maintenance, Fuel, Devices, Reports, Admin, Settings.</li>
       <li><strong>Connect your server (optional)</strong> — Settings → Server: enter your Traccar address or JSON positions API, test, connect. Your own trackers, no subscription here. Tracker endpoints are listed on the Devices page.</li>
       <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key in Settings → Map for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
       <li><strong>Check Devices</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed — or connect your own server in Settings for live positions — and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× time by default; 1× real time and fast-forward options are on the map toolbar; cruise 78–85 km/h in Europe, 95–102 km/h in the USA) while pings land.</li>
-      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Jobs page: delivery jobs pickup → delivery with live ETA and late/at-risk alerts. Drivers page: licence, shift/rest warnings, vehicle and job assignment. History page: recorded trip trails with playback, stops and CSV export. Maintenance page: service, MOT/inspection and insurance due warnings. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
+      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Jobs page: delivery jobs pickup → delivery with live ETA and late/at-risk alerts. Drivers page: licence, shift/rest warnings, vehicle and job assignment. History page: recorded trip trails with playback, stops and CSV export. Maintenance page: service, MOT/inspection and insurance due warnings. Fuel page: fills, consumption, cost per km, abnormal-use alerts. Admin: bulk CSV import (vehicles/drivers/jobs) and an optional admin login (header 🔐 Admin login, or Settings → Admin login). Settings → Alerts: browser notifications for new exceptions. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
       <li><strong>Run the Daily Report Builder</strong> on the Reports page — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
       <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Follow &amp; Analyse the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
     </ol>
@@ -2306,7 +2459,7 @@ function fleetContext(){
       JSON.stringify(counts)+
       "\nException vehicles (live server data):\n"+liveExceptions+
       (typeof geoContextText==="function"?geoContextText():"")+
-      (typeof jobsContextText==="function"?jobsContextText():"")+(typeof opsContextText==="function"?opsContextText():"");
+      (typeof jobsContextText==="function"?jobsContextText():"")+(typeof opsContextText==="function"?opsContextText():"")+(typeof fuelContextText==="function"?fuelContextText():"");
   }
   f.forEach(function(v){counts[v.status]=(counts[v.status]||0)+1;});
   var exceptions=f.filter(function(v){return v.status!=="ok";}).slice(0,25).map(function(v){
@@ -2319,7 +2472,7 @@ function fleetContext(){
     devices[state.mode].filter(function(d){return d.status!=="online";}).length+" silent"+
     "\nException vehicles (sample data):\n"+exceptions+
     (typeof geoContextText==="function"?geoContextText():"")+
-      (typeof jobsContextText==="function"?jobsContextText():"")+(typeof opsContextText==="function"?opsContextText():"");
+      (typeof jobsContextText==="function"?jobsContextText():"")+(typeof opsContextText==="function"?opsContextText():"")+(typeof fuelContextText==="function"?fuelContextText():"");
 }
 function aiChatOpenAI(system,user){
   var url=settings.baseUrl.replace(/\/+$/,"")+"/chat/completions";
@@ -3375,7 +3528,8 @@ function filtered(){
       (assignedRoute?" "+assignedRoute.name:"")+
       (typeof jobSearchText==="function"?" "+jobSearchText(v):"")+
       (typeof geoSearchText==="function"?" "+geoSearchText(v):"")+
-      (typeof opsSearchText==="function"?" "+opsSearchText(v):"")).toLowerCase().indexOf(q)>-1;
+      (typeof opsSearchText==="function"?" "+opsSearchText(v):"")+
+      (typeof fuelSearchText==="function"?" "+fuelSearchText(v):"")).toLowerCase().indexOf(q)>-1;
   });
 }
 /* Fade hint at the foot of the shipments table: visible while more
@@ -3421,6 +3575,7 @@ function renderTable(resetScroll){
         return ar?'<br><span class="badge user-route-badge">Route: '+esc(ar.name)+'</span>':'';})()+
       (typeof jobBadgeHtml==="function"?jobBadgeHtml(v):'')+
       (typeof opsBadgeHtml==="function"?opsBadgeHtml(v):'')+
+      (typeof fuelBadgeHtml==="function"?fuelBadgeHtml(v):'')+
       '</td><td>'+esc(v.at)+'</td>'+
       '<td><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span>'+(v.overspeed?' <span class="badge b-risk">Speeding</span>':'')+
       (typeof geoBadgesHtml==="function"?geoBadgesHtml(v):'')+'</td>'+
@@ -3455,6 +3610,7 @@ function renderAlerts(){
   if(typeof geoAlertItems==="function")items=items.concat(geoAlertItems());
   if(typeof jobAlertItems==="function")items=items.concat(jobAlertItems());
   if(typeof opsAlertItems==="function")items=items.concat(opsAlertItems());
+  if(typeof fuelAlertItems==="function")items=items.concat(fuelAlertItems());
   var alerts=items.sort(function(a,b){
     return a.rank-b.rank||((b.v?b.v.silentH:0)-(a.v?a.v.silentH:0))||((a.v?a.v.etaH:0)-(b.v?b.v.etaH:0));
   }).slice(0,20);
@@ -3484,7 +3640,7 @@ function renderAlerts(){
         :esc(v.at)+' → '+esc(v.to)+' · ETA '+etaText(v)+' · last update '+lastUpdateText(v)+'<br>'+esc(v.note)+' (sample)'))+'</div>'+
       '<div style="margin-top:8px"><button class="btn small" type="button" data-explain="'+esc(v.id)+'">✦ AI: explain + action</button></div>'+
       '<div class="ai-slot"></div></div>';
-  }).join("")||'<p class="detail-empty">No exceptions — every vehicle is on time, on route, outside restricted zones, no job is late or at risk, and no driver or maintenance warning is due.</p>';
+  }).join("")||'<p class="detail-empty">No exceptions — every vehicle is on time, on route, outside restricted zones, no job is late or at risk, and no driver, maintenance or fuel warning is due.</p>';
   Array.prototype.forEach.call(document.querySelectorAll("#alertList .alert"),function(el){
     el.addEventListener("click",function(e){
       if(e.target.hasAttribute("data-explain"))return;
@@ -3502,6 +3658,7 @@ function renderAlerts(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-explain]"),function(btn){
     btn.addEventListener("click",function(){explainAlert(btn.getAttribute("data-explain"),btn);});
   });
+  if(typeof checkNotifications==="function")checkNotifications();
 }
 function explainAlert(id,btn){
   var v=fleet().filter(function(x){return x.id===id;})[0];
@@ -3546,6 +3703,7 @@ function renderDetail(){
       (typeof jobDetailHtml==="function"?jobDetailHtml(v):'')+
       (typeof geoDetailHtml==="function"?geoDetailHtml(v):'')+
       (typeof opsDetailHtml==="function"?opsDetailHtml(v):'')+
+      (typeof fuelDetailHtml==="function"?fuelDetailHtml(v):'')+
       '<div><span>Note</span>'+esc(v.note)+'</div>'+
       '</div>'+
       '<ul class="timeline"><li class="now"><strong>'+esc(v.at)+'</strong><div class="t-when">Latest fix from your server · last update '+lastUpdateText(v)+'</div></li></ul>';
@@ -3581,6 +3739,7 @@ function renderDetail(){
     (typeof jobDetailHtml==="function"?jobDetailHtml(v):'')+
     (typeof geoDetailHtml==="function"?geoDetailHtml(v):'')+
       (typeof opsDetailHtml==="function"?opsDetailHtml(v):'')+
+      (typeof fuelDetailHtml==="function"?fuelDetailHtml(v):'')+
     (function(){var d=deviceForVehicle(v.id);return '<div><span>Device link</span>'+(d?esc(d.deviceId)+' · '+esc(d.protocol)+' · '+d.status+' · battery '+d.battery+'% · last ping '+relTime(d.lastPingTs)+(d.sample?' (sample device)':''):'No device linked — link one in Device Link below')+'</div>';})()+
     '</div>'+
     '<ul class="timeline">'+steps+'</ul>';
@@ -3607,7 +3766,7 @@ function offlineBriefing(){
       f.length+" devices tracked; "+(f.length?Math.round(c.ok/f.length*100):0)+"% reporting within 15 minutes. "+
       c.risk+" stale over 15 minutes, "+c.late+" late (no update for over "+lateMinutesRule()+" minutes), "+c.silent+" silent over "+silentHoursRule()+" hours or without a fix.\n\n"+
       "Needs attention first: "+(liveWorst||"nothing critical")+"."+
-      (typeof geoBriefingText==="function"?geoBriefingText():"")+(typeof jobsBriefingText==="function"?jobsBriefingText():"")+(typeof opsBriefingText==="function"?opsBriefingText():"")+"\n\n"+
+      (typeof geoBriefingText==="function"?geoBriefingText():"")+(typeof jobsBriefingText==="function"?jobsBriefingText():"")+(typeof opsBriefingText==="function"?opsBriefingText():"")+(typeof fuelBriefingText==="function"?fuelBriefingText():"")+"\n\n"+
       "Add your API key in Settings to replace this with a live AI briefing from your own provider.";
   }
   f.forEach(function(v){c[v.status]++;});
@@ -3619,7 +3778,7 @@ function offlineBriefing(){
     f.length+" vehicles tracked; "+Math.round(c.ok/f.length*100)+"% on time. "+
     c.late+" late, "+c.hold+(state.mode==="europe"?" on border hold":" held")+", "+c.risk+" at risk, "+c.silent+" with no update for over "+silentHoursRule()+" hours.\n\n"+
     "Needs attention first: "+(worst||"nothing critical")+"."+
-    (typeof geoBriefingText==="function"?geoBriefingText():"")+(typeof jobsBriefingText==="function"?jobsBriefingText():"")+(typeof opsBriefingText==="function"?opsBriefingText():"")+"\n\n"+
+    (typeof geoBriefingText==="function"?geoBriefingText():"")+(typeof jobsBriefingText==="function"?jobsBriefingText():"")+(typeof opsBriefingText==="function"?opsBriefingText():"")+(typeof fuelBriefingText==="function"?fuelBriefingText():"")+"\n\n"+
     "Add your API key in Settings to replace this with a live AI briefing from your own provider.";
 }
 function renderOfflineBriefing(){
@@ -5831,7 +5990,7 @@ buildRoutePointForms();
 var ADMIN_RULES_STORAGE="lct_admin_rules";
 var ADMIN_FLEET_STORAGE="lct_admin_fleet";
 var ADMIN_AUDIT_STORAGE="lct_admin_audit";
-var ADMIN_DEFAULT_RULES={silentHours:6,lateMinutes:60,speedLimitKmh:110,deviationKm:2,dwellMinutes:120,maxDriveHours:9,breakAfterHours:4.5,licenceWarnDays:30,maintWarnDays:30,maintWarnKm:1000};
+var ADMIN_DEFAULT_RULES={silentHours:6,lateMinutes:60,speedLimitKmh:110,deviationKm:2,dwellMinutes:120,maxDriveHours:9,breakAfterHours:4.5,licenceWarnDays:30,maintWarnDays:30,maintWarnKm:1000,fuelAbnormalPct:25};
 function sanitizeRules(r){
   r=r||{};
   function clamp(v,d,min,max){v=Number(v);return isFinite(v)?Math.min(max,Math.max(min,v)):d;}
@@ -5845,7 +6004,8 @@ function sanitizeRules(r){
     breakAfterHours:clamp(r.breakAfterHours,ADMIN_DEFAULT_RULES.breakAfterHours,0.5,12),
     licenceWarnDays:Math.round(clamp(r.licenceWarnDays,ADMIN_DEFAULT_RULES.licenceWarnDays,1,365)),
     maintWarnDays:Math.round(clamp(r.maintWarnDays,ADMIN_DEFAULT_RULES.maintWarnDays,1,365)),
-    maintWarnKm:Math.round(clamp(r.maintWarnKm,ADMIN_DEFAULT_RULES.maintWarnKm,50,20000))
+    maintWarnKm:Math.round(clamp(r.maintWarnKm,ADMIN_DEFAULT_RULES.maintWarnKm,50,20000)),
+    fuelAbnormalPct:Math.round(clamp(r.fuelAbnormalPct,ADMIN_DEFAULT_RULES.fuelAbnormalPct,5,200))
   };
 }
 function loadAdminRules(){
@@ -6029,6 +6189,7 @@ function refreshFleetViews(){
   if(typeof renderJobs==="function")renderJobs();
   if(typeof renderDrivers==="function")renderDrivers();
   if(typeof renderMaintenance==="function")renderMaintenance();
+  if(typeof renderFuel==="function")renderFuel();
 }
 function renderAdminStatus(){
   if(!adminReady)return;
@@ -6073,7 +6234,8 @@ function renderAdminStatus(){
     nGeo+" geofence/route-deviation alert"+(nGeo===1?"":"s")+
     " (off route >"+deviationKmRule()+" km, dwell >"+dwellMinutesRule()+" min), "+
     ((typeof opsAlertItems==="function")?opsAlertItems().length:0)+" driver/maintenance warning(s)"+
-    " (max driving "+maxDriveHoursRule()+"h/day, break after "+breakAfterHoursRule()+"h, licence <"+licenceWarnDaysRule()+" days, maintenance <"+maintWarnDaysRule()+" days / "+maintWarnKmRule()+" km).";
+    " (max driving "+maxDriveHoursRule()+"h/day, break after "+breakAfterHoursRule()+"h, licence <"+licenceWarnDaysRule()+" days, maintenance <"+maintWarnDaysRule()+" days / "+maintWarnKmRule()+" km), "+
+    ((typeof fuelAlertItems==="function")?fuelAlertItems().length:0)+" abnormal fuel warning(s) (over "+fuelAbnormalPctRule()+"% above vehicle average).";
 }
 function adminDeviceOptions(vehicleId){
   var current=deviceForVehicle(vehicleId);
@@ -6167,7 +6329,7 @@ function renderAdminVehicles(){
   if(prevVeh)vehSel.value=prevVeh;
   document.getElementById("admAddGrid").style.display=live?"none":"";
 }
-function renderAdmin(){renderAdminStatus();renderAdminVehicles();if(typeof renderUserRoutes==="function")renderUserRoutes();if(typeof renderGeofences==="function")renderGeofences();if(typeof renderJobs==="function")renderJobs();if(typeof renderDrivers==="function")renderDrivers();if(typeof renderMaintenance==="function")renderMaintenance();}
+function renderAdmin(){renderAdminStatus();renderAdminVehicles();if(typeof renderNotifyUI==="function")renderNotifyUI();if(typeof renderLockUI==="function")renderLockUI();if(typeof renderUserRoutes==="function")renderUserRoutes();if(typeof renderGeofences==="function")renderGeofences();if(typeof renderJobs==="function")renderJobs();if(typeof renderDrivers==="function")renderDrivers();if(typeof renderMaintenance==="function")renderMaintenance();}
 
 /* ---- Two-step in-page confirmation for destructive actions ---- */
 function armOrRun(btn,label,fn){
@@ -6395,6 +6557,7 @@ function fillRuleInputs(){
   document.getElementById("admLicenceWarn").value=adminRules.licenceWarnDays;
   document.getElementById("admMaintWarnDays").value=adminRules.maintWarnDays;
   document.getElementById("admMaintWarnKm").value=adminRules.maintWarnKm;
+  document.getElementById("admFuelAbnormal").value=adminRules.fuelAbnormalPct;
 }
 document.getElementById("admRulesSave").addEventListener("click",function(){
   adminRules=sanitizeRules({
@@ -6407,14 +6570,15 @@ document.getElementById("admRulesSave").addEventListener("click",function(){
     breakAfterHours:document.getElementById("admBreakAfter").value,
     licenceWarnDays:document.getElementById("admLicenceWarn").value,
     maintWarnDays:document.getElementById("admMaintWarnDays").value,
-    maintWarnKm:document.getElementById("admMaintWarnKm").value
+    maintWarnKm:document.getElementById("admMaintWarnKm").value,
+    fuelAbnormalPct:document.getElementById("admFuelAbnormal").value
   });
   fillRuleInputs();
   saveAdmin();
   addAudit("Alert rules updated: silent after "+adminRules.silentHours+"h, late after "+
     adminRules.lateMinutes+" min, speed limit "+adminRules.speedLimitKmh+
     " km/h, route deviation over "+adminRules.deviationKm+
-    " km, geofence dwell over "+adminRules.dwellMinutes+" min, max driving "+adminRules.maxDriveHours+"h/day, break after "+adminRules.breakAfterHours+"h, licence warning "+adminRules.licenceWarnDays+" days, maintenance warning "+adminRules.maintWarnDays+" days / "+adminRules.maintWarnKm+" km.");
+    " km, geofence dwell over "+adminRules.dwellMinutes+" min, max driving "+adminRules.maxDriveHours+"h/day, break after "+adminRules.breakAfterHours+"h, licence warning "+adminRules.licenceWarnDays+" days, maintenance warning "+adminRules.maintWarnDays+" days / "+adminRules.maintWarnKm+" km, fuel abnormal over "+adminRules.fuelAbnormalPct+"% above vehicle average.");
   adminMsg("Alert rules applied — exception queue, KPIs, table and map updated.",true);
   refreshFleetViews();
 });
@@ -6422,7 +6586,7 @@ document.getElementById("admRulesReset").addEventListener("click",function(){
   adminRules=sanitizeRules(null);
   fillRuleInputs();
   saveAdmin();
-  addAudit("Alert rules reset to defaults (silent 6h, late 60 min, speed limit 110 km/h, deviation 2 km, dwell 120 min, max driving 9h/day, break after 4.5h, licence warning 30 days, maintenance warning 30 days / 1000 km).");
+  addAudit("Alert rules reset to defaults (silent 6h, late 60 min, speed limit 110 km/h, deviation 2 km, dwell 120 min, max driving 9h/day, break after 4.5h, licence warning 30 days, maintenance warning 30 days / 1000 km, fuel abnormal 25%).");
   adminMsg("Alert rules reset to defaults.",true);
   refreshFleetViews();
 });
@@ -6445,7 +6609,10 @@ function buildConfig(includeSecrets){
       geofences:(typeof plainGeofences==="function")?plainGeofences():[],
       jobs:(typeof plainJobs==="function")?plainJobs():[],
       drivers:(typeof plainDrivers==="function")?plainDrivers():[],
-      maintenance:(typeof plainMaintenance==="function")?plainMaintenance():[]}
+      maintenance:(typeof plainMaintenance==="function")?plainMaintenance():[],
+      fuel:(typeof plainFuel==="function")?plainFuel():[],
+      fuelDismissed:(typeof fuelDismissed!=="undefined")?fuelDismissed.slice():[],
+      notify:(typeof notifyPrefs!=="undefined")?JSON.parse(JSON.stringify(notifyPrefs)):null}
   };
   if(includeSecrets){
     cfg.server.token=serverCfg.token;
@@ -6522,6 +6689,18 @@ function importConfig(cfg){
       importDrivers(cfg.admin.drivers);
     if(Array.isArray(cfg.admin.maintenance)&&typeof importMaintenance==="function")
       importMaintenance(cfg.admin.maintenance);
+    if(Array.isArray(cfg.admin.fuel)&&typeof importFuel==="function")
+      importFuel(cfg.admin.fuel,cfg.admin.fuelDismissed);
+    if(cfg.admin.notify&&typeof cfg.admin.notify==="object"&&
+       typeof notifyPrefs!=="undefined"){
+      notifyPrefs.enabled=!!cfg.admin.notify.enabled;
+      notifyPrefs.mute=!!cfg.admin.notify.mute;
+      if(cfg.admin.notify.cats)Object.keys(notifyPrefs.cats).forEach(function(k){
+        if(cfg.admin.notify.cats[k]!=null)
+          notifyPrefs.cats[k]=!!cfg.admin.notify.cats[k];});
+      saveNotifyPrefs();renderNotifyUI();
+      notifyPrimed=false;
+    }
   }
   fillRuleInputs();
   syncAddedVehicles();
@@ -6581,7 +6760,8 @@ document.getElementById("admReportBtn").addEventListener("click",function(){
       lastUpdateText(v),Math.round(v.speedKmh||0),
       v.note+((typeof geoAlertText==="function"&&geoAlertText(v))?" · "+geoAlertText(v):"")+
       ((typeof jobReportText==="function"&&jobReportText(v))?" · "+jobReportText(v):"")+
-      ((typeof opsReportText==="function"&&opsReportText(v))?" · "+opsReportText(v):"")]);
+      ((typeof opsReportText==="function"&&opsReportText(v))?" · "+opsReportText(v):"")+
+      ((typeof fuelReportText==="function"&&fuelReportText(v))?" · "+fuelReportText(v):"")]);
   });
   var today=new Date().toISOString().slice(0,10);
   download("daily_report_"+today+(live?"_live":"_sample")+".csv",toCsv(rows),"text/csv");
@@ -10018,6 +10198,1518 @@ renderDrivers(true);
 renderMaintenance(true);
 
 
+
+/* ============ Fuel & costs ============
+   Fills per vehicle (date, litres or US gallons, cost, odometer,
+   station). Consumption between fills = litres of the later fill /
+   km since the previous fill. A fill whose consumption beats the
+   vehicle's average by more than the Admin rule (default 25%)
+   joins the exception queue. User entries persist in this browser
+   and ride config export/import; sample entries are labelled and
+   editing one converts it to your entry. */
+var FUEL_STORAGE="lct_fuel_v1";
+var FUEL_DISMISSED_STORAGE="lct_fuel_dismissed_v1";
+var GAL_TO_L=3.78541;
+function fuelAbnormalPctRule(){
+  return (typeof adminRules!=="undefined"&&adminRules&&adminRules.fuelAbnormalPct!=null)?
+    adminRules.fuelAbnormalPct:25;}
+function sanitizeFuel(e){
+  if(!e||typeof e!=="object"||typeof e.vehicleKey!=="string"||!e.vehicleKey)return null;
+  var litres=Number(e.litres),cost=Number(e.cost),odo=Number(e.odometerKm);
+  if(!isFinite(litres)||litres<=0||!isFinite(cost)||cost<0)return null;
+  return{
+    id:String(e.id||("fuel-"+Math.random().toString(36).slice(2,9))),
+    vehicleKey:e.vehicleKey,
+    date:dmValidDate(e.date)||dmDateStr(0),
+    litres:Math.round(litres*100)/100,
+    inputAmount:isFinite(Number(e.inputAmount))?Number(e.inputAmount):Math.round(litres*100)/100,
+    inputUnit:e.inputUnit==="gal"?"gal":"L",
+    cost:Math.round(cost*100)/100,
+    currency:["€","£","$"].indexOf(e.currency)>-1?e.currency:"€",
+    odometerKm:isFinite(odo)&&odo>=0?odo:null,
+    station:String(e.station||"").slice(0,100),
+    notes:String(e.notes||"").slice(0,300),
+    sample:!!e.sample,scope:typeof e.scope==="string"?e.scope:null,
+    createdAt:dmTs(e.createdAt)||Date.now()
+  };
+}
+function loadUserFuel(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(FUEL_STORAGE)||"[]");
+    return Array.isArray(raw)?raw.map(sanitizeFuel).filter(Boolean)
+      .map(function(e){e.sample=false;return e;}):[];
+  }catch(e){return[];}
+}
+var userFuel=loadUserFuel();
+var fuelDismissed=[];
+try{fuelDismissed=JSON.parse(localStorage.getItem(FUEL_DISMISSED_STORAGE)||"[]")||[];}catch(e){}
+function plainFuel(){
+  return userFuel.map(function(e){var c=JSON.parse(JSON.stringify(e));c.sample=false;return c;});
+}
+function saveUserFuel(){
+  try{
+    localStorage.setItem(FUEL_STORAGE,JSON.stringify(plainFuel()));
+    localStorage.setItem(FUEL_DISMISSED_STORAGE,JSON.stringify(fuelDismissed));
+    return true;
+  }catch(e){return false;}
+}
+function importFuel(arr,dismissed){
+  userFuel=(arr||[]).map(sanitizeFuel).filter(Boolean)
+    .map(function(e){e.sample=false;return e;});
+  if(Array.isArray(dismissed))fuelDismissed=dismissed.map(String);
+  saveUserFuel();renderFuel(true);
+}
+function seedSampleFuel(){
+  var out=[];
+  var stations={europe:["Shell Rotterdam","Aral Cologne","OMV Vienna","TotalEnergies Brussels"],
+                usaFleet:["Pilot Dallas","Love's Houston","QuikTrip Kansas City","Flying J Memphis"]};
+  ["europe","usaFleet"].forEach(function(mode){
+    var f=FLEETS[mode],cur=mode==="europe"?"€":"$";
+    var price=mode==="europe"?1.62:1.08; /* per litre */
+    [2,9,17].forEach(function(fi,vi){
+      var v=f[fi%f.length];if(!v)return;
+      var odo=210000+vi*47000,base=mode==="europe"?31:36; /* L/100km */
+      /* 5 fills, ~1,400 km apart; vehicle 2's latest fill spikes. */
+      for(var i=0;i<5;i++){
+        var km=i===0?0:1350+((vi*137+i*211)%300);
+        odo+=km;
+        var rate=base+((i%3)-1)*0.8;
+        if(vi===1&&i===4)rate=base*1.45;
+        var litres=i===0?380:Math.round(km*rate/100);
+        out.push(sanitizeFuel({
+          id:"sample-fuel-"+mode+"-"+(vi+1)+"-"+(i+1),
+          vehicleKey:mode+":"+v.id,
+          date:dmDateStr(-(64-i*15)),
+          litres:litres,inputAmount:litres,inputUnit:"L",
+          cost:Math.round(litres*price*100)/100,currency:cur,
+          odometerKm:odo,station:stations[mode][(vi+i)%4],
+          notes:i===0?"Sample entry — baseline fill":"Sample entry",
+          sample:true,scope:mode,createdAt:Date.now()-86400000}));
+      }
+    });
+  });
+  return out.filter(Boolean);
+}
+var sampleFuel=seedSampleFuel();
+function visibleFuel(){
+  if(typeof userFuel==="undefined")return[];
+  var scope=dmScope();
+  var mine=userFuel.filter(function(e){return e.vehicleKey.split(":")[0]===scope;});
+  if(isLive())return mine;
+  return mine.concat(sampleFuel.filter(function(e){
+    return e.scope===state.mode&&fuelDismissed.indexOf(e.id)<0;}));
+}
+function findFuel(id){
+  return visibleFuel().filter(function(e){return e.id===id;})[0]||null;
+}
+/* Intervals per vehicle, oldest first. Each entry after the first
+   (with a rising odometer) gets km, L/100km and cost/km. */
+function fuelIntervals(entries){
+  var byVeh={};
+  entries.forEach(function(e){
+    (byVeh[e.vehicleKey]=byVeh[e.vehicleKey]||[]).push(e);});
+  var out={}; /* entry id -> interval */
+  Object.keys(byVeh).forEach(function(key){
+    var list=byVeh[key].slice().sort(function(a,b){
+      return a.date<b.date?-1:a.date>b.date?1:(a.odometerKm||0)-(b.odometerKm||0);});
+    for(var i=1;i<list.length;i++){
+      var prev=list[i-1],cur=list[i];
+      if(prev.odometerKm==null||cur.odometerKm==null)continue;
+      var km=cur.odometerKm-prev.odometerKm;
+      if(km<=0)continue;
+      out[cur.id]={km:km,l100:cur.litres/km*100,
+        costPerKm:cur.cost/km,prevId:prev.id};
+    }
+  });
+  return out;
+}
+function fuelVehicleStats(entries){
+  var intervals=fuelIntervals(entries),byVeh={};
+  entries.forEach(function(e){
+    var s=byVeh[e.vehicleKey]||(byVeh[e.vehicleKey]={
+      vehicleKey:e.vehicleKey,fills:0,litres:0,costs:{},intervals:[],
+      firstOdo:null,lastOdo:null,lastDate:null});
+    s.fills++;s.litres+=e.litres;
+    s.costs[e.currency]=(s.costs[e.currency]||0)+e.cost;
+    if(e.odometerKm!=null){
+      if(s.firstOdo==null||e.odometerKm<s.firstOdo)s.firstOdo=e.odometerKm;
+      if(s.lastOdo==null||e.odometerKm>s.lastOdo)s.lastOdo=e.odometerKm;
+    }
+    if(!s.lastDate||e.date>s.lastDate)s.lastDate=e.date;
+    var iv=intervals[e.id];
+    if(iv)s.intervals.push({entry:e,km:iv.km,l100:iv.l100,costPerKm:iv.costPerKm});
+  });
+  Object.keys(byVeh).forEach(function(key){
+    var s=byVeh[key];
+    var totKm=s.intervals.reduce(function(n,x){return n+x.km;},0);
+    var totL=s.intervals.reduce(function(n,x){return n+x.entry.litres;},0);
+    var totC=s.intervals.reduce(function(n,x){return n+x.entry.cost;},0);
+    s.intervalKm=totKm;
+    s.avgL100=totKm>0?totL/totKm*100:null;
+    s.avgCostPerKm=totKm>0?totC/totKm:null;
+    s.currency=Object.keys(s.costs).sort(function(a,b){
+      return s.costs[b]-s.costs[a];})[0]||"€";
+    /* Abnormal: latest interval vs the average of the earlier ones. */
+    s.abnormal=null;
+    if(s.intervals.length>=3){
+      var sorted=s.intervals.slice().sort(function(a,b){
+        return a.entry.date<b.entry.date?-1:1;});
+      var last=sorted[sorted.length-1],earlier=sorted.slice(0,-1);
+      var eKm=earlier.reduce(function(n,x){return n+x.km;},0);
+      var eL=earlier.reduce(function(n,x){return n+x.entry.litres;},0);
+      var baseAvg=eKm>0?eL/eKm*100:null;
+      if(baseAvg&&last.l100>baseAvg*(1+fuelAbnormalPctRule()/100)){
+        s.abnormal={entry:last.entry,l100:last.l100,avgL100:baseAvg,
+          pctOver:Math.round((last.l100/baseAvg-1)*100),km:last.km};
+      }
+    }
+  });
+  return byVeh;
+}
+function fuelMoney(cur,amount){
+  return cur+Number(amount||0).toLocaleString([],{
+    minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fuelAlertItems(){
+  var entries=visibleFuel(),stats=fuelVehicleStats(entries),items=[];
+  Object.keys(stats).forEach(function(key){
+    var s=stats[key];
+    if(!s.abnormal)return;
+    /* Only flag recent fills (last 60 days) so old spikes age out. */
+    if(dmDaysUntil(s.abnormal.entry.date)<-60)return;
+    items.push({v:dmVehicleForKey(key),rank:3,geo:null,
+      ops:{page:"fuel",title:dmVehicleLabel(key),
+        label:"Fuel use high",cls:"b-jobrisk",
+        sample:s.abnormal.entry.sample,
+        text:"Last fill used "+s.abnormal.l100.toFixed(1)+" L/100 km over "+
+          Math.round(s.abnormal.km).toLocaleString()+" km — "+
+          s.abnormal.pctOver+"% above this vehicle's average of "+
+          s.abnormal.avgL100.toFixed(1)+" L/100 km ("+
+          dmFmtDate(s.abnormal.entry.date)+
+          (s.abnormal.entry.station?", "+s.abnormal.entry.station:"")+
+          "). Check load, route, idling or a fuel leak / theft."}});
+  });
+  return items;
+}
+function fuelForVehicle(v){
+  var key=currentVehicleKey(v.id);
+  var entries=visibleFuel().filter(function(e){return e.vehicleKey===key;});
+  if(!entries.length)return null;
+  return fuelVehicleStats(entries)[key]||null;
+}
+function fuelBadgeHtml(v){
+  var s=fuelForVehicle(v);
+  if(!s)return"";
+  if(s.abnormal)
+    return '<br><span class="badge b-jobrisk">Fuel '+s.abnormal.l100.toFixed(1)+
+      ' L/100 km — '+s.abnormal.pctOver+'% over avg</span>';
+  if(s.avgL100!=null)
+    return '<br><span class="badge b-maint">Fuel '+s.avgL100.toFixed(1)+' L/100 km · '+
+      s.currency+s.avgCostPerKm.toFixed(2)+'/km</span>';
+  return"";
+}
+function fuelSearchText(v){
+  var s=fuelForVehicle(v);
+  return s?("fuel consumption cost per km "+(s.abnormal?"abnormal high fuel":"")):"";
+}
+function fuelDetailHtml(v){
+  var s=fuelForVehicle(v);
+  if(!s)return"";
+  return "<div><span>Fuel</span>"+s.fills+" fill"+(s.fills===1?"":"s")+" · "+
+    Math.round(s.litres).toLocaleString()+" L · "+
+    Object.keys(s.costs).map(function(c){return fuelMoney(c,s.costs[c]);}).join(" + ")+
+    (s.avgL100!=null?"<br>"+s.avgL100.toFixed(1)+" L/100 km avg · "+
+      s.currency+s.avgCostPerKm.toFixed(2)+"/km":"")+
+    (s.abnormal?"<br><strong>Fuel use high:</strong> last fill "+
+      s.abnormal.l100.toFixed(1)+" L/100 km, "+s.abnormal.pctOver+
+      "% over average.":"")+"</div>";
+}
+function fuelReportText(v){
+  var s=fuelForVehicle(v);
+  if(!s||s.avgL100==null)return"";
+  return "Fuel "+s.avgL100.toFixed(1)+" L/100km, "+s.currency+
+    s.avgCostPerKm.toFixed(2)+"/km"+(s.abnormal?" (high)":"");
+}
+function fuelBriefingText(){
+  var items=fuelAlertItems();
+  if(!items.length)return"";
+  return" Fuel: "+items.length+" vehicle"+(items.length===1?"":"s")+
+    " with abnormal consumption ("+
+    items.slice(0,2).map(function(i){return i.ops.title;}).join("; ")+").";
+}
+function fuelContextText(){
+  var entries=visibleFuel();
+  if(!entries.length)return"";
+  var stats=fuelVehicleStats(entries);
+  var lines=Object.keys(stats).slice(0,20).map(function(key){
+    var s=stats[key];
+    return dmVehicleLabel(key)+" | "+s.fills+" fills | "+
+      Math.round(s.litres)+" L | "+
+      Object.keys(s.costs).map(function(c){return fuelMoney(c,s.costs[c]);}).join("+")+
+      (s.avgL100!=null?" | "+s.avgL100.toFixed(1)+" L/100km | "+
+        s.currency+s.avgCostPerKm.toFixed(2)+"/km":"")+
+      (s.abnormal?" | ABNORMAL last fill "+s.abnormal.l100.toFixed(1)+
+        " L/100km ("+s.abnormal.pctOver+"% over avg)":"");
+  });
+  return "\nFuel & costs ("+(isLive()?"your entries":"sample + your entries")+"), "+
+    "abnormal = over "+fuelAbnormalPctRule()+"% above vehicle average:\n"+
+    lines.join("\n");
+}
+
+/* ---- Fuel page UI ---- */
+var fuelEditId=null,fuelQuery="";
+function clearFuelForm(){
+  fuelEditId=null;
+  ["fuelAmount","fuelCost","fuelOdometer","fuelStation","fuelNotes"]
+    .forEach(function(id){document.getElementById(id).value="";});
+  document.getElementById("fuelDate").value=dmDateStr(0);
+  document.getElementById("fuelUnit").value="L";
+  document.getElementById("fuelCurrency").value=
+    state.mode==="usaFleet"&&!isLive()?"$":"€";
+  document.getElementById("fuelFormTitle").textContent="Add fuel entry";
+  document.getElementById("fuelSaveBtn").textContent="Add entry";
+}
+function fillFuelForm(e){
+  fuelEditId=e.id;
+  renderFuel(true);
+  document.getElementById("fuelVehicle").value=e.vehicleKey;
+  document.getElementById("fuelDate").value=e.date;
+  document.getElementById("fuelAmount").value=e.inputAmount;
+  document.getElementById("fuelUnit").value=e.inputUnit;
+  document.getElementById("fuelCost").value=e.cost;
+  document.getElementById("fuelCurrency").value=e.currency;
+  document.getElementById("fuelOdometer").value=
+    e.odometerKm==null?"":e.odometerKm;
+  document.getElementById("fuelStation").value=e.station;
+  document.getElementById("fuelNotes").value=e.notes;
+  document.getElementById("fuelFormTitle").textContent=
+    "Edit fuel entry — "+dmVehicleLabel(e.vehicleKey)+
+    (e.sample?" (sample; saving makes it yours)":"");
+  document.getElementById("fuelSaveBtn").textContent="Save entry";
+  document.getElementById("fuelHeading").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function fuelMonthlyHtml(entries){
+  var months={},order=[];
+  entries.forEach(function(e){
+    var m=e.date.slice(0,7);
+    if(!months[m]){months[m]={litres:0,costs:{},fills:0};order.push(m);}
+    months[m].litres+=e.litres;months[m].fills++;
+    months[m].costs[e.currency]=(months[m].costs[e.currency]||0)+e.cost;
+  });
+  order.sort();
+  order=order.slice(-6);
+  if(!order.length)return '<p class="count-note">No fuel entries yet.</p>';
+  var maxL=Math.max.apply(null,order.map(function(m){return months[m].litres;}));
+  var rows=order.map(function(m){
+    var d=new Date(m+"-15T12:00:00");
+    var label=d.toLocaleDateString([],{month:"short",year:"numeric"});
+    var pct=maxL>0?Math.round(months[m].litres/maxL*100):0;
+    return '<div class="fuel-month"><span class="fuel-month-label">'+esc(label)+'</span>'+
+      '<span class="fuel-bar"><i style="width:'+pct+'%"></i></span>'+
+      '<span class="fuel-month-val">'+Math.round(months[m].litres).toLocaleString()+' L · '+
+      Object.keys(months[m].costs).map(function(c){
+        return fuelMoney(c,months[m].costs[c]);}).join(" + ")+
+      ' · '+months[m].fills+' fill'+(months[m].fills===1?"":"s")+'</span></div>';
+  }).join("");
+  return '<div class="fuel-months">'+rows+"</div>";
+}
+function renderFuel(force){
+  var list=document.getElementById("fuelList");
+  if(!list||typeof userFuel==="undefined")return;
+  var veh=document.getElementById("fuelVehicle");
+  if(veh){
+    var keep=veh.value;
+    veh.innerHTML=dmVehicleOptionsHtml(keep,"Pick a vehicle…");
+    veh.value=keep;
+  }
+  var entries=visibleFuel();
+  var stats=fuelVehicleStats(entries);
+  var intervals=fuelIntervals(entries);
+  var totalL=entries.reduce(function(n,e){return n+e.litres;},0);
+  var costs={};
+  entries.forEach(function(e){costs[e.currency]=(costs[e.currency]||0)+e.cost;});
+  var vehKeys=Object.keys(stats);
+  var fleetKm=vehKeys.reduce(function(n,k){return n+stats[k].intervalKm;},0);
+  var fleetIntervalL=0,fleetIntervalC={},fleetCur=null;
+  vehKeys.forEach(function(k){
+    stats[k].intervals.forEach(function(x){
+      fleetIntervalL+=x.entry.litres;
+      fleetIntervalC[x.entry.currency]=
+        (fleetIntervalC[x.entry.currency]||0)+x.entry.cost;
+    });
+  });
+  fleetCur=Object.keys(fleetIntervalC).sort(function(a,b){
+    return fleetIntervalC[b]-fleetIntervalC[a];})[0];
+  var abnormalCount=vehKeys.filter(function(k){return stats[k].abnormal;}).length;
+  document.getElementById("fuelCount").textContent=
+    "— "+entries.length+" entries shown, "+userFuel.length+" yours"+
+    (isLive()?"":" + sample entries");
+  document.getElementById("fuelSummary").innerHTML=
+    '<span class="job-sum"><strong>'+entries.length+"</strong>Fills</span>"+
+    '<span class="job-sum"><strong>'+Math.round(totalL).toLocaleString()+" L</strong>Total fuel</span>"+
+    '<span class="job-sum"><strong>'+
+      (Object.keys(costs).length?Object.keys(costs).map(function(c){
+        return fuelMoney(c,costs[c]);}).join(" + "):"—")+
+      "</strong>Total cost</span>"+
+    '<span class="job-sum"><strong>'+
+      (fleetKm>0?(fleetIntervalL/fleetKm*100).toFixed(1)+" L/100 km":"—")+
+      "</strong>Fleet consumption</span>"+
+    '<span class="job-sum"><strong>'+
+      (fleetKm>0&&fleetCur?fleetCur+(fleetIntervalC[fleetCur]/fleetKm).toFixed(2)+"/km":"—")+
+      "</strong>Fleet cost / km</span>"+
+    '<span class="job-sum"><strong>'+abnormalCount+"</strong>Abnormal consumption</span>";
+  document.getElementById("fuelVehicleList").innerHTML=
+    vehKeys.sort(function(a,b){
+      return (stats[b].abnormal?1:0)-(stats[a].abnormal?1:0)||
+        dmVehicleLabel(a).localeCompare(dmVehicleLabel(b));
+    }).map(function(key){
+      var s=stats[key];
+      return '<div class="dm-card'+(s.abnormal?" warn":"")+'">'+
+        '<div class="dm-top"><span class="dm-name">'+esc(dmVehicleLabel(key))+"</span>"+
+        (s.abnormal?'<span class="badge b-jobrisk">Fuel use high</span>':"")+"</div>"+
+        '<div class="dm-meta">'+s.fills+" fills · "+
+        Math.round(s.litres).toLocaleString()+" L · "+
+        Object.keys(s.costs).map(function(c){return fuelMoney(c,s.costs[c]);}).join(" + ")+
+        (s.avgL100!=null?"<br>Consumption <strong>"+s.avgL100.toFixed(1)+
+          " L/100 km</strong> · cost <strong>"+s.currency+
+          s.avgCostPerKm.toFixed(2)+"/km</strong> over "+
+          Math.round(s.intervalKm).toLocaleString()+" km":"<br>Add a second fill with a higher odometer to get consumption.")+
+        (s.lastOdo!=null?" · odometer "+Math.round(s.lastOdo).toLocaleString()+" km":"")+
+        (s.lastDate?" · last fill "+esc(dmFmtDate(s.lastDate)):"")+"</div>"+
+        (s.abnormal?'<div class="dm-warn"><span class="w-risk">Abnormal:</span> last fill '+
+          s.abnormal.l100.toFixed(1)+" L/100 km — "+s.abnormal.pctOver+
+          "% above the "+s.abnormal.avgL100.toFixed(1)+
+          " L/100 km average of earlier fills.</div>":"")+
+        "</div>";
+    }).join("")||'<p class="count-note">No fuel entries yet. Add the first fill above.</p>';
+  document.getElementById("fuelMonthly").innerHTML=fuelMonthlyHtml(entries);
+  var active=document.activeElement;
+  if(!force&&active&&list.contains(active)&&
+     (active.tagName==="INPUT"||active.tagName==="SELECT"))return;
+  var q=fuelQuery.toLowerCase();
+  var shown=entries.filter(function(e){
+    if(!q)return true;
+    return (dmVehicleLabel(e.vehicleKey)+" "+e.station+" "+e.date+" "+e.notes)
+      .toLowerCase().indexOf(q)>-1;
+  }).sort(function(a,b){
+    return a.date>b.date?-1:a.date<b.date?1:(b.odometerKm||0)-(a.odometerKm||0);});
+  list.innerHTML=shown.map(function(e){
+    var iv=intervals[e.id];
+    var s=stats[e.vehicleKey];
+    var isAbnormal=s&&s.abnormal&&s.abnormal.entry.id===e.id;
+    return '<div class="dm-card'+(e.sample?" sample":"")+(isAbnormal?" warn":"")+
+      '" data-fuel="'+esc(e.id)+'">'+
+      '<div class="dm-top"><span class="dm-name">'+esc(dmVehicleLabel(e.vehicleKey))+"</span>"+
+      '<span class="badge b-maint">'+esc(dmFmtDate(e.date))+"</span>"+
+      (e.sample?'<span class="badge b-sample">Sample entry</span>':
+        '<span class="badge b-driver">Your entry</span>')+
+      (isAbnormal?'<span class="badge b-jobrisk">Fuel use high</span>':"")+"</div>"+
+      '<div class="dm-meta"><strong>'+
+      (e.inputUnit==="gal"?e.inputAmount+" gal ("+Math.round(e.litres)+" L)":
+        Math.round(e.litres).toLocaleString()+" L")+"</strong> · "+
+      fuelMoney(e.currency,e.cost)+
+      (e.litres>0?" ("+e.currency+(e.cost/e.litres).toFixed(2)+"/L)":"")+
+      (e.odometerKm!=null?" · odometer "+Math.round(e.odometerKm).toLocaleString()+" km":"")+
+      (e.station?" · "+esc(e.station):"")+
+      (iv?"<br>Since previous fill: "+Math.round(iv.km).toLocaleString()+
+        " km · <strong>"+iv.l100.toFixed(1)+" L/100 km</strong> · "+
+        e.currency+iv.costPerKm.toFixed(2)+"/km":"")+
+      (e.notes?"<br>"+esc(e.notes):"")+"</div>"+
+      '<div class="btn-row">'+
+      '<button class="btn small" type="button" data-fuel-act="edit">Edit</button>'+
+      '<button class="btn small danger" type="button" data-fuel-act="delete">Delete</button>'+
+      "</div></div>";
+  }).join("")||'<p class="count-note">No fuel entries match.</p>';
+}
+function refreshFuelViews(){
+  renderFuel(true);renderAlerts();renderTable();
+  if(state.selected)renderDetail();
+  renderOfflineBriefing();
+}
+function saveFuelFromForm(){
+  var status=document.getElementById("fuelFormStatus");
+  var vehicleKey=document.getElementById("fuelVehicle").value;
+  var amount=Number(document.getElementById("fuelAmount").value);
+  var unit=document.getElementById("fuelUnit").value;
+  var cost=Number(document.getElementById("fuelCost").value);
+  var odoRaw=document.getElementById("fuelOdometer").value;
+  if(!vehicleKey){status.textContent="Pick a vehicle first.";return;}
+  if(!isFinite(amount)||amount<=0){status.textContent="Enter the fuel amount.";return;}
+  if(!isFinite(cost)||cost<0){status.textContent="Enter the total cost.";return;}
+  var existing=fuelEditId?findFuel(fuelEditId):null;
+  var e=sanitizeFuel({
+    id:existing?existing.id:"fuel-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    vehicleKey:vehicleKey,
+    date:document.getElementById("fuelDate").value||dmDateStr(0),
+    litres:unit==="gal"?amount*GAL_TO_L:amount,
+    inputAmount:amount,inputUnit:unit,cost:cost,
+    currency:document.getElementById("fuelCurrency").value,
+    odometerKm:odoRaw===""?null:Number(odoRaw),
+    station:document.getElementById("fuelStation").value.trim(),
+    notes:document.getElementById("fuelNotes").value.trim(),
+    sample:false,scope:dmScope(),
+    createdAt:existing?existing.createdAt:Date.now()});
+  if(!e){status.textContent="That entry is not valid — check amount and cost.";return;}
+  if(existing&&existing.sample){
+    fuelDismissed.push(existing.id);
+    userFuel.unshift(e);
+  }else if(existing){
+    userFuel=userFuel.map(function(x){return x.id===e.id?e:x;});
+  }else userFuel.unshift(e);
+  var ok=saveUserFuel();
+  addAudit("Fuel entry "+(existing?"updated":"added")+": "+
+    dmVehicleLabel(e.vehicleKey)+", "+Math.round(e.litres)+" L, "+
+    fuelMoney(e.currency,e.cost)+", "+e.date+
+    (existing&&existing.sample?", converted from sample":"")+
+    (ok?"":" (browser storage refused — will not survive reload)")+".");
+  var msg="Fuel entry saved for "+dmVehicleLabel(e.vehicleKey)+" — "+
+    Math.round(e.litres)+" L, "+fuelMoney(e.currency,e.cost)+".";
+  adminMsg(msg,true);status.textContent=msg;
+  clearFuelForm();refreshFuelViews();
+}
+document.getElementById("fuelSaveBtn").addEventListener("click",saveFuelFromForm);
+document.getElementById("fuelClearBtn").addEventListener("click",function(){
+  clearFuelForm();document.getElementById("fuelFormStatus").textContent="";
+});
+document.getElementById("fuelSearch").addEventListener("input",function(){
+  fuelQuery=this.value;renderFuel(true);
+});
+document.getElementById("fuelCsvBtn").addEventListener("click",function(){
+  var entries=visibleFuel(),intervals=fuelIntervals(entries);
+  function cell(x){x=String(x==null?"":x);
+    return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;}
+  var rows=[["date","vehicle","litres","amount","unit","cost","currency",
+    "odometer_km","station","km_since_prev","l_per_100km","cost_per_km","sample"]]
+    .concat(entries.slice().sort(function(a,b){
+      return a.date<b.date?-1:1;}).map(function(e){
+      var iv=intervals[e.id];
+      return[e.date,dmVehicleLabel(e.vehicleKey),e.litres,e.inputAmount,
+        e.inputUnit,e.cost,e.currency,e.odometerKm==null?"":e.odometerKm,
+        e.station,iv?Math.round(iv.km):"",iv?iv.l100.toFixed(1):"",
+        iv?iv.costPerKm.toFixed(3):"",e.sample?"sample":""];
+    }));
+  download("fuel-entries.csv",
+    rows.map(function(r){return r.map(cell).join(",");}).join("\n"),"text/csv");
+  addAudit("Fuel entries exported to CSV ("+entries.length+" entries).");
+  adminMsg("Fuel entries downloaded as CSV.",true);
+});
+document.getElementById("fuelSection").addEventListener("click",function(ev){
+  var card=ev.target.closest?ev.target.closest("[data-fuel]"):null;
+  if(!card)return;
+  var e=findFuel(card.getAttribute("data-fuel"));
+  if(!e)return;
+  var act=ev.target.getAttribute("data-fuel-act");
+  if(act==="edit"){fillFuelForm(e);return;}
+  if(act==="delete"){
+    armOrRun(ev.target,"Confirm delete?",function(){
+      if(e.sample)fuelDismissed.push(e.id);
+      else userFuel=userFuel.filter(function(x){return x.id!==e.id;});
+      saveUserFuel();
+      addAudit("Fuel entry deleted: "+dmVehicleLabel(e.vehicleKey)+", "+
+        Math.round(e.litres)+" L, "+e.date+(e.sample?" (sample)":"")+".");
+      adminMsg("Fuel entry deleted.",true);
+      if(fuelEditId===e.id)clearFuelForm();
+      refreshFuelViews();
+    });
+  }
+});
+clearFuelForm();
+renderFuel(true);
+
+
+/* ============ Browser notifications ============
+   Opt-in. While the page is open, new exceptions fire a browser
+   Notification (toast fallback when blocked/unsupported). Each
+   alert key fires once until it clears, then it can fire again.
+   Mute + per-category toggles persist in this browser. */
+var NOTIFY_STORAGE="lct_notify_v1";
+var NOTIFY_CATS=[
+  {id:"late",label:"Late vehicles"},
+  {id:"silent",label:"Silent / no update"},
+  {id:"speeding",label:"Speeding"},
+  {id:"geofence",label:"Geofence restricted / dwell"},
+  {id:"offroute",label:"Off route"},
+  {id:"jobs",label:"Jobs late / ETA slipping"},
+  {id:"ops",label:"Driver & maintenance warnings"},
+  {id:"fuel",label:"Abnormal fuel use"}
+];
+function loadNotifyPrefs(){
+  var d={enabled:false,mute:false,cats:{}};
+  NOTIFY_CATS.forEach(function(c){d.cats[c.id]=true;});
+  try{
+    var s=JSON.parse(localStorage.getItem(NOTIFY_STORAGE)||"null");
+    if(s){
+      d.enabled=!!s.enabled;d.mute=!!s.mute;
+      NOTIFY_CATS.forEach(function(c){
+        if(s.cats&&s.cats[c.id]!=null)d.cats[c.id]=!!s.cats[c.id];});
+    }
+  }catch(e){}
+  return d;
+}
+var notifyPrefs=loadNotifyPrefs();
+var notifySeen={},notifyPrimed=false,notifyLastCheck=0;
+function saveNotifyPrefs(){
+  try{localStorage.setItem(NOTIFY_STORAGE,JSON.stringify(notifyPrefs));}catch(e){}
+}
+function notifyPermission(){
+  if(!("Notification" in window))return "unsupported";
+  return Notification.permission;
+}
+function collectNotifyAlerts(){
+  var out=[];
+  fleet().forEach(function(v){
+    if(v.status==="late")
+      out.push({key:"late:"+v.id,cat:"late",page:"map",
+        title:v.id+" · "+v.plate+" — late",
+        body:v.at+" → "+(v.to||"")+" · last update "+lastUpdateText(v)});
+    if(v.status==="silent")
+      out.push({key:"silent:"+v.id,cat:"silent",page:"map",
+        title:v.id+" · "+v.plate+" — silent",
+        body:"No update for "+lastUpdateText(v)+" (over "+silentHoursRule()+"h)"});
+    if(v.overspeed)
+      out.push({key:"speeding:"+v.id,cat:"speeding",page:"map",
+        title:v.id+" · "+v.plate+" — speeding",
+        body:Math.round(v.speedKmh)+" km/h (limit "+speedLimitRule()+" km/h) at "+v.at});
+    (v._geoAlerts||[]).forEach(function(a){
+      out.push({key:(a.kind==="deviation"?"offroute":"geofence")+":"+v.id+":"+
+          a.kind+":"+(a.zoneId||a.routeName||""),
+        cat:a.kind==="deviation"?"offroute":"geofence",page:"map",
+        title:v.id+" · "+v.plate+" — "+a.label,body:a.text});
+    });
+  });
+  if(typeof jobAlertItems==="function")jobAlertItems().forEach(function(i){
+    out.push({key:"job:"+i.job.jobId+":"+i.job.label,cat:"jobs",page:"jobs",
+      title:"Job "+i.job.ref+" — "+i.job.label,body:i.job.text});
+  });
+  if(typeof opsAlertItems==="function")opsAlertItems().forEach(function(i){
+    out.push({key:"ops:"+i.ops.page+":"+i.ops.title+":"+i.ops.label,
+      cat:"ops",page:i.ops.page,
+      title:i.ops.title+" — "+i.ops.label,body:i.ops.text});
+  });
+  fuelAlertItems().forEach(function(i){
+    out.push({key:"fuel:"+i.ops.title,cat:"fuel",page:"fuel",
+      title:i.ops.title+" — fuel use high",body:i.ops.text});
+  });
+  return out;
+}
+function showToast(title,body,page){
+  var box=document.getElementById("toastBox");
+  if(!box){
+    box=document.createElement("div");
+    box.id="toastBox";box.className="toast-box";
+    box.setAttribute("aria-live","polite");
+    document.body.appendChild(box);
+  }
+  var t=document.createElement("button");
+  t.type="button";t.className="toast";
+  t.innerHTML="<strong>"+esc(title)+"</strong><span>"+esc(body)+"</span>";
+  t.addEventListener("click",function(){
+    t.remove();
+    if(page&&typeof navigateToPage==="function")navigateToPage(page);
+  });
+  box.appendChild(t);
+  while(box.children.length>4)box.removeChild(box.firstChild);
+  setTimeout(function(){if(t.parentNode)t.remove();},12000);
+}
+function fireAlert(a){
+  if(notifyPermission()==="granted"){
+    try{
+      var n=new Notification(a.title,{
+        body:a.body,tag:a.key,renotify:false});
+      n.onclick=function(){
+        try{window.focus();}catch(e){}
+        if(a.page&&typeof navigateToPage==="function")navigateToPage(a.page);
+        n.close();
+      };
+      return;
+    }catch(e){/* fall through to toast */}
+  }
+  showToast(a.title,a.body,a.page);
+}
+function checkNotifications(){
+  if(!notifyPrefs.enabled||notifyPrefs.mute)return;
+  var now=Date.now();
+  if(now-notifyLastCheck<1500)return;
+  notifyLastCheck=now;
+  var alerts=collectNotifyAlerts().filter(function(a){
+    return notifyPrefs.cats[a.cat];});
+  var current={};
+  alerts.forEach(function(a){current[a.key]=a;});
+  if(!notifyPrimed){
+    /* First check after enabling/loading: seed silently so the
+       operator is not buried in alerts that were already there. */
+    notifySeen=current;notifyPrimed=true;return;
+  }
+  var fresh=alerts.filter(function(a){return !notifySeen[a.key];});
+  notifySeen=current;
+  fresh.slice(0,3).forEach(fireAlert);
+  if(fresh.length>3)
+    showToast("+"+(fresh.length-3)+" more new alerts",
+      "Open the Dashboard exception queue to see them all.","dashboard");
+}
+function renderNotifyUI(){
+  var status=document.getElementById("notifyStatus");
+  if(!status)return;
+  var perm=notifyPermission();
+  var toggle=document.getElementById("notifyToggle");
+  var mute=document.getElementById("notifyMute");
+  toggle.setAttribute("aria-pressed",notifyPrefs.enabled?"true":"false");
+  toggle.textContent=notifyPrefs.enabled?
+    "Turn notifications off":"Turn notifications on";
+  mute.setAttribute("aria-pressed",notifyPrefs.mute?"true":"false");
+  mute.textContent="Mute: "+(notifyPrefs.mute?"On":"Off");
+  status.textContent=
+    perm==="unsupported"?"This browser does not support notifications — in-page toasts will be used.":
+    !notifyPrefs.enabled?"Notifications off. Turn them on and allow the browser prompt.":
+    notifyPrefs.mute?"Notifications muted — nothing will pop up until you unmute.":
+    perm==="granted"?"Notifications on — new exceptions will pop up while this page is open.":
+    perm==="denied"?"Browser notifications are blocked for this site — in-page toasts will show instead. Allow notifications in the browser site settings for pop-ups.":
+    "Notifications on, waiting for browser permission — toasts show until you allow it.";
+  document.getElementById("notifyCats").innerHTML=NOTIFY_CATS.map(function(c){
+    var on=notifyPrefs.cats[c.id];
+    return '<button class="btn small notify-cat" type="button" data-notify-cat="'+
+      c.id+'" aria-pressed="'+(on?"true":"false")+'">'+
+      (on?"✓ ":"")+esc(c.label)+"</button>";
+  }).join("");
+  var adm=document.getElementById("admNotifyStatus");
+  if(adm)adm.textContent=!notifyPrefs.enabled?"Off":
+    notifyPrefs.mute?"Muted":
+    perm==="granted"?"On (browser pop-ups)":"On (in-page toasts)";
+  var admMute=document.getElementById("admNotifyMute");
+  if(admMute){
+    admMute.setAttribute("aria-pressed",notifyPrefs.mute?"true":"false");
+    admMute.textContent="Mute: "+(notifyPrefs.mute?"On":"Off");
+  }
+}
+function setNotifyEnabled(on){
+  notifyPrefs.enabled=on;
+  saveNotifyPrefs();
+  if(on){
+    notifyPrimed=false;notifySeen={};
+    if(notifyPermission()==="default"){
+      Notification.requestPermission().then(function(){
+        renderNotifyUI();checkNotifications();
+      }).catch(function(){renderNotifyUI();});
+    }
+    addAudit("Browser notifications turned on.");
+  }else addAudit("Browser notifications turned off.");
+  renderNotifyUI();
+  if(on)checkNotifications();
+}
+function setNotifyMute(mute){
+  notifyPrefs.mute=mute;saveNotifyPrefs();renderNotifyUI();
+  addAudit("Alert notifications "+(mute?"muted":"unmuted")+".");
+  if(!mute){notifyPrimed=false;checkNotifications();}
+}
+document.getElementById("notifyToggle").addEventListener("click",function(){
+  setNotifyEnabled(!notifyPrefs.enabled);
+});
+document.getElementById("notifyMute").addEventListener("click",function(){
+  setNotifyMute(!notifyPrefs.mute);
+});
+document.getElementById("notifyTest").addEventListener("click",function(){
+  if(notifyPrefs.mute){
+    showToast("Notifications are muted","Unmute to receive alert pop-ups.","settings");
+    return;
+  }
+  fireAlert({key:"test:"+Date.now(),cat:"late",page:"dashboard",
+    title:"Test alert — Logistics Control Tower",
+    body:"New exceptions will appear like this while the page is open."});
+});
+document.getElementById("notifyCats").addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("[data-notify-cat]"):null;
+  if(!btn)return;
+  var id=btn.getAttribute("data-notify-cat");
+  notifyPrefs.cats[id]=!notifyPrefs.cats[id];
+  saveNotifyPrefs();renderNotifyUI();
+  if(notifyPrefs.cats[id]){notifyPrimed=false;checkNotifications();}
+});
+var admNotifyMuteBtn=document.getElementById("admNotifyMute");
+if(admNotifyMuteBtn)admNotifyMuteBtn.addEventListener("click",function(){
+  setNotifyMute(!notifyPrefs.mute);
+});
+var admNotifyBtn=document.getElementById("admNotifyBtn");
+if(admNotifyBtn)admNotifyBtn.addEventListener("click",function(){
+  if(typeof navigateToPage==="function")navigateToPage("settings");
+  if(typeof showSettingsTab==="function")showSettingsTab("alerts");
+});
+renderNotifyUI();
+
+/* ============ Bulk import (CSV) ============
+   Vehicles / drivers / jobs from file or paste. Column mapping is
+   previewed and editable, rows are validated with errors listed,
+   and nothing is applied until Confirm. */
+var IMPORT_FIELDS={
+  vehicles:[
+    {id:"plate",label:"Vehicle name / plate",required:true,
+     match:["plate","vehicle","name","registration","reg","unit"]},
+    {id:"driver",label:"Driver",match:["driver"]},
+    {id:"device_id",label:"Device ID / IMEI",match:["device","imei","tracker"]},
+    {id:"route",label:"Route / lane",match:["route","lane","corridor"]}
+  ],
+  drivers:[
+    {id:"name",label:"Driver name",required:true,match:["name","driver"]},
+    {id:"phone",label:"Phone",match:["phone","mobile","tel"]},
+    {id:"licence_cat",label:"Licence category",match:["licence_cat","license_cat","licence","license","category","cat"]},
+    {id:"licence_expiry",label:"Licence expiry (YYYY-MM-DD)",match:["licence_expiry","license_expiry","expiry","expires"]},
+    {id:"home_base",label:"Home base",match:["home_base","base","depot","yard"]},
+    {id:"vehicle",label:"Vehicle (ID or plate)",match:["vehicle","plate","unit"]},
+    {id:"status",label:"Status (driving/rest/off)",match:["status"]}
+  ],
+  jobs:[
+    {id:"ref",label:"Job ref",match:["ref","reference","job","id"]},
+    {id:"customer",label:"Customer",match:["customer","client"]},
+    {id:"pickup",label:"Pickup place",required:true,match:["pickup","from","origin","collect"]},
+    {id:"pickup_lat",label:"Pickup latitude",match:["pickup_lat","from_lat","origin_lat"]},
+    {id:"pickup_lng",label:"Pickup longitude",match:["pickup_lng","pickup_lon","from_lng","origin_lng"]},
+    {id:"drop",label:"Drop place",required:true,match:["drop","to","destination","deliver"]},
+    {id:"drop_lat",label:"Drop latitude",match:["drop_lat","to_lat","destination_lat"]},
+    {id:"drop_lng",label:"Drop longitude",match:["drop_lng","drop_lon","to_lng","destination_lng"]},
+    {id:"pickup_from",label:"Pickup window from",match:["pickup_from","collect_from"]},
+    {id:"pickup_to",label:"Pickup window to",match:["pickup_to","collect_to"]},
+    {id:"delivery_from",label:"Delivery window from",match:["delivery_from","deliver_from"]},
+    {id:"delivery_to",label:"Delivery window to",match:["delivery_to","deliver_to","due"]},
+    {id:"vehicle",label:"Vehicle (ID or plate)",match:["vehicle","plate","unit"]},
+    {id:"driver",label:"Driver (name)",match:["driver"]},
+    {id:"notes",label:"Notes",match:["notes","note","comment"]},
+    {id:"status",label:"Status",match:["status"]}
+  ]
+};
+var IMPORT_TEMPLATES={
+  vehicles:"plate,driver,device_id,route\nEU ZZ 500,J. Novak,GPS-042,\nEU ZZ 501,,GPS-043,Rotterdam to Hamburg\n",
+  drivers:"name,phone,licence_cat,licence_expiry,home_base,vehicle,status\nJ. Novak,+44 7000 000001,C+E,2028-06-30,Rotterdam depot,,off\n",
+  jobs:"ref,customer,pickup,pickup_lat,pickup_lng,drop,drop_lat,drop_lng,pickup_from,pickup_to,delivery_from,delivery_to,vehicle,driver,notes,status\nJOB-1001,Acme Retail,\"Rotterdam, NL\",,,\"Hamburg, DE\",,,,,,,,,,Pallets x12,unassigned\n"
+};
+function parseCsv(text){
+  text=String(text||"").replace(/^\uFEFF/,"");
+  var firstLine=text.split(/\r?\n/)[0]||"";
+  var delim=(firstLine.split(";").length>firstLine.split(",").length)?";":",";
+  var rows=[],row=[],cell="",inQ=false;
+  for(var i=0;i<text.length;i++){
+    var ch=text[i];
+    if(inQ){
+      if(ch==='"'){
+        if(text[i+1]==='"'){cell+='"';i++;}
+        else inQ=false;
+      }else cell+=ch;
+    }else if(ch==='"'&&cell==="")inQ=true;
+    else if(ch===delim){row.push(cell);cell="";}
+    else if(ch==="\n"||ch==="\r"){
+      if(ch==="\r"&&text[i+1]==="\n")i++;
+      row.push(cell);cell="";
+      if(row.some(function(c){return String(c).trim()!=="";}))rows.push(row);
+      row=[];
+    }else cell+=ch;
+  }
+  row.push(cell);
+  if(row.some(function(c){return String(c).trim()!=="";}))rows.push(row);
+  return rows;
+}
+var impState=null; /* {type,headers,rows,mapping} */
+function impGuessMapping(type,headers){
+  var norm=headers.map(function(h){
+    return String(h).trim().toLowerCase().replace(/[\s-]+/g,"_");});
+  var mapping={};
+  IMPORT_FIELDS[type].forEach(function(f){
+    var idx=-1;
+    for(var i=0;i<norm.length&&idx<0;i++)
+      if(norm[i]===f.id)idx=i;
+    for(var j=0;j<f.match.length&&idx<0;j++)
+      for(var k=0;k<norm.length&&idx<0;k++)
+        if(norm[k]===f.match[j])idx=k;
+    mapping[f.id]=idx;
+  });
+  return mapping;
+}
+function impCell(row,mapping,fieldId){
+  var idx=mapping[fieldId];
+  return idx!=null&&idx>=0?String(row[idx]==null?"":row[idx]).trim():"";
+}
+function impFindVehicle(text){
+  if(!text)return null;
+  var t=text.toLowerCase();
+  return fleet().filter(function(v){
+    return v.id.toLowerCase()===t||v.plate.toLowerCase()===t;})[0]||null;
+}
+function impParseDateTime(s){
+  if(!s)return null;
+  var t=new Date(s.replace(" ","T")).getTime();
+  return isFinite(t)?t:null;
+}
+function impPlace(name,latS,lngS){
+  var lat=Number(latS),lng=Number(lngS);
+  if(latS&&lngS&&isFinite(lat)&&isFinite(lng)&&
+     Math.abs(lat)<=90&&Math.abs(lng)<=180)
+    return{name:name||(lat.toFixed(4)+", "+lng.toFixed(4)),lat:lat,lng:lng};
+  var cities=EUROPE_CITIES.concat(USA_FLEET_CITIES);
+  var t=String(name||"").toLowerCase();
+  var c=cities.filter(function(x){return x.name.toLowerCase()===t;})[0]||
+    cities.filter(function(x){
+      return x.name.toLowerCase().indexOf(t)===0&&t.length>=3;})[0];
+  return c?{name:c.name,lat:c.lat,lng:c.lng}:null;
+}
+function impValidate(){
+  var type=impState.type,mapping=impState.mapping;
+  var valid=[],errors=[];
+  var seenPlate={},seenDevice={},seenDriver={};
+  fleet().forEach(function(v){seenPlate[v.plate.toLowerCase()]=1;});
+  if(!isLive())devices[state.mode].forEach(function(d){
+    seenDevice[d.deviceId.toLowerCase()]=1;});
+  visibleDrivers().forEach(function(d){
+    seenDriver[(d.name+"|"+d.phone).toLowerCase()]=1;});
+  impState.rows.forEach(function(row,i){
+    var n=i+2; /* spreadsheet row (header is row 1) */
+    function err(msg){errors.push("Row "+n+": "+msg);}
+    if(type==="vehicles"){
+      if(isLive()){err("live mode — add trackers on your server instead");return;}
+      var plate=impCell(row,mapping,"plate");
+      var deviceId=impCell(row,mapping,"device_id");
+      if(!plate){err("vehicle name / plate is empty");return;}
+      if(seenPlate[plate.toLowerCase()]){err("plate “"+plate+"” already exists");return;}
+      if(deviceId&&seenDevice[deviceId.toLowerCase()]){
+        err("device “"+deviceId+"” already exists");return;}
+      seenPlate[plate.toLowerCase()]=1;
+      if(deviceId)seenDevice[deviceId.toLowerCase()]=1;
+      valid.push({plate:plate,driver:impCell(row,mapping,"driver"),
+        deviceId:deviceId,route:impCell(row,mapping,"route")});
+    }else if(type==="drivers"){
+      var name=impCell(row,mapping,"name");
+      if(!name){err("driver name is empty");return;}
+      var phone=impCell(row,mapping,"phone");
+      if(seenDriver[(name+"|"+phone).toLowerCase()]){
+        err("driver “"+name+"” already exists");return;}
+      var expiry=impCell(row,mapping,"licence_expiry");
+      if(expiry&&!dmValidDate(expiry)){
+        err("licence expiry “"+expiry+"” is not YYYY-MM-DD");return;}
+      var vehText=impCell(row,mapping,"vehicle");
+      var veh=vehText?impFindVehicle(vehText):null;
+      if(vehText&&!veh){err("vehicle “"+vehText+"” not found in this fleet");return;}
+      var status=impCell(row,mapping,"status").toLowerCase();
+      if(status&&!DRIVER_STATUS[status]){
+        err("status “"+status+"” is not driving/rest/off");return;}
+      seenDriver[(name+"|"+phone).toLowerCase()]=1;
+      valid.push({name:name,phone:phone,
+        licenceCat:impCell(row,mapping,"licence_cat")||"C+E",
+        licenceExpiry:expiry||null,
+        homeBase:impCell(row,mapping,"home_base"),
+        vehicleKey:veh?currentVehicleKey(veh.id):null,
+        status:status||"off"});
+    }else{
+      var pickup=impPlace(impCell(row,mapping,"pickup"),
+        impCell(row,mapping,"pickup_lat"),impCell(row,mapping,"pickup_lng"));
+      var drop=impPlace(impCell(row,mapping,"drop"),
+        impCell(row,mapping,"drop_lat"),impCell(row,mapping,"drop_lng"));
+      if(!pickup){err("pickup “"+impCell(row,mapping,"pickup")+
+        "” not recognised — use a known city or add pickup_lat/pickup_lng");return;}
+      if(!drop){err("drop “"+impCell(row,mapping,"drop")+
+        "” not recognised — use a known city or add drop_lat/drop_lng");return;}
+      var win={};
+      var badWin=null;
+      ["pickup_from","pickup_to","delivery_from","delivery_to"].forEach(function(f){
+        var s=impCell(row,mapping,f);
+        win[f]=s?impParseDateTime(s):null;
+        if(s&&win[f]==null)badWin=f+" “"+s+"”";
+      });
+      if(badWin){err("window "+badWin+" is not a readable date/time");return;}
+      var jVehText=impCell(row,mapping,"vehicle");
+      var jVeh=jVehText?impFindVehicle(jVehText):null;
+      if(jVehText&&!jVeh){err("vehicle “"+jVehText+"” not found in this fleet");return;}
+      var drvName=impCell(row,mapping,"driver");
+      var drv=drvName?visibleDrivers().filter(function(d){
+        return d.name.toLowerCase()===drvName.toLowerCase();})[0]:null;
+      if(drvName&&!drv){err("driver “"+drvName+"” not found — import drivers first");return;}
+      var jStatus=impCell(row,mapping,"status").toLowerCase().replace(/[\s-]+/g,"_");
+      if(jStatus&&!JOB_STATUS_META[jStatus]){
+        err("status “"+jStatus+"” is not a job status");return;}
+      valid.push({
+        ref:impCell(row,mapping,"ref")||("JOB-"+(1000+n)),
+        customer:impCell(row,mapping,"customer"),
+        pickup:pickup,drop:drop,
+        pickupFrom:win.pickup_from,pickupTo:win.pickup_to,
+        deliveryFrom:win.delivery_from,deliveryTo:win.delivery_to,
+        vehicleKey:jVeh?currentVehicleKey(jVeh.id):null,
+        driverId:drv?drv.id:null,
+        notes:impCell(row,mapping,"notes"),
+        status:jStatus||(jVeh?"assigned":"unassigned")});
+    }
+  });
+  return{valid:valid,errors:errors};
+}
+function impPreviewHtml(){
+  var type=impState.type;
+  var check=impValidate();
+  impState.valid=check.valid;impState.errors=check.errors;
+  var mapRows=IMPORT_FIELDS[type].map(function(f){
+    var opts='<option value="-1">— not imported —</option>'+
+      impState.headers.map(function(h,i){
+        return '<option value="'+i+'"'+
+          (impState.mapping[f.id]===i?" selected":"")+">"+esc(h)+"</option>";
+      }).join("");
+    return '<div class="imp-map-row"><span>'+esc(f.label)+
+      (f.required?' <strong class="imp-req">required</strong>':"")+
+      '</span><select data-imp-field="'+f.id+'" aria-label="CSV column for '+
+      esc(f.label)+'">'+opts+"</select></div>";
+  }).join("");
+  var previewRows=impState.rows.slice(0,5).map(function(row){
+    return "<tr>"+IMPORT_FIELDS[type].map(function(f){
+      return "<td>"+esc(impCell(row,impState.mapping,f.id)||"—")+"</td>";
+    }).join("")+"</tr>";
+  }).join("");
+  return '<h3 class="admin-h" style="margin-top:16px">Column mapping</h3>'+
+    '<div class="imp-map">'+mapRows+"</div>"+
+    '<h3 class="admin-h" style="margin-top:16px">Preview (first '+
+    Math.min(5,impState.rows.length)+" of "+impState.rows.length+" rows)</h3>"+
+    '<div class="table-wrap imp-preview-wrap"><table class="imp-preview"><thead><tr>'+
+    IMPORT_FIELDS[type].map(function(f){
+      return "<th>"+esc(f.label)+"</th>";}).join("")+
+    "</tr></thead><tbody>"+previewRows+"</tbody></table></div>"+
+    (check.errors.length?
+      '<div class="error-box show" style="margin-top:12px">'+
+      check.errors.length+" row"+(check.errors.length===1?"":"s")+
+      " will be skipped:\n"+esc(check.errors.slice(0,20).join("\n"))+
+      (check.errors.length>20?"\n…and "+(check.errors.length-20)+" more":"")+
+      "</div>":"")+
+    '<p class="count-note" style="margin-top:10px">'+check.valid.length+
+    " valid row"+(check.valid.length===1?"":"s")+" ready to import as "+
+    type+". Nothing has been applied yet.</p>"+
+    '<div class="btn-row">'+
+    '<button class="btn primary" id="impConfirmBtn" type="button"'+
+    (check.valid.length?"":" disabled")+">Confirm import ("+
+    check.valid.length+")</button>"+
+    '<button class="btn" id="impCancelBtn" type="button">Cancel</button></div>';
+}
+function impRenderPreview(){
+  document.getElementById("impPreview").innerHTML=impPreviewHtml();
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-imp-field]"),function(sel){
+      sel.addEventListener("change",function(){
+        impState.mapping[sel.getAttribute("data-imp-field")]=Number(sel.value);
+        impRenderPreview();
+      });
+    });
+  var confirm=document.getElementById("impConfirmBtn");
+  if(confirm)confirm.addEventListener("click",impApply);
+  var cancel=document.getElementById("impCancelBtn");
+  if(cancel)cancel.addEventListener("click",impClear);
+}
+function impClear(){
+  impState=null;
+  document.getElementById("impPreview").innerHTML="";
+  document.getElementById("impPaste").value="";
+  document.getElementById("impFile").value="";
+  document.getElementById("impStatus").textContent="";
+}
+function impParse(text){
+  var rows=parseCsv(text);
+  var status=document.getElementById("impStatus");
+  if(rows.length<2){
+    status.textContent="Need a header row plus at least one data row.";
+    document.getElementById("impPreview").innerHTML="";
+    return;
+  }
+  var type=document.getElementById("impType").value;
+  impState={type:type,headers:rows[0].map(function(h){
+      return String(h).trim()||"(unnamed)";}),
+    rows:rows.slice(1),mapping:null};
+  impState.mapping=impGuessMapping(type,impState.headers);
+  status.textContent=impState.rows.length+" data rows read. "+
+    "Check the column mapping, then confirm.";
+  impRenderPreview();
+}
+function impApply(){
+  if(!impState||!impState.valid||!impState.valid.length)return;
+  var type=impState.type,valid=impState.valid,skipped=impState.errors.length;
+  if(type==="vehicles"){
+    var prefix=state.mode==="europe"?"EU-":"USA-";
+    var maxN=1999;
+    FLEETS[state.mode].concat(adminOverlay.added[state.mode]).forEach(function(v){
+      var n=parseInt(String(v.id).replace(prefix,""),10);
+      if(isFinite(n)&&n>maxN)maxN=n;
+    });
+    valid.forEach(function(r){
+      maxN++;
+      var spec={id:prefix+maxN,plate:r.plate,driver:r.driver};
+      if(state.mode==="europe")
+        spec.lane=/hamburg/i.test(r.route)?"hamburg":"main";
+      else{
+        spec.laneIndex=0;
+        USA_CORRIDORS.forEach(function(c,i){
+          if(r.route&&c.join(" ").toLowerCase()
+              .indexOf(r.route.toLowerCase().split(" ")[0])>-1)
+            spec.laneIndex=i;
+        });
+      }
+      adminOverlay.added[state.mode].push(spec);
+      FLEETS[state.mode].push(makeAdminVehicle(state.mode,spec));
+      if(r.deviceId)devices[state.mode].push({
+        deviceId:r.deviceId,vehicleId:spec.id,
+        protocol:"Traccar / OsmAnd HTTP",sample:false,
+        status:"online",battery:82,signal:-70,lastPingTs:Date.now()});
+    });
+    saveAdmin();saveDevices();
+  }else if(type==="drivers"){
+    valid.forEach(function(r){
+      var d=sanitizeDriver({
+        id:"drv-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+        name:r.name,phone:r.phone,licenceCat:r.licenceCat,
+        licenceExpiry:r.licenceExpiry,homeBase:r.homeBase,
+        vehicleKey:r.vehicleKey,status:r.status,
+        shiftStart:r.status==="driving"?Date.now():null,
+        sample:false,scope:dmScope(),createdAt:Date.now()});
+      if(d)userDrivers.unshift(d);
+    });
+    saveUserDrivers();
+  }else{
+    valid.forEach(function(r){
+      var job=sanitizeJob({
+        id:"job-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+        ref:r.ref,customer:r.customer,pickup:r.pickup,drop:r.drop,
+        pickupFrom:r.pickupFrom,pickupTo:r.pickupTo,
+        deliveryFrom:r.deliveryFrom,deliveryTo:r.deliveryTo,
+        vehicleKey:r.vehicleKey,driverId:r.driverId,routeId:null,
+        notes:r.notes,status:r.status,sample:false,scope:dmScope(),
+        createdAt:Date.now(),
+        history:[{status:r.status,ts:Date.now()}]});
+      if(job)userJobs.unshift(job);
+    });
+    saveUserJobs();
+  }
+  addAudit("Bulk import: "+valid.length+" "+type+" imported from CSV"+
+    (skipped?", "+skipped+" row"+(skipped===1?"":"s")+" skipped (validation)":"")+".");
+  var msg=valid.length+" "+type+" imported"+
+    (skipped?" ("+skipped+" skipped — see errors above)":"")+".";
+  adminMsg(msg,true);
+  document.getElementById("impStatus").textContent=msg;
+  impState=null;
+  document.getElementById("impPreview").innerHTML="";
+  refreshFleetViews();
+  if(typeof renderJobs==="function")renderJobs(true);
+  if(typeof renderDrivers==="function")renderDrivers(true);
+}
+document.getElementById("impParseBtn").addEventListener("click",function(){
+  var file=document.getElementById("impFile").files[0];
+  var paste=document.getElementById("impPaste").value;
+  if(file){
+    var reader=new FileReader();
+    reader.onload=function(){impParse(String(reader.result||""));};
+    reader.onerror=function(){
+      document.getElementById("impStatus").textContent=
+        "That file could not be read — paste the CSV instead.";};
+    reader.readAsText(file);
+  }else if(paste.trim())impParse(paste);
+  else document.getElementById("impStatus").textContent=
+    "Choose a CSV file or paste CSV text first.";
+});
+document.getElementById("impClearBtn").addEventListener("click",impClear);
+document.getElementById("impType").addEventListener("change",function(){
+  if(impState){impState=null;
+    document.getElementById("impPreview").innerHTML="";
+    document.getElementById("impStatus").textContent=
+      "Import type changed — check & preview again.";}
+});
+document.getElementById("impTemplateBtn").addEventListener("click",function(){
+  var type=document.getElementById("impType").value;
+  download(type+"-template.csv",IMPORT_TEMPLATES[type],"text/csv");
+  document.getElementById("impStatus").textContent=
+    "Template downloaded — fill it in, then choose the file above.";
+});
+
+
+/* ============ Admin password lock (this browser only) ============
+   Optional username + password. Stored only as a salted PBKDF2
+   (WebCrypto, SHA-256) hash in localStorage — never plaintext,
+   never in config export. Unlock lasts for the session, with
+   idle auto-lock. Protected: Admin, Settings, Routes,
+   Geofences, Drivers, Maintenance, Fuel. View pages stay open.
+   Real multi-user security needs the operator's own server. */
+var LOCK_STORAGE="lct_admin_lock_v1";
+var LOCK_ATTEMPTS_STORAGE="lct_admin_lock_attempts_v1";
+var LOCK_PAGES=["admin","settings","routes","geofences","drivers",
+  "maintenance","fuel"];
+var lockUnlocked=false,lockIntendedPage="admin",lockLastActivity=Date.now();
+var lockLastActivityPerf=performance.now(),lockCountdownTimer=null;
+function loadAdminLock(){
+  try{
+    var s=JSON.parse(localStorage.getItem(LOCK_STORAGE)||"null");
+    if(s&&s.salt&&s.hash)return{
+      username:String(s.username||""),
+      salt:String(s.salt),hash:String(s.hash),
+      iterations:Math.max(10000,Number(s.iterations)||150000),
+      idleMin:Math.min(240,Math.max(1,Number(s.idleMin)||15))};
+  }catch(e){}
+  return null;
+}
+var adminLock=loadAdminLock();
+function lockIsSet(){return !!adminLock;}
+function pageNeedsUnlock(name){
+  return lockIsSet()&&!lockUnlocked&&LOCK_PAGES.indexOf(name)>-1;
+}
+function b64encode(bytes){
+  var s="";bytes.forEach(function(b){s+=String.fromCharCode(b);});
+  return btoa(s);
+}
+function b64decode(str){
+  var s=atob(str),out=new Uint8Array(s.length);
+  for(var i=0;i<s.length;i++)out[i]=s.charCodeAt(i);
+  return out;
+}
+function pbkdf2Hash(password,saltBytes,iterations){
+  var enc=new TextEncoder();
+  return crypto.subtle.importKey("raw",enc.encode(password),
+      "PBKDF2",false,["deriveBits"])
+    .then(function(key){
+      return crypto.subtle.deriveBits(
+        {name:"PBKDF2",salt:saltBytes,iterations:iterations,hash:"SHA-256"},
+        key,256);
+    })
+    .then(function(bits){return new Uint8Array(bits);});
+}
+function timingSafeEqual(a,b){
+  if(a.length!==b.length)return false;
+  var diff=0;
+  for(var i=0;i<a.length;i++)diff|=a[i]^b[i];
+  return diff===0;
+}
+function verifyLockPassword(password){
+  if(!adminLock)return Promise.resolve(false);
+  return pbkdf2Hash(password,b64decode(adminLock.salt),adminLock.iterations)
+    .then(function(hash){
+      return timingSafeEqual(hash,b64decode(adminLock.hash));});
+}
+function lockAttempts(){
+  try{
+    var s=JSON.parse(localStorage.getItem(LOCK_ATTEMPTS_STORAGE)||"null");
+    if(s)return{fails:Number(s.fails)||0,
+      unlockAt:Number(s.unlockAt||s.until)||0};
+  }catch(e){}
+  return{fails:0,unlockAt:0};
+}
+function saveLockAttempts(a){
+  try{localStorage.setItem(LOCK_ATTEMPTS_STORAGE,JSON.stringify(
+    {fails:a.fails||0,unlockAt:a.unlockAt||0,until:a.unlockAt||0}));}catch(e){}
+}
+/* Rate-limit state is one persisted unlock-at timestamp. It is
+   never extended by reloading or by clicking during the wait:
+   once now >= unlockAt the lockout is cleared and the next
+   attempt is allowed. A deadline further out than the maximum
+   possible delay (30s) is corrupt/clock-skewed and is clamped. */
+function lockoutRemainingMs(){
+  var a=lockAttempts();
+  if(!a.unlockAt)return 0;
+  var remain=a.unlockAt-Date.now();
+  if(remain<=0){
+    a.unlockAt=0;saveLockAttempts(a);
+    return 0;
+  }
+  if(remain>30000){
+    a.unlockAt=Date.now()+30000;saveLockAttempts(a);
+    return 30000;
+  }
+  return remain;
+}
+function stopLockCountdown(){
+  if(lockCountdownTimer){clearInterval(lockCountdownTimer);
+    lockCountdownTimer=null;}
+}
+function renderLockCountdown(){
+  var errEl=document.getElementById("lockLoginError");
+  var btn=document.getElementById("lockLoginBtn");
+  var remain=lockoutRemainingMs();
+  if(remain>0){
+    var secs=Math.ceil(remain/1000);
+    if(errEl){
+      errEl.textContent="Too many wrong attempts — wait "+secs+
+        "s and try again.";
+      errEl.className="error-box show";
+    }
+    if(btn){btn.disabled=true;btn.textContent="Wait "+secs+"s";}
+    return true;
+  }
+  stopLockCountdown();
+  if(btn){btn.disabled=false;btn.textContent="Unlock";}
+  if(errEl&&/Too many wrong attempts|Wait \d+s before/.test(errEl.textContent)){
+    errEl.textContent="You can try again now.";
+    errEl.className="error-box show";
+  }
+  return false;
+}
+function startLockCountdown(){
+  stopLockCountdown();
+  if(!renderLockCountdown())return;
+  lockCountdownTimer=setInterval(function(){
+    if(!renderLockCountdown())stopLockCountdown();
+  },200);
+}
+function renderLockUI(){
+  var btn=document.getElementById("lockHeaderBtn");
+  if(btn){
+    btn.hidden=false;
+    btn.textContent=!lockIsSet()?"🔐 Admin login":
+      lockUnlocked?"🔒 Lock now":"🔓 Unlock admin";
+    btn.title=!lockIsSet()?
+      "Set up an optional admin login (Settings → Admin login)":
+      lockUnlocked?"Lock admin pages now":"Unlock admin pages";
+  }
+  var status=document.getElementById("lockStatus");
+  if(status){
+    status.textContent=!lockIsSet()?
+      "No admin login set — management pages are open in this browser. Set a password below to lock them.":
+      "Admin password set"+(adminLock.username?
+        " for user “"+adminLock.username+"”":"")+
+        ". Auto-lock after "+adminLock.idleMin+" idle minutes. "+
+        (lockUnlocked?"Currently unlocked for this session.":
+          "Currently locked.");
+    document.getElementById("lockCurrentWrap").hidden=!lockIsSet();
+    document.getElementById("lockRemoveBtn").hidden=!lockIsSet();
+    document.getElementById("lockNowBtn").hidden=!lockIsSet()||!lockUnlocked;
+    document.getElementById("lockSaveBtn").textContent=
+      lockIsSet()?"Change password / settings":"Set admin login password";
+    var userEl=document.getElementById("lockUsername");
+    if(document.activeElement!==userEl)
+      userEl.value=adminLock?adminLock.username:"";
+    var idleEl=document.getElementById("lockIdle");
+    if(document.activeElement!==idleEl)
+      idleEl.value=adminLock?adminLock.idleMin:15;
+  }
+  var adm=document.getElementById("admLockStatus");
+  if(adm)adm.textContent=!lockIsSet()?"No admin login set":
+    lockUnlocked?"Unlocked (this session)":"Locked";
+  var admBtn=document.getElementById("admLockBtn");
+  if(admBtn)admBtn.textContent=lockIsSet()?
+    "Admin login settings":"Set up admin login";
+  var admLockBtn=document.getElementById("admLockNowBtn");
+  if(admLockBtn)admLockBtn.hidden=!lockIsSet()||!lockUnlocked;
+}
+function lockNow(reason){
+  if(!lockIsSet()||!lockUnlocked)return;
+  lockUnlocked=false;
+  addAudit(reason==="idle"?
+    "Admin auto-locked after "+adminLock.idleMin+" idle minutes.":
+    "Admin locked.");
+  renderLockUI();
+  if(typeof currentPage!=="undefined"&&LOCK_PAGES.indexOf(currentPage)>-1){
+    lockIntendedPage=currentPage;
+    if(typeof showPage==="function")showPage("lock",false);
+  }
+}
+function unlockSucceeded(){
+  lockUnlocked=true;
+  lockLastActivity=Date.now();lockLastActivityPerf=performance.now();
+  saveLockAttempts({fails:0,unlockAt:0});
+  stopLockCountdown();
+  addAudit("Admin unlocked"+(adminLock.username?
+    " (user “"+adminLock.username+"”)":"")+".");
+  renderLockUI();
+  var target=LOCK_PAGES.indexOf(lockIntendedPage)>-1?
+    lockIntendedPage:"admin";
+  if(typeof navigateToPage==="function")navigateToPage(target);
+}
+function showLockPage(intended){
+  lockIntendedPage=intended||"admin";
+  var sub=document.getElementById("lockPageSub");
+  if(sub)sub.textContent="The "+
+    (typeof PAGE_TITLES!=="undefined"&&PAGE_TITLES[lockIntendedPage]?
+      PAGE_TITLES[lockIntendedPage]:"admin")+
+    " section is locked. Enter the admin password for this browser.";
+  document.getElementById("lockLoginUserWrap").hidden=
+    !(adminLock&&adminLock.username);
+  document.getElementById("lockLoginPass").value="";
+  document.getElementById("lockLoginError").className="error-box";
+  renderLockUI();
+  startLockCountdown();
+  setTimeout(function(){
+    var el=document.getElementById(
+      adminLock&&adminLock.username?"lockLoginUser":"lockLoginPass");
+    if(el)try{el.focus();}catch(e){}
+  },60);
+}
+function attemptUnlock(){
+  var errEl=document.getElementById("lockLoginError");
+  var btn=document.getElementById("lockLoginBtn");
+  if(lockoutRemainingMs()>0){
+    /* Still locked out — show the live countdown. Clicking during
+       the wait does not extend the unlock-at timestamp. */
+    startLockCountdown();
+    return;
+  }
+  var user=document.getElementById("lockLoginUser").value.trim();
+  var pass=document.getElementById("lockLoginPass").value;
+  if(adminLock.username&&user!==adminLock.username){
+    registerLockFailure("Wrong username or password.");
+    return;
+  }
+  btn.disabled=true;btn.textContent="Checking…";
+  verifyLockPassword(pass).then(function(ok){
+    btn.disabled=false;btn.textContent="Unlock";
+    if(ok)unlockSucceeded();
+    else registerLockFailure("Wrong username or password.");
+  }).catch(function(){
+    btn.disabled=false;btn.textContent="Unlock";
+    errEl.textContent="This browser could not verify the password (WebCrypto unavailable).";
+    errEl.className="error-box show";
+  });
+  function registerLockFailure(msg){
+    var a=lockAttempts();
+    a.fails++;
+    var delay=Math.min(30000,1000*Math.pow(2,Math.min(5,a.fails-1)));
+    a.unlockAt=Date.now()+delay;
+    saveLockAttempts(a);
+    addAudit("Failed admin login attempt ("+a.fails+" in a row).");
+    document.getElementById("lockLoginPass").value="";
+    startLockCountdown();
+    if(errEl)errEl.textContent=msg+" Wait "+Math.ceil(delay/1000)+
+      "s before the next try.";
+  }
+}
+document.getElementById("lockLoginBtn").addEventListener("click",attemptUnlock);
+document.getElementById("lockLoginPass").addEventListener("keydown",function(e){
+  if(e.key==="Enter")attemptUnlock();
+});
+document.getElementById("lockLoginUser").addEventListener("keydown",function(e){
+  if(e.key==="Enter")attemptUnlock();
+});
+document.getElementById("lockBackBtn").addEventListener("click",function(){
+  if(typeof navigateToPage==="function")navigateToPage("dashboard");
+});
+var lockHeaderBtn=document.getElementById("lockHeaderBtn");
+if(lockHeaderBtn)lockHeaderBtn.addEventListener("click",function(){
+  if(!lockIsSet()){
+    if(typeof navigateToPage==="function")navigateToPage("settings");
+    if(typeof showSettingsTab==="function")showSettingsTab("security");
+    setTimeout(function(){
+      var el=document.getElementById("lockNew");
+      if(el){el.scrollIntoView({block:"center"});
+        try{el.focus({preventScroll:true});}catch(e){}}
+    },80);
+  }else if(lockUnlocked)lockNow("manual");
+  else{
+    lockIntendedPage="admin";
+    if(typeof navigateToPage==="function")navigateToPage("admin");
+  }
+});
+function lockFormError(msg){
+  var e=document.getElementById("lockError");
+  e.textContent=msg;e.className="error-box show";
+  document.getElementById("lockOk").className="ok-box";
+}
+function lockFormOk(msg){
+  var e=document.getElementById("lockOk");
+  e.textContent=msg;e.className="ok-box show";
+  document.getElementById("lockError").className="error-box";
+}
+document.getElementById("lockSaveBtn").addEventListener("click",function(){
+  var username=document.getElementById("lockUsername").value.trim();
+  var current=document.getElementById("lockCurrent").value;
+  var next=document.getElementById("lockNew").value;
+  var confirm=document.getElementById("lockConfirm").value;
+  var idleMin=Math.min(240,Math.max(1,
+    Number(document.getElementById("lockIdle").value)||15));
+  if(next&&next.length<8){
+    lockFormError("Password must be at least 8 characters.");return;}
+  if(next&&next!==confirm){
+    lockFormError("New password and confirmation do not match.");return;}
+  if(!lockIsSet()&&!next){
+    lockFormError("Enter a new password to set the lock.");return;}
+  var btn=this;
+  btn.disabled=true;
+  var check=lockIsSet()?verifyLockPassword(current):Promise.resolve(true);
+  check.then(function(ok){
+    if(!ok){
+      btn.disabled=false;
+      lockFormError("Current password is wrong — nothing changed.");
+      addAudit("Failed attempt to change admin password (wrong current password).");
+      return;
+    }
+    var finish=function(){
+      btn.disabled=false;
+      document.getElementById("lockCurrent").value="";
+      document.getElementById("lockNew").value="";
+      document.getElementById("lockConfirm").value="";
+      lockUnlocked=true;lockLastActivity=Date.now();lockLastActivityPerf=performance.now();
+      saveLockAttempts({fails:0,unlockAt:0});stopLockCountdown();
+      renderLockUI();
+    };
+    if(next){
+      var salt=crypto.getRandomValues(new Uint8Array(16));
+      var iterations=150000;
+      pbkdf2Hash(next,salt,iterations).then(function(hash){
+        var wasSet=lockIsSet();
+        adminLock={username:username,salt:b64encode(salt),
+          hash:b64encode(hash),iterations:iterations,idleMin:idleMin};
+        try{localStorage.setItem(LOCK_STORAGE,JSON.stringify(adminLock));}
+        catch(e){
+          lockFormError("Browser storage refused — password not saved.");
+          btn.disabled=false;return;
+        }
+        addAudit(wasSet?"Admin password changed.":
+          "Admin password set — management pages now require login in this browser.");
+        lockFormOk(wasSet?"Password changed.":"Admin password set. "+
+          "Management pages now need it; you are unlocked for this session.");
+        finish();
+      }).catch(function(){
+        btn.disabled=false;
+        lockFormError("This browser could not hash the password (WebCrypto unavailable).");
+      });
+    }else{
+      adminLock.username=username;adminLock.idleMin=idleMin;
+      try{localStorage.setItem(LOCK_STORAGE,JSON.stringify(adminLock));}catch(e){}
+      addAudit("Admin lock settings updated (username / auto-lock "+idleMin+" min).");
+      lockFormOk("Lock settings saved.");
+      finish();
+    }
+  });
+});
+document.getElementById("lockRemoveBtn").addEventListener("click",function(){
+  var current=document.getElementById("lockCurrent").value;
+  if(!current){
+    lockFormError("Enter the current password to remove the lock.");return;}
+  var btn=this;
+  armOrRun(btn,"Confirm remove?",function(){
+    verifyLockPassword(current).then(function(ok){
+      if(!ok){
+        lockFormError("Current password is wrong — lock kept.");
+        addAudit("Failed attempt to remove admin password (wrong current password).");
+        return;
+      }
+      adminLock=null;lockUnlocked=false;
+      try{localStorage.removeItem(LOCK_STORAGE);}catch(e){}
+      saveLockAttempts({fails:0,unlockAt:0});
+      stopLockCountdown();
+      document.getElementById("lockCurrent").value="";
+      addAudit("Admin password removed — management pages are open in this browser.");
+      lockFormOk("Admin password removed.");
+      renderLockUI();
+    });
+  });
+});
+document.getElementById("lockNowBtn").addEventListener("click",function(){
+  lockNow("manual");
+});
+var admLockNowBtn=document.getElementById("admLockNowBtn");
+if(admLockNowBtn)admLockNowBtn.addEventListener("click",function(){
+  lockNow("manual");
+});
+var admLockBtn=document.getElementById("admLockBtn");
+if(admLockBtn)admLockBtn.addEventListener("click",function(){
+  if(typeof navigateToPage==="function")navigateToPage("settings");
+  if(typeof showSettingsTab==="function")showSettingsTab("security");
+});
+["pointerdown","keydown","touchstart"].forEach(function(evt){
+  document.addEventListener(evt,function(){
+    lockLastActivity=Date.now();lockLastActivityPerf=performance.now();
+  },{passive:true});
+});
+setInterval(function(){
+  if(lockIsSet()&&lockUnlocked&&
+     performance.now()-lockLastActivityPerf>adminLock.idleMin*60000)
+    lockNow("idle");
+},20000);
+/* On load, an expired rate-limit deadline is cleared and a live
+   one is left exactly as stored — reloading never extends it. */
+lockoutRemainingMs();
+renderLockUI();
+
+
 /* ---- Admin init (before boot renders) ---- */
 syncAddedVehicles();
 adminReady=true;
@@ -10065,18 +11757,26 @@ window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
   maintenance:function(){return visibleMaintenance().map(function(m){return JSON.parse(JSON.stringify(m));});},
   userMaintenance:function(){return plainMaintenance();},importMaintenance:importMaintenance,
   renderMaintenance:renderMaintenance,maintWarnings:maintWarnings,maintOdometerKm:maintOdometerKm,
-  opsAlertItems:opsAlertItems};
+  opsAlertItems:opsAlertItems,
+  fuel:function(){return visibleFuel().map(function(e){return JSON.parse(JSON.stringify(e));});},
+  userFuel:function(){return plainFuel();},importFuel:importFuel,renderFuel:renderFuel,
+  fuelAlertItems:fuelAlertItems,fuelVehicleStats:fuelVehicleStats,fuelIntervals:fuelIntervals,
+  notifyPrefs:function(){return JSON.parse(JSON.stringify(notifyPrefs));},
+  collectNotifyAlerts:collectNotifyAlerts,checkNotifications:checkNotifications,
+  parseCsv:parseCsv,impValidate:function(){return impState?impValidate():null;},
+  lockIsSet:lockIsSet,pageNeedsUnlock:pageNeedsUnlock,
+  lockUnlocked:function(){return lockUnlocked;}};
 
 
 /* ============ Multi-page navigation (hash routing) ============ */
-var PAGES=["dashboard","map","fleet","jobs","drivers","history","routes","geofences","maintenance","devices","reports","admin","settings"];
-var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",jobs:"Jobs",drivers:"Drivers",history:"History",routes:"Routes",geofences:"Geofences",maintenance:"Maintenance",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings"};
+var PAGES=["dashboard","map","fleet","jobs","drivers","history","routes","geofences","maintenance","fuel","devices","reports","admin","settings","lock"];
+var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",jobs:"Jobs",drivers:"Drivers",history:"History",routes:"Routes",geofences:"Geofences",maintenance:"Maintenance",fuel:"Fuel",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings",lock:"Admin login"};
 var LEGACY_ANCHORS={admin:"admin",deviceLink:"devices",routesHeading:"routes",routesCard:"routes",
   geofencesHeading:"geofences",geofencesCard:"geofences",auditCard:"reports",mapCard:"map",
   detailCard:"map",followCard:"dashboard",settingsBack:"settings",settings:"settings",
-  dashboard:"dashboard",map:"map",fleet:"fleet",jobs:"jobs",drivers:"drivers",history:"history",routes:"routes",geofences:"geofences",maintenance:"maintenance",
+  dashboard:"dashboard",map:"map",fleet:"fleet",jobs:"jobs",drivers:"drivers",history:"history",routes:"routes",geofences:"geofences",maintenance:"maintenance",fuel:"fuel",
   devices:"devices",reports:"reports",jobsCard:"jobs",jobsHeading:"jobs",
-  historyCard:"history",historyHeading:"history",driversCard:"drivers",driversHeading:"drivers",maintenanceCard:"maintenance",maintenanceHeading:"maintenance"};
+  historyCard:"history",historyHeading:"history",driversCard:"drivers",driversHeading:"drivers",maintenanceCard:"maintenance",maintenanceHeading:"maintenance",fuelCard:"fuel",fuelHeading:"fuel"};
 var currentPage="dashboard",lastNonSettingsPage="dashboard",mapNeedsFit=true;
 function pageFromHash(){
   var hash=(window.location.hash||"").replace(/^#/,"");
@@ -10089,9 +11789,13 @@ function pageFromHash(){
 }
 function showPage(name,scrollTop){
   if(PAGES.indexOf(name)<0)name="dashboard";
+  if(name!=="lock"&&typeof pageNeedsUnlock==="function"&&pageNeedsUnlock(name)){
+    if(typeof showLockPage==="function")showLockPage(name);
+    name="lock";
+  }
   var changed=name!==currentPage;
   currentPage=name;
-  if(name!=="settings")lastNonSettingsPage=name;
+  if(name!=="settings"&&name!=="lock")lastNonSettingsPage=name;
   Array.prototype.forEach.call(document.querySelectorAll("[data-page]"),function(el){
     el.hidden=el.getAttribute("data-page")!==name;
   });
@@ -10117,6 +11821,7 @@ function showPage(name,scrollTop){
   if(name==="history"&&typeof renderHistory==="function")renderHistory(true);
   if(name==="drivers"&&typeof renderDrivers==="function")renderDrivers(true);
   if(name==="maintenance"&&typeof renderMaintenance==="function")renderMaintenance(true);
+  if(name==="fuel"&&typeof renderFuel==="function")renderFuel(true);
   if(name!=="history"&&typeof leaveHistoryPage==="function")leaveHistoryPage();
   if(scrollTop!==false&&changed)window.scrollTo(0,0);
 }

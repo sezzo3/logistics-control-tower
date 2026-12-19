@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>Logistics Control Tower — fleet tracking demo</title>
+<title>Logistics Control Tower — fleet tracking</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -56,6 +56,16 @@ button,select,input{min-height:38px}
 .btn.small{padding:5px 10px;font-size:13px;min-height:36px}
 .sample-banner{margin-top:14px;background:rgba(240,184,74,.14);border:1px solid rgba(240,184,74,.5);color:#ffe3a3;border-radius:10px;padding:9px 13px;font-size:13.5px}
 .sample-banner strong{color:#ffd97a}
+.sample-banner.live{background:rgba(62,207,127,.14);border-color:rgba(62,207,127,.55);color:#c9f5da}
+.sample-banner.live strong{color:#7fe6a8}
+button.pill{cursor:pointer;font:inherit}
+.tag.live{background:var(--ok-bg);color:var(--ok)}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.field-grid .field{margin-top:10px}
+.field-grid .field input,.field-grid .field select{min-width:0}
+.endpoint-item{border-top:1px solid var(--line);padding:10px 0 2px;margin-top:10px}
+.endpoint-item h4{margin:0 0 3px;font-size:13.5px;font-family:Archivo,system-ui,sans-serif}
+.endpoint-item p{margin:3px 0;color:var(--muted)}
 
 /* Mode switch */
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 14px}
@@ -421,18 +431,19 @@ body.map-fullscreen-open{overflow:hidden}
         <div class="brand-mark" aria-hidden="true">CT</div>
         <div>
           <h1>Logistics Control Tower</h1>
-          <p>Fleet tracking &amp; daily reporting — a working recreation of the method behind two logistics operations.</p>
+          <p>Fleet tracking &amp; daily reporting — connect your own GPS server, or explore the two sample operations.</p>
         </div>
       </div>
       <div class="top-actions">
+        <button class="pill" id="serverPill" type="button" title="Connect your own GPS server in Settings"><span class="dot" id="serverDot"></span><span id="serverStatus">Sample data — connect your server</span></button>
         <span class="pill"><span class="dot" id="aiDot"></span><span id="aiStatus">AI offline — add your key</span></span>
-        <button class="btn ghost-dark" id="guideBtn" type="button">? How this demo works</button>
+        <button class="btn ghost-dark" id="guideBtn" type="button">? How it works</button>
         <a class="btn ghost-dark" href="#deviceLink" style="text-decoration:none">📡 Device Link</a>
         <button class="btn ghost-dark" id="openMapSettings" type="button">🗺 Add map key</button>
-        <button class="btn ghost-dark" id="openSettings" type="button">⚙ Settings — AI + Map key</button>
+        <button class="btn ghost-dark" id="openSettings" type="button">⚙ Settings — Server, AI, Map</button>
       </div>
     </div>
-    <div class="sample-banner"><strong>Sample data throughout.</strong> Every vehicle, shipment and timestamp on this page is invented demo data. This is a recreation demonstrating the reporting method.</div>
+    <div class="sample-banner" id="dataBanner"><strong>Sample data.</strong> Explore the two sample operations freely — or connect your own GPS server in Settings (Traccar or any JSON API, your own trackers) and this tower runs on your live fleet. No subscription here.</div>
   </div>
 </header>
 
@@ -452,9 +463,9 @@ body.map-fullscreen-open{overflow:hidden}
     </button>
   </div>
 
-  <p class="explain explain-strip"><strong>What am I looking at?</strong> A control tower: one screen that turns messy daily fleet data into exceptions to act on. Switch between the two operations above — everything below (map, alerts, table, briefing) updates to match. All figures are sample data.</p>
+  <p class="explain explain-strip" id="explainStrip"><strong>What am I looking at?</strong> A control tower: one screen that turns messy daily fleet data into exceptions to act on. Switch between the two sample operations above — everything below (map, alerts, table, briefing) updates to match. All figures are sample data until you connect your own server in Settings.</p>
   <!-- KPIs -->
-  <section class="kpis" aria-label="Key figures (sample data)">
+  <section class="kpis" aria-label="Key figures">
     <div class="kpi"><div class="k-label">Vehicles tracked</div><div class="k-val" id="kVehicles">–</div><div class="k-note" id="kVehiclesNote">sample fleet</div></div>
     <div class="kpi ok-k"><div class="k-label">On time</div><div class="k-val" id="kOnTime">–</div><div class="k-note">of active movements</div></div>
     <div class="kpi warn-k"><div class="k-label">At risk</div><div class="k-val" id="kRisk">–</div><div class="k-note">ETA slipping</div></div>
@@ -468,9 +479,9 @@ body.map-fullscreen-open{overflow:hidden}
       <section class="card" id="mapCard" aria-label="Fleet map">
         <div class="card-head">
           <div><h2 id="mapTitle">Europe freight corridor</h2><p class="sub" id="mapSub">Truck icons stay visible zoomed out; colour = status, arrow = direction of travel. Click a truck, alert or table row — everything stays in sync.</p></div>
-          <span class="tag">Sample data</span>
+          <span class="tag data-tag" data-sample="Sample data" data-live="Live server">Sample data</span>
         </div>
-        <p class="explain"><strong>Why a map?</strong> Position makes problems obvious: a cluster stuck at a border or a vehicle far from its route stands out instantly. Click any marker to load that shipment in the detail panel. Positions arrive from vehicle devices — see the <a href="#deviceLink">Device Link</a> section below for how trackers and driver phones feed this map. Pick a map style below — map providers are bring-your-own-key like AI, and CARTO is the demo default (Voyager, Positron/Light, Dark Matter, Voyager No Labels; free key in Settings, CARTO tiles require a key since Sep 2026). OpenStreetMap and Esri Satellite work keyless; TomTom, Mapbox, Google Maps and Apple Maps use your own keys from Settings.</p>
+        <p class="explain"><strong>Why a map?</strong> Position makes problems obvious: a cluster stuck at a border or a vehicle far from its route stands out instantly. Click any marker to load that shipment in the detail panel. Positions arrive from vehicle devices — see the <a href="#deviceLink">Device Link</a> section below for how trackers and driver phones feed this map. Pick a map style below — map providers are bring-your-own-key like AI, and CARTO is the default (Voyager, Positron/Light, Dark Matter, Voyager No Labels; free key in Settings, CARTO tiles require a key since Sep 2026). OpenStreetMap and Esri Satellite work keyless; TomTom, Mapbox, Google Maps and Apple Maps use your own keys from Settings.</p>
         <div class="map-style-row">
           <label for="mapStyleSelect">Map style</label>
           <select id="mapStyleSelect" aria-label="Map style">
@@ -538,14 +549,14 @@ body.map-fullscreen-open{overflow:hidden}
       <section class="card" aria-label="Exception queue">
         <div class="card-head">
           <div><h2>Exception queue</h2><p class="sub">Ingest → validate → flag → triage. Worst first.</p></div>
-          <span class="tag">Sample data</span>
+          <span class="tag data-tag" data-sample="Sample data" data-live="Live server">Sample data</span>
         </div>
         <div class="alert-list" id="alertList"></div>
       </section>
 
       <!-- Detail -->
       <section class="card" aria-label="Selected shipment detail" id="detailCard">
-        <div class="card-head"><div><h2>Shipment detail</h2><p class="sub">Timeline for the selected movement.</p></div><span class="tag">Sample data</span></div>
+        <div class="card-head"><div><h2>Shipment detail</h2><p class="sub">Timeline for the selected movement.</p></div><span class="tag data-tag" data-sample="Sample data" data-live="Live server">Sample data</span></div>
         <div id="detail"><p class="detail-empty">Select a marker, alert or table row to see its checkpoint timeline.</p></div>
       </section>
 
@@ -574,7 +585,7 @@ body.map-fullscreen-open{overflow:hidden}
       <div><h2>Daily briefing</h2><p class="sub">Generated from the fleet data currently on screen.</p></div>
       <span class="tag off" id="briefTag">Offline sample</span>
     </div>
-    <p class="explain"><strong>Offline vs live:</strong> with no key, this is a rule-based summary of the sample data and is labelled “Offline sample” — never passed off as AI. Add your own API key in Settings and the same panel becomes a live AI briefing from your provider. Your key stays in your browser and is sent only to that provider.</p>
+    <p class="explain"><strong>Offline vs live:</strong> with no key, this is a rule-based summary of the data on screen and is labelled offline — never passed off as AI. Add your own API key in Settings and the same panel becomes a live AI briefing from your provider. Your key stays in your browser and is sent only to that provider.</p>
     <div class="briefing" id="briefing"></div>
     <div class="error-box" id="briefError"></div>
     <div class="btn-row">
@@ -587,7 +598,7 @@ body.map-fullscreen-open{overflow:hidden}
   <section class="card shipments-card" aria-label="Vehicles and shipments">
     <div class="card-head">
       <div><h2 id="tableTitle">Shipments &amp; vehicles</h2><p class="sub">Search, filter by exception, or describe what you want in plain English and let AI set the filter.</p></div>
-      <span class="tag">Sample data</span>
+      <span class="tag data-tag" data-sample="Sample data" data-live="Live server">Sample data</span>
     </div>
     <p class="explain"><strong>Why a table as well as a map?</strong> Dispatchers work in lists: search a plate, filter to late / at-risk / silent, then click a row for its timeline. With an AI key, “AI filter” turns a plain-English request like “late trucks near Rotterdam” into the filter for you.</p>
     <div class="filters">
@@ -607,7 +618,7 @@ body.map-fullscreen-open{overflow:hidden}
     <div class="shipments-shell" id="shipmentsShell">
       <div class="table-wrap shipments-scroll" id="shipmentsScroll" tabindex="0" role="region" aria-label="Shipments and vehicles — scrollable table">
         <table>
-          <thead><tr><th>ID</th><th>Vehicle</th><th>Route</th><th>Now at</th><th>Status</th><th>ETA</th><th>Last update</th></tr></thead>
+          <thead><tr><th>ID</th><th>Vehicle</th><th>Route</th><th>Now at</th><th>Status</th><th id="etaHead">ETA</th><th>Last update</th></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
       </div>
@@ -619,10 +630,10 @@ body.map-fullscreen-open{overflow:hidden}
   <section class="card" id="deviceLink" aria-label="Device Link — vehicle tracking">
     <div class="card-head">
       <div><h2>Device Link — how the vehicles are tracked</h2>
-      <p class="sub">No device feed, no tracking: without pings from the vehicles, a control tower only has yesterday's daily export. This section shows how positions get in — and simulates the feed so you can watch it work.</p></div>
-      <span class="tag">Simulated feed (demo)</span>
+      <p class="sub">No device feed, no tracking: without pings from the vehicles, a control tower only has yesterday's daily export. Trackers and driver phones ping your own server — connect it in Settings and this tower plots live positions. Until then, the simulated feed below shows how it works on sample vehicles.</p></div>
+      <span class="tag data-tag" data-sample="Simulated feed (sample)" data-live="Live server feed">Simulated feed (sample)</span>
     </div>
-    <p class="explain"><strong>How it works:</strong> a GPS tracker fitted to the vehicle (or the driver's phone app) sends a position ping every few seconds or minutes. An ingestion endpoint receives those pings, matches each device to its vehicle, and the tower plots the latest position on the map, refreshes the table's “last update”, raises a silent-device exception when pings stop, and feeds the same data to the AI briefing.</p>
+    <p class="explain"><strong>How it works:</strong> a GPS tracker fitted to the vehicle (or the driver's phone app) sends a position ping every few seconds or minutes. An ingestion endpoint receives those pings, matches each device to its vehicle, and the tower plots the latest position on the map, refreshes the table's “last update”, raises a silent-device exception when pings stop, and feeds the same data to the AI briefing. Connect your server in Settings → Server and the map, table, exceptions and briefing switch from sample to live.</p>
     <div class="device-flow">
       <div class="flow-step"><div class="f-num">1 · DEVICE</div><h3>GPS tracker / driver phone</h3><p>A hard-wired tracker, OBD dongle or driver phone app in each vehicle, identified by device ID / IMEI.</p></div>
       <div class="flow-step"><div class="f-num">2 · PINGS</div><h3>Position pings</h3><p>Latitude, longitude, speed, heading, battery and timestamp — sent every few seconds to minutes while moving.</p></div>
@@ -632,11 +643,11 @@ body.map-fullscreen-open{overflow:hidden}
     <div class="device-grid">
       <div>
         <h3>Link a device</h3>
-        <p class="sub" style="color:var(--muted);font-size:13.5px;margin:0">Register a tracker or phone against a vehicle in the current operation. Linked devices are saved in this browser only.</p>
+        <p class="sub" style="color:var(--muted);font-size:13.5px;margin:0">Register a tracker against a sample vehicle to try the simulated feed. Real devices are added on your server (e.g. in Traccar) and appear here automatically once it is connected.</p>
         <form id="deviceForm">
           <div class="field">
             <label for="deviceIdInput">Device ID / IMEI</label>
-            <input id="deviceIdInput" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. DEMO-GPS-042 or 356938035643809">
+            <input id="deviceIdInput" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. GPS-042 or 356938035643809">
           </div>
           <div class="field">
             <label for="deviceVehicle">Assign to vehicle</label>
@@ -656,36 +667,53 @@ body.map-fullscreen-open{overflow:hidden}
           <div class="error-box" id="deviceError"></div>
           <div class="ok-box" id="deviceOk"></div>
         </form>
-        <div class="endpoint-box">
-          <strong>Example ingestion endpoint</strong>
-          <div class="endpoint-row"><code id="endpointUrl">https://your-server.example/api/pings</code><button class="btn small" id="copyEndpoint" type="button">Copy endpoint</button></div>
-          <p style="margin:4px 0;color:var(--muted)">In production this endpoint is your own server or Traccar instance — this static demo has no server, so it simulates the feed in your browser instead. Nothing you link here leaves this page.</p>
-          <details>
-            <summary>Example ping payload (JSON)</summary>
-            <pre id="pingPayload">{
-  "deviceId": "DEMO-GPS-001",
-  "vehicleId": "EU-1000",
-  "lat": 50.8503,
-  "lng": 4.3517,
+        <div class="endpoint-box" id="trackerEndpoints">
+          <strong>Tracker endpoints — your server</strong>
+          <p style="margin:4px 0;color:var(--muted)">Point trackers and driver phones at your own server; this page reads the positions back from it (Settings → Server). The addresses below fill in from your server address — replace <span class="mono">DEVICE_ID</span> with each tracker's ID/IMEI as registered on your server.</p>
+          <div class="endpoint-item">
+            <h4>Traccar / OsmAnd HTTP — phones &amp; many trackers</h4>
+            <div class="endpoint-row"><code id="epOsmand">http://your-server.example:5055/?id=DEVICE_ID&amp;lat=51.5074&amp;lon=-0.1278&amp;speed=0&amp;bearing=90&amp;timestamp=1700000000&amp;batt=88</code><button class="btn small copy-ep" type="button" data-copy-target="epOsmand">Copy</button></div>
+            <p>Driver phones: install the free <strong>Traccar Client</strong> app (Android/iOS), set Server URL to <span class="mono" id="epOsmandBase">http://your-server.example:5055</span> and Device identifier to the ID you created in Traccar, then enable tracking. Port 5055 is Traccar's default OsmAnd port.</p>
+          </div>
+          <div class="endpoint-item">
+            <h4>JSON webhook — your own ingestion endpoint</h4>
+            <div class="endpoint-row"><code id="epWebhook">POST https://your-server.example/api/pings</code><button class="btn small copy-ep" type="button" data-copy-target="epWebhook">Copy</button></div>
+            <p>Trackers or gateways that POST JSON send the payload below to your server; your server stores the latest fix per device and serves it back to this page through the positions API in Settings.</p>
+            <details>
+              <summary>Ping payload (JSON)</summary>
+              <pre id="pingPayload">{
+  "deviceId": "DEVICE_ID",
+  "lat": 51.5074,
+  "lng": -0.1278,
   "speedKmh": 62,
   "heading": 118,
   "battery": 88,
-  "ts": "2026-12-18T09:41:07Z"
+  "ts": "2026-12-19T09:41:07Z"
 }</pre>
-            <div class="btn-row"><button class="btn small" id="copyPayload" type="button">Copy payload</button></div>
-          </details>
+              <div class="btn-row"><button class="btn small" id="copyPayload" type="button">Copy payload</button></div>
+            </details>
+          </div>
+          <div class="endpoint-item">
+            <h4>MQTT</h4>
+            <div class="endpoint-row"><code id="epMqtt">mqtt://your-server.example:1883 · topic fleet/DEVICE_ID/pings</code><button class="btn small copy-ep" type="button" data-copy-target="epMqtt">Copy</button></div>
+            <p>Publish the same JSON payload to that topic on your broker, and bridge the broker into Traccar or your positions API so this page can read it.</p>
+          </div>
+          <div class="endpoint-item">
+            <h4>Hardware GPS trackers</h4>
+            <p>Set the tracker's server host to <span class="mono" id="epHost">your-server.example</span> and the protocol port your server listens on — Traccar defaults include GPS103/TK103 <span class="mono">5001</span>, Teltonika <span class="mono">5027</span>, Queclink <span class="mono">5004</span>, H02 <span class="mono">5013</span> (200+ protocols supported). Register the tracker's IMEI as a device on your server first.</p>
+          </div>
           <p class="count-note" id="deviceCopyNote"></p>
         </div>
       </div>
       <div>
-        <h3>Linked devices <span class="tag" style="vertical-align:2px">Sample devices pre-linked</span></h3>
-        <p class="sub" style="color:var(--muted);font-size:13.5px;margin:0">Start the simulated feed and these heavy vehicles drive their road routes like real HGVs (3× simulated time by default: 1 real second = 3 simulated seconds, so a truck cruising at 78–85 km/h in Europe — 95–102 km/h in the USA — glides about 65–71 metres per real second along the highway. 1× on the map toolbar is true real time; higher settings are fast-forward. Very gentle acceleration and braking, slower for curves, junctions and cities, stopped on hold/silent — no random movement). Online devices ping their exact on-route position and speed every few seconds; last-ping times and battery refresh, and the ping log fills. Silent devices stay silent — that is exactly what the exception queue is for.</p>
+        <h3>Linked devices <span class="tag data-tag" style="vertical-align:2px" data-sample="Sample devices pre-linked" data-live="From your server">Sample devices pre-linked</span></h3>
+        <p class="sub" id="linkedDevicesNote" style="color:var(--muted);font-size:13.5px;margin:0">Start the simulated feed and these heavy vehicles drive their road routes like real HGVs (3× simulated time by default: 1 real second = 3 simulated seconds, so a truck cruising at 78–85 km/h in Europe — 95–102 km/h in the USA — glides about 65–71 metres per real second along the highway. 1× on the map toolbar is true real time; higher settings are fast-forward. Very gentle acceleration and braking, slower for curves, junctions and cities, stopped on hold/silent — no random movement). Online devices ping their exact on-route position and speed every few seconds; last-ping times and battery refresh, and the ping log fills. Silent devices stay silent — that is exactly what the exception queue is for.</p>
         <div class="sim-row">
           <button class="btn primary" id="simToggle" type="button" aria-pressed="false">▶ Start live simulation</button>
-          <span class="sim-status" id="simStatus" role="status" aria-live="polite">Simulated feed (demo) — paused. Sample positions are static until you start it (3× time by default, 1× is real time; heavy vehicles at realistic HGV speed on highway routes).</span>
+          <span class="sim-status" id="simStatus" role="status" aria-live="polite">Simulated feed (sample) — paused. Sample positions are static until you start it (3× time by default, 1× is real time; heavy vehicles at realistic HGV speed on highway routes).</span>
         </div>
         <div class="device-list" id="deviceList"></div>
-        <h3 style="margin-top:16px">Ping log <span class="tag" style="vertical-align:2px">Simulated feed (demo)</span></h3>
+        <h3 style="margin-top:16px">Ping log <span class="tag data-tag" style="vertical-align:2px" data-sample="Simulated feed (sample)" data-live="Latest live fixes">Simulated feed (sample)</span></h3>
         <ul class="ping-log" id="pingLog"><li>No pings yet — start the live simulation above and the latest pings will appear here.</li></ul>
       </div>
     </div>
@@ -749,6 +777,7 @@ body.map-fullscreen-open{overflow:hidden}
         <li><strong>You bring the key.</strong> Settings accepts Claude (Anthropic) natively via its Messages API, plus any OpenAI-compatible provider — OpenAI, Venice AI, OpenRouter or a custom endpoint. The key is stored only in your browser and sent only to the provider you choose. (Claude keys come from console.anthropic.com; a Claude subscription is not an API key.)</li>
         <li><strong>Grounded, not guessing.</strong> Each request includes the fleet data currently on screen and instructs the model to answer from that data only.</li>
         <li><strong>Labelled output.</strong> Every AI answer names the provider and model that produced it. With no key, the briefing is a clearly labelled offline sample — never dressed up as live AI.</li>
+        <li><strong>Your fleet server.</strong> Settings → Server connects Traccar or any JSON positions API you run — map, table, exceptions and briefing then run on live positions from your own trackers. No subscription here; Traccar itself is free open-source software.</li>
         <li><strong>Map basemap.</strong> Leaflet map that works keyless on OpenStreetMap for every visitor. Add your own free CARTO key in Settings for the CARTO style family (Voyager default, Positron/Light, Dark Matter, Voyager No Labels) — CARTO tiles require a key since Sep 2026, and your key is stored only in your browser. OpenStreetMap and Esri Satellite work keyless; TomTom, Mapbox, Google Maps and Apple Maps are bring-your-own-key too.</li>
       </ol>
       <div class="btn-row"><button class="btn" id="howSettings" type="button">Open Settings</button></div>
@@ -759,7 +788,7 @@ body.map-fullscreen-open{overflow:hidden}
   <!-- How it works / architecture -->
   <section class="card" aria-label="How it works and architecture">
     <div class="card-head"><div><h2>How it works — from messy export to daily report</h2>
-    <p class="sub">The pipeline this demo recreates. In real operations it ran in Excel Power Query and AI reporting tools; here the same steps run visibly in your browser on sample data.</p></div></div>
+    <p class="sub">The pipeline behind the sample operations. In real operations it ran in Excel Power Query and AI reporting tools; here the same steps run visibly in your browser on sample data — connect your own server and the same tower runs on live positions.</p></div></div>
     <div class="flow">
       <div class="flow-step"><div class="f-num">STEP 1 · INPUT</div><h3>Device pings + raw exports</h3><p>GPS trackers / driver phones ping positions via Traccar, webhook or MQTT (see Device Link), while daily exports still arrive inconsistent: duplicates, mixed formats, missing ETAs.</p></div>
       <div class="flow-step"><div class="f-num">STEP 2 · CLEAN</div><h3>Power Query clean &amp; validate</h3><p>Dedupe, normalise plates and dates, merge route lookups, flag gaps instead of guessing them.</p></div>
@@ -772,7 +801,7 @@ body.map-fullscreen-open{overflow:hidden}
       <div class="ba"><h3>USA Delivery Fleet</h3><ul><li>AI reporting summarised delivery times and surfaced exceptions across 8 states in the USA</li><li><strong>2 hrs/day saved</strong> · 100+ vehicles tracked</li></ul></div>
     </div>
     <h3 style="font-size:15px;margin:14px 0 4px">Skills this demonstrates</h3>
-    <div class="skills"><span>Excel Power Query (M)</span><span>Data cleaning &amp; validation</span><span>Exception triage</span><span>AI API integration — Claude + OpenAI-compatible, bring-your-own-key</span><span>GPS device ingestion — Traccar / webhook / MQTT</span><span>Leaflet / OpenStreetMap / CARTO (bring-your-own-key)</span><span>Audit logging</span><span>Operational reporting</span></div>
+    <div class="skills"><span>Excel Power Query (M)</span><span>Data cleaning &amp; validation</span><span>Exception triage</span><span>AI API integration — Claude + OpenAI-compatible, bring-your-own-key</span><span>GPS device ingestion — Traccar / webhook / MQTT</span><span>Bring-your-own-server — Traccar / JSON API</span><span>Leaflet / OpenStreetMap / CARTO (bring-your-own-key)</span><span>Audit logging</span><span>Operational reporting</span></div>
     <p class="sub">Source, Excel workbook replica, Power Query (M) code and sample-data CSVs are in the public repo:
     <a href="https://github.com/sezzo3/logistics-control-tower" target="_blank" rel="noopener">github.com/sezzo3/logistics-control-tower</a>.</p>
     <div class="btn-row">
@@ -787,19 +816,20 @@ body.map-fullscreen-open{overflow:hidden}
 <!-- Start here guide -->
 <div class="modal-back" id="guideBack" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
   <div class="modal">
-    <span class="tag ai">Start here · 2-minute demo</span>
+    <span class="tag ai">Start here · 2 minutes</span>
     <h2 id="guideTitle" style="margin-top:10px">What is this?</h2>
-    <p style="margin:8px 0 0">An interactive portfolio demo by <strong>Sezgin Baktiaya</strong> that recreates the method behind two logistics operations — so you can click through the work instead of taking a CV bullet on trust.</p>
+    <p style="margin:8px 0 0">A working control tower by <strong>Sezgin Baktiaya</strong>, built from the method behind two logistics operations. Connect your own GPS server for live tracking, or explore the sample operations first.</p>
     <div class="guide-cols">
       <div class="guide-col"><h3>Europe Freight</h3>A European freight operation. Excel <strong>Power Query</strong> daily reporting saved <strong>1 hour/day</strong>, tracking <strong>50+ vehicles</strong> and <strong>3–4 cross-border Europe shipments a week</strong>.</div>
       <div class="guide-col"><h3>USA Delivery Fleet</h3>A USA delivery operation. <strong>AI reporting</strong> saved <strong>2 hours/day</strong>, tracking delivery times for <strong>100+ vehicles across 8 states in the USA</strong>.</div>
     </div>
-    <div class="guide-note"><strong>Sample data, honestly labelled.</strong> Every vehicle, route, driver and timestamp here is fictional sample data created for this demo.</div>
+    <div class="guide-note"><strong>Sample data, honestly labelled — until you connect your server.</strong> The sample operations are fictional. Connect your own GPS server in Settings (Traccar or any JSON API) and the same tower runs on your live fleet; the banner and tags switch from SAMPLE to LIVE SERVER.</div>
     <h3 style="font-size:16px">Try it in 2 minutes</h3>
     <ol class="guide-steps">
       <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) at the top. The whole page follows.</li>
-      <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key with the “🗺 Add map key” button at the top of the page (Settings → Map — CARTO API key) for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the demo default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
-      <li><strong>Check Device Link</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× time by default; 1× real time and fast-forward options are on the map toolbar; cruise 78–85 km/h in Europe, 95–102 km/h in the USA) while pings land.</li>
+      <li><strong>Connect your server (optional)</strong> — Settings → Server: enter your Traccar address or JSON positions API, test, connect. Your own trackers, no subscription here. Tracker endpoints are listed in Device Link.</li>
+      <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key with the “🗺 Add map key” button at the top of the page (Settings → Map — CARTO API key) for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
+      <li><strong>Check Device Link</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed — or connect your own server in Settings for live positions — and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× time by default; 1× real time and fast-forward options are on the map toolbar; cruise 78–85 km/h in Europe, 95–102 km/h in the USA) while pings land.</li>
       <li><strong>Run the Daily Report Builder</strong> — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
       <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Follow &amp; Analyse the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
     </ol>
@@ -807,7 +837,7 @@ body.map-fullscreen-open{overflow:hidden}
       <button class="btn primary" id="guideTour" type="button">▶ Take the guided tour</button>
       <button class="btn" id="guideExplore" type="button">Explore on my own</button>
     </div>
-    <p class="sub" style="color:var(--muted);font-size:12.5px;margin-top:10px">You can reopen this guide any time with “How this demo works” at the top of the page.</p>
+    <p class="sub" style="color:var(--muted);font-size:12.5px;margin-top:10px">You can reopen this guide any time with “How it works” at the top of the page.</p>
   </div>
 </div>
 
@@ -831,10 +861,77 @@ body.map-fullscreen-open{overflow:hidden}
 <div class="modal-back" id="settingsBack" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="modal">
     <h2 id="settingsTitle">Settings</h2>
-    <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Bring your own keys — map first, then AI. Keys are stored only in this browser (localStorage), never hard-coded in the page, and sent only to the provider you choose.</p>
-    <div class="settings-section" id="mapSettingsSection" style="border-top:none;margin-top:6px;padding-top:0">
+    <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Bring your own server and keys — fleet server first, then map, then AI. Everything is stored only in this browser (localStorage), never hard-coded in the page, and sent only to the server or provider you choose.</p>
+    <div class="settings-section" id="serverSettingsSection" style="border-top:none;margin-top:6px;padding-top:0">
+      <h3 class="settings-h">Server — your GPS fleet (live)</h3>
+      <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Bring your own server and trackers — no subscription here. Traccar is free open-source GPS server software you run yourself (VPS or home server); or point this at any JSON positions API you already have. Your address and token stay in this browser, and positions are fetched directly from your server. Your server must allow cross-origin requests from this page (CORS) and be reachable from the browser, ideally over https.</p>
+      <div class="field">
+        <label for="serverPreset">Server type</label>
+        <select id="serverPreset">
+          <option value="traccar">Traccar (GPS server)</option>
+          <option value="generic">Generic JSON API</option>
+          <option value="custom">Custom endpoint</option>
+        </select>
+        <div class="hint" id="serverPresetHint"></div>
+      </div>
+      <div class="field">
+        <label for="serverUrl">Server address</label>
+        <input id="serverUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://gps.example.com:8082">
+        <div class="hint" id="serverUrlHint"></div>
+      </div>
+      <div class="field">
+        <label for="serverToken">API key / token (optional)</label>
+        <input id="serverToken" type="password" autocomplete="off" spellcheck="false" placeholder="Paste token if your server needs one">
+        <div class="hint" id="serverTokenHint">Stored only in this browser and sent only to your server. Clear it on a shared machine.</div>
+      </div>
+      <div class="field" id="serverHeaderWrap" style="display:none">
+        <label for="serverHeader">Auth header name</label>
+        <input id="serverHeader" type="text" autocomplete="off" spellcheck="false" placeholder="Authorization">
+        <div class="hint">Custom endpoints only. With Authorization, the token is sent as a Bearer token; any other header name sends the token as-is (e.g. X-Api-Key).</div>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label for="serverPoll">Refresh every</label>
+          <select id="serverPoll">
+            <option value="5">5 seconds</option>
+            <option value="10" selected>10 seconds</option>
+            <option value="30">30 seconds</option>
+            <option value="60">60 seconds</option>
+          </select>
+        </div>
+        <div class="field" id="serverSpeedUnitWrap" style="display:none">
+          <label for="serverSpeedUnit">Speed unit in your API</label>
+          <select id="serverSpeedUnit">
+            <option value="kmh">km/h</option>
+            <option value="mph">mph</option>
+            <option value="knots">knots</option>
+          </select>
+        </div>
+      </div>
+      <div id="serverMapping" style="display:none">
+        <p style="color:var(--muted);font-size:12.5px;margin:14px 0 0">Field mapping — the JSON field names your API uses for each value. Common alternatives (latitude/longitude, course, timestamp…) are also recognised automatically.</p>
+        <div class="field-grid">
+          <div class="field"><label for="mapDeviceId">Device ID field</label><input id="mapDeviceId" type="text" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="mapLat">Latitude field</label><input id="mapLat" type="text" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="mapLng">Longitude field</label><input id="mapLng" type="text" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="mapSpeed">Speed field</label><input id="mapSpeed" type="text" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="mapHeading">Heading field</label><input id="mapHeading" type="text" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="mapTimestamp">Timestamp field</label><input id="mapTimestamp" type="text" autocomplete="off" spellcheck="false"></div>
+        </div>
+      </div>
+      <p class="map-status" id="serverStatusLine" role="status" aria-live="polite">Not connected — showing sample data.</p>
+      <div class="error-box" id="serverError"></div>
+      <div class="ok-box" id="serverOk"></div>
+      <div class="btn-row">
+        <button class="btn" id="clearServer" type="button">Clear server settings</button>
+        <button class="btn" id="testServer" type="button">Test connection</button>
+        <button class="btn primary" id="connectServer" type="button">Connect live</button>
+      </div>
+    </div>
+
+    <div class="settings-section" id="mapSettingsSection">
       <h3 class="settings-h">Map — style &amp; API keys (CARTO default)</h3>
-      <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Map providers are bring-your-own-key like AI; CARTO is the demo default and needs your free CARTO API key (CARTO raster tiles require a key since Sep 2026) — get one at <a href="https://carto.com/basemaps/apikey" target="_blank" rel="noopener">carto.com/basemaps/apikey</a>. OpenStreetMap and Esri Satellite work keyless. There is no public Starlink basemap, so the Satellite styles cover that look. Every key below is stored only in this browser, separately, and sent only to its own provider.</p>
+      <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Map providers are bring-your-own-key like AI; CARTO is the default and needs your free CARTO API key (CARTO raster tiles require a key since Sep 2026) — get one at <a href="https://carto.com/basemaps/apikey" target="_blank" rel="noopener">carto.com/basemaps/apikey</a>. OpenStreetMap and Esri Satellite work keyless. There is no public Starlink basemap, so the Satellite styles cover that look. Every key below is stored only in this browser, separately, and sent only to its own provider.</p>
       <div class="field">
         <label for="mapStyleSettingsSelect">Map style</label>
         <select id="mapStyleSettingsSelect" aria-label="Map style">
@@ -935,7 +1032,7 @@ body.map-fullscreen-open{overflow:hidden}
       <button class="btn" id="testConn" type="button">Test connection</button>
       <button class="btn primary" id="saveSettings" type="button">Save AI settings</button>
     </div>
-    <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:10px">If Test connection reports a network error inside an embedded preview (such as the Muse Space), the preview itself may be blocking direct provider calls. <a href="https://sezzo3.github.io/logistics-control-tower/" target="_blank" rel="noopener">Open live demo</a> in a normal browser tab and test there — keys are stored per site, so paste your key again on that page.</p>
+    <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:10px">If Test connection reports a network error inside an embedded preview (such as the Muse Space), the preview itself may be blocking direct provider calls. <a href="https://sezzo3.github.io/logistics-control-tower/" target="_blank" rel="noopener">Open the live page</a> in a normal browser tab and test there — keys are stored per site, so paste your key again on that page.</p>
 
     </div>
     <div class="btn-row">
@@ -1091,7 +1188,8 @@ function syncVehiclePosition(v){
 }
 function speedText(v){
   var kmh=Math.round(v.speedKmh||0);
-  return v.mode==="usaFleet"?kmh+" km/h ("+Math.round(kmh*0.621371)+" mph)":kmh+" km/h";
+  if(v.live||v.mode==="usaFleet")return kmh+" km/h ("+Math.round(kmh*0.621371)+" mph)";
+  return kmh+" km/h";
 }
 /* Noticeable HGV slowing for curves and junctions ahead: heading
    change over the next ~2.4 km caps the target speed. Cached per
@@ -1451,8 +1549,14 @@ function updateRoadStatus(){
     road===total?"osrm":(fallback>0&&loading===0?"fallback":"loading"));
 }
 var state={mode:"europe",filter:"all",query:"",selected:null};
-function fleet(){return FLEETS[state.mode];}
+/* Bring-your-own-server live feed: when connected, fleet() returns the
+   user's real devices instead of the sample fleets; every view (map,
+   table, KPIs, exceptions, briefing) follows. Sample behaviour is
+   unchanged while disconnected. */
+var liveState={connected:false,connecting:false,fleet:[],lastOkTs:0,lastError:"",timer:null,inFlight:false,alertSig:""};
+function fleet(){return liveState.connected?liveState.fleet:FLEETS[state.mode];}
 function etaText(v){
+  if(v.live)return "—";
   var a=Math.abs(v.etaH),h=Math.floor(a),m=Math.round((a-h)*60);
   if(m===60){h++;m=0;}
   var t=m?h+"h "+m+"m":h+"h";
@@ -1460,15 +1564,18 @@ function etaText(v){
 }
 function statusLabel(v){return (state.mode==="usaFleet"&&v.status==="hold")?"Held at depot":STATUS_META[v.status].label;}
 function lastUpdateText(v){
+  if(v.live)return v.lastPingTs?relTime(v.lastPingTs):"no fix yet";
   if(v.lastPingTs&&Date.now()-v.lastPingTs<120000)return "just now";
   return v.silentH+"h ago";
 }
 
-/* ============ Device Link (simulated feed, browser only) ============
-   In production, trackers/phones ping an ingestion endpoint (Traccar,
-   JSON webhook or MQTT) on your own server. This static demo has no
-   server, so linked devices and their pings are simulated in-browser
-   and labelled as such. Linked devices persist in localStorage. */
+/* ============ Device Link (sample simulation + live server) ============
+   Trackers/phones ping an ingestion endpoint (Traccar, JSON webhook
+   or MQTT) on the user's own server; Settings -> Server connects
+   that server and the tower reads live positions from it. Until a
+   server is connected, linked sample devices and their pings are
+   simulated in-browser and labelled as sample. Linked sample
+   devices persist in localStorage. */
 var DEVICE_STORAGE="lct_linked_devices";
 function seedDevices(mode){
   var f=FLEETS[mode],used={},picked=[];
@@ -1510,6 +1617,7 @@ var devices=loadDevices();
 function saveDevices(){try{localStorage.setItem(DEVICE_STORAGE,JSON.stringify(devices));}catch(e){}}
 saveDevices();
 function deviceForVehicle(vehicleId){
+  if(liveState.connected)return null; /* sample device links never apply to live vehicles */
   return devices[state.mode].filter(function(d){return d.vehicleId===vehicleId;})[0]||null;
 }
 function relTime(ts){
@@ -1567,7 +1675,7 @@ function networkErrorMessage(url,err){
   var detail=err&&err.message?(" ("+err.name+": "+err.message+")"):"";
   var msg="Network error reaching "+url+detail+". The browser blocked or could not complete the request before any reply came back, so this is not the provider rejecting your key or model — that would show an HTTP status such as 401 (bad key) or 404 (unknown model).";
   if(isEmbeddedPreview())
-    msg+=" This page is running inside an embedded preview, which may block direct calls to the provider. Open the live demo at "+LIVE_DEMO_URL+" in a normal browser tab and test there — keys are stored per site, so paste your key again on that page.";
+    msg+=" This page is running inside an embedded preview, which may block direct calls to the provider. Open the live page at "+LIVE_DEMO_URL+" in a normal browser tab and test there — keys are stored per site, so paste your key again on that page.";
   msg+=" Also check that you are online, the base URL is exactly right, and no ad/privacy blocker extension is blocking the provider's domain.";
   return msg;
 }
@@ -1584,13 +1692,28 @@ function refreshAiStatus(){
 /* ============ AI call ============ */
 function fleetContext(){
   var f=fleet(),counts={};
+  if(isLive()){
+    f.forEach(function(v){counts[v.status]=(counts[v.status]||0)+1;});
+    var liveExceptions=f.filter(function(v){return v.status!=="ok";}).slice(0,25).map(function(v){
+      return v.id+" | "+v.plate+" | now at "+v.at+" | "+statusLabel(v)+" | speed "+speedText(v)+
+        " | last update "+lastUpdateText(v)+
+        (v.lat!=null?" | position "+v.lat.toFixed(4)+", "+v.lng.toFixed(4):" | no position fix")+
+        " | note: "+v.note;
+    }).join("\n");
+    return "Operation: live fleet from the user's own GPS server ("+serverHost(serverCfg)+"), updated "+
+      clockTime(liveState.lastOkTs)+", polling every "+serverCfg.pollSec+" seconds"+
+      "\nTotal devices tracked: "+f.length+
+      "\nStatus counts (by last-update age: ok = fix within 15 min, risk = 15-60 min, late = 1-6 hours, silent = over 6 hours or no fix): "+
+      JSON.stringify(counts)+
+      "\nException vehicles (live server data):\n"+liveExceptions;
+  }
   f.forEach(function(v){counts[v.status]=(counts[v.status]||0)+1;});
   var exceptions=f.filter(function(v){return v.status!=="ok";}).slice(0,25).map(function(v){
     return v.id+" | "+v.plate+" | "+v.from+" -> "+v.to+" | now at "+v.at+" | "+statusLabel(v)+" | ETA "+etaText(v)+" | last update "+v.silentH+"h ago | load: "+v.load+" | note: "+v.note;
   }).join("\n");
   return "Operation: "+(state.mode==="europe"?"Europe Freight (a European freight operation, 50+ vehicles, 3-4 cross-border Europe shipments/week)":"USA Delivery Fleet (a USA delivery operation, 100+ vehicles, delivery times across 8 states in the USA)")+
     "\nTotal vehicles in sample fleet: "+f.length+"\nStatus counts: "+JSON.stringify(counts)+
-    "\nLinked tracking devices (simulated demo feed): "+devices[state.mode].length+" linked, "+
+    "\nLinked tracking devices (simulated sample feed): "+devices[state.mode].length+" linked, "+
     devices[state.mode].filter(function(d){return d.status==="online";}).length+" online, "+
     devices[state.mode].filter(function(d){return d.status!=="online";}).length+" silent"+
     "\nException vehicles (sample data):\n"+exceptions;
@@ -1672,10 +1795,15 @@ function aiChatAnthropic(system,user){
     throw err;
   });
 }
-var SYS="You are the AI analyst inside a logistics control tower demo. All fleet data is SAMPLE data. Answer only from the data provided; never invent vehicles, times or causes not in the data. Be concise, specific and operational: name vehicle IDs, say what needs action first. Plain text, short paragraphs or simple dash lists, no markdown tables.";
+var SYS="You are the AI analyst inside a logistics control tower. All fleet data provided is SAMPLE data. Answer only from the data provided; never invent vehicles, times or causes not in the data. Be concise, specific and operational: name vehicle IDs, say what needs action first. Plain text, short paragraphs or simple dash lists, no markdown tables.";
+function sysPrompt(){
+  if(!isLive())return SYS;
+  return "You are the AI analyst inside a logistics control tower. The fleet data provided is LIVE data from the user's own GPS server. Answer only from the data provided; never invent vehicles, times or causes not in the data. Be concise, specific and operational: name vehicle IDs, say what needs action first. Plain text, short paragraphs or simple dash lists, no markdown tables.";
+}
+function dataLabel(){return isLive()?"live server data":"sample data";}
 
 /* ============ Map providers (bring-your-own-key, browser only) ============
-   CARTO is the demo default. TomTom/Mapbox are Leaflet tile layers;
+   CARTO is the default. TomTom/Mapbox are Leaflet tile layers;
    Google Maps (official JS API) and Apple MapKit JS render in their
    own containers with markers/route roughly synced. No Starlink
    basemap exists publicly, so Satellite styles cover that look. */
@@ -2015,6 +2143,29 @@ function refreshGoogleMap(keepView){
   if(!googleMapObj||!(window.google&&window.google.maps))return;
   googleMarkers.forEach(function(m){m.setMap(null);});googleMarkers=[];googleVehicleMarkers={};
   googleRoutes.forEach(function(r){r.setMap(null);});googleRoutes=[];
+  if(isLive()){
+    var gBounds=new google.maps.LatLngBounds(),gAny=false;
+    fleet().forEach(function(v){
+      if(v.lat==null)return;
+      var gSel=state.selected===v.id;
+      var gm=new google.maps.Marker({
+        position:{lat:v.lat,lng:v.lng},map:googleMapObj,
+        title:v.id+" · "+v.plate+" — "+statusLabel(v)+" (live server)",
+        label:gSel?{text:v.id,color:"#14202b",fontSize:"10px",fontWeight:"700"}:undefined,
+        icon:{path:google.maps.SymbolPath.FORWARD_CLOSED_ARROW,
+          scale:gSel?8:6,rotation:v.heading||0,
+          anchor:new google.maps.Point(0,2.2),labelOrigin:new google.maps.Point(0,3.4),
+          fillColor:STATUS_META[v.status].color,fillOpacity:1,strokeColor:"#ffffff",strokeWeight:2},
+        zIndex:gSel?1000:600});
+      gm.addListener("click",function(){selectVehicle(v.id,true);});
+      googleMarkers.push(gm);googleVehicleMarkers[v.id]=gm;
+      gBounds.extend({lat:v.lat,lng:v.lng});gAny=true;
+    });
+    var gFv=focusVehicleId?fleet().filter(function(x){return x.id===focusVehicleId;})[0]:null;
+    if(gFv&&gFv.lat!=null){googleMapObj.setCenter({lat:gFv.lat,lng:gFv.lng});googleMapObj.setZoom(12);}
+    else if(!keepView&&gAny)googleMapObj.fitBounds(gBounds);
+    return;
+  }
   /* Road geometry per lane, drawn once; selected/linked overlays on top. */
   var drawnLanes={};
   fleet().forEach(function(v){
@@ -2094,6 +2245,36 @@ function refreshAppleMap(keepView){
     appleAnnotations=[];
     if(appleRoutes.length)appleMapObj.removeOverlays(appleRoutes);
     appleVehicleAnnotations={};
+    if(isLive()){
+      appleRoutes=[];
+      var aLats=[],aLngs=[];
+      fleet().forEach(function(v){
+        if(v.lat==null)return;
+        var ann=new mapkit.MarkerAnnotation(new mapkit.Coordinate(v.lat,v.lng),{
+          color:STATUS_META[v.status].color,
+          glyphText:v.status==="silent"?"💤":"🚚",glyphColor:"#ffffff",
+          title:v.id+" · "+v.plate,subtitle:statusLabel(v)+" (live server)",
+          selected:state.selected===v.id});
+        ann.addEventListener("select",function(){selectVehicle(v.id,true);});
+        appleAnnotations.push(ann);appleVehicleAnnotations[v.id]=ann;
+        aLats.push(v.lat);aLngs.push(v.lng);
+      });
+      appleMapObj.addAnnotations(appleAnnotations);
+      var aFv=focusVehicleId?fleet().filter(function(x){return x.id===focusVehicleId;})[0]:null;
+      if(aFv&&aFv.lat!=null){
+        appleMapObj.region=new mapkit.CoordinateRegion(
+          new mapkit.Coordinate(aFv.lat,aFv.lng),new mapkit.CoordinateSpan(0.15,0.15));
+      }else if(!keepView&&aLats.length){
+        appleMapObj.region=new mapkit.CoordinateRegion(
+          new mapkit.Coordinate(
+            (Math.min.apply(null,aLats)+Math.max.apply(null,aLats))/2,
+            (Math.min.apply(null,aLngs)+Math.max.apply(null,aLngs))/2),
+          new mapkit.CoordinateSpan(
+            Math.max(0.2,(Math.max.apply(null,aLats)-Math.min.apply(null,aLats))*1.4),
+            Math.max(0.2,(Math.max.apply(null,aLngs)-Math.min.apply(null,aLngs))*1.4)));
+      }
+      return;
+    }
     var drawnLanes={},overlays=[];
     fleet().forEach(function(v){
       if(drawnLanes[v.laneKey])return;
@@ -2156,6 +2337,20 @@ function setMapFocusStatus(text){
 function updateRouteCountNote(){
   var el=document.getElementById("routeCountNote");
   if(!el)return;
+  if(isLive()){
+    var withFix=fleet().filter(function(v){return v.lat!=null;}).length;
+    el.textContent=fleet().length+" device"+(fleet().length===1?"":"s")+" from your server ("+
+      serverHost(serverCfg)+") — "+withFix+" with a position fix, updated "+clockTime(liveState.lastOkTs)+
+      ", polling every "+serverCfg.pollSec+"s. Markers show each tracker's latest reported position; "+
+      "colour = freshness (green fix within 15 min, amber 15-60 min, red 1-6 hours, grey silent over 6 hours or no fix). "+
+      "Click a marker, alert or table row for detail.";
+    var liveMapEl=document.getElementById("map");
+    if(liveMapEl){
+      liveMapEl.setAttribute("data-route-count","0");
+      liveMapEl.setAttribute("data-marker-count",String(Object.keys(markers).length));
+    }
+    return;
+  }
   var linked=devices[state.mode].length;
   var markerCount=Object.keys(markers).length;
   var laneKeys={},roadLanes=0,loadingLanes=0;
@@ -2197,11 +2392,24 @@ function addFocusRing(v){
   startPulseLoop();
 }
 function focusPopupHtml(v,device){
+  if(v.live){
+    return "<strong>"+esc(v.id+" · "+v.plate)+"</strong><br>"+
+      esc(v.at)+" — "+esc(statusLabel(v))+
+      (v.lat!=null?"<br>Position "+v.lat.toFixed(4)+", "+v.lng.toFixed(4):"<br>No position fix yet")+
+      "<br>Speed "+speedText(v)+" · heading "+Math.round(v.heading||0)+"°"+
+      (v.battery!=null?" · battery "+Math.round(v.battery)+"%":"")+
+      "<br>Last update "+lastUpdateText(v)+" (live server)";
+  }
   return "<strong>"+esc((device?device.deviceId+" · ":"")+v.id+" · "+v.plate)+"</strong><br>"+
     esc(v.from)+" → "+esc(v.to)+"<br>Now at "+esc(v.at)+" — "+esc(statusLabel(v))+
     "<br>Position "+v.lat.toFixed(4)+", "+v.lng.toFixed(4)+" · "+Math.round(v.progress*100)+"% of route"+
     "<br>Speed "+speedText(v)+" · "+Math.round(v.remainingKm)+" km to destination"+
     "<br>ETA "+etaText(v)+" · last update "+lastUpdateText(v)+" (sample)";
+}
+function liveTooltipHtml(v){
+  return "<strong>"+esc(v.id)+"</strong> · "+esc(v.plate)+"<br>"+esc(v.at)+" — "+statusLabel(v)+
+    "<br>"+v.lat.toFixed(4)+", "+v.lng.toFixed(4)+
+    "<br>Speed "+speedText(v)+" · heading "+Math.round(v.heading||0)+"° · last update "+lastUpdateText(v)+" (live server)";
 }
 function openFocusPopup(v,device){
   var marker=markers[v.id];
@@ -2211,12 +2419,23 @@ function openFocusPopup(v,device){
 }
 function focusVehicleOnMap(v,device){
   focusVehicleId=v.id;
+  if(v.lat==null||v.lng==null){
+    setMapFocusStatus(v.id+" · "+v.plate+" has no position fix yet, so there is no marker to show. "+
+      "Check the tracker is powered, has GPS signal and is pointed at your server.");
+    return;
+  }
   var coords=v.lat.toFixed(4)+", "+v.lng.toFixed(4);
   var label=(device?device.deviceId+" · ":"")+v.id+" · "+v.plate;
-  var zoom=state.mode==="europe"?9:8;
-  setMapFocusStatus("Showing "+label+" at "+coords+" — "+v.at+" ("+statusLabel(v)+
-    ", "+Math.round(v.progress*100)+"% along "+v.from+" → "+v.to+"). "+
-    fleet().length+" routes and "+Object.keys(markers).length+" markers on the map (sample positions).");
+  var zoom=v.live?12:(state.mode==="europe"?9:8);
+  if(v.live){
+    setMapFocusStatus("Showing "+label+" at "+coords+" — "+v.at+" ("+statusLabel(v)+
+      ", speed "+speedText(v)+", last update "+lastUpdateText(v)+", live server). "+
+      Object.keys(markers).length+" live markers on the map.");
+  }else{
+    setMapFocusStatus("Showing "+label+" at "+coords+" — "+v.at+" ("+statusLabel(v)+
+      ", "+Math.round(v.progress*100)+"% along "+v.from+" → "+v.to+"). "+
+      fleet().length+" routes and "+Object.keys(markers).length+" markers on the map (sample positions).");
+  }
   var targetId=mapStyle==="google"?"googleMap":(mapStyle==="apple"?"appleMap":"map");
   var target=document.getElementById(targetId);
   if(target)target.scrollIntoView({behavior:"smooth",block:"center"});
@@ -2236,8 +2455,10 @@ function focusVehicleOnMap(v,device){
   }
   if(!map||!window.L){
     setMapFocusStatus("Showing "+label+" at "+coords+" — "+v.at+" ("+statusLabel(v)+
-      ", sample). The map library could not load, so the marker cannot be drawn; "+
-      "the vehicle is selected in the detail panel and its route is "+v.from+" → "+v.to+".");
+      (v.live?", live server":", sample")+
+      "). The map library could not load, so the marker cannot be drawn; "+
+      "the vehicle is selected in the detail panel"+
+      (v.live?".":" and its route is "+v.from+" → "+v.to+"."));
     return;
   }
   showMapContainer("leaflet");
@@ -2267,17 +2488,18 @@ var EP_SVG={
 };
 function vehicleIcon(v,linked,sel){
   var color=STATUS_META[v.status].color;
-  var live=linked&&linked.status==="online"&&!!simTimer;
-  var silentDev=linked&&linked.status!=="online";
+  var live=v.live?!!(v.lastPingTs&&Date.now()-v.lastPingTs<300000)
+    :(linked&&linked.status==="online"&&!!simTimer);
+  var silentDev=!v.live&&linked&&linked.status!=="online";
   var muted=v.status==="silent"||silentDev;
   var cls="trk st-"+v.status+(sel?" sel":"")+(linked?" linked":"")+(live?" live":"")+(muted?" muted":"");
-  var html='<div class="'+cls+'" style="color:'+color+'" data-vehicle="'+v.id+'" data-status="'+v.status+'">'+
+  var html='<div class="'+cls+'" style="color:'+color+'" data-vehicle="'+esc(v.id)+'" data-status="'+v.status+'">'+
     (live?'<span class="trk-ring"></span>':'')+
     '<span class="trk-dir" style="transform:rotate('+Math.round(v.displayHeading!=null?v.displayHeading:(v.heading||0))+'deg)"><i></i></span>'+
     '<span class="trk-badge" style="background:'+color+'">'+TRUCK_SVG+'</span>'+
     (live?'<span class="trk-live-dot"></span>':'')+
     (muted?'<span class="trk-moon">'+MOON_SVG+'</span>':'')+
-    ((sel||linked)?'<span class="trk-label">'+v.id+'</span>':'')+
+    ((sel||linked||(v.live&&fleet().length<=30))?'<span class="trk-label">'+esc(v.id)+'</span>':'')+
     '</div>';
   return L.divIcon({className:"trk-icon",html:html,iconSize:[48,48],iconAnchor:[24,24]});
 }
@@ -2311,6 +2533,31 @@ function renderMap(keepView){
   if(!map.hasLayer(markerLayer))markerLayer.addTo(map);
   routeLayer.clearLayers();routes={};splitLines={};
   markerLayer.clearLayers();markers={};deviceRings={};focusRing=null;
+  if(isLive()){
+    var liveBounds=[];
+    fleet().forEach(function(v){
+      if(v.lat==null||v.lng==null)return;
+      var liveSel=state.selected===v.id;
+      var lm=L.marker([v.lat,v.lng],{
+        icon:vehicleIcon(v,null,liveSel),
+        title:v.id+" · "+v.plate+" — "+statusLabel(v)+" (live server)",
+        zIndexOffset:liveSel?1000:(v.status!=="ok"?600:400)
+      }).bindTooltip(liveTooltipHtml(v))
+       .bindPopup(focusPopupHtml(v,null),{autoPan:false});
+      lm.on("click",function(){selectVehicle(v.id,true);});
+      lm.addTo(markerLayer);markers[v.id]=lm;v._iconHeading=v.heading;
+      liveBounds.push([v.lat,v.lng]);
+    });
+    if(focusVehicleId&&state.selected===focusVehicleId){
+      var lfv=fleet().filter(function(x){return x.id===focusVehicleId;})[0];
+      if(lfv&&lfv.lat!=null)addFocusRing(lfv);
+    }
+    if(!keepView&&liveBounds.length===1)map.setView(liveBounds[0],11);
+    else if(!keepView&&liveBounds.length>1)map.fitBounds(L.latLngBounds(liveBounds).pad(0.15));
+    updateRouteCountNote();
+    startPulseLoop();
+    return;
+  }
   var linkedIds={};
   devices[state.mode].forEach(function(d){linkedIds[d.vehicleId]=d;});
   /* 1 · Highway route geometry per lane (baked OSRM road geometry;
@@ -2341,7 +2588,7 @@ function renderMap(keepView){
     L.polyline(geom.latlngs,{
       color:"#10222e",weight:sel?9.5:7.5,opacity:.55,interactive:false,lineJoin:"round"
     }).addTo(routeLayer);
-    var tip="<strong>"+v.id+"</strong> · "+esc(v.plate)+"<br>"+esc(v.from)+" → "+esc(v.to)+
+    var tip="<strong>"+esc(v.id)+"</strong> · "+esc(v.plate)+"<br>"+esc(v.from)+" → "+esc(v.to)+
       "<br>"+Math.round(v.progress*100)+"% of route · speed "+speedText(v)+" · "+statusLabel(v)+" (sample)";
     var rest=L.polyline(split.rest,{
       color:color,weight:sel?5.5:4,opacity:.38,interactive:true,lineJoin:"round"
@@ -2381,7 +2628,7 @@ function renderMap(keepView){
       icon:vehicleIcon(v,linked,sel),
       title:v.id+" · "+v.plate+" — "+statusLabel(v),
       zIndexOffset:sel?1000:(linked?800:(v.status!=="ok"?500:0))
-    }).bindTooltip("<strong>"+v.id+"</strong> · "+esc(v.plate)+"<br>"+esc(v.at)+" — "+statusLabel(v)+
+    }).bindTooltip("<strong>"+esc(v.id)+"</strong> · "+esc(v.plate)+"<br>"+esc(v.at)+" — "+statusLabel(v)+
       "<br>"+v.lat.toFixed(4)+", "+v.lng.toFixed(4)+" · "+Math.round(v.progress*100)+"% of route"+
       "<br>Speed "+speedText(v)+" · ETA "+etaText(v)+" · last update "+lastUpdateText(v)+" (sample)")
      .bindPopup(focusPopupHtml(v,linked),{autoPan:false});
@@ -2442,11 +2689,13 @@ function renderKpis(){
   var f=fleet(),c={ok:0,risk:0,late:0,hold:0,silent:0};
   f.forEach(function(v){c[v.status]++;});
   document.getElementById("kVehicles").textContent=f.length;
-  document.getElementById("kVehiclesNote").textContent=state.mode==="europe"?"50+ fleet · 3–4 shipments/week":"100+ fleet · 8 states in the USA";
-  document.getElementById("kOnTime").textContent=Math.round(c.ok/f.length*100)+"%";
+  document.getElementById("kVehiclesNote").textContent=isLive()
+    ?"live · "+serverHost(serverCfg)
+    :(state.mode==="europe"?"50+ fleet · 3–4 shipments/week":"100+ fleet · 8 states in the USA");
+  document.getElementById("kOnTime").textContent=f.length?Math.round(c.ok/f.length*100)+"%":"–";
   document.getElementById("kRisk").textContent=c.risk;
   document.getElementById("kLate").textContent=c.late+c.hold;
-  document.getElementById("kLateLabel").textContent=state.mode==="europe"?"Late / border hold":"Late";
+  document.getElementById("kLateLabel").textContent=(!isLive()&&state.mode==="europe")?"Late / border hold":"Late";
   document.getElementById("kSilent").textContent=c.silent;
 }
 function filtered(){
@@ -2472,7 +2721,10 @@ function updateShipmentsScrollFade(){
 function revealSelectedRow(){
   var wrap=document.getElementById("shipmentsScroll");
   if(!wrap||!state.selected)return;
-  var row=wrap.querySelector('tr[data-id="'+state.selected+'"]');
+  var row=null;
+  Array.prototype.forEach.call(wrap.querySelectorAll("tr[data-id]"),function(tr){
+    if(tr.getAttribute("data-id")===state.selected)row=tr;
+  });
   if(!row)return;
   var wrapRect=wrap.getBoundingClientRect(),rowRect=row.getBoundingClientRect();
   var head=wrap.querySelector("thead th");
@@ -2489,21 +2741,23 @@ function renderTable(resetScroll){
      Re-renders (selection, simulation ticks) keep the scroll position
      because only the tbody content is replaced, not the container. */
   document.getElementById("tbody").innerHTML=rows.map(function(v){
-    return '<tr data-id="'+v.id+'" class="'+(state.selected===v.id?"selected":"")+'" tabindex="0">'+
-      '<td class="mono">'+v.id+'</td><td class="mono">'+esc(v.plate)+(deviceForVehicle(v.id)?' <span class="badge b-ok" title="Tracking device linked (simulated feed)">GPS</span>':'')+'</td>'+
-      '<td>'+esc(v.from)+' → '+esc(v.to)+'</td><td>'+esc(v.at)+'</td>'+
+    return '<tr data-id="'+esc(v.id)+'" class="'+(state.selected===v.id?"selected":"")+'" tabindex="0">'+
+      '<td class="mono">'+esc(v.id)+'</td><td class="mono">'+esc(v.plate)+((v.live||deviceForVehicle(v.id))?' <span class="badge b-ok" title="'+(v.live?"Live GPS device on your server":"Tracking device linked (simulated feed)")+'">GPS</span>':'')+'</td>'+
+      '<td>'+(v.live?"Live position":esc(v.from)+' → '+esc(v.to))+'</td><td>'+esc(v.at)+'</td>'+
       '<td><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span></td>'+
-      '<td>'+etaText(v)+'</td><td>'+lastUpdateText(v)+'</td></tr>';
-  }).join("")||'<tr><td colspan="7">No sample vehicles match this filter.</td></tr>';
+      '<td>'+(v.live?speedText(v):etaText(v))+'</td><td>'+lastUpdateText(v)+'</td></tr>';
+  }).join("")||'<tr><td colspan="7">No '+(isLive()?"live devices":"sample vehicles")+' match this filter.</td></tr>';
   var hint=document.getElementById("tableScrollHint");
   if(!rows.length)hint.textContent="No vehicles match — clear the search or choose “All”.";
   else if(rows.length>8)hint.innerHTML="<strong>↕ Scroll inside the table</strong> to see all "+rows.length+" matching vehicles — the header stays pinned.";
   else hint.textContent=rows.length+" matching vehicle"+(rows.length===1?"":"s")+" — all shown below.";
+  var countWord=isLive()?"live devices":"sample vehicles";
+  var countScope=isLive()?"reported by your server":"tracked in this mode";
   document.getElementById("countNote").textContent=!rows.length
-    ?"0 matching sample vehicles ("+fleet().length+" tracked in this mode)."
+    ?"0 matching "+countWord+" ("+fleet().length+" "+countScope+")."
     :rows.length>8
-      ?"All "+rows.length+" matching sample vehicles are in the scrollable table above ("+fleet().length+" tracked in this mode) — scroll inside it for the full list."
-      :"All "+rows.length+" matching sample vehicles are shown in the table above ("+fleet().length+" tracked in this mode).";
+      ?"All "+rows.length+" matching "+countWord+" are in the scrollable table above ("+fleet().length+" "+countScope+") — scroll inside it for the full list."
+      :"All "+rows.length+" matching "+countWord+" are shown in the table above ("+fleet().length+" "+countScope+").";
   Array.prototype.forEach.call(document.querySelectorAll("#tbody tr[data-id]"),function(tr){
     tr.addEventListener("click",function(){selectVehicle(tr.getAttribute("data-id"),false);});
     tr.addEventListener("keydown",function(e){if(e.key==="Enter")selectVehicle(tr.getAttribute("data-id"),false);});
@@ -2516,12 +2770,14 @@ function renderTable(resetScroll){
 function renderAlerts(){
   var order={late:0,hold:1,silent:2,risk:3};
   var alerts=fleet().filter(function(v){return v.status!=="ok";})
-    .sort(function(a,b){return order[a.status]-order[b.status]||a.etaH-b.etaH;}).slice(0,14);
+    .sort(function(a,b){return order[a.status]-order[b.status]||(isLive()?b.silentH-a.silentH:a.etaH-b.etaH);}).slice(0,14);
   document.getElementById("alertList").innerHTML=alerts.map(function(v){
-    return '<div class="alert '+(state.selected===v.id?"selected":"")+'" data-id="'+v.id+'" role="button" tabindex="0">'+
-      '<div class="a-top"><span class="a-title mono">'+v.id+' · '+esc(v.plate)+'</span><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span></div>'+
-      '<div class="a-meta">'+esc(v.at)+' → '+esc(v.to)+' · ETA '+etaText(v)+' · last update '+lastUpdateText(v)+'<br>'+esc(v.note)+' (sample)</div>'+
-      '<div style="margin-top:8px"><button class="btn small" type="button" data-explain="'+v.id+'">✦ AI: explain + action</button></div>'+
+    return '<div class="alert '+(state.selected===v.id?"selected":"")+'" data-id="'+esc(v.id)+'" role="button" tabindex="0">'+
+      '<div class="a-top"><span class="a-title mono">'+esc(v.id)+' · '+esc(v.plate)+'</span><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span></div>'+
+      '<div class="a-meta">'+(v.live
+        ?esc(v.at)+' · speed '+speedText(v)+' · last update '+lastUpdateText(v)+'<br>'+esc(v.note)
+        :esc(v.at)+' → '+esc(v.to)+' · ETA '+etaText(v)+' · last update '+lastUpdateText(v)+'<br>'+esc(v.note)+' (sample)')+'</div>'+
+      '<div style="margin-top:8px"><button class="btn small" type="button" data-explain="'+esc(v.id)+'">✦ AI: explain + action</button></div>'+
       '<div class="ai-slot"></div></div>';
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll("#alertList .alert"),function(el){
@@ -2543,9 +2799,11 @@ function explainAlert(id,btn){
     return;
   }
   btn.disabled=true;btn.textContent="Asking "+providerName()+"…";
-  aiChat(SYS,"Explain this single exception and give the recommended next action (2-4 sentences).\n\n"+fleetContext()+"\n\nFocus vehicle: "+v.id+" | "+v.plate+" | "+v.from+" -> "+v.to+" | now at "+v.at+" | "+statusLabel(v)+" | ETA "+etaText(v)+" | last update "+v.silentH+"h ago | load "+v.load+" | note: "+v.note)
+  aiChat(sysPrompt(),"Explain this single exception and give the recommended next action (2-4 sentences).\n\n"+fleetContext()+"\n\nFocus vehicle: "+(v.live
+    ?v.id+" | "+v.plate+" | now at "+v.at+" | "+statusLabel(v)+" | speed "+speedText(v)+" | last update "+lastUpdateText(v)+" | note: "+v.note
+    :v.id+" | "+v.plate+" | "+v.from+" -> "+v.to+" | now at "+v.at+" | "+statusLabel(v)+" | ETA "+etaText(v)+" | last update "+v.silentH+"h ago | load "+v.load+" | note: "+v.note))
     .then(function(text){
-      slot.innerHTML='<div class="ai-explain">'+esc(text)+'<span class="src">AI output · '+esc(providerName())+' · '+esc(settings.model)+' · from sample data</span></div>';
+      slot.innerHTML='<div class="ai-explain">'+esc(text)+'<span class="src">AI output · '+esc(providerName())+' · '+esc(settings.model)+' · from '+dataLabel()+'</span></div>';
     })
     .catch(function(err){
       slot.innerHTML='<div class="ai-explain" style="color:var(--bad)">'+esc(err.message)+'<span class="src">AI call failed — nothing was generated.</span></div>';
@@ -2556,6 +2814,24 @@ function renderDetail(){
   var box=document.getElementById("detail");
   var v=fleet().filter(function(x){return x.id===state.selected;})[0];
   if(!v){box.innerHTML='<p class="detail-empty">Select a marker, alert or table row to see its checkpoint timeline.</p>';return;}
+  if(v.live){
+    box.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">'+
+      '<strong class="mono" style="font-size:16px">'+esc(v.id)+' · '+esc(v.plate)+'</strong>'+
+      '<span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span></div>'+
+      '<div class="kv">'+
+      '<div><span>Device</span>'+esc(v.uniqueId||v.id)+'</div>'+
+      '<div><span>Now at</span>'+esc(v.at)+'</div>'+
+      '<div><span>Speed</span>'+speedText(v)+'</div>'+
+      '<div><span>Heading</span>'+Math.round(v.heading||0)+'°</div>'+
+      (v.battery!=null?'<div><span>Battery</span>'+Math.round(v.battery)+'%</div>':'')+
+      '<div><span>Last update</span>'+lastUpdateText(v)+(v.lastPingTs?' · '+new Date(v.lastPingTs).toLocaleString():'')+'</div>'+
+      '<div><span>Live position</span>'+(v.lat!=null?'<span class="mono">'+v.lat.toFixed(5)+', '+v.lng.toFixed(5)+'</span>':'No fix yet')+'</div>'+
+      '<div><span>Source</span>Your server · '+esc(serverHost(serverCfg))+'</div>'+
+      '<div><span>Note</span>'+esc(v.note)+'</div>'+
+      '</div>'+
+      '<ul class="timeline"><li class="now"><strong>'+esc(v.at)+'</strong><div class="t-when">Latest fix from your server · last update '+lastUpdateText(v)+'</div></li></ul>';
+    return;
+  }
   var cities=state.mode==="europe"?EUROPE_CITIES:USA_FLEET_CITIES;
   var steps;
   if(state.mode==="europe"){
@@ -2597,6 +2873,18 @@ function selectVehicle(id,pan,device){
 }
 function offlineBriefing(){
   var f=fleet(),c={ok:0,risk:0,late:0,hold:0,silent:0};
+  if(isLive()){
+    f.forEach(function(v){c[v.status]++;});
+    var liveOrder={late:0,hold:1,silent:2,risk:3};
+    var liveWorst=f.filter(function(v){return v.status!=="ok";})
+      .sort(function(a,b){return liveOrder[a.status]-liveOrder[b.status]||b.silentH-a.silentH;}).slice(0,3)
+      .map(function(v){return v.id+" ("+v.at+", "+statusLabel(v).toLowerCase()+", last update "+lastUpdateText(v)+")";}).join("; ");
+    return "Live fleet ("+serverHost(serverCfg)+") — offline summary (rule-based summary of live server data, not AI output).\n\n"+
+      f.length+" devices tracked; "+(f.length?Math.round(c.ok/f.length*100):0)+"% reporting within 15 minutes. "+
+      c.risk+" stale 15-60 minutes, "+c.late+" stale 1-6 hours, "+c.silent+" silent over 6 hours or without a fix.\n\n"+
+      "Needs attention first: "+(liveWorst||"nothing critical")+".\n\n"+
+      "Add your API key in Settings to replace this with a live AI briefing from your own provider.";
+  }
   f.forEach(function(v){c[v.status]++;});
   var order={late:0,hold:1,silent:2,risk:3};
   var worst=f.filter(function(v){return v.status!=="ok";}).sort(function(a,b){return order[a.status]-order[b.status]||a.etaH-b.etaH;}).slice(0,3)
@@ -2609,8 +2897,11 @@ function offlineBriefing(){
     "Add your API key in Settings to replace this with a live AI briefing from your own provider.";
 }
 function renderOfflineBriefing(){
-  document.getElementById("briefing").innerHTML=esc(offlineBriefing())+'<span class="src">Offline sample — generated by fixed rules from sample data. Not live AI output.</span>';
-  var tag=document.getElementById("briefTag");tag.textContent="Offline sample";tag.className="tag off";
+  document.getElementById("briefing").innerHTML=esc(offlineBriefing())+'<span class="src">'+
+    (isLive()?"Offline summary — generated by fixed rules from live server data. Not AI output."
+             :"Offline sample — generated by fixed rules from sample data. Not live AI output.")+'</span>';
+  var tag=document.getElementById("briefTag");
+  tag.textContent=isLive()?"Offline summary":"Offline sample";tag.className="tag off";
 }
 function renderAudit(){
   var items=state.mode==="europe"?[
@@ -2634,7 +2925,9 @@ function renderAudit(){
   }).join("");
 }
 function renderSuggestions(){
-  var s=state.mode==="europe"
+  var s=isLive()
+    ?["Which vehicles need attention first?","Which trackers have gone silent longest?","Summarise the live fleet in 3 lines","Which vehicles are moving right now?","Any device with low battery or no fix?","What should dispatchers do first?"]
+    :state.mode==="europe"
     ?["Which shipments need attention first?","How many vehicles are stuck at borders or checkpoints?","Summarise the Europe corridor in 3 lines","Which vehicles have gone silent longest?","Who arrives in the next 2 hours?","Which border holds risk missing delivery windows?","What is the average delay across late vehicles?","Which route is performing worst today?","Any vehicle stopped unexpectedly?","Summarise risks by destination"]
     :["Which states have the worst delivery times?","Which vehicles have gone silent longest?","What should dispatchers do first this morning?","Who arrives in the next 2 hours?","Which deliveries risk missing their window?","What is the average delay across late vehicles?","Which lane is performing worst today?","Any vehicle stopped unexpectedly?","Which drivers should I chase first?","Summarise risks by state"];
   document.getElementById("suggest").innerHTML=s.map(function(q){return '<button type="button">'+esc(q)+'</button>';}).join("");
@@ -2648,18 +2941,21 @@ function setMode(mode){
   document.getElementById("searchBox").value="";
   document.getElementById("modeEurope").setAttribute("aria-pressed",mode==="europe");
   document.getElementById("modeUsaFleet").setAttribute("aria-pressed",mode==="usaFleet");
-  document.getElementById("mapTitle").textContent=mode==="europe"?"Europe freight corridor":"USA — 8-state delivery network";
-  document.getElementById("mapSub").textContent=mode==="europe"
+  document.getElementById("mapTitle").textContent=isLive()?"Live fleet — your server"
+    :(mode==="europe"?"Europe freight corridor":"USA — 8-state delivery network");
+  document.getElementById("mapSub").textContent=isLive()
+    ?"Live positions from your own server ("+serverHost(serverCfg)+"), refreshed every "+serverCfg.pollSec+" seconds. Colour = freshness of each tracker's last fix."
+    :mode==="europe"
     ?"Sample trucks on real road routes (OSRM) along the Rotterdam–Vienna and Rotterdam–Hamburg corridors, driving at realistic HGV speed (cruise 78–85 km/h) when the simulation runs."
     :"Sample trucks on real road routes (OSRM) across TX, OK, KS, MO, AR, LA, NM, CO and neighbouring lanes, driving at realistic truck speed (cruise 95–102 km/h) when the simulation runs.";
   ensureLaneGeometry(mode);
   updateRoadStatus();
-  document.getElementById("chipHold").style.display=mode==="europe"?"":"none";
   Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(ch){
     ch.setAttribute("aria-pressed",ch.getAttribute("data-filter")==="all");
   });
   renderKpis();renderMap();refreshSpecialMap();renderTable(true);renderAlerts();renderDetail();renderAudit();renderSuggestions();renderOfflineBriefing();
   populateDeviceVehicles();renderDevices();renderPingLog();updateSimStatus();
+  applyDataChrome();
   hideError("briefError");hideError("chatError");hideError("nlError");
 }
 function showError(id,msg){var e=document.getElementById(id);e.textContent=msg;e.className="error-box show";}
@@ -2670,9 +2966,9 @@ document.getElementById("genBrief").addEventListener("click",function(){
   var btn=this;hideError("briefError");
   if(!settings.apiKey){openSettings();showError("settingsError","Add your API key here first — then Generate AI briefing will call your provider live.");return;}
   btn.disabled=true;btn.textContent="Generating with "+providerName()+"…";
-  aiChat(SYS,"Write today's daily briefing for the operations manager from this data. Structure: 1) headline situation in one sentence, 2) exceptions needing action first (name IDs), 3) recommended actions. Max 180 words.\n\n"+fleetContext())
+  aiChat(sysPrompt(),"Write today's daily briefing for the operations manager from this data. Structure: 1) headline situation in one sentence, 2) exceptions needing action first (name IDs), 3) recommended actions. Max 180 words.\n\n"+fleetContext())
     .then(function(text){
-      document.getElementById("briefing").innerHTML=esc(text)+'<span class="src">Live AI output · '+esc(providerName())+' · '+esc(settings.model)+' · grounded in the sample fleet on screen</span>';
+      document.getElementById("briefing").innerHTML=esc(text)+'<span class="src">Live AI output · '+esc(providerName())+' · '+esc(settings.model)+' · grounded in the '+(isLive()?"live fleet from your server":"sample fleet on screen")+'</span>';
       var tag=document.getElementById("briefTag");tag.textContent="Live AI";tag.className="tag ai";
     })
     .catch(function(err){showError("briefError",err.message);})
@@ -2690,9 +2986,9 @@ function askFleet(){
     log.scrollTop=log.scrollHeight;return;
   }
   var btn=document.getElementById("chatSend");btn.disabled=true;btn.textContent="…";
-  aiChat(SYS,"Question: "+q+"\n\nFleet data:\n"+fleetContext())
+  aiChat(sysPrompt(),"Question: "+q+"\n\nFleet data:\n"+fleetContext())
     .then(function(text){
-      log.insertAdjacentHTML("beforeend",'<div class="msg ai">'+esc(text)+'<span class="src">'+esc(providerName())+' · '+esc(settings.model)+' · sample data</span></div>');
+      log.insertAdjacentHTML("beforeend",'<div class="msg ai">'+esc(text)+'<span class="src">'+esc(providerName())+' · '+esc(settings.model)+' · '+dataLabel()+'</span></div>');
     })
     .catch(function(err){showError("chatError",err.message);})
     .then(function(){btn.disabled=false;btn.textContent="Ask";log.scrollTop=log.scrollHeight;});
@@ -2740,13 +3036,38 @@ document.getElementById("modeUsaFleet").addEventListener("click",function(){setM
 function populateDeviceVehicles(){
   var sel=document.getElementById("deviceVehicle");
   if(!sel)return;
-  sel.innerHTML=fleet().map(function(v){
+  sel.innerHTML=FLEETS[state.mode].map(function(v){
     return '<option value="'+v.id+'">'+v.id+' · '+esc(v.plate)+' · '+esc(v.at)+' · '+statusLabel(v)+'</option>';
   }).join("");
 }
 function renderDevices(){
   var box=document.getElementById("deviceList");
   if(!box)return;
+  if(isLive()){
+    if(!fleet().length){
+      box.innerHTML='<p class="detail-empty">Your server reported no devices yet. Add a tracker or driver phone on your server (endpoints on the left), then it appears here automatically.</p>';
+      return;
+    }
+    box.innerHTML=fleet().map(function(v){
+      var online=v.status==="ok"||v.status==="risk";
+      return '<div class="device-row">'+
+        '<div class="d-top"><span class="d-id mono">'+esc(v.id)+'</span>'+
+        '<span><span class="badge '+(online?"b-ok":"b-silent")+'">'+(online?"● Reporting":"○ "+statusLabel(v))+'</span>'+
+        ' <span class="badge b-ok">Live</span></span></div>'+
+        '<div class="device-meta">'+
+        '<div>Vehicle<span>'+esc(v.plate)+'</span></div>'+
+        '<div>Speed<span>'+speedText(v)+'</span></div>'+
+        '<div>Last ping<span>'+lastUpdateText(v)+'</span></div>'+
+        '<div>Battery<span>'+(v.battery!=null?Math.round(v.battery)+"%":"—")+'</span></div>'+
+        '<div>Heading<span>'+Math.round(v.heading||0)+'°</span></div>'+
+        '<div>Last position<span class="mono">'+(v.lat!=null?v.lat.toFixed(4)+", "+v.lng.toFixed(4):"No fix yet")+'</span></div>'+
+        '</div>'+
+        '<div class="device-actions">'+
+        '<button class="btn small" type="button" data-locate="'+esc(v.id)+'">Show on map</button>'+
+        '</div></div>';
+    }).join("");
+    return;
+  }
   var list=devices[state.mode];
   if(!list.length){
     box.innerHTML='<p class="detail-empty">No devices linked in this operation yet. Link a tracker or driver phone with the form — until then this fleet has no live positions, only daily exports.</p>';
@@ -2776,6 +3097,15 @@ function renderDevices(){
 function renderPingLog(){
   var box=document.getElementById("pingLog");
   if(!box)return;
+  if(isLive()){
+    var fixes=fleet().filter(function(v){return v.lat!=null;})
+      .sort(function(a,b){return (b.lastPingTs||0)-(a.lastPingTs||0);}).slice(0,8);
+    box.innerHTML=fixes.length?fixes.map(function(v){
+      return "<li>"+esc(v.lastPingTs?clockTime(v.lastPingTs):"—")+" · "+esc(v.id)+" · "+
+        v.lat.toFixed(4)+", "+v.lng.toFixed(4)+" · "+Math.round(v.speedKmh)+" km/h · "+Math.round(v.heading||0)+"°</li>";
+    }).join(""):"<li>No live fixes yet — devices on your server have not reported a position.</li>";
+    return;
+  }
   if(!pingLog.length){
     box.innerHTML="<li>No pings yet — start the live simulation above and the latest pings will appear here.</li>";
     return;
@@ -2804,6 +3134,15 @@ function simClockText(){
 function updateLiveBadge(lastPingTs,pinged){
   var badge=document.getElementById("liveBadge"),clock=document.getElementById("liveClock");
   if(!badge)return;
+  if(isLive()){
+    badge.className="live-badge"+(liveState.lastError?" paused":"");
+    badge.textContent=liveState.lastError
+      ?"● LIVE SERVER — connection lost, retrying"
+      :"● LIVE SERVER — "+serverHost(serverCfg);
+    if(clock)clock.textContent="updated "+clockTime(liveState.lastOkTs)+
+      " · polling every "+serverCfg.pollSec+"s · "+fleet().length+" device"+(fleet().length===1?"":"s");
+    return;
+  }
   if(simTimer){
     badge.className="live-badge";
     badge.textContent="● LIVE — simulated feed · "+simLivePhrase()+" · "+(state.mode==="usaFleet"?"trucks cruise 95–102 km/h":"HGVs cruise 78–85 km/h");
@@ -2823,10 +3162,17 @@ function updateSimStatus(message){
   var online=devices[state.mode].filter(function(d){return d.status==="online";}).length;
   updateLiveBadge(simTimer?simLastPingTs:null,simLastPinged);
   if(!el)return;
+  if(isLive()){
+    el.textContent=liveState.lastError
+      ?"Live server — connection problem, keeping last known positions and retrying every "+serverCfg.pollSec+"s. "+liveState.lastError
+      :"Live server — positions from "+serverHost(serverCfg)+", updated "+clockTime(liveState.lastOkTs)+
+        ", polling every "+serverCfg.pollSec+"s. Simulation is off while live; disconnect in Settings to return to sample data.";
+    return;
+  }
   if(message){el.textContent=message;return;}
   el.textContent=simTimer
-    ?"Simulated feed (demo) — "+simLivePhrase()+": heavy vehicles drive their highway routes at realistic HGV speed ("+simScaleText()+"; gentle acceleration/braking, slower near curves and cities, stopped on hold/silent); "+online+" online device"+(online===1?"":"s")+" pinging exact on-route positions in "+(state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+"."
-    :"Simulated feed (demo) — paused. "+online+" online device"+(online===1?"":"s")+" ready in "+(state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+"; positions are static until you start it. Speed: "+simScaleText()+".";
+    ?"Simulated feed (sample) — "+simLivePhrase()+": heavy vehicles drive their highway routes at realistic HGV speed ("+simScaleText()+"; gentle acceleration/braking, slower near curves and cities, stopped on hold/silent); "+online+" online device"+(online===1?"":"s")+" pinging exact on-route positions in "+(state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+"."
+    :"Simulated feed (sample) — paused. "+online+" online device"+(online===1?"":"s")+" ready in "+(state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+"; positions are static until you start it. Speed: "+simScaleText()+".";
 }
 function simFrame(ts){
   if(!simTimer){simRaf=null;simLastTs=null;return;}
@@ -2919,7 +3265,7 @@ function simTick(){
     if(markers[v.id]){
       markers[v.id].setIcon(vehicleIcon(v,d,state.selected===v.id));
       v._iconHeading=v.heading;
-      markers[v.id].setTooltipContent("<strong>"+v.id+"</strong> · "+esc(v.plate)+"<br>"+esc(v.at)+" — "+statusLabel(v)+
+      markers[v.id].setTooltipContent("<strong>"+esc(v.id)+"</strong> · "+esc(v.plate)+"<br>"+esc(v.at)+" — "+statusLabel(v)+
         "<br>"+v.lat.toFixed(4)+", "+v.lng.toFixed(4)+" · "+Math.round(v.progress*100)+"% of route"+
         "<br>Speed "+speedText(v)+" · ETA "+etaText(v)+" · device ping just now (simulated live)");
       if(markers[v.id].getPopup&&markers[v.id].getPopup()&&markers[v.id].isPopupOpen&&markers[v.id].isPopupOpen())
@@ -2943,10 +3289,11 @@ function simTick(){
   updateLiveBadge(now,pinged);
   var el=document.getElementById("simStatus");
   if(el)el.textContent=pinged
-    ?"Simulated feed (demo) — "+simLivePhrase()+": "+pinged+" ping"+(pinged===1?"":"s")+" received at "+new Date(now).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+". Heavy vehicles drive their road routes at realistic HGV speed; table, ETA and device list updated."
-    :"Simulated feed (demo) — running, "+simLivePhrase()+", but no online devices in this operation. Link a device or check the silent ones.";
+    ?"Simulated feed (sample) — "+simLivePhrase()+": "+pinged+" ping"+(pinged===1?"":"s")+" received at "+new Date(now).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+". Heavy vehicles drive their road routes at realistic HGV speed; table, ETA and device list updated."
+    :"Simulated feed (sample) — running, "+simLivePhrase()+", but no online devices in this operation. Link a device or check the silent ones.";
 }
 function setSimulation(on){
+  if(isLive()&&on){updateSimStatus();return;}
   var btn=document.getElementById("simToggle");
   if(on&&!simTimer){
     if(!simClockBase)simClockBase=Date.now();
@@ -3004,6 +3351,10 @@ document.getElementById("followBtn").addEventListener("click",function(){
 });
 document.getElementById("deviceForm").addEventListener("submit",function(e){
   e.preventDefault();
+  if(isLive()){
+    showError("deviceError","Live mode is on — real devices are added on your server (e.g. in Traccar) and appear here automatically. Disconnect in Settings to use the sample device simulation.");
+    return;
+  }
   hideError("deviceError");document.getElementById("deviceOk").className="ok-box";
   var id=document.getElementById("deviceIdInput").value.trim();
   var vehicleId=document.getElementById("deviceVehicle").value;
@@ -3026,6 +3377,7 @@ document.getElementById("deviceList").addEventListener("click",function(e){
   var locate=e.target.getAttribute&&e.target.getAttribute("data-locate");
   var unlink=e.target.getAttribute&&e.target.getAttribute("data-unlink");
   if(locate){
+    if(isLive()){selectVehicle(locate,true);return;}
     var d=devices[state.mode].filter(function(x){return x.deviceId===locate;})[0];
     if(d)selectVehicle(d.vehicleId,true,d);
   }
@@ -3046,8 +3398,11 @@ function copyDeviceText(text,label){
       function(){note.textContent="Copy was blocked by the browser — select the text and copy it manually.";});
   }else{note.textContent="Copy is not available here — select the text and copy it manually.";}
 }
-document.getElementById("copyEndpoint").addEventListener("click",function(){
-  copyDeviceText(document.getElementById("endpointUrl").textContent.trim(),"Endpoint URL");
+Array.prototype.forEach.call(document.querySelectorAll(".copy-ep"),function(btn){
+  btn.addEventListener("click",function(){
+    var target=document.getElementById(btn.getAttribute("data-copy-target"));
+    if(target)copyDeviceText(target.textContent.trim(),"Endpoint");
+  });
 });
 document.getElementById("copyPayload").addEventListener("click",function(){
   copyDeviceText(document.getElementById("pingPayload").textContent.trim(),"Ping payload");
@@ -3161,6 +3516,577 @@ document.getElementById("copyPQ").addEventListener("click",function(){
   }else{note.textContent="Copy is not available here — use the download button instead.";}
 });
 
+/* ============ Bring-your-own-server live feed ============
+   The tower is production-ready without any subscription here: the
+   user runs their own GPS server (Traccar, free open-source, or any
+   JSON positions API), enters its address in Settings, and this page
+   polls it directly from the browser. Trackers/phones ping the
+   user's server (endpoints in Device Link); this page only reads
+   positions back. Settings + token live in localStorage only.
+   Status is derived from last-update age: ok <=15 min, risk
+   15-60 min, late 1-6 hours, silent >6 hours or no fix. */
+var SERVER_STORAGE="lct_server_settings";
+function defaultServerCfg(){
+  return{preset:"traccar",url:"",token:"",header:"Authorization",pollSec:10,
+    speedUnit:"kmh",connected:false,
+    mapping:{deviceId:"deviceId",lat:"lat",lng:"lng",speed:"speedKmh",heading:"heading",timestamp:"ts"}};
+}
+function loadServerCfg(){
+  var d=defaultServerCfg();
+  try{
+    var s=JSON.parse(localStorage.getItem(SERVER_STORAGE)||"null");
+    if(!s)return d;
+    Object.keys(d).forEach(function(k){if(s[k]!=null)d[k]=s[k];});
+    d.mapping=Object.assign(defaultServerCfg().mapping,s.mapping||{});
+    return d;
+  }catch(e){return d;}
+}
+var serverCfg=loadServerCfg();
+function saveServerCfg(){try{localStorage.setItem(SERVER_STORAGE,JSON.stringify(serverCfg));}catch(e){}}
+function isLive(){return liveState.connected;}
+function serverHost(cfg){
+  try{return new URL(cfg.url).host;}catch(e){return cfg.url||"your server";}
+}
+function clockTime(ts){
+  return ts?new Date(ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}):"—";
+}
+function validateServerCfg(cfg){
+  if(!cfg.url)return "Enter your server address first — e.g. https://gps.example.com:8082 for Traccar, or the full positions URL for a JSON API.";
+  if(!/^https?:\/\//i.test(cfg.url))return "Server address must start with https:// (or http:// on your own network).";
+  try{new URL(cfg.url);}catch(e){return "That server address does not look like a valid URL.";}
+  return "";
+}
+function traccarBase(url){
+  return url.replace(/\/+$/,"").replace(/\/api\/(devices|positions)$/i,"");
+}
+function serverHeaders(cfg){
+  var h={"Accept":"application/json"};
+  var token=(cfg.token||"").trim();
+  if(token){
+    if(cfg.preset==="traccar"&&token.indexOf(":")>-1&&token.indexOf(" ")===-1){
+      h["Authorization"]="Basic "+btoa(token);
+    }else if(cfg.preset==="custom"&&cfg.header&&cfg.header.toLowerCase()!=="authorization"){
+      h[cfg.header]=token;
+    }else{
+      h["Authorization"]=/^(Bearer|Basic)\s/i.test(token)?token:"Bearer "+token;
+    }
+  }
+  return h;
+}
+function serverFetch(url,cfg){
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},15000):null;
+  return fetch(url,{method:"GET",headers:serverHeaders(cfg),
+      signal:ctrl?ctrl.signal:undefined,cache:"no-store"})
+    .then(function(res){
+      if(timer)clearTimeout(timer);
+      return res.text().then(function(text){
+        var data=null;try{data=JSON.parse(text);}catch(e){}
+        return{status:res.status,ok:res.ok,data:data,text:text,url:url};
+      });
+    })
+    .catch(function(err){if(timer)clearTimeout(timer);throw err;});
+}
+function serverHttpError(res,cfg){
+  if(res.status===401||res.status===403)
+    return "Your server rejected the credentials (HTTP "+res.status+"). Check the API token"+
+      (cfg.preset==="traccar"?" — in Traccar, create one under Settings → API token, or enter username:password for basic auth":"")+
+      " and test again.";
+  if(res.status===404)
+    return "Endpoint not found (HTTP 404) at "+res.url+". "+
+      (cfg.preset==="traccar"
+        ?"For Traccar, enter the server base address only (e.g. https://gps.example.com:8082) — the page adds /api/devices and /api/positions itself."
+        :"Check the positions URL path on your server.");
+  return "Your server replied HTTP "+res.status+" for "+res.url+
+    (res.text?": "+res.text.slice(0,180):"")+".";
+}
+function serverNetworkError(err,cfg){
+  if(err&&err.name==="AbortError")
+    return "Timed out after 15 seconds waiting for "+cfg.url+
+      ". Check the server is running and reachable from this browser (firewall/port), then test again.";
+  var msg="Could not reach your server at "+cfg.url+
+    " — the browser blocked the request or no reply came back. Most common causes: "+
+    "(1) CORS — your server must allow cross-origin requests from this page "+
+    "(send Access-Control-Allow-Origin; in Traccar set web.origin in traccar.xml); "+
+    "(2) the address or port is wrong, or the server is offline; "+
+    "(3) a firewall or ad/privacy blocker stopped it.";
+  try{
+    if(new URL(cfg.url).protocol==="http:"&&window.location.protocol==="https:")
+      msg+=" Also: this page is https but your server address is http — browsers block that (mixed content). "+
+        "Put your server behind https (reverse proxy), or open this page over http on your own network.";
+  }catch(e){}
+  if(isEmbeddedPreview())
+    msg+=" This page is running inside an embedded preview, which may block direct calls to your server — try the same settings in a normal browser tab.";
+  return msg;
+}
+function pickField(obj,names){
+  for(var i=0;i<names.length;i++){
+    if(obj&&obj[names[i]]!=null&&obj[names[i]]!=="")return obj[names[i]];
+  }
+  return null;
+}
+function parseTs(v){
+  if(v==null)return 0;
+  if(typeof v==="number")return v<1e12?v*1000:v;
+  var t=Date.parse(v);
+  return isNaN(t)?0:t;
+}
+function numOr(v,d){var n=Number(v);return isFinite(n)?n:d;}
+function liveStatusForAge(ageMs,hasFix){
+  if(!hasFix)return "silent";
+  if(ageMs<=15*60000)return "ok";
+  if(ageMs<=60*60000)return "risk";
+  if(ageMs<=6*3600000)return "late";
+  return "silent";
+}
+function makeLiveVehicle(o){
+  var now=Date.now();
+  var hasFix=o.lat!=null&&o.lng!=null&&isFinite(o.lat)&&isFinite(o.lng);
+  var ageMs=o.ts?Math.max(0,now-o.ts):Infinity;
+  var status=liveStatusForAge(ageMs,hasFix);
+  var note;
+  if(!hasFix)note="No position fix received yet — check the tracker is powered, has GPS signal and is pointed at your server";
+  else if(!o.ts){status="risk";note="Server sent a position without a timestamp — freshness unknown";}
+  else if(status==="ok")note="Reporting normally";
+  else if(status==="risk")note="No update for "+relTime(now-ageMs)+" — check coverage or ignition";
+  else if(status==="late")note="Stale position — last fix "+relTime(now-ageMs)+"; chase the driver or check the tracker";
+  else note="Silent for "+relTime(now-ageMs)+" — tracker offline, flat battery or out of coverage";
+  var at=hasFix?(o.address||(o.lat.toFixed(4)+", "+o.lng.toFixed(4))):"No fix yet";
+  return{id:String(o.id),plate:o.name||String(o.id),uniqueId:o.uniqueId||"",
+    driver:o.driver||"—",load:"—",mode:"live",live:true,
+    from:"Live fix",to:at,at:at,
+    lat:hasFix?o.lat:null,lng:hasFix?o.lng:null,
+    route:hasFix?[{name:at,lat:o.lat,lng:o.lng}]:[],
+    laneKey:null,progress:0,distKm:0,remainingKm:0,cruiseKmh:80,phase:0,cityIdx:0,idx:0,
+    heading:numOr(o.heading,0),displayHeading:numOr(o.heading,0),
+    speedKmh:Math.max(0,numOr(o.speedKmh,0)),status:status,etaH:0,
+    silentH:isFinite(ageMs)?ageMs/3600000:999,lastPingTs:o.ts||0,
+    battery:o.battery!=null?numOr(o.battery,null):null,note:note};
+}
+function buildTraccarVehicles(devicesData,positionsData){
+  var posByDevice={};
+  (positionsData||[]).forEach(function(p){
+    if(p&&p.deviceId!=null)posByDevice[p.deviceId]=p;
+  });
+  return (devicesData||[]).map(function(d){
+    var p=posByDevice[d.id]||null;
+    var attrs=(p&&p.attributes)||{};
+    return makeLiveVehicle({
+      id:d.uniqueId||("device-"+d.id),uniqueId:d.uniqueId||"",
+      name:d.name||d.uniqueId||("Device "+d.id),
+      lat:p?Number(p.latitude):null,lng:p?Number(p.longitude):null,
+      speedKmh:p?numOr(p.speed,0)*1.852:0, /* Traccar reports speed in knots */
+      heading:p?p.course:0,
+      ts:p?parseTs(p.fixTime||p.deviceTime||p.serverTime):0,
+      address:p?p.address:null,
+      battery:attrs.batteryLevel!=null?attrs.batteryLevel:attrs.battery});
+  });
+}
+function extractPositionList(data){
+  if(Array.isArray(data))return data;
+  if(data&&typeof data==="object"){
+    var keys=["positions","devices","vehicles","data","items","results"];
+    for(var i=0;i<keys.length;i++)if(Array.isArray(data[keys[i]]))return data[keys[i]];
+  }
+  return null;
+}
+function buildGenericVehicles(list,cfg){
+  var m=cfg.mapping;
+  var unit=cfg.speedUnit==="knots"?1.852:(cfg.speedUnit==="mph"?1.609344:1);
+  var skipped=0,vehicles=[];
+  list.forEach(function(item,idx){
+    if(!item||typeof item!=="object"){skipped++;return;}
+    var lat=Number(pickField(item,[m.lat,"lat","latitude"]));
+    var lng=Number(pickField(item,[m.lng,"lng","lon","longitude"]));
+    if(!isFinite(lat)||!isFinite(lng)){skipped++;return;}
+    var id=pickField(item,[m.deviceId,"deviceId","id","uniqueId","imei","name"])||("device-"+(idx+1));
+    vehicles.push(makeLiveVehicle({
+      id:id,uniqueId:String(id),
+      name:pickField(item,["name","plate","vehicle","label"])||String(id),
+      driver:pickField(item,["driver","driverName"]),
+      lat:lat,lng:lng,
+      speedKmh:numOr(pickField(item,[m.speed,"speedKmh","speed","velocity"]),0)*unit,
+      heading:pickField(item,[m.heading,"heading","course","bearing"]),
+      ts:parseTs(pickField(item,[m.timestamp,"ts","timestamp","time","fixTime","updatedAt","lastUpdate"])),
+      address:pickField(item,["address","location","place"]),
+      battery:pickField(item,["battery","batteryLevel"])}));
+  });
+  return{vehicles:vehicles,skipped:skipped};
+}
+function fetchServerFleet(cfg){
+  var problem=validateServerCfg(cfg);
+  if(problem)return Promise.reject(new Error(problem));
+  if(cfg.preset==="traccar"){
+    var base=traccarBase(cfg.url);
+    return Promise.all([serverFetch(base+"/api/devices",cfg),
+                        serverFetch(base+"/api/positions",cfg)])
+      .then(function(rs){
+        for(var i=0;i<rs.length;i++)
+          if(!rs[i].ok)throw new Error(serverHttpError(rs[i],cfg));
+        if(!Array.isArray(rs[0].data)||!Array.isArray(rs[1].data))
+          throw new Error("Reached "+base+" but the reply was not Traccar device/position data. "+
+            "Check this is a Traccar server address (base URL only).");
+        return{vehicles:buildTraccarVehicles(rs[0].data,rs[1].data),
+               devices:rs[0].data.length,skipped:0};
+      },function(err){throw new Error(serverNetworkError(err,cfg));});
+  }
+  return serverFetch(cfg.url,cfg).then(function(res){
+    if(!res.ok)throw new Error(serverHttpError(res,cfg));
+    var list=extractPositionList(res.data);
+    if(!list)
+      throw new Error("Reached your server, but the reply was not a list of positions. "+
+        "Expected a JSON array (or an object with a positions/devices/vehicles array), "+
+        "each item with a device id, lat and lng — check the field mapping below.");
+    var built=buildGenericVehicles(list,cfg);
+    return{vehicles:built.vehicles,devices:list.length,skipped:built.skipped};
+  },function(err){throw new Error(serverNetworkError(err,cfg));});
+}
+function serverReport(result,cfg){
+  var withFix=result.vehicles.filter(function(v){return v.lat!=null;}).length;
+  var latest=result.vehicles.reduce(function(a,v){return Math.max(a,v.lastPingTs||0);},0);
+  var msg="Connected to "+serverHost(cfg)+" — found "+result.devices+
+    " device"+(result.devices===1?"":"s")+", "+withFix+" with a position fix";
+  if(latest)msg+=", latest fix "+relTime(latest);
+  msg+=".";
+  if(result.skipped)
+    msg+=" "+result.skipped+" item"+(result.skipped===1?"":"s")+
+      " skipped (no usable lat/lng — check the field mapping).";
+  if(!result.devices)
+    msg+=" No devices yet — add a tracker or driver phone on your server "+
+      "(see the tracker endpoints in Device Link), then test again.";
+  return msg;
+}
+function setServerStatus(msg,ok){
+  var okBox=document.getElementById("serverOk");
+  var errBox=document.getElementById("serverError");
+  if(okBox){okBox.textContent=ok?msg:"";okBox.className="ok-box"+(ok?" show":"");}
+  if(errBox){errBox.textContent=ok?"":msg;errBox.className="error-box"+(ok?"":" show");}
+  updateServerStatusLine();
+}
+function updateServerStatusLine(){
+  var el=document.getElementById("serverStatusLine");
+  if(!el)return;
+  if(liveState.connecting)el.textContent="Connecting to "+serverHost(serverCfg)+"…";
+  else if(isLive()&&liveState.lastError)
+    el.textContent="Live — "+serverHost(serverCfg)+" · connection problem, retrying every "+
+      serverCfg.pollSec+"s · last update "+clockTime(liveState.lastOkTs)+".";
+  else if(isLive())
+    el.textContent="Live — "+serverHost(serverCfg)+" · "+fleet().length+
+      " device"+(fleet().length===1?"":"s")+" · updated "+clockTime(liveState.lastOkTs)+
+      " · polling every "+serverCfg.pollSec+"s.";
+  else if(liveState.lastError)
+    el.textContent="Not connected — showing sample data. Last attempt failed (see above).";
+  else el.textContent="Not connected — showing sample data.";
+}
+var SAMPLE_BANNER_HTML="<strong>Sample data.</strong> Explore the two sample operations freely — "+
+  "or connect your own GPS server in Settings (Traccar or any JSON API, your own trackers) "+
+  "and this tower runs on your live fleet. No subscription here.";
+var SAMPLE_EXPLAIN_HTML="<strong>What am I looking at?</strong> A control tower: one screen that "+
+  "turns messy daily fleet data into exceptions to act on. Switch between the two sample "+
+  "operations above — everything below (map, alerts, table, briefing) updates to match. "+
+  "All figures are sample data until you connect your own server in Settings.";
+var sampleLinkedNote="";
+function applyDataChrome(){
+  var live=isLive(),host=serverHost(serverCfg);
+  var banner=document.getElementById("dataBanner");
+  if(banner){
+    banner.className="sample-banner"+(live?" live":"");
+    banner.innerHTML=live
+      ?"<strong>Live server connected.</strong> Positions from "+esc(host)+", updated "+
+        clockTime(liveState.lastOkTs)+", polling every "+serverCfg.pollSec+
+        "s. Disconnect in Settings to return to the sample operations."
+      :SAMPLE_BANNER_HTML;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".data-tag"),function(tag){
+    tag.textContent=live?(tag.getAttribute("data-live")||"Live server")
+                         :(tag.getAttribute("data-sample")||"Sample data");
+    tag.classList.toggle("live",live);
+  });
+  var dot=document.getElementById("serverDot"),pillText=document.getElementById("serverStatus");
+  if(dot&&pillText){
+    if(liveState.connecting||(serverCfg.connected&&!live&&!liveState.lastError)){
+      dot.className="dot";pillText.textContent="Connecting to your server…";
+    }else if(live&&liveState.lastError){
+      dot.className="dot";pillText.textContent="Live server — retrying · "+host;
+    }else if(live){
+      dot.className="dot live";pillText.textContent="Live server — "+host;
+    }else if(liveState.lastError){
+      dot.className="dot";pillText.textContent="Server unreachable — sample data";
+    }else{
+      dot.className="dot";pillText.textContent="Sample data — connect your server";
+    }
+  }
+  var strip=document.getElementById("explainStrip");
+  if(strip)strip.innerHTML=live
+    ?"<strong>Live fleet.</strong> Positions from your own server ("+esc(host)+"), refreshed every "+
+      serverCfg.pollSec+" seconds — map, alerts, table and briefing all run on your real devices. "+
+      "Disconnect in Settings to return to the sample operations."
+    :SAMPLE_EXPLAIN_HTML;
+  var etaHead=document.getElementById("etaHead");
+  if(etaHead)etaHead.textContent=live?"Speed":"ETA";
+  var chipHold=document.getElementById("chipHold");
+  if(chipHold)chipHold.style.display=(live||state.mode!=="europe")?"none":"";
+  var simBtn=document.getElementById("simToggle");
+  if(simBtn)simBtn.disabled=live;
+  ["deviceIdInput","deviceVehicle","deviceProtocol","linkDeviceBtn"].forEach(function(id){
+    var field=document.getElementById(id);
+    if(field)field.disabled=live;
+  });
+  var linkedNote=document.getElementById("linkedDevicesNote");
+  if(linkedNote){
+    if(!sampleLinkedNote)sampleLinkedNote=linkedNote.textContent;
+    linkedNote.textContent=live
+      ?"Devices reported by your server. Add or remove trackers on your server — this list follows it automatically on every refresh."
+      :sampleLinkedNote;
+  }
+  var connectBtn=document.getElementById("connectServer");
+  if(connectBtn){
+    connectBtn.textContent=live?"Disconnect (back to sample)":"Connect live";
+    connectBtn.disabled=liveState.connecting;
+  }
+  updateServerStatusLine();
+}
+function applyLiveResult(result){
+  liveState.fleet=result.vehicles;
+  liveState.lastOkTs=Date.now();
+  liveState.lastError="";
+}
+function connectServer(cfg,opts){
+  opts=opts||{};
+  liveState.connecting=true;
+  serverCfg=cfg;
+  applyDataChrome();
+  return fetchServerFleet(cfg).then(function(result){
+    liveState.connecting=false;
+    liveState.connected=true;
+    applyLiveResult(result);
+    serverCfg=cfg;serverCfg.connected=true;saveServerCfg();
+    if(simTimer)setSimulation(false);
+    startServerPolling();
+    state.selected=null;focusVehicleId=null;
+    setMode(state.mode);
+    setServerStatus(serverReport(result,cfg)+
+      " Live mode on — polling every "+cfg.pollSec+"s.",true);
+    return result;
+  }).catch(function(err){
+    liveState.connecting=false;
+    liveState.lastError=err.message;
+    if(opts.keepConnectedOnFail){serverCfg.connected=true;saveServerCfg();}
+    else if(!liveState.connected){serverCfg.connected=false;saveServerCfg();}
+    applyDataChrome();
+    setServerStatus(err.message,false);
+    throw err;
+  });
+}
+function disconnectServer(){
+  stopServerPolling();
+  liveState.connected=false;
+  liveState.connecting=false;
+  liveState.fleet=[];
+  liveState.lastError="";
+  liveState.alertSig="";
+  serverCfg.connected=false;saveServerCfg();
+  state.selected=null;focusVehicleId=null;
+  setMode(state.mode);
+  setServerStatus("Disconnected — back to sample data. Your server settings are kept in this browser.",true);
+}
+function startServerPolling(){
+  stopServerPolling();
+  liveState.timer=setInterval(pollServer,Math.max(5,serverCfg.pollSec||10)*1000);
+}
+function stopServerPolling(){
+  if(liveState.timer){clearInterval(liveState.timer);liveState.timer=null;}
+}
+function pollServer(){
+  if(!liveState.connected||liveState.inFlight||document.hidden)return;
+  liveState.inFlight=true;
+  fetchServerFleet(serverCfg).then(function(result){
+    liveState.inFlight=false;
+    applyLiveResult(result);
+    refreshLiveViews();
+  }).catch(function(err){
+    liveState.inFlight=false;
+    liveState.lastError=err.message;
+    applyDataChrome();
+    updateLiveBadge();
+    updateSimStatus();
+    setServerStatus("Live connection problem — keeping last known positions and retrying every "+
+      serverCfg.pollSec+"s. "+err.message,false);
+  });
+}
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)pollServer();
+});
+function refreshLiveViews(){
+  if(state.selected&&!fleet().some(function(v){return v.id===state.selected;}))
+    state.selected=null;
+  renderKpis();renderTable();renderDetail();renderDevices();renderPingLog();
+  var sig=fleet().filter(function(v){return v.status!=="ok";})
+    .map(function(v){return v.id+":"+v.status;}).join("|");
+  if(sig!==liveState.alertSig){liveState.alertSig=sig;renderAlerts();}
+  updateLiveMarkers();
+  refreshSpecialMap(true);
+  applyDataChrome();
+  updateLiveBadge();
+  updateSimStatus();
+}
+function updateLiveMarkers(){
+  if(!map||!window.L){renderMap(true);return;}
+  var ids=fleet().filter(function(v){return v.lat!=null;})
+    .map(function(v){return v.id;});
+  var existing=Object.keys(markers);
+  var same=ids.length===existing.length&&ids.every(function(id){return !!markers[id];});
+  if(!same){renderMap(true);return;}
+  fleet().forEach(function(v){
+    var m=markers[v.id];
+    if(!m||v.lat==null)return;
+    m.setLatLng([v.lat,v.lng]);
+    m.setIcon(vehicleIcon(v,null,state.selected===v.id));
+    m.setTooltipContent(liveTooltipHtml(v));
+    if(m.getPopup&&m.getPopup()&&m.isPopupOpen&&m.isPopupOpen())
+      m.setPopupContent(focusPopupHtml(v,null));
+    if(focusVehicleId===v.id&&focusRing)focusRing.setLatLng([v.lat,v.lng]);
+  });
+  updateRouteCountNote();
+}
+/* ---- Server settings form ---- */
+function readServerForm(){
+  var cfg=defaultServerCfg();
+  cfg.preset=document.getElementById("serverPreset").value;
+  cfg.url=document.getElementById("serverUrl").value.trim();
+  cfg.token=cleanApiKey(document.getElementById("serverToken").value);
+  cfg.header=document.getElementById("serverHeader").value.trim()||"Authorization";
+  cfg.pollSec=Number(document.getElementById("serverPoll").value)||10;
+  cfg.speedUnit=document.getElementById("serverSpeedUnit").value;
+  cfg.mapping={
+    deviceId:document.getElementById("mapDeviceId").value.trim()||"deviceId",
+    lat:document.getElementById("mapLat").value.trim()||"lat",
+    lng:document.getElementById("mapLng").value.trim()||"lng",
+    speed:document.getElementById("mapSpeed").value.trim()||"speedKmh",
+    heading:document.getElementById("mapHeading").value.trim()||"heading",
+    timestamp:document.getElementById("mapTimestamp").value.trim()||"ts"};
+  cfg.connected=serverCfg.connected;
+  return cfg;
+}
+function fillServerForm(){
+  document.getElementById("serverPreset").value=serverCfg.preset;
+  document.getElementById("serverUrl").value=serverCfg.url||"";
+  document.getElementById("serverToken").value=serverCfg.token||"";
+  document.getElementById("serverHeader").value=serverCfg.header||"Authorization";
+  document.getElementById("serverPoll").value=String(serverCfg.pollSec||10);
+  document.getElementById("serverSpeedUnit").value=serverCfg.speedUnit||"kmh";
+  document.getElementById("mapDeviceId").value=serverCfg.mapping.deviceId;
+  document.getElementById("mapLat").value=serverCfg.mapping.lat;
+  document.getElementById("mapLng").value=serverCfg.mapping.lng;
+  document.getElementById("mapSpeed").value=serverCfg.mapping.speed;
+  document.getElementById("mapHeading").value=serverCfg.mapping.heading;
+  document.getElementById("mapTimestamp").value=serverCfg.mapping.timestamp;
+  updateServerPresetUi();
+}
+function updateServerPresetUi(){
+  var preset=document.getElementById("serverPreset").value;
+  var presetHint=document.getElementById("serverPresetHint");
+  var urlHint=document.getElementById("serverUrlHint");
+  var tokenHint=document.getElementById("serverTokenHint");
+  var urlInput=document.getElementById("serverUrl");
+  document.getElementById("serverMapping").style.display=preset==="traccar"?"none":"";
+  document.getElementById("serverSpeedUnitWrap").style.display=preset==="traccar"?"none":"";
+  document.getElementById("serverHeaderWrap").style.display=preset==="custom"?"":"none";
+  if(preset==="traccar"){
+    presetHint.textContent="Free open-source GPS server. This page reads /api/devices and /api/positions from it; trackers and driver phones ping it directly (tracker endpoints are in Device Link).";
+    urlInput.placeholder="https://gps.example.com:8082";
+    urlHint.textContent="Base address only — e.g. https://gps.example.com:8082, or https://gps.example.com behind a reverse proxy. Do not add /api/positions; the page adds the API paths itself.";
+    tokenHint.textContent="Traccar API token (in Traccar: Settings → API token), or username:password for basic auth. Stored only in this browser and sent only to your server.";
+  }else if(preset==="generic"){
+    presetHint.textContent="Any HTTP endpoint that returns positions as JSON: an array, or an object with a positions/devices/vehicles array.";
+    urlInput.placeholder="https://fleet.example.com/api/positions";
+    urlHint.textContent="Full positions URL — e.g. https://fleet.example.com/api/positions. Each item needs a device id, lat and lng (field names below).";
+    tokenHint.textContent="Sent as Authorization: Bearer <token>. Stored only in this browser and sent only to your server. Leave empty if your API needs no auth.";
+  }else{
+    presetHint.textContent="Like Generic JSON API, plus a custom auth header name for APIs that do not use Authorization: Bearer.";
+    urlInput.placeholder="https://fleet.example.com/api/positions";
+    urlHint.textContent="Full positions URL — e.g. https://fleet.example.com/api/positions. Each item needs a device id, lat and lng (field names below).";
+    tokenHint.textContent="Stored only in this browser and sent only to your server, in the auth header below. Leave empty if your API needs no auth.";
+  }
+}
+function updateEndpoints(cfg){
+  cfg=cfg||serverCfg;
+  var host="your-server.example",origin="https://your-server.example";
+  try{
+    var u=new URL(cfg.url);
+    host=u.hostname;origin=u.origin;
+  }catch(e){}
+  function setText(id,text){
+    var el=document.getElementById(id);
+    if(el)el.textContent=text;
+  }
+  setText("epOsmand","http://"+host+":5055/?id=DEVICE_ID&lat=51.5074&lon=-0.1278&speed=0&bearing=90&timestamp=1700000000&batt=88");
+  setText("epOsmandBase","http://"+host+":5055");
+  setText("epWebhook","POST "+origin+"/api/pings");
+  setText("epMqtt","mqtt://"+host+":1883 · topic fleet/DEVICE_ID/pings");
+  setText("epHost",host);
+}
+function openServerSettings(){
+  openSettings();
+  setTimeout(function(){
+    var section=document.getElementById("serverSettingsSection");
+    var field=document.getElementById("serverUrl");
+    if(section)section.scrollIntoView({block:"start"});
+    if(field){try{field.focus({preventScroll:true});}catch(e){field.focus();}}
+  },60);
+}
+document.getElementById("serverPill").addEventListener("click",openServerSettings);
+document.getElementById("serverPreset").addEventListener("change",function(){
+  updateServerPresetUi();
+  updateEndpoints(readServerForm());
+});
+document.getElementById("serverUrl").addEventListener("input",function(){
+  updateEndpoints(readServerForm());
+});
+document.getElementById("testServer").addEventListener("click",function(){
+  var cfg=readServerForm();
+  var btn=this;
+  btn.disabled=true;btn.textContent="Testing…";
+  fetchServerFleet(cfg).then(function(result){
+    serverCfg=cfg;saveServerCfg();updateEndpoints(cfg);
+    setServerStatus(serverReport(result,cfg)+
+      (isLive()?"":" Press Connect live to put it on the map."),true);
+  }).catch(function(err){
+    setServerStatus(err.message,false);
+  }).then(function(){
+    btn.disabled=false;btn.textContent="Test connection";
+  });
+});
+document.getElementById("connectServer").addEventListener("click",function(){
+  if(isLive()){disconnectServer();return;}
+  var cfg=readServerForm();
+  connectServer(cfg).catch(function(){/* status already shown */});
+});
+document.getElementById("clearServer").addEventListener("click",function(){
+  var wasLive=isLive();
+  stopServerPolling();
+  liveState.connected=false;liveState.connecting=false;
+  liveState.fleet=[];liveState.lastError="";liveState.alertSig="";
+  serverCfg=defaultServerCfg();saveServerCfg();
+  fillServerForm();updateEndpoints(serverCfg);
+  if(wasLive){state.selected=null;focusVehicleId=null;setMode(state.mode);}
+  else applyDataChrome();
+  setServerStatus("Server settings cleared from this browser — showing sample data.",true);
+});
+["serverUrl","serverToken"].forEach(function(id){
+  document.getElementById(id).addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();document.getElementById("connectServer").click();}
+  });
+});
+function initServer(){
+  fillServerForm();
+  updateEndpoints(serverCfg);
+  applyDataChrome();
+  if(serverCfg.connected&&serverCfg.url){
+    connectServer(serverCfg,{keepConnectedOnFail:true}).catch(function(){/* status shown */});
+  }
+}
+
 /* ============ Settings modal ============ */
 var back=document.getElementById("settingsBack");
 function updateSettingsHints(preset){
@@ -3187,6 +4113,7 @@ function openSettings(focusMap,focusFieldId){
   Object.keys(MAP_KEY_FIELDS).forEach(function(name){
     document.getElementById(MAP_KEY_FIELDS[name].field).value=mapKeys[name]||"";
   });
+  fillServerForm();
   updateSettingsHints(settings.preset);
   updateMapStatus();
   hideError("settingsError");document.getElementById("settingsOk").className="ok-box";
@@ -3318,8 +4245,8 @@ guideBack.addEventListener("click",function(e){if(e.target===guideBack)closeGuid
 var TOUR=[
  {sel:".modes",title:"Two operations, one method",text:"Europe Freight (Power Query reporting, 1 hr/day saved) and USA Delivery Fleet (USA, 8 states, AI reporting, 2 hrs/day saved). Switch modes and the map, alerts, table and briefing all follow."},
  {sel:".kpis",title:"The morning numbers",text:"Fleet size, on-time rate, at-risk, late/held and silent vehicles — the five figures an ops manager checks first. Here they are computed live from the sample fleet on screen."},
- {sel:"#map",title:"See the problem",text:"Sample positions on a Leaflet map that works keyless on OpenStreetMap; add your free CARTO key in Settings for the CARTO styles (CARTO tiles require a key since Sep 2026), or pick OpenStreetMap, Satellite, TomTom, Mapbox, Google or Apple in the Map style picker (providers are bring-your-own-key like AI; CARTO is the demo default). Click a marker and the shipment detail and table stay in sync."},
- {sel:"#deviceLink",title:"Device Link: where positions come from",text:"GPS trackers and driver phones ping lat/lng, speed, heading and battery to an ingestion endpoint (Traccar/OsmAnd, JSON webhook or MQTT). Without that device feed the tower only has daily exports. Link a device here, start the simulated live feed, and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× simulated time by default, 1× real time on the map toolbar, cruise 78–85 km/h in Europe and 95–102 km/h in the USA, gentle acceleration, no random movement) — silent devices are what the exception queue catches."},
+ {sel:"#map",title:"See the problem",text:"Truck positions on a Leaflet map that works keyless on OpenStreetMap; add your free CARTO key in Settings for the CARTO styles (CARTO tiles require a key since Sep 2026), or pick OpenStreetMap, Satellite, TomTom, Mapbox, Google or Apple in the Map style picker (providers are bring-your-own-key like AI; CARTO is the default). Click a marker and the shipment detail and table stay in sync."},
+ {sel:"#deviceLink",title:"Device Link: where positions come from",text:"GPS trackers and driver phones ping lat/lng, speed, heading and battery to an ingestion endpoint (Traccar/OsmAnd, JSON webhook or MQTT). Without that device feed the tower only has daily exports. Link a device here, start the simulated live feed (or connect your own server in Settings for live positions), and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× simulated time by default, 1× real time on the map toolbar, cruise 78–85 km/h in Europe and 95–102 km/h in the USA, gentle acceleration, no random movement) — silent devices are what the exception queue catches."},
  {sel:"#alertList",title:"Exception queue: triage, not scanning",text:"Only vehicles needing a human appear here, worst first — late, border hold, silent, at risk. Click one to see it on the map with its timeline. This ingest → validate → flag → triage pattern is the fraud/OSINT mindset applied to logistics."},
  {sel:"#searchBox",title:"Fleet table + AI filter",text:"Search plates and cities, or filter by exception. With your own AI key, the AI filter button turns “late trucks near Rotterdam” into the right filter automatically."},
  {sel:"#runClean",title:"Daily Report Builder — the Power Query proof",text:"This recreates a European freight operation’s morning: a messy export with duplicates, inconsistent plates, mixed dates and blank ETAs. Run the cleaning steps and watch each Power Query fix happen, then download the clean report and the M code."},
@@ -3388,7 +4315,11 @@ window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
   ensureLaneGeometry:ensureLaneGeometry,decodePolyline6:decodePolyline6,
   bakedGeometryFor:bakedGeometryFor,geometryLooksValid:geometryLooksValid,
   subLatLngs:subLatLngs,setSimSpeed:setSimSpeed,simScaleText:simScaleText,simLivePhrase:simLivePhrase,SIM_SPEEDS:SIM_SPEEDS,hgvAccelKmhPerSec:hgvAccelKmhPerSec,curveCapKmh:curveCapKmh,
-  updateRoadStatus:updateRoadStatus,BAKED_ROAD_GEOMETRY:BAKED_ROAD_GEOMETRY};
+  updateRoadStatus:updateRoadStatus,BAKED_ROAD_GEOMETRY:BAKED_ROAD_GEOMETRY,
+  isLive:isLive,connectServer:connectServer,disconnectServer:disconnectServer,
+  fetchServerFleet:fetchServerFleet,buildTraccarVehicles:buildTraccarVehicles,
+  buildGenericVehicles:buildGenericVehicles,liveState:liveState,
+  getServerCfg:function(){var c=Object.assign({},serverCfg);delete c.token;return c;}};
 
 /* ============ Boot ============ */
 renderMessy();
@@ -3396,6 +4327,7 @@ refreshAiStatus();
 if(window.L){initMap();}else{document.getElementById("map").innerHTML='<p style="padding:18px;color:var(--muted)">Map library could not load (network). The table, alerts and AI features below still work.</p>';}
 setMode("europe");
 applyBasemap();
+initServer();
 try{if(!localStorage.getItem("lct_guide_seen"))openGuide();}catch(e){openGuide();}
 </script>
 </body>

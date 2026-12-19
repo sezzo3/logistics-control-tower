@@ -46,6 +46,7 @@ validated exceptions out, report written automatically.
 - **Geofences + route-deviation alerts** — circle/polygon zones (depot/customer/border/restricted) drawn on the map with enter/exit/dwell events; vehicles off their assigned route beyond your threshold raise exception alerts.
 - **Delivery jobs + live ETA** — Jobs page: pickup/drop, windows, vehicle/route assignment, status flow to Delivered with proof-of-delivery note; live ETA from remaining route distance and current speed, slipping jobs raise exceptions.
 - **Trip history & playback** — trails recorded per vehicle (simulation and live polls); History page replays a trip on the map with scrub/speed controls, stops, distance and speed stats, CSV export.
+- **Drivers + Maintenance** — driver assignment to vehicles/jobs, hours and rest warnings, licence expiry; per-vehicle service/MOT/insurance due warnings. All in the exception queue.
 - **Audit log** — every correction the automation makes, listed.
 
 

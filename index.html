@@ -523,6 +523,28 @@ body.map-fullscreen-open{overflow:hidden}
 .hist-ep.stop{width:23px;height:23px;background:#b7791f;font-size:11px}
 .hist-play-marker{width:30px;height:30px;border-radius:50%;background:#7c3aed;color:#fff;border:3px solid #fff;box-shadow:0 3px 10px rgba(5,12,20,.5);display:grid;place-items:center;font-size:14px}
 @media (max-width:980px){.hist-controls{grid-template-columns:minmax(0,1fr)}}
+.dm-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.dm-form .field{margin-top:0}
+.dm-form textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);min-height:56px;resize:vertical}
+.dm-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.dm-card{border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--panel2);min-width:0}
+.dm-card.sample{border-style:dashed}
+.dm-card.warn{border-color:var(--warn)}
+.dm-card.bad{border-color:var(--bad)}
+.dm-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dm-name{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:16px}
+.dm-meta{font-size:13.5px;color:var(--muted);margin-top:7px;word-break:break-word}
+.dm-meta strong{color:var(--ink)}
+.dm-warn{margin-top:8px;font-size:13.5px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
+.dm-warn .w-late{color:var(--bad);font-weight:700}
+.dm-warn .w-risk{color:var(--warn);font-weight:700}
+.dm-assign{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:9px;font-size:13.5px}
+.dm-assign select{flex:1 1 190px;min-width:0;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--panel)}
+.b-driver{background:rgba(37,99,235,.14);color:#2563eb}
+.b-maint{background:rgba(183,121,31,.16);color:#9a6a14}
+.b-maintbad{background:rgba(192,57,43,.14);color:var(--bad)}
+@media (prefers-color-scheme:dark){.b-driver{color:#8ab8ff}.b-maint{color:#f0c36d}}
+@media (max-width:980px){.dm-form{grid-template-columns:minmax(0,1fr)}}
 
 /* Device Link */
 .device-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
@@ -665,9 +687,11 @@ body.map-fullscreen-open{overflow:hidden}
       <a href="#/map" data-nav="map">Map</a>
       <a href="#/fleet" data-nav="fleet">Fleet</a>
       <a href="#/jobs" data-nav="jobs">Jobs</a>
+      <a href="#/drivers" data-nav="drivers">Drivers</a>
       <a href="#/history" data-nav="history">History</a>
       <a href="#/routes" data-nav="routes">Routes</a>
       <a href="#/geofences" data-nav="geofences">Geofences</a>
+      <a href="#/maintenance" data-nav="maintenance">Maintenance</a>
       <a href="#/devices" data-nav="devices">Devices</a>
       <a href="#/reports" data-nav="reports">Reports</a>
       <a href="#/admin" data-nav="admin">Admin</a>
@@ -884,6 +908,7 @@ body.map-fullscreen-open{overflow:hidden}
       </div>
       <div class="jobs-form">
         <div class="field"><label for="jobVehicle">Assign vehicle</label><select id="jobVehicle"></select></div>
+        <div class="field"><label for="jobDriver">Assign driver</label><select id="jobDriver"></select></div>
         <div class="field"><label for="jobRoute">Route (optional, from Routes page)</label><select id="jobRoute"></select></div>
         <div class="field" style="grid-column:1/-1"><label for="jobNotes">Notes</label><textarea id="jobNotes" placeholder="Load, access, contact, proof-of-delivery requirements…"></textarea></div>
       </div>
@@ -936,6 +961,65 @@ body.map-fullscreen-open{overflow:hidden}
         <button class="btn danger" id="histClearBtn" type="button">Clear history</button>
       </div>
       <p class="count-note" id="histStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  </div>
+
+  <div class="page" data-page="drivers" hidden>
+  <section class="card" id="driversCard" aria-label="Drivers">
+    <div class="card-head"><div><h2 id="driversHeading">Drivers</h2><p class="sub">Licence, vehicle and job assignment, shift and rest warnings. <span class="count-note" id="driverCount"></span></p></div>
+    <span class="tag data-tag" data-sample="Sample drivers labelled" data-live="Live server">Sample drivers labelled</span></div>
+    <div class="ok-box adm-msg-box" role="status" aria-live="polite"></div>
+    <div class="jobs-summary" id="driversSummary"></div>
+    <div id="driversSection">
+      <h3 class="admin-h" id="driverFormTitle">Add driver</h3>
+      <div class="dm-form">
+        <div class="field"><label for="drvName">Name</label><input id="drvName" type="text" autocomplete="off" placeholder="e.g. J. Novak"></div>
+        <div class="field"><label for="drvPhone">Phone</label><input id="drvPhone" type="tel" autocomplete="off" placeholder="+44 …"></div>
+        <div class="field"><label for="drvBase">Home base</label><input id="drvBase" type="text" autocomplete="off" placeholder="e.g. Rotterdam depot"></div>
+        <div class="field"><label for="drvLicCat">Licence category</label><select id="drvLicCat"><option>C+E</option><option>C</option><option>C1+E</option><option>C1</option><option>B+E</option><option>B</option><option>CDL A</option><option>CDL B</option></select></div>
+        <div class="field"><label for="drvLicExpiry">Licence expiry</label><input id="drvLicExpiry" type="date"></div>
+        <div class="field"><label for="drvStatus">Status</label><select id="drvStatus"><option value="off">Off</option><option value="driving">Driving</option><option value="rest">Rest / break</option></select></div>
+        <div class="field"><label for="drvVehicle">Assigned vehicle</label><select id="drvVehicle"></select></div>
+        <div class="field"><label for="drvShiftStart">Shift start (manual)</label><input id="drvShiftStart" type="datetime-local"></div>
+        <div class="field"><label for="drvShiftEnd">Shift end (manual)</label><input id="drvShiftEnd" type="datetime-local"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="drvSaveBtn" type="button">Add driver</button>
+        <button class="btn" id="drvClearBtn" type="button">Clear form</button>
+      </div>
+      <p class="count-note" id="drvFormStatus" role="status" aria-live="polite"></p>
+      <div class="filters" style="margin-top:16px"><input type="search" id="drvSearch" placeholder="Search name, base, vehicle, licence…" aria-label="Search drivers"></div>
+      <div class="dm-list" id="driverList"></div>
+    </div>
+  </section>
+  </div>
+  <div class="page" data-page="maintenance" hidden>
+  <section class="card" id="maintenanceCard" aria-label="Maintenance">
+    <div class="card-head"><div><h2 id="maintenanceHeading">Maintenance</h2><p class="sub">Service, MOT/inspection and insurance due dates per vehicle. Odometer adds recorded trail distance to your manual reading. <span class="count-note" id="maintCount"></span></p></div>
+    <span class="tag data-tag" data-sample="Sample records labelled" data-live="Live server">Sample records labelled</span></div>
+    <div class="ok-box adm-msg-box" role="status" aria-live="polite"></div>
+    <div class="jobs-summary" id="maintSummary"></div>
+    <div id="maintenanceSection">
+      <h3 class="admin-h" id="maintFormTitle">Add / edit vehicle record</h3>
+      <div class="dm-form">
+        <div class="field"><label for="mntVehicle">Vehicle</label><select id="mntVehicle"></select></div>
+        <div class="field"><label for="mntOdometer">Odometer now (km, manual)</label><input id="mntOdometer" type="number" min="0" step="1" placeholder="e.g. 284500"></div>
+        <div class="field"><label for="mntNextServiceKm">Next service at (km)</label><input id="mntNextServiceKm" type="number" min="0" step="1" placeholder="e.g. 300000"></div>
+        <div class="field"><label for="mntIntervalKm">Service interval (km)</label><input id="mntIntervalKm" type="number" min="1000" step="500" value="15000"></div>
+        <div class="field"><label for="mntNextServiceDate">Next service date</label><input id="mntNextServiceDate" type="date"></div>
+        <div class="field"><label for="mntMot">MOT / inspection expiry</label><input id="mntMot" type="date"></div>
+        <div class="field"><label for="mntInsurance">Insurance expiry</label><input id="mntInsurance" type="date"></div>
+        <div class="field"><label for="mntTyres">Tyre notes</label><textarea id="mntTyres" placeholder="e.g. Fronts 6mm, rotate at next service"></textarea></div>
+        <div class="field"><label for="mntBrakes">Brake notes</label><textarea id="mntBrakes" placeholder="e.g. Pads checked, discs within limit"></textarea></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="mntSaveBtn" type="button">Save record</button>
+        <button class="btn" id="mntClearBtn" type="button">Clear form</button>
+      </div>
+      <p class="count-note" id="mntFormStatus" role="status" aria-live="polite"></p>
+      <div class="filters" style="margin-top:16px"><input type="search" id="mntSearch" placeholder="Search vehicle, notes…" aria-label="Search maintenance records"></div>
+      <div class="dm-list" id="maintList"></div>
     </div>
   </section>
   </div>
@@ -1242,6 +1326,11 @@ body.map-fullscreen-open{overflow:hidden}
           <div class="field"><label for="admSpeed">Speed limit (km/h)</label><input id="admSpeed" type="number" min="30" max="160" step="5"></div>
           <div class="field"><label for="admDeviation">Route deviation alert over (km)</label><input id="admDeviation" type="number" min="0.1" max="50" step="0.1"></div>
           <div class="field"><label for="admDwell">Geofence dwell alert over (minutes)</label><input id="admDwell" type="number" min="1" max="1440" step="1"></div>
+          <div class="field"><label for="admMaxDrive">Max driving per day (hours)</label><input id="admMaxDrive" type="number" min="1" max="16" step="0.5"></div>
+          <div class="field"><label for="admBreakAfter">Break due after (hours driving)</label><input id="admBreakAfter" type="number" min="0.5" max="12" step="0.5"></div>
+          <div class="field"><label for="admLicenceWarn">Licence expiry warning (days)</label><input id="admLicenceWarn" type="number" min="1" max="365" step="1"></div>
+          <div class="field"><label for="admMaintWarnDays">Maintenance due warning (days)</label><input id="admMaintWarnDays" type="number" min="1" max="365" step="1"></div>
+          <div class="field"><label for="admMaintWarnKm">Service due warning (km)</label><input id="admMaintWarnKm" type="number" min="50" max="20000" step="50"></div>
         </div>
         <p class="count-note" id="admRulesNow"></p>
         <div class="btn-row">
@@ -1502,11 +1591,11 @@ body.map-fullscreen-open{overflow:hidden}
     <div class="guide-note"><strong>Sample data, honestly labelled — until you connect your server.</strong> The sample operations are fictional. Connect your own GPS server in Settings (Traccar or any JSON API) and the same tower runs on your live fleet; the banner and tags switch from SAMPLE to LIVE SERVER.</div>
     <h3 style="font-size:16px">Try it in 2 minutes</h3>
     <ol class="guide-steps">
-      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Jobs, History, Routes, Geofences, Devices, Reports, Admin, Settings.</li>
+      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Jobs, Drivers, History, Routes, Geofences, Maintenance, Devices, Reports, Admin, Settings.</li>
       <li><strong>Connect your server (optional)</strong> — Settings → Server: enter your Traccar address or JSON positions API, test, connect. Your own trackers, no subscription here. Tracker endpoints are listed on the Devices page.</li>
       <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key in Settings → Map for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
       <li><strong>Check Devices</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed — or connect your own server in Settings for live positions — and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× time by default; 1× real time and fast-forward options are on the map toolbar; cruise 78–85 km/h in Europe, 95–102 km/h in the USA) while pings land.</li>
-      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Jobs page: delivery jobs pickup → delivery with live ETA and late/at-risk alerts. History page: recorded trip trails with playback, stops and CSV export. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
+      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Jobs page: delivery jobs pickup → delivery with live ETA and late/at-risk alerts. Drivers page: licence, shift/rest warnings, vehicle and job assignment. History page: recorded trip trails with playback, stops and CSV export. Maintenance page: service, MOT/inspection and insurance due warnings. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
       <li><strong>Run the Daily Report Builder</strong> on the Reports page — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
       <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Follow &amp; Analyse the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
     </ol>
@@ -2217,7 +2306,7 @@ function fleetContext(){
       JSON.stringify(counts)+
       "\nException vehicles (live server data):\n"+liveExceptions+
       (typeof geoContextText==="function"?geoContextText():"")+
-      (typeof jobsContextText==="function"?jobsContextText():"");
+      (typeof jobsContextText==="function"?jobsContextText():"")+(typeof opsContextText==="function"?opsContextText():"");
   }
   f.forEach(function(v){counts[v.status]=(counts[v.status]||0)+1;});
   var exceptions=f.filter(function(v){return v.status!=="ok";}).slice(0,25).map(function(v){
@@ -2230,7 +2319,7 @@ function fleetContext(){
     devices[state.mode].filter(function(d){return d.status!=="online";}).length+" silent"+
     "\nException vehicles (sample data):\n"+exceptions+
     (typeof geoContextText==="function"?geoContextText():"")+
-      (typeof jobsContextText==="function"?jobsContextText():"");
+      (typeof jobsContextText==="function"?jobsContextText():"")+(typeof opsContextText==="function"?opsContextText():"");
 }
 function aiChatOpenAI(system,user){
   var url=settings.baseUrl.replace(/\/+$/,"")+"/chat/completions";
@@ -3285,7 +3374,8 @@ function filtered(){
     return (v.id+" "+v.plate+" "+v.at+" "+v.from+" "+v.to+" "+v.driver+" "+v.load+" "+statusLabel(v)+
       (assignedRoute?" "+assignedRoute.name:"")+
       (typeof jobSearchText==="function"?" "+jobSearchText(v):"")+
-      (typeof geoSearchText==="function"?" "+geoSearchText(v):"")).toLowerCase().indexOf(q)>-1;
+      (typeof geoSearchText==="function"?" "+geoSearchText(v):"")+
+      (typeof opsSearchText==="function"?" "+opsSearchText(v):"")).toLowerCase().indexOf(q)>-1;
   });
 }
 /* Fade hint at the foot of the shipments table: visible while more
@@ -3330,6 +3420,7 @@ function renderTable(resetScroll){
       (function(){var ar=(typeof routeForVehicle==="function")?routeForVehicle(v):null;
         return ar?'<br><span class="badge user-route-badge">Route: '+esc(ar.name)+'</span>':'';})()+
       (typeof jobBadgeHtml==="function"?jobBadgeHtml(v):'')+
+      (typeof opsBadgeHtml==="function"?opsBadgeHtml(v):'')+
       '</td><td>'+esc(v.at)+'</td>'+
       '<td><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span>'+(v.overspeed?' <span class="badge b-risk">Speeding</span>':'')+
       (typeof geoBadgesHtml==="function"?geoBadgesHtml(v):'')+'</td>'+
@@ -3363,11 +3454,19 @@ function renderAlerts(){
   });
   if(typeof geoAlertItems==="function")items=items.concat(geoAlertItems());
   if(typeof jobAlertItems==="function")items=items.concat(jobAlertItems());
+  if(typeof opsAlertItems==="function")items=items.concat(opsAlertItems());
   var alerts=items.sort(function(a,b){
     return a.rank-b.rank||((b.v?b.v.silentH:0)-(a.v?a.v.silentH:0))||((a.v?a.v.etaH:0)-(b.v?b.v.etaH:0));
   }).slice(0,20);
   document.getElementById("alertList").innerHTML=alerts.map(function(item){
     var v=item.v,geo=item.geo;
+    if(item.ops){
+      var oa=item.ops;
+      return '<div class="alert" data-ops-page="'+esc(oa.page)+'" role="button" tabindex="0" title="Open the '+esc(oa.page)+' page">'+
+        '<div class="a-top"><span class="a-title">'+esc(oa.title)+'</span>'+
+        '<span class="badge '+oa.cls+'">'+esc(oa.label)+'</span></div>'+
+        '<div class="a-meta">'+esc(oa.text)+(oa.sample?' (sample)':'')+'</div></div>';
+    }
     if(item.job){
       var ja=item.job;
       return '<div class="alert" data-job-alert="'+esc(ja.jobId)+'" role="button" tabindex="0" title="Open on the Jobs page">'+
@@ -3385,10 +3484,14 @@ function renderAlerts(){
         :esc(v.at)+' → '+esc(v.to)+' · ETA '+etaText(v)+' · last update '+lastUpdateText(v)+'<br>'+esc(v.note)+' (sample)'))+'</div>'+
       '<div style="margin-top:8px"><button class="btn small" type="button" data-explain="'+esc(v.id)+'">✦ AI: explain + action</button></div>'+
       '<div class="ai-slot"></div></div>';
-  }).join("")||'<p class="detail-empty">No exceptions — every vehicle is on time, on route, outside restricted zones, and no job is late or at risk.</p>';
+  }).join("")||'<p class="detail-empty">No exceptions — every vehicle is on time, on route, outside restricted zones, no job is late or at risk, and no driver or maintenance warning is due.</p>';
   Array.prototype.forEach.call(document.querySelectorAll("#alertList .alert"),function(el){
     el.addEventListener("click",function(e){
       if(e.target.hasAttribute("data-explain"))return;
+      if(el.hasAttribute("data-ops-page")){
+        if(typeof navigateToPage==="function")navigateToPage(el.getAttribute("data-ops-page"));
+        return;
+      }
       if(el.hasAttribute("data-job-alert")){
         if(typeof navigateToPage==="function")navigateToPage("jobs");
         return;
@@ -3442,6 +3545,7 @@ function renderDetail(){
         return ar?'<div><span>Assigned route</span>'+esc(ar.name)+' · '+esc(routeDistanceText(ar))+'</div>':'';})()+
       (typeof jobDetailHtml==="function"?jobDetailHtml(v):'')+
       (typeof geoDetailHtml==="function"?geoDetailHtml(v):'')+
+      (typeof opsDetailHtml==="function"?opsDetailHtml(v):'')+
       '<div><span>Note</span>'+esc(v.note)+'</div>'+
       '</div>'+
       '<ul class="timeline"><li class="now"><strong>'+esc(v.at)+'</strong><div class="t-when">Latest fix from your server · last update '+lastUpdateText(v)+'</div></li></ul>';
@@ -3476,6 +3580,7 @@ function renderDetail(){
     '<div><span>Note</span>'+esc(v.note)+'</div>'+
     (typeof jobDetailHtml==="function"?jobDetailHtml(v):'')+
     (typeof geoDetailHtml==="function"?geoDetailHtml(v):'')+
+      (typeof opsDetailHtml==="function"?opsDetailHtml(v):'')+
     (function(){var d=deviceForVehicle(v.id);return '<div><span>Device link</span>'+(d?esc(d.deviceId)+' · '+esc(d.protocol)+' · '+d.status+' · battery '+d.battery+'% · last ping '+relTime(d.lastPingTs)+(d.sample?' (sample device)':''):'No device linked — link one in Device Link below')+'</div>';})()+
     '</div>'+
     '<ul class="timeline">'+steps+'</ul>';
@@ -3502,7 +3607,7 @@ function offlineBriefing(){
       f.length+" devices tracked; "+(f.length?Math.round(c.ok/f.length*100):0)+"% reporting within 15 minutes. "+
       c.risk+" stale over 15 minutes, "+c.late+" late (no update for over "+lateMinutesRule()+" minutes), "+c.silent+" silent over "+silentHoursRule()+" hours or without a fix.\n\n"+
       "Needs attention first: "+(liveWorst||"nothing critical")+"."+
-      (typeof geoBriefingText==="function"?geoBriefingText():"")+(typeof jobsBriefingText==="function"?jobsBriefingText():"")+"\n\n"+
+      (typeof geoBriefingText==="function"?geoBriefingText():"")+(typeof jobsBriefingText==="function"?jobsBriefingText():"")+(typeof opsBriefingText==="function"?opsBriefingText():"")+"\n\n"+
       "Add your API key in Settings to replace this with a live AI briefing from your own provider.";
   }
   f.forEach(function(v){c[v.status]++;});
@@ -3514,7 +3619,7 @@ function offlineBriefing(){
     f.length+" vehicles tracked; "+Math.round(c.ok/f.length*100)+"% on time. "+
     c.late+" late, "+c.hold+(state.mode==="europe"?" on border hold":" held")+", "+c.risk+" at risk, "+c.silent+" with no update for over "+silentHoursRule()+" hours.\n\n"+
     "Needs attention first: "+(worst||"nothing critical")+"."+
-    (typeof geoBriefingText==="function"?geoBriefingText():"")+(typeof jobsBriefingText==="function"?jobsBriefingText():"")+"\n\n"+
+    (typeof geoBriefingText==="function"?geoBriefingText():"")+(typeof jobsBriefingText==="function"?jobsBriefingText():"")+(typeof opsBriefingText==="function"?opsBriefingText():"")+"\n\n"+
     "Add your API key in Settings to replace this with a live AI briefing from your own provider.";
 }
 function renderOfflineBriefing(){
@@ -5726,7 +5831,7 @@ buildRoutePointForms();
 var ADMIN_RULES_STORAGE="lct_admin_rules";
 var ADMIN_FLEET_STORAGE="lct_admin_fleet";
 var ADMIN_AUDIT_STORAGE="lct_admin_audit";
-var ADMIN_DEFAULT_RULES={silentHours:6,lateMinutes:60,speedLimitKmh:110,deviationKm:2,dwellMinutes:120};
+var ADMIN_DEFAULT_RULES={silentHours:6,lateMinutes:60,speedLimitKmh:110,deviationKm:2,dwellMinutes:120,maxDriveHours:9,breakAfterHours:4.5,licenceWarnDays:30,maintWarnDays:30,maintWarnKm:1000};
 function sanitizeRules(r){
   r=r||{};
   function clamp(v,d,min,max){v=Number(v);return isFinite(v)?Math.min(max,Math.max(min,v)):d;}
@@ -5735,7 +5840,12 @@ function sanitizeRules(r){
     lateMinutes:Math.round(clamp(r.lateMinutes,ADMIN_DEFAULT_RULES.lateMinutes,5,1440)),
     speedLimitKmh:Math.round(clamp(r.speedLimitKmh,ADMIN_DEFAULT_RULES.speedLimitKmh,30,160)),
     deviationKm:Math.round(clamp(r.deviationKm,ADMIN_DEFAULT_RULES.deviationKm,0.1,50)*10)/10,
-    dwellMinutes:Math.round(clamp(r.dwellMinutes,ADMIN_DEFAULT_RULES.dwellMinutes,1,1440))
+    dwellMinutes:Math.round(clamp(r.dwellMinutes,ADMIN_DEFAULT_RULES.dwellMinutes,1,1440)),
+    maxDriveHours:clamp(r.maxDriveHours,ADMIN_DEFAULT_RULES.maxDriveHours,1,16),
+    breakAfterHours:clamp(r.breakAfterHours,ADMIN_DEFAULT_RULES.breakAfterHours,0.5,12),
+    licenceWarnDays:Math.round(clamp(r.licenceWarnDays,ADMIN_DEFAULT_RULES.licenceWarnDays,1,365)),
+    maintWarnDays:Math.round(clamp(r.maintWarnDays,ADMIN_DEFAULT_RULES.maintWarnDays,1,365)),
+    maintWarnKm:Math.round(clamp(r.maintWarnKm,ADMIN_DEFAULT_RULES.maintWarnKm,50,20000))
   };
 }
 function loadAdminRules(){
@@ -5748,6 +5858,11 @@ function lateMinutesRule(){return (typeof adminRules!=="undefined"&&adminRules)?
 function speedLimitRule(){return (typeof adminRules!=="undefined"&&adminRules)?adminRules.speedLimitKmh:110;}
 function deviationKmRule(){return (typeof adminRules!=="undefined"&&adminRules&&adminRules.deviationKm!=null)?adminRules.deviationKm:2;}
 function dwellMinutesRule(){return (typeof adminRules!=="undefined"&&adminRules&&adminRules.dwellMinutes!=null)?adminRules.dwellMinutes:120;}
+function maxDriveHoursRule(){return (typeof adminRules!=="undefined"&&adminRules&&adminRules.maxDriveHours!=null)?adminRules.maxDriveHours:9;}
+function breakAfterHoursRule(){return (typeof adminRules!=="undefined"&&adminRules&&adminRules.breakAfterHours!=null)?adminRules.breakAfterHours:4.5;}
+function licenceWarnDaysRule(){return (typeof adminRules!=="undefined"&&adminRules&&adminRules.licenceWarnDays!=null)?adminRules.licenceWarnDays:30;}
+function maintWarnDaysRule(){return (typeof adminRules!=="undefined"&&adminRules&&adminRules.maintWarnDays!=null)?adminRules.maintWarnDays:30;}
+function maintWarnKmRule(){return (typeof adminRules!=="undefined"&&adminRules&&adminRules.maintWarnKm!=null)?adminRules.maintWarnKm:1000;}
 function defaultAdminOverlay(){
   return{renamed:{europe:{},usaFleet:{},live:{}},
          removed:{europe:[],usaFleet:[],live:[]},
@@ -5912,6 +6027,8 @@ function refreshFleetViews(){
   if(typeof renderUserRoutes==="function")renderUserRoutes();
   if(typeof renderGeofences==="function")renderGeofences();
   if(typeof renderJobs==="function")renderJobs();
+  if(typeof renderDrivers==="function")renderDrivers();
+  if(typeof renderMaintenance==="function")renderMaintenance();
 }
 function renderAdminStatus(){
   if(!adminReady)return;
@@ -5954,7 +6071,9 @@ function renderAdminStatus(){
     "Applied to the exception queue now: "+nSilent+" silent (>"+adminRules.silentHours+"h), "+
     nLate+" late (>"+adminRules.lateMinutes+" min), "+nSpeed+" over "+adminRules.speedLimitKmh+" km/h, "+
     nGeo+" geofence/route-deviation alert"+(nGeo===1?"":"s")+
-    " (off route >"+deviationKmRule()+" km, dwell >"+dwellMinutesRule()+" min).";
+    " (off route >"+deviationKmRule()+" km, dwell >"+dwellMinutesRule()+" min), "+
+    ((typeof opsAlertItems==="function")?opsAlertItems().length:0)+" driver/maintenance warning(s)"+
+    " (max driving "+maxDriveHoursRule()+"h/day, break after "+breakAfterHoursRule()+"h, licence <"+licenceWarnDaysRule()+" days, maintenance <"+maintWarnDaysRule()+" days / "+maintWarnKmRule()+" km).";
 }
 function adminDeviceOptions(vehicleId){
   var current=deviceForVehicle(vehicleId);
@@ -6048,7 +6167,7 @@ function renderAdminVehicles(){
   if(prevVeh)vehSel.value=prevVeh;
   document.getElementById("admAddGrid").style.display=live?"none":"";
 }
-function renderAdmin(){renderAdminStatus();renderAdminVehicles();if(typeof renderUserRoutes==="function")renderUserRoutes();if(typeof renderGeofences==="function")renderGeofences();if(typeof renderJobs==="function")renderJobs();}
+function renderAdmin(){renderAdminStatus();renderAdminVehicles();if(typeof renderUserRoutes==="function")renderUserRoutes();if(typeof renderGeofences==="function")renderGeofences();if(typeof renderJobs==="function")renderJobs();if(typeof renderDrivers==="function")renderDrivers();if(typeof renderMaintenance==="function")renderMaintenance();}
 
 /* ---- Two-step in-page confirmation for destructive actions ---- */
 function armOrRun(btn,label,fn){
@@ -6271,6 +6390,11 @@ function fillRuleInputs(){
   document.getElementById("admSpeed").value=adminRules.speedLimitKmh;
   document.getElementById("admDeviation").value=adminRules.deviationKm;
   document.getElementById("admDwell").value=adminRules.dwellMinutes;
+  document.getElementById("admMaxDrive").value=adminRules.maxDriveHours;
+  document.getElementById("admBreakAfter").value=adminRules.breakAfterHours;
+  document.getElementById("admLicenceWarn").value=adminRules.licenceWarnDays;
+  document.getElementById("admMaintWarnDays").value=adminRules.maintWarnDays;
+  document.getElementById("admMaintWarnKm").value=adminRules.maintWarnKm;
 }
 document.getElementById("admRulesSave").addEventListener("click",function(){
   adminRules=sanitizeRules({
@@ -6278,14 +6402,19 @@ document.getElementById("admRulesSave").addEventListener("click",function(){
     lateMinutes:document.getElementById("admLate").value,
     speedLimitKmh:document.getElementById("admSpeed").value,
     deviationKm:document.getElementById("admDeviation").value,
-    dwellMinutes:document.getElementById("admDwell").value
+    dwellMinutes:document.getElementById("admDwell").value,
+    maxDriveHours:document.getElementById("admMaxDrive").value,
+    breakAfterHours:document.getElementById("admBreakAfter").value,
+    licenceWarnDays:document.getElementById("admLicenceWarn").value,
+    maintWarnDays:document.getElementById("admMaintWarnDays").value,
+    maintWarnKm:document.getElementById("admMaintWarnKm").value
   });
   fillRuleInputs();
   saveAdmin();
   addAudit("Alert rules updated: silent after "+adminRules.silentHours+"h, late after "+
     adminRules.lateMinutes+" min, speed limit "+adminRules.speedLimitKmh+
     " km/h, route deviation over "+adminRules.deviationKm+
-    " km, geofence dwell over "+adminRules.dwellMinutes+" min.");
+    " km, geofence dwell over "+adminRules.dwellMinutes+" min, max driving "+adminRules.maxDriveHours+"h/day, break after "+adminRules.breakAfterHours+"h, licence warning "+adminRules.licenceWarnDays+" days, maintenance warning "+adminRules.maintWarnDays+" days / "+adminRules.maintWarnKm+" km.");
   adminMsg("Alert rules applied — exception queue, KPIs, table and map updated.",true);
   refreshFleetViews();
 });
@@ -6293,7 +6422,7 @@ document.getElementById("admRulesReset").addEventListener("click",function(){
   adminRules=sanitizeRules(null);
   fillRuleInputs();
   saveAdmin();
-  addAudit("Alert rules reset to defaults (silent 6h, late 60 min, speed limit 110 km/h, deviation 2 km, dwell 120 min).");
+  addAudit("Alert rules reset to defaults (silent 6h, late 60 min, speed limit 110 km/h, deviation 2 km, dwell 120 min, max driving 9h/day, break after 4.5h, licence warning 30 days, maintenance warning 30 days / 1000 km).");
   adminMsg("Alert rules reset to defaults.",true);
   refreshFleetViews();
 });
@@ -6314,7 +6443,9 @@ function buildConfig(includeSecrets){
       devices:JSON.parse(JSON.stringify(devices)),
       routes:(typeof plainUserRoutes==="function")?plainUserRoutes():[],
       geofences:(typeof plainGeofences==="function")?plainGeofences():[],
-      jobs:(typeof plainJobs==="function")?plainJobs():[]}
+      jobs:(typeof plainJobs==="function")?plainJobs():[],
+      drivers:(typeof plainDrivers==="function")?plainDrivers():[],
+      maintenance:(typeof plainMaintenance==="function")?plainMaintenance():[]}
   };
   if(includeSecrets){
     cfg.server.token=serverCfg.token;
@@ -6387,6 +6518,10 @@ function importConfig(cfg){
       importGeofences(cfg.admin.geofences);
     if(Array.isArray(cfg.admin.jobs)&&typeof importJobs==="function")
       importJobs(cfg.admin.jobs);
+    if(Array.isArray(cfg.admin.drivers)&&typeof importDrivers==="function")
+      importDrivers(cfg.admin.drivers);
+    if(Array.isArray(cfg.admin.maintenance)&&typeof importMaintenance==="function")
+      importMaintenance(cfg.admin.maintenance);
   }
   fillRuleInputs();
   syncAddedVehicles();
@@ -6445,7 +6580,8 @@ document.getElementById("admReportBtn").addEventListener("click",function(){
       (typeof liveEtaText==="function"&&liveEtaText(v))||(live?speedText(v):etaText(v)),
       lastUpdateText(v),Math.round(v.speedKmh||0),
       v.note+((typeof geoAlertText==="function"&&geoAlertText(v))?" · "+geoAlertText(v):"")+
-      ((typeof jobReportText==="function"&&jobReportText(v))?" · "+jobReportText(v):"")]);
+      ((typeof jobReportText==="function"&&jobReportText(v))?" · "+jobReportText(v):"")+
+      ((typeof opsReportText==="function"&&opsReportText(v))?" · "+opsReportText(v):"")]);
   });
   var today=new Date().toISOString().slice(0,10);
   download("daily_report_"+today+(live?"_live":"_sample")+".csv",toCsv(rows),"text/csv");
@@ -7411,6 +7547,7 @@ function sanitizeJob(j){
     notes:String(j.notes||"").slice(0,1000),
     podNote:String(j.podNote||"").slice(0,500),
     vehicleKey:typeof j.vehicleKey==="string"&&j.vehicleKey?j.vehicleKey:null,
+    driverId:typeof j.driverId==="string"&&j.driverId?j.driverId:null,
     routeId:typeof j.routeId==="string"&&j.routeId?j.routeId:null,
     status:JOB_STATUS_META[j.status]?j.status:"unassigned",
     sample:!!j.sample,
@@ -7438,7 +7575,7 @@ function plainJobs(){
     return{id:j.id,ref:j.ref,customer:j.customer,pickup:j.pickup,drop:j.drop,
       pickupFrom:j.pickupFrom,pickupTo:j.pickupTo,
       deliveryFrom:j.deliveryFrom,deliveryTo:j.deliveryTo,
-      notes:j.notes,podNote:j.podNote,vehicleKey:j.vehicleKey,routeId:j.routeId,
+      notes:j.notes,podNote:j.podNote,vehicleKey:j.vehicleKey,driverId:j.driverId||null,routeId:j.routeId,
       status:j.status,sample:false,scope:j.scope,createdAt:j.createdAt,
       history:j.history.slice()};
   });
@@ -7718,7 +7855,7 @@ function jobBadgeHtml(v){
 }
 function jobSearchText(v){
   var job=jobForVehicle(v);
-  return job?("job "+job.ref+" "+job.customer+" "+job.pickup.name+" "+job.drop.name):"";
+  return job?("job "+job.ref+" "+job.customer+" "+job.pickup.name+" "+job.drop.name+" "+((typeof driverNameForJob==="function")?driverNameForJob(job):"")):"";
 }
 function jobReportText(v){
   var job=jobForVehicle(v);
@@ -7888,6 +8025,7 @@ function setJobWindowDefaults(){
 }
 function clearJobForm(){
   draftJobPoints={};jobPickTarget=null;
+  var jd=document.getElementById("jobDriver");if(jd)jd.value="";
   ["jobRef","jobCustomer","jobNotes","jobPickupFrom","jobPickupTo",
    "jobDeliveryFrom","jobDeliveryTo"].forEach(function(id){
     document.getElementById(id).value="";});
@@ -7907,6 +8045,16 @@ function renderJobFormOptions(){
           " · "+v.at)+(busy?" (on job "+esc(busy.ref)+")":"")+"</option>";
       }).join("");
     veh.value=keep;
+  }
+  var drv=document.getElementById("jobDriver");
+  if(drv){
+    var keepD=drv.value;
+    drv.innerHTML='<option value="">No driver yet</option>'+
+      ((typeof visibleDrivers==="function")?visibleDrivers():[]).map(function(d){
+        return '<option value="'+esc(d.id)+'">'+esc(d.name+" · "+d.licenceCat+
+          (d.sample?" (sample)":""))+"</option>";
+      }).join("");
+    drv.value=keepD;
   }
   var route=document.getElementById("jobRoute");
   if(route){
@@ -7944,6 +8092,7 @@ function saveJob(){
     if(deFrom&&deTo&&deTo<deFrom)throw new Error("Delivery window ends before it starts.");
     if(puTo&&deTo&&deTo<puTo)throw new Error("Delivery window ends before the pickup window ends.");
     var vehicleId=document.getElementById("jobVehicle").value;
+    var driverId=document.getElementById("jobDriver").value||null;
     var routeId=document.getElementById("jobRoute").value||null;
     var now=Date.now();
     var job=sanitizeJob({
@@ -7954,6 +8103,7 @@ function saveJob(){
       deliveryFrom:deFrom,deliveryTo:deTo,
       notes:document.getElementById("jobNotes").value.trim(),
       vehicleKey:vehicleId?currentVehicleKey(vehicleId):null,
+      driverId:driverId,
       routeId:routeId,
       status:vehicleId?"assigned":"unassigned",
       sample:false,scope:jobScope(),createdAt:now,
@@ -8069,6 +8219,7 @@ function jobCardHtml(job){
     "Pickup window: "+esc(fmtWindow(job.pickupFrom,job.pickupTo))+
     " · Delivery window: "+esc(fmtWindow(job.deliveryFrom,job.deliveryTo))+"<br>"+
     "Vehicle: <strong>"+esc(jobVehicleLabel(job))+"</strong>"+
+    " · Driver: <strong>"+esc((typeof driverNameForJob==="function")?driverNameForJob(job):"No driver")+"</strong>"+
     (route?" · Route: <strong>"+esc(route.name)+"</strong> ("+esc(routeDistanceText(route))+")":"")+
     (job.notes?"<br>Notes: "+esc(job.notes):"")+"</div>"+
     etaHtml+
@@ -8077,7 +8228,10 @@ function jobCardHtml(job){
       esc(job.ref)+'">'+vehicleOptions+"</select>"+
       '<button class="btn small" type="button" data-job-act="assign">Assign vehicle</button>'+
       '<select class="job-route-select" aria-label="Route for job '+esc(job.ref)+'">'+
-      routeOptions+"</select></div>":"")+
+      routeOptions+"</select>"+
+      '<select class="job-driver-select" aria-label="Assign driver to job '+esc(job.ref)+'">'+
+      ((typeof jobDriverOptionsHtml==="function")?jobDriverOptionsHtml(job):'<option value="">No driver</option>')+
+      "</select></div>":"")+
     (job.status==="to_delivery"?
       '<div class="job-assign"><input type="text" class="job-pod" placeholder="Proof of delivery — signed by, photo ref, note…" aria-label="Proof of delivery note for job '+
       esc(job.ref)+'" value="'+esc(job.podNote)+'"></div>':"")+
@@ -8246,6 +8400,18 @@ document.getElementById("jobsSection").addEventListener("click",function(e){
 });
 document.getElementById("jobsSection").addEventListener("change",function(e){
   var card=e.target.closest?e.target.closest("[data-job]"):null;
+  if(card&&e.target.classList.contains("job-driver-select")){
+    var djob=findJob(card.getAttribute("data-job"));
+    if(!djob)return;
+    djob.driverId=e.target.value||null;
+    if(!djob.sample)saveUserJobs();
+    var dname=(typeof driverNameForJob==="function")?driverNameForJob(djob):"No driver";
+    addAudit("Job "+djob.ref+(djob.driverId?" assigned to driver "+dname:" driver unassigned")+".");
+    adminMsg("Job "+djob.ref+" driver: "+dname+".",true);
+    refreshJobViews();
+    if(typeof renderDrivers==="function")renderDrivers(true);
+    return;
+  }
   if(card&&e.target.classList.contains("job-route-select")){
     var job=findJob(card.getAttribute("data-job"));
     if(!job)return;
@@ -8941,6 +9107,917 @@ document.getElementById("histClearBtn").addEventListener("click",function(){
 renderHistory(false);
 
 
+
+/* ============ Drivers + Maintenance ============
+   Drivers: licence, home base, vehicle + job assignment, status,
+   manual shift start/end, hours driven today from recorded trail
+   moving time / job timestamps (manual shift as fallback), rest
+   warnings (daily max, break due) and licence expiry warnings.
+   Maintenance: per-vehicle service due km/date, MOT/inspection and
+   insurance expiry, tyre/brake notes; odometer = manual reading +
+   trail distance recorded since that reading; mark-service-done
+   resets the due km/date. User records persist in this browser and
+   ride config export/import; sample records are seeded per
+   operation, labelled, and editing one converts it to your record. */
+var DRIVERS_STORAGE="lct_drivers_v1";
+var MAINT_STORAGE="lct_maintenance_v1";
+var DRIVER_STATUS={driving:{label:"Driving",cls:"b-transit"},
+  rest:{label:"Rest / break",cls:"b-risk"},off:{label:"Off",cls:"b-silent"}};
+function dmDateStr(offsetDays){
+  var d=new Date(Date.now()+(offsetDays||0)*86400000);
+  var pad=function(n){return("0"+n).slice(-2);};
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
+function dmDaysUntil(dateStr){
+  if(!dateStr)return null;
+  var t=new Date(dateStr+"T12:00:00").getTime();
+  if(!isFinite(t))return null;
+  var today=new Date();today.setHours(12,0,0,0);
+  return Math.round((t-today.getTime())/86400000);
+}
+function dmFmtDate(dateStr){
+  if(!dateStr)return"—";
+  var d=new Date(dateStr+"T12:00:00");
+  return isFinite(d.getTime())?d.toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"}):dateStr;
+}
+function dmValidDate(v){
+  return (typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&isFinite(new Date(v+"T12:00:00").getTime()))?v:null;
+}
+function dmTs(x){var n=Number(x);return isFinite(n)&&n>0?n:null;}
+function dmScope(){return isLive()?"live":state.mode;}
+function dmVehicleLabel(key){
+  if(!key)return"No vehicle";
+  var scope=key.split(":")[0],id=key.slice(scope.length+1);
+  if(scope===dmScope()){
+    var v=fleet().filter(function(x){return x.id===id;})[0];
+    if(v)return v.id+" · "+v.plate;
+  }
+  return assignedVehicleLabel(key);
+}
+function dmVehicleForKey(key){
+  if(!key||key.split(":")[0]!==dmScope())return null;
+  var id=key.slice(dmScope().length+1);
+  return fleet().filter(function(v){return v.id===id;})[0]||null;
+}
+
+/* ---- Drivers data ---- */
+function sanitizeDriver(d){
+  if(!d||typeof d!=="object"||!String(d.name||"").trim())return null;
+  return{
+    id:String(d.id||("drv-"+Math.random().toString(36).slice(2,9))),
+    name:String(d.name).trim().slice(0,80),
+    phone:String(d.phone||"").slice(0,40),
+    licenceCat:String(d.licenceCat||"C+E").slice(0,12),
+    licenceExpiry:dmValidDate(d.licenceExpiry),
+    homeBase:String(d.homeBase||"").slice(0,80),
+    vehicleKey:typeof d.vehicleKey==="string"&&d.vehicleKey?d.vehicleKey:null,
+    status:DRIVER_STATUS[d.status]?d.status:"off",
+    shiftStart:dmTs(d.shiftStart),shiftEnd:dmTs(d.shiftEnd),
+    lastBreakTs:dmTs(d.lastBreakTs),
+    sample:!!d.sample,scope:typeof d.scope==="string"?d.scope:null,
+    createdAt:dmTs(d.createdAt)||Date.now()
+  };
+}
+function loadUserDrivers(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(DRIVERS_STORAGE)||"[]");
+    return Array.isArray(raw)?raw.map(sanitizeDriver).filter(Boolean)
+      .map(function(d){d.sample=false;return d;}):[];
+  }catch(e){return[];}
+}
+var userDrivers=loadUserDrivers();
+function plainDrivers(){
+  return userDrivers.map(function(d){
+    return{id:d.id,name:d.name,phone:d.phone,licenceCat:d.licenceCat,
+      licenceExpiry:d.licenceExpiry,homeBase:d.homeBase,vehicleKey:d.vehicleKey,
+      status:d.status,shiftStart:d.shiftStart,shiftEnd:d.shiftEnd,
+      lastBreakTs:d.lastBreakTs,sample:false,scope:d.scope,createdAt:d.createdAt};
+  });
+}
+function saveUserDrivers(){
+  try{localStorage.setItem(DRIVERS_STORAGE,JSON.stringify(plainDrivers()));return true;}
+  catch(e){return false;}
+}
+function importDrivers(arr){
+  userDrivers=(arr||[]).map(sanitizeDriver).filter(Boolean)
+    .map(function(d){d.sample=false;return d;});
+  saveUserDrivers();renderDrivers(true);
+}
+function seedSampleDrivers(){
+  var now=Date.now(),H=3600000,out=[];
+  var bases={europe:["Rotterdam depot","Duisburg depot","Vienna depot","Hamburg depot"],
+             usaFleet:["Dallas yard","Houston yard","Kansas City yard","Memphis yard"]};
+  ["europe","usaFleet"].forEach(function(mode){
+    var f=FLEETS[mode];
+    var picks=[0,6,12,20].map(function(i){return f[i%f.length];});
+    var cfg=[
+      {status:"driving",shiftStart:now-5.2*H,shiftEnd:null,lic:dmDateStr(420),cat:mode==="europe"?"C+E":"CDL A"},
+      {status:"driving",shiftStart:now-2*H,shiftEnd:null,lic:dmDateStr(12),cat:mode==="europe"?"C+E":"CDL A"},
+      {status:"rest",shiftStart:now-7*H,shiftEnd:null,lic:dmDateStr(700),cat:mode==="europe"?"C":"CDL B"},
+      {status:"off",shiftStart:null,shiftEnd:null,lic:dmDateStr(900),cat:mode==="europe"?"C+E":"CDL A"}
+    ];
+    picks.forEach(function(v,i){
+      if(!v)return;
+      out.push(sanitizeDriver({id:"sample-driver-"+mode+"-"+(i+1),
+        name:v.driver&&v.driver!=="—"?v.driver:DRIVERS[i%DRIVERS.length],
+        phone:"+44 7000 00000"+(i+1),licenceCat:cfg[i].cat,
+        licenceExpiry:cfg[i].lic,homeBase:bases[mode][i],
+        vehicleKey:mode+":"+v.id,status:cfg[i].status,
+        shiftStart:cfg[i].shiftStart,shiftEnd:cfg[i].shiftEnd,
+        lastBreakTs:null,sample:true,scope:mode,createdAt:now-24*H}));
+    });
+  });
+  return out.filter(Boolean);
+}
+var sampleDrivers=seedSampleDrivers();
+function visibleDrivers(){
+  if(typeof userDrivers==="undefined")return[];
+  var mine=userDrivers.slice();
+  if(isLive())return mine;
+  return mine.concat(sampleDrivers.filter(function(d){return d.scope===state.mode;}));
+}
+function findDriver(id){
+  return visibleDrivers().filter(function(d){return d.id===id;})[0]||null;
+}
+function driverForVehicle(v){
+  var key=currentVehicleKey(v.id);
+  return visibleDrivers().filter(function(d){return d.vehicleKey===key;})[0]||null;
+}
+function driverNameForJob(job){
+  if(job&&job.driverId){
+    var d=findDriver(job.driverId);
+    if(d)return d.name+(d.sample?" (sample)":"");
+  }
+  return"No driver";
+}
+function jobDriverOptionsHtml(job){
+  return '<option value="">No driver</option>'+visibleDrivers().map(function(d){
+    return '<option value="'+esc(d.id)+'"'+(job.driverId===d.id?" selected":"")+">"+
+      esc(d.name+" · "+DRIVER_STATUS[d.status].label+(d.sample?" (sample)":""))+"</option>";
+  }).join("");
+}
+function dmOverlapTodayMs(from,to){
+  if(!from)return 0;
+  var start=new Date();start.setHours(0,0,0,0);
+  var a=Math.max(from,start.getTime()),b=Math.min(to||Date.now(),Date.now());
+  return Math.max(0,b-a);
+}
+function driverHours(d){
+  var trailMs=0,jobMs=0;
+  if(d.vehicleKey&&typeof trailStore!=="undefined"&&trailStore[d.vehicleKey]){
+    var start=new Date();start.setHours(0,0,0,0);
+    var pts=trailStore[d.vehicleKey].points.filter(function(p){return p[0]>=start.getTime();});
+    if(pts.length>1&&typeof trailStats==="function")trailMs=trailStats(pts).movingMs;
+  }
+  if(typeof visibleJobs==="function"){
+    visibleJobs().forEach(function(job){
+      var mine=job.driverId===d.id||
+        (!job.driverId&&d.vehicleKey&&job.vehicleKey===d.vehicleKey);
+      if(!mine)return;
+      var startH=job.history.filter(function(h){return h.status==="to_pickup";})[0];
+      if(!startH)return;
+      var endH=job.history.filter(function(h){
+        return h.status==="delivered"||h.status==="cancelled"||h.status==="failed";})[0];
+      jobMs+=dmOverlapTodayMs(startH.ts,endH?endH.ts:null);
+    });
+  }
+  var shiftMs=dmOverlapTodayMs(d.shiftStart,d.shiftEnd);
+  var drivingMs=Math.max(trailMs,jobMs),basis="";
+  if(drivingMs>0)basis=trailMs>=jobMs?"recorded trail moving time":"job timestamps";
+  else if(d.status==="driving"&&shiftMs>0){drivingMs=shiftMs;basis="manual shift (no trail/job time yet)";}
+  var continuousMs=0;
+  if(d.status==="driving"){
+    var since=Math.max(d.shiftStart||0,d.lastBreakTs||0);
+    if(since)continuousMs=Math.max(0,Date.now()-since);
+  }
+  return{drivingMs:drivingMs,trailMs:trailMs,jobMs:jobMs,shiftMs:shiftMs,
+    continuousMs:continuousMs,basis:basis};
+}
+function dmFmtHours(ms){
+  var mins=Math.round(ms/60000);
+  return Math.floor(mins/60)+"h "+("0"+(mins%60)).slice(-2)+"m";
+}
+function driverWarnings(d){
+  var out=[],days=dmDaysUntil(d.licenceExpiry),h=driverHours(d);
+  if(days!=null&&days<0)
+    out.push({level:"late",label:"Licence expired",
+      text:"Licence ("+d.licenceCat+") expired "+dmFmtDate(d.licenceExpiry)+
+        " ("+Math.abs(days)+" days ago)"+(d.status==="driving"?" — driver is marked driving.":".")});
+  else if(days!=null&&days<=licenceWarnDaysRule())
+    out.push({level:"risk",label:"Licence expiring",
+      text:"Licence ("+d.licenceCat+") expires "+dmFmtDate(d.licenceExpiry)+
+        " — "+days+" day"+(days===1?"":"s")+" left."});
+  if(h.drivingMs>maxDriveHoursRule()*3600000)
+    out.push({level:"late",label:"Daily driving exceeded",
+      text:"Driven "+dmFmtHours(h.drivingMs)+" today ("+h.basis+") — over the "+
+        maxDriveHoursRule()+"h daily limit. Rest required."});
+  else if(d.status==="driving"&&h.continuousMs>breakAfterHoursRule()*3600000)
+    out.push({level:"risk",label:"Break due",
+      text:"Driving "+dmFmtHours(h.continuousMs)+" since shift start / last break — break due after "+
+        breakAfterHoursRule()+"h."});
+  return out;
+}
+
+/* ---- Maintenance data ---- */
+function sanitizeMaint(m){
+  if(!m||typeof m!=="object"||typeof m.vehicleKey!=="string"||!m.vehicleKey)return null;
+  function num(x){var n=Number(x);return isFinite(n)&&n>=0?n:null;}
+  return{
+    id:String(m.id||("mnt-"+Math.random().toString(36).slice(2,9))),
+    vehicleKey:m.vehicleKey,
+    odometerKm:num(m.odometerKm),trailKmAtEntry:num(m.trailKmAtEntry)||0,
+    nextServiceKm:num(m.nextServiceKm),
+    serviceIntervalKm:num(m.serviceIntervalKm)||15000,
+    nextServiceDate:dmValidDate(m.nextServiceDate),
+    motExpiry:dmValidDate(m.motExpiry),
+    insuranceExpiry:dmValidDate(m.insuranceExpiry),
+    tyreNotes:String(m.tyreNotes||"").slice(0,500),
+    brakeNotes:String(m.brakeNotes||"").slice(0,500),
+    lastServiceDate:dmValidDate(m.lastServiceDate),
+    lastServiceKm:num(m.lastServiceKm),
+    sample:!!m.sample,scope:typeof m.scope==="string"?m.scope:null,
+    createdAt:dmTs(m.createdAt)||Date.now()
+  };
+}
+function loadUserMaintenance(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(MAINT_STORAGE)||"[]");
+    return Array.isArray(raw)?raw.map(sanitizeMaint).filter(Boolean)
+      .map(function(m){m.sample=false;return m;}):[];
+  }catch(e){return[];}
+}
+var userMaintenance=loadUserMaintenance();
+function plainMaintenance(){
+  return userMaintenance.map(function(m){
+    var c=JSON.parse(JSON.stringify(m));c.sample=false;return c;});
+}
+function saveUserMaintenance(){
+  try{localStorage.setItem(MAINT_STORAGE,JSON.stringify(plainMaintenance()));return true;}
+  catch(e){return false;}
+}
+function importMaintenance(arr){
+  userMaintenance=(arr||[]).map(sanitizeMaint).filter(Boolean)
+    .map(function(m){m.sample=false;return m;});
+  saveUserMaintenance();renderMaintenance(true);
+}
+function trailDistanceKm(vehicleKey){
+  if(typeof trailStore==="undefined"||!trailStore[vehicleKey])return 0;
+  return trailStats(trailStore[vehicleKey].points).distKm;
+}
+function maintOdometerKm(m){
+  if(m.odometerKm==null)return null;
+  return m.odometerKm+Math.max(0,trailDistanceKm(m.vehicleKey)-(m.trailKmAtEntry||0));
+}
+function seedSampleMaintenance(){
+  var out=[];
+  ["europe","usaFleet"].forEach(function(mode){
+    var f=FLEETS[mode];
+    var picks=[1,7,14,22].map(function(i){return f[i%f.length];});
+    var cfg=[
+      {odo:284500,nextKm:285300,nextDate:dmDateStr(18),mot:dmDateStr(140),ins:dmDateStr(210),
+       tyres:"Fronts 6mm, rears 8mm — rotate at service",brakes:"Pads 60% remaining"},
+      {odo:391200,nextKm:405000,nextDate:dmDateStr(160),mot:dmDateStr(12),ins:dmDateStr(96),
+       tyres:"All 7mm+",brakes:"Discs within limit, checked last service"},
+      {odo:198750,nextKm:210000,nextDate:dmDateStr(95),mot:dmDateStr(260),ins:dmDateStr(6),
+       tyres:"Steer axle new last month",brakes:"Pads due check at next service"},
+      {odo:156300,nextKm:165000,nextDate:dmDateStr(70),mot:dmDateStr(320),ins:dmDateStr(300),
+       tyres:"All good, pressures checked",brakes:"No defects reported"}
+    ];
+    picks.forEach(function(v,i){
+      if(!v)return;
+      out.push(sanitizeMaint({id:"sample-maint-"+mode+"-"+(i+1),
+        vehicleKey:mode+":"+v.id,odometerKm:cfg[i].odo,
+        trailKmAtEntry:trailDistanceKm(mode+":"+v.id),
+        nextServiceKm:cfg[i].nextKm,serviceIntervalKm:15000,
+        nextServiceDate:cfg[i].nextDate,motExpiry:cfg[i].mot,
+        insuranceExpiry:cfg[i].ins,tyreNotes:cfg[i].tyres,brakeNotes:cfg[i].brakes,
+        lastServiceDate:dmDateStr(-80),lastServiceKm:cfg[i].odo-12000,
+        sample:true,scope:mode,createdAt:Date.now()-86400000}));
+    });
+  });
+  return out.filter(Boolean);
+}
+var sampleMaintenance=seedSampleMaintenance();
+function visibleMaintenance(){
+  if(typeof userMaintenance==="undefined")return[];
+  var userKeys={};
+  userMaintenance.forEach(function(m){userKeys[m.vehicleKey]=1;});
+  var mine=userMaintenance.filter(function(m){
+    return m.vehicleKey.split(":")[0]===dmScope();});
+  if(isLive())return mine;
+  return mine.concat(sampleMaintenance.filter(function(m){
+    return m.scope===state.mode&&!userKeys[m.vehicleKey];}));
+}
+function findMaint(id){
+  return visibleMaintenance().filter(function(m){return m.id===id;})[0]||null;
+}
+function maintForVehicle(v){
+  var key=currentVehicleKey(v.id);
+  return visibleMaintenance().filter(function(m){return m.vehicleKey===key;})[0]||null;
+}
+function maintWarnings(m){
+  var out=[],odo=maintOdometerKm(m);
+  function dateCheck(dateStr,label){
+    var days=dmDaysUntil(dateStr);
+    if(days==null)return;
+    if(days<0)out.push({level:"late",label:label+" overdue",
+      text:label+" expired "+dmFmtDate(dateStr)+" ("+Math.abs(days)+" days ago)."});
+    else if(days<=maintWarnDaysRule())out.push({level:"risk",label:label+" due soon",
+      text:label+" due "+dmFmtDate(dateStr)+" — "+days+" day"+(days===1?"":"s")+" left."});
+  }
+  if(m.nextServiceKm!=null&&odo!=null){
+    var left=m.nextServiceKm-odo;
+    if(left<0)out.push({level:"late",label:"Service overdue",
+      text:"Service was due at "+Math.round(m.nextServiceKm).toLocaleString()+" km — odometer "+
+        Math.round(odo).toLocaleString()+" km ("+Math.round(Math.abs(left)).toLocaleString()+" km over)."});
+    else if(left<=maintWarnKmRule())out.push({level:"risk",label:"Service due soon",
+      text:"Service due in "+Math.round(left).toLocaleString()+" km (at "+
+        Math.round(m.nextServiceKm).toLocaleString()+" km, odometer "+
+        Math.round(odo).toLocaleString()+" km)."});
+  }
+  /* One service warning: km-based above wins over the date-based one. */
+  if(!out.some(function(w){return w.label.indexOf("Service")===0;}))
+    dateCheck(m.nextServiceDate,"Service");
+  dateCheck(m.motExpiry,"MOT/inspection");
+  dateCheck(m.insuranceExpiry,"Insurance");
+  return out;
+}
+
+/* ---- Shared ops integration (alerts, table, detail, briefing) ---- */
+function opsAlertItems(){
+  var items=[];
+  visibleDrivers().forEach(function(d){
+    driverWarnings(d).forEach(function(w){
+      items.push({v:null,rank:w.level==="late"?2:3,geo:null,
+        ops:{page:"drivers",title:"Driver "+d.name,label:w.label,
+          cls:w.level==="late"?"b-joblate":"b-jobrisk",sample:d.sample,
+          text:w.text+(d.vehicleKey?" Vehicle "+dmVehicleLabel(d.vehicleKey)+".":"")}});
+    });
+  });
+  visibleMaintenance().forEach(function(m){
+    maintWarnings(m).forEach(function(w){
+      items.push({v:dmVehicleForKey(m.vehicleKey),rank:w.level==="late"?2:3,geo:null,
+        ops:{page:"maintenance",title:dmVehicleLabel(m.vehicleKey),label:w.label,
+          cls:w.level==="late"?"b-joblate":"b-jobrisk",sample:m.sample,text:w.text}});
+    });
+  });
+  return items;
+}
+function opsBadgeHtml(v){
+  var html="",d=driverForVehicle(v),m=maintForVehicle(v);
+  if(d)html+='<br><span class="badge b-driver">Driver: '+esc(d.name)+
+    (d.sample?" (sample)":"")+" · "+esc(DRIVER_STATUS[d.status].label)+"</span>";
+  if(m){
+    var w=maintWarnings(m);
+    if(w.length){
+      var late=w.some(function(x){return x.level==="late";});
+      html+='<br><span class="badge '+(late?"b-maintbad":"b-maint")+'">'+
+        esc(w[0].label)+(w.length>1?" +"+(w.length-1):"")+"</span>";
+    }
+  }
+  return html;
+}
+function opsSearchText(v){
+  var d=driverForVehicle(v),m=maintForVehicle(v),parts=[];
+  if(d)parts.push("driver "+d.name+" "+d.homeBase+" "+d.licenceCat);
+  if(m)parts.push("maintenance "+m.tyreNotes+" "+m.brakeNotes+" "+
+    maintWarnings(m).map(function(w){return w.label;}).join(" "));
+  return parts.join(" ");
+}
+function opsDetailHtml(v){
+  var html="",d=driverForVehicle(v),m=maintForVehicle(v);
+  if(d){
+    var h=driverHours(d),w=driverWarnings(d);
+    html+="<div><span>Driver</span>"+esc(d.name)+(d.sample?" (sample driver)":"")+
+      " · "+esc(DRIVER_STATUS[d.status].label)+" · licence "+esc(d.licenceCat)+
+      (d.licenceExpiry?" to "+esc(dmFmtDate(d.licenceExpiry)):"")+
+      (d.phone?"<br>"+esc(d.phone):"")+
+      "<br>Driven today "+dmFmtHours(h.drivingMs)+(h.basis?" ("+esc(h.basis)+")":"")+
+      (w.length?"<br><strong>"+esc(w[0].label)+":</strong> "+esc(w[0].text):"")+"</div>";
+  }
+  if(m){
+    var odo=maintOdometerKm(m),mw=maintWarnings(m);
+    html+="<div><span>Maintenance</span>"+(m.sample?"Sample record · ":"")+
+      (odo!=null?"Odometer "+Math.round(odo).toLocaleString()+" km":"Odometer not set")+
+      (m.nextServiceKm!=null?" · next service "+Math.round(m.nextServiceKm).toLocaleString()+" km":"")+
+      (m.motExpiry?"<br>MOT/inspection to "+esc(dmFmtDate(m.motExpiry)):"")+
+      (m.insuranceExpiry?" · insurance to "+esc(dmFmtDate(m.insuranceExpiry)):"")+
+      (mw.length?"<br><strong>"+esc(mw[0].label)+":</strong> "+esc(mw[0].text):"")+"</div>";
+  }
+  return html;
+}
+function opsReportText(v){
+  var parts=[],d=driverForVehicle(v),m=maintForVehicle(v);
+  if(d)parts.push("Driver "+d.name+" ("+DRIVER_STATUS[d.status].label+")");
+  if(m){
+    var w=maintWarnings(m);
+    if(w.length)parts.push(w.map(function(x){return x.label;}).join(", "));
+  }
+  return parts.join(" · ");
+}
+function opsBriefingText(){
+  var items=opsAlertItems();
+  if(!items.length)return" Drivers and maintenance: no warnings due.";
+  return" Driver/maintenance warnings: "+items.length+" ("+
+    items.slice(0,3).map(function(i){return i.ops.title+" "+i.ops.label.toLowerCase();}).join("; ")+").";
+}
+function opsContextText(){
+  var drivers=visibleDrivers(),maint=visibleMaintenance();
+  if(!drivers.length&&!maint.length)return"";
+  var out="\nDrivers:\n"+drivers.slice(0,25).map(function(d){
+    var h=driverHours(d),w=driverWarnings(d);
+    return d.name+" | "+DRIVER_STATUS[d.status].label+" | licence "+d.licenceCat+
+      (d.licenceExpiry?" to "+d.licenceExpiry:"")+" | vehicle "+dmVehicleLabel(d.vehicleKey)+
+      " | driven today "+dmFmtHours(h.drivingMs)+
+      (w.length?" | WARNING: "+w.map(function(x){return x.label;}).join(", "):"")+
+      (d.sample?" (sample driver)":"");
+  }).join("\n");
+  out+="\nMaintenance:\n"+maint.slice(0,25).map(function(m){
+    var odo=maintOdometerKm(m),w=maintWarnings(m);
+    return dmVehicleLabel(m.vehicleKey)+" | odometer "+
+      (odo!=null?Math.round(odo)+" km":"not set")+
+      (m.nextServiceKm!=null?" | next service "+Math.round(m.nextServiceKm)+" km":"")+
+      (m.motExpiry?" | MOT/inspection "+m.motExpiry:"")+
+      (m.insuranceExpiry?" | insurance "+m.insuranceExpiry:"")+
+      (w.length?" | WARNING: "+w.map(function(x){return x.label;}).join(", "):"")+
+      (m.sample?" (sample record)":"");
+  }).join("\n");
+  return out;
+}
+function refreshOpsViews(){
+  renderDrivers(true);renderMaintenance(true);renderAlerts();renderTable();
+  if(state.selected)renderDetail();
+  renderOfflineBriefing();
+  if(typeof renderJobs==="function")renderJobs();
+  if(typeof renderAdminStatus==="function")renderAdminStatus();
+}
+function dmLocalInput(ts){
+  if(!ts)return"";
+  var d=new Date(ts),pad=function(n){return("0"+n).slice(-2);};
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+
+    "T"+pad(d.getHours())+":"+pad(d.getMinutes());
+}
+function dmVehicleOptionsHtml(selectedKey,emptyLabel){
+  return '<option value="">'+esc(emptyLabel||"No vehicle")+"</option>"+
+    fleet().map(function(v){
+      var key=currentVehicleKey(v.id);
+      return '<option value="'+esc(key)+'"'+(key===selectedKey?" selected":"")+">"+
+        esc(v.id+" · "+v.plate+" · "+v.at)+"</option>";
+    }).join("");
+}
+
+/* ---- Drivers page UI ---- */
+var drvEditId=null,drvQuery="";
+function clearDriverForm(){
+  drvEditId=null;
+  ["drvName","drvPhone","drvBase","drvLicExpiry","drvShiftStart","drvShiftEnd"]
+    .forEach(function(id){document.getElementById(id).value="";});
+  document.getElementById("drvLicCat").value="C+E";
+  document.getElementById("drvStatus").value="off";
+  document.getElementById("drvVehicle").value="";
+  document.getElementById("driverFormTitle").textContent="Add driver";
+  document.getElementById("drvSaveBtn").textContent="Add driver";
+}
+function fillDriverForm(d){
+  drvEditId=d.id;
+  document.getElementById("drvName").value=d.name;
+  document.getElementById("drvPhone").value=d.phone;
+  document.getElementById("drvBase").value=d.homeBase;
+  document.getElementById("drvLicCat").value=d.licenceCat;
+  document.getElementById("drvLicExpiry").value=d.licenceExpiry||"";
+  document.getElementById("drvStatus").value=d.status;
+  renderDrivers(true);
+  document.getElementById("drvVehicle").value=d.vehicleKey||"";
+  document.getElementById("drvShiftStart").value=dmLocalInput(d.shiftStart);
+  document.getElementById("drvShiftEnd").value=dmLocalInput(d.shiftEnd);
+  document.getElementById("driverFormTitle").textContent=
+    "Edit driver — "+d.name+(d.sample?" (sample; saving makes it yours)":"");
+  document.getElementById("drvSaveBtn").textContent="Save driver";
+  document.getElementById("driversHeading").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function driverCardHtml(d){
+  var h=driverHours(d),w=driverWarnings(d);
+  var worst=w.some(function(x){return x.level==="late";})?"bad":(w.length?"warn":"");
+  var days=dmDaysUntil(d.licenceExpiry);
+  var jobs=(typeof visibleJobs==="function")?visibleJobs().filter(jobIsActive):[];
+  var myJobs=jobs.filter(function(j){return j.driverId===d.id;});
+  return '<div class="dm-card'+(d.sample?" sample":"")+(worst?" "+worst:"")+
+    '" data-driver="'+esc(d.id)+'">'+
+    '<div class="dm-top"><span class="dm-name">'+esc(d.name)+"</span>"+
+    '<span class="badge '+DRIVER_STATUS[d.status].cls+'">'+DRIVER_STATUS[d.status].label+"</span>"+
+    (d.sample?'<span class="badge b-sample">Sample driver</span>':'<span class="badge b-driver">Your driver</span>')+
+    w.map(function(x){return '<span class="badge '+(x.level==="late"?"b-joblate":"b-jobrisk")+'">'+esc(x.label)+"</span>";}).join("")+
+    "</div>"+
+    '<div class="dm-meta">Licence <strong>'+esc(d.licenceCat)+"</strong>"+
+    (d.licenceExpiry?" to <strong>"+esc(dmFmtDate(d.licenceExpiry))+"</strong>"+
+      (days!=null?" ("+(days<0?Math.abs(days)+" days ago":days+" days left")+")":""):" — expiry not set")+
+    (d.homeBase?" · Base <strong>"+esc(d.homeBase)+"</strong>":"")+
+    (d.phone?" · "+esc(d.phone):"")+"<br>"+
+    "Vehicle: <strong>"+esc(dmVehicleLabel(d.vehicleKey))+"</strong>"+
+    (myJobs.length?" · Jobs: <strong>"+esc(myJobs.map(function(j){return j.ref;}).join(", "))+"</strong>":"")+
+    "<br>Driven today: <strong>"+dmFmtHours(h.drivingMs)+"</strong>"+
+    (h.basis?" ("+esc(h.basis)+")":"")+
+    " · Shift: "+(d.shiftStart?esc(fmtJobTs(d.shiftStart)):"not started")+
+    (d.shiftEnd?" → "+esc(fmtJobTs(d.shiftEnd)):"")+
+    (h.shiftMs?" ("+dmFmtHours(h.shiftMs)+" today)":"")+
+    (d.status==="driving"&&h.continuousMs?" · Continuous: "+dmFmtHours(h.continuousMs):"")+
+    "</div>"+
+    (w.length?'<div class="dm-warn">'+w.map(function(x){
+      return '<span class="'+(x.level==="late"?"w-late":"w-risk")+'">'+esc(x.label)+":</span> "+esc(x.text);
+    }).join("<br>")+"</div>":"")+
+    '<div class="dm-assign"><select class="drv-vehicle-select" aria-label="Assign vehicle to '+esc(d.name)+'">'+
+      dmVehicleOptionsHtml(d.vehicleKey,"No vehicle")+"</select>"+
+    '<button class="btn small" type="button" data-drv-act="vehicle">Assign vehicle</button>'+
+    '<select class="drv-job-select" aria-label="Assign job to '+esc(d.name)+'">'+
+      '<option value="">Assign a job…</option>'+
+      jobs.map(function(j){
+        return '<option value="'+esc(j.id)+'"'+(j.driverId===d.id?" selected":"")+">"+
+          esc(j.ref+" · "+j.customer+" · "+JOB_STATUS_META[j.status].label)+"</option>";
+      }).join("")+"</select>"+
+    '<button class="btn small" type="button" data-drv-act="job">Assign job</button></div>'+
+    '<div class="btn-row">'+
+    (d.status!=="driving"?'<button class="btn small primary" type="button" data-drv-act="start">Start shift / driving</button>':"")+
+    (d.status==="driving"?'<button class="btn small" type="button" data-drv-act="break">Start break</button>':"")+
+    (d.status==="rest"?'<button class="btn small primary" type="button" data-drv-act="resume">End break / driving</button>':"")+
+    (d.status!=="off"?'<button class="btn small" type="button" data-drv-act="end">End shift</button>':"")+
+    '<button class="btn small" type="button" data-drv-act="edit">Edit</button>'+
+    '<button class="btn small danger" type="button" data-drv-act="delete">Delete</button>'+
+    "</div></div>";
+}
+function renderDrivers(force){
+  var list=document.getElementById("driverList");
+  if(!list||typeof userDrivers==="undefined")return;
+  var veh=document.getElementById("drvVehicle");
+  if(veh){
+    var keep=veh.value;
+    veh.innerHTML=dmVehicleOptionsHtml(keep,"No vehicle");
+    veh.value=keep;
+  }
+  var drivers=visibleDrivers();
+  var warnCount=drivers.reduce(function(n,d){return n+driverWarnings(d).length;},0);
+  document.getElementById("driverCount").textContent=
+    "— "+drivers.length+" shown, "+userDrivers.length+" yours"+
+    (isLive()?"":" + sample drivers");
+  document.getElementById("driversSummary").innerHTML=
+    '<span class="job-sum"><strong>'+drivers.filter(function(d){return d.status==="driving";}).length+"</strong>Driving</span>"+
+    '<span class="job-sum"><strong>'+drivers.filter(function(d){return d.status==="rest";}).length+"</strong>On break</span>"+
+    '<span class="job-sum"><strong>'+drivers.filter(function(d){return d.status==="off";}).length+"</strong>Off</span>"+
+    '<span class="job-sum"><strong>'+warnCount+"</strong>Rest / licence warnings</span>";
+  var active=document.activeElement;
+  if(!force&&active&&list.contains(active)&&
+     (active.tagName==="INPUT"||active.tagName==="SELECT"))return;
+  var q=drvQuery.toLowerCase();
+  var shown=drivers.filter(function(d){
+    if(!q)return true;
+    return (d.name+" "+d.phone+" "+d.homeBase+" "+d.licenceCat+" "+
+      dmVehicleLabel(d.vehicleKey)+" "+DRIVER_STATUS[d.status].label)
+      .toLowerCase().indexOf(q)>-1;
+  }).sort(function(a,b){
+    var rank=function(d){var w=driverWarnings(d);
+      return w.some(function(x){return x.level==="late";})?0:w.length?1:2;};
+    return rank(a)-rank(b)||a.name.localeCompare(b.name);
+  });
+  list.innerHTML=shown.map(driverCardHtml).join("")||
+    '<p class="count-note">No drivers match. Add one above.</p>';
+}
+function persistDriver(d,actionText){
+  if(d.sample){
+    sampleDrivers=sampleDrivers.filter(function(x){return x.id!==d.id;});
+    d.sample=false;d.scope=dmScope();
+    if(!userDrivers.some(function(x){return x.id===d.id;}))userDrivers.unshift(d);
+  }
+  var ok=saveUserDrivers();
+  addAudit(actionText+(ok?"":" (browser storage refused — will not survive reload)"));
+  refreshOpsViews();
+  return ok;
+}
+function saveDriverFromForm(){
+  var status=document.getElementById("drvFormStatus");
+  var name=document.getElementById("drvName").value.trim();
+  if(!name){status.textContent="Driver name is required.";adminMsg("Driver name is required.",false);return;}
+  var shiftStart=document.getElementById("drvShiftStart").value?
+    new Date(document.getElementById("drvShiftStart").value).getTime():null;
+  var shiftEnd=document.getElementById("drvShiftEnd").value?
+    new Date(document.getElementById("drvShiftEnd").value).getTime():null;
+  if(shiftStart&&shiftEnd&&shiftEnd<shiftStart){
+    status.textContent="Shift end is before shift start.";return;
+  }
+  var vehicleKey=document.getElementById("drvVehicle").value||null;
+  var existing=drvEditId?findDriver(drvEditId):null;
+  var d=sanitizeDriver({
+    id:existing?existing.id:"drv-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    name:name,phone:document.getElementById("drvPhone").value.trim(),
+    licenceCat:document.getElementById("drvLicCat").value,
+    licenceExpiry:document.getElementById("drvLicExpiry").value||null,
+    homeBase:document.getElementById("drvBase").value.trim(),
+    vehicleKey:vehicleKey,status:document.getElementById("drvStatus").value,
+    shiftStart:shiftStart,shiftEnd:shiftEnd,
+    lastBreakTs:existing?existing.lastBreakTs:null,
+    sample:existing?existing.sample:false,
+    scope:existing?existing.scope:dmScope(),
+    createdAt:existing?existing.createdAt:Date.now()});
+  if(vehicleKey){
+    visibleDrivers().forEach(function(other){
+      if(other.id!==d.id&&other.vehicleKey===vehicleKey){
+        other.vehicleKey=null;
+        if(!other.sample)saveUserDrivers();
+      }
+    });
+  }
+  if(existing&&!existing.sample){
+    userDrivers=userDrivers.map(function(x){return x.id===d.id?d:x;});
+  }else if(!existing){
+    userDrivers.unshift(d);
+  }
+  var wasSample=existing&&existing.sample;
+  persistDriver(d,"Driver "+d.name+(existing?" updated":" added")+
+    " (licence "+d.licenceCat+(d.licenceExpiry?" to "+d.licenceExpiry:"")+
+    ", "+DRIVER_STATUS[d.status].label.toLowerCase()+
+    (vehicleKey?", vehicle "+dmVehicleLabel(vehicleKey):"")+
+    (wasSample?", converted from sample":"")+").");
+  var msg="Driver "+d.name+" saved — "+DRIVER_STATUS[d.status].label+
+    (vehicleKey?", on "+dmVehicleLabel(vehicleKey):"")+".";
+  adminMsg(msg,true);status.textContent=msg;
+  clearDriverForm();renderDrivers(true);
+}
+document.getElementById("drvSaveBtn").addEventListener("click",saveDriverFromForm);
+document.getElementById("drvClearBtn").addEventListener("click",function(){
+  clearDriverForm();document.getElementById("drvFormStatus").textContent="";renderDrivers(true);
+});
+document.getElementById("drvSearch").addEventListener("input",function(){
+  drvQuery=this.value;renderDrivers(true);
+});
+document.getElementById("driversSection").addEventListener("click",function(e){
+  var card=e.target.closest?e.target.closest("[data-driver]"):null;
+  if(!card)return;
+  var d=findDriver(card.getAttribute("data-driver"));
+  if(!d)return;
+  var act=e.target.getAttribute("data-drv-act");
+  if(act==="edit"){fillDriverForm(d);return;}
+  if(act==="delete"){
+    armOrRun(e.target,"Confirm delete?",function(){
+      if(d.sample)sampleDrivers=sampleDrivers.filter(function(x){return x.id!==d.id;});
+      else{userDrivers=userDrivers.filter(function(x){return x.id!==d.id;});saveUserDrivers();}
+      if(typeof visibleJobs==="function")visibleJobs().forEach(function(j){
+        if(j.driverId===d.id){j.driverId=null;if(!j.sample)saveUserJobs();}});
+      addAudit("Driver "+d.name+" deleted"+(d.sample?" (sample driver)":"")+".");
+      adminMsg("Driver "+d.name+" deleted.",true);
+      if(drvEditId===d.id)clearDriverForm();
+      refreshOpsViews();
+    });
+    return;
+  }
+  if(act==="vehicle"){
+    var key=card.querySelector(".drv-vehicle-select").value||null;
+    if(key)visibleDrivers().forEach(function(other){
+      if(other.id!==d.id&&other.vehicleKey===key){
+        other.vehicleKey=null;if(!other.sample)saveUserDrivers();}});
+    d.vehicleKey=key;
+    persistDriver(d,"Driver "+d.name+(key?" assigned to vehicle "+dmVehicleLabel(key):" unassigned from vehicle")+".");
+    adminMsg(d.name+(key?" now on "+dmVehicleLabel(key):" has no vehicle")+".",true);
+    return;
+  }
+  if(act==="job"){
+    var jobId=card.querySelector(".drv-job-select").value;
+    if(!jobId){adminMsg("Pick a job to assign to "+d.name+" first.",false);return;}
+    var job=findJob(jobId);
+    if(!job)return;
+    job.driverId=d.id;
+    if(!job.sample)saveUserJobs();
+    addAudit("Job "+job.ref+" assigned to driver "+d.name+".");
+    adminMsg("Job "+job.ref+" assigned to "+d.name+".",true);
+    refreshOpsViews();
+    return;
+  }
+  if(act==="start"||act==="resume"){
+    d.status="driving";
+    if(act==="start"||!d.shiftStart)d.shiftStart=Date.now();
+    d.shiftEnd=null;
+    if(act==="resume")d.lastBreakTs=Date.now();
+    persistDriver(d,"Driver "+d.name+(act==="start"?" started shift":" ended break")+" — driving.");
+    adminMsg(d.name+" is driving.",true);
+  }else if(act==="break"){
+    d.status="rest";d.lastBreakTs=Date.now();
+    persistDriver(d,"Driver "+d.name+" started a break.");
+    adminMsg(d.name+" is on break — break clock reset.",true);
+  }else if(act==="end"){
+    d.status="off";d.shiftEnd=Date.now();
+    persistDriver(d,"Driver "+d.name+" ended shift ("+
+      dmFmtHours(driverHours(d).drivingMs)+" driven today).");
+    adminMsg(d.name+" shift ended.",true);
+  }
+});
+
+/* ---- Maintenance page UI ---- */
+var mntEditId=null,mntQuery="";
+function clearMaintForm(){
+  mntEditId=null;
+  ["mntOdometer","mntNextServiceKm","mntNextServiceDate","mntMot","mntInsurance",
+   "mntTyres","mntBrakes"].forEach(function(id){document.getElementById(id).value="";});
+  document.getElementById("mntIntervalKm").value="15000";
+  document.getElementById("mntVehicle").value="";
+  document.getElementById("maintFormTitle").textContent="Add / edit vehicle record";
+}
+function fillMaintForm(m){
+  mntEditId=m.id;
+  renderMaintenance(true);
+  document.getElementById("mntVehicle").value=m.vehicleKey;
+  var odo=maintOdometerKm(m);
+  document.getElementById("mntOdometer").value=odo!=null?Math.round(odo):"";
+  document.getElementById("mntNextServiceKm").value=m.nextServiceKm!=null?Math.round(m.nextServiceKm):"";
+  document.getElementById("mntIntervalKm").value=m.serviceIntervalKm||15000;
+  document.getElementById("mntNextServiceDate").value=m.nextServiceDate||"";
+  document.getElementById("mntMot").value=m.motExpiry||"";
+  document.getElementById("mntInsurance").value=m.insuranceExpiry||"";
+  document.getElementById("mntTyres").value=m.tyreNotes;
+  document.getElementById("mntBrakes").value=m.brakeNotes;
+  document.getElementById("maintFormTitle").textContent=
+    "Edit record — "+dmVehicleLabel(m.vehicleKey)+(m.sample?" (sample; saving makes it yours)":"");
+  document.getElementById("maintenanceHeading").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function maintCardHtml(m){
+  var odo=maintOdometerKm(m),w=maintWarnings(m);
+  var worst=w.some(function(x){return x.level==="late";})?"bad":(w.length?"warn":"");
+  var trailKm=Math.max(0,trailDistanceKm(m.vehicleKey)-(m.trailKmAtEntry||0));
+  return '<div class="dm-card'+(m.sample?" sample":"")+(worst?" "+worst:"")+
+    '" data-maint="'+esc(m.id)+'">'+
+    '<div class="dm-top"><span class="dm-name">'+esc(dmVehicleLabel(m.vehicleKey))+"</span>"+
+    (m.sample?'<span class="badge b-sample">Sample record</span>':'<span class="badge b-maint">Your record</span>')+
+    (w.length?w.map(function(x){
+      return '<span class="badge '+(x.level==="late"?"b-joblate":"b-jobrisk")+'">'+esc(x.label)+"</span>";
+    }).join(""):'<span class="badge b-ok">Nothing due</span>')+
+    "</div>"+
+    '<div class="dm-meta">Odometer: <strong>'+
+    (odo!=null?Math.round(odo).toLocaleString()+" km":"not set")+"</strong>"+
+    (trailKm>0.05?" (manual reading + "+trailKm.toFixed(1)+" km recorded trail)":"")+
+    "<br>Next service: <strong>"+
+    (m.nextServiceKm!=null?Math.round(m.nextServiceKm).toLocaleString()+" km":"km not set")+
+    (m.nextServiceDate?" · "+esc(dmFmtDate(m.nextServiceDate)):"")+"</strong>"+
+    " · interval "+Math.round(m.serviceIntervalKm).toLocaleString()+" km"+
+    (m.lastServiceDate?" · last "+esc(dmFmtDate(m.lastServiceDate))+
+      (m.lastServiceKm!=null?" at "+Math.round(m.lastServiceKm).toLocaleString()+" km":""):"")+
+    "<br>MOT/inspection: <strong>"+esc(dmFmtDate(m.motExpiry))+"</strong>"+
+    " · Insurance: <strong>"+esc(dmFmtDate(m.insuranceExpiry))+"</strong>"+
+    (m.tyreNotes?"<br>Tyres: "+esc(m.tyreNotes):"")+
+    (m.brakeNotes?"<br>Brakes: "+esc(m.brakeNotes):"")+
+    "</div>"+
+    (w.length?'<div class="dm-warn">'+w.map(function(x){
+      return '<span class="'+(x.level==="late"?"w-late":"w-risk")+'">'+esc(x.label)+":</span> "+esc(x.text);
+    }).join("<br>")+"</div>":"")+
+    '<div class="btn-row">'+
+    '<button class="btn small primary" type="button" data-mnt-act="done">Mark service done</button>'+
+    '<button class="btn small" type="button" data-mnt-act="edit">Edit</button>'+
+    '<button class="btn small danger" type="button" data-mnt-act="delete">Delete</button>'+
+    "</div></div>";
+}
+function renderMaintenance(force){
+  var list=document.getElementById("maintList");
+  if(!list||typeof userMaintenance==="undefined")return;
+  var veh=document.getElementById("mntVehicle");
+  if(veh){
+    var keep=veh.value;
+    veh.innerHTML=dmVehicleOptionsHtml(keep,"Pick a vehicle…");
+    veh.value=keep;
+  }
+  var records=visibleMaintenance();
+  var warnCount=records.reduce(function(n,m){return n+maintWarnings(m).length;},0);
+  var overdue=records.reduce(function(n,m){
+    return n+maintWarnings(m).filter(function(w){return w.level==="late";}).length;},0);
+  document.getElementById("maintCount").textContent=
+    "— "+records.length+" records shown, "+userMaintenance.length+" yours"+
+    (isLive()?"":" + sample records");
+  document.getElementById("maintSummary").innerHTML=
+    '<span class="job-sum"><strong>'+records.length+"</strong>Vehicles with records</span>"+
+    '<span class="job-sum"><strong>'+overdue+"</strong>Overdue items</span>"+
+    '<span class="job-sum"><strong>'+(warnCount-overdue)+"</strong>Due-soon items</span>"+
+    '<span class="job-sum"><strong>'+records.filter(function(m){return !maintWarnings(m).length;}).length+"</strong>Nothing due</span>";
+  var active=document.activeElement;
+  if(!force&&active&&list.contains(active)&&
+     (active.tagName==="INPUT"||active.tagName==="SELECT"||active.tagName==="TEXTAREA"))return;
+  var q=mntQuery.toLowerCase();
+  var shown=records.filter(function(m){
+    if(!q)return true;
+    return (dmVehicleLabel(m.vehicleKey)+" "+m.tyreNotes+" "+m.brakeNotes+" "+
+      maintWarnings(m).map(function(w){return w.label;}).join(" "))
+      .toLowerCase().indexOf(q)>-1;
+  }).sort(function(a,b){
+    var rank=function(m){var w=maintWarnings(m);
+      return w.some(function(x){return x.level==="late";})?0:w.length?1:2;};
+    return rank(a)-rank(b)||dmVehicleLabel(a.vehicleKey).localeCompare(dmVehicleLabel(b.vehicleKey));
+  });
+  list.innerHTML=shown.map(maintCardHtml).join("")||
+    '<p class="count-note">No maintenance records match. Add one above.</p>';
+}
+function persistMaint(m,actionText){
+  if(m.sample){
+    sampleMaintenance=sampleMaintenance.filter(function(x){return x.id!==m.id;});
+    m.sample=false;m.scope=dmScope();
+    if(!userMaintenance.some(function(x){return x.id===m.id;}))userMaintenance.unshift(m);
+  }
+  var ok=saveUserMaintenance();
+  addAudit(actionText+(ok?"":" (browser storage refused — will not survive reload)"));
+  refreshOpsViews();
+  return ok;
+}
+function saveMaintFromForm(){
+  var status=document.getElementById("mntFormStatus");
+  var vehicleKey=document.getElementById("mntVehicle").value;
+  if(!vehicleKey){status.textContent="Pick a vehicle first.";adminMsg("Pick a vehicle for the maintenance record.",false);return;}
+  function num(id){
+    var v=document.getElementById(id).value;
+    return v===""?null:Number(v);
+  }
+  var odo=num("mntOdometer"),nextKm=num("mntNextServiceKm");
+  if(odo!=null&&(!isFinite(odo)||odo<0)){status.textContent="Odometer must be 0 km or more.";return;}
+  if(nextKm!=null&&odo!=null&&nextKm<odo){
+    status.textContent="Next service km is below the odometer — it would already be overdue. Check the figures.";
+    return;
+  }
+  var existing=(mntEditId?findMaint(mntEditId):null)||
+    visibleMaintenance().filter(function(m){return m.vehicleKey===vehicleKey;})[0]||null;
+  var m=sanitizeMaint({
+    id:existing?existing.id:"mnt-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    vehicleKey:vehicleKey,odometerKm:odo,
+    trailKmAtEntry:trailDistanceKm(vehicleKey),
+    nextServiceKm:nextKm,
+    serviceIntervalKm:num("mntIntervalKm")||15000,
+    nextServiceDate:document.getElementById("mntNextServiceDate").value||null,
+    motExpiry:document.getElementById("mntMot").value||null,
+    insuranceExpiry:document.getElementById("mntInsurance").value||null,
+    tyreNotes:document.getElementById("mntTyres").value.trim(),
+    brakeNotes:document.getElementById("mntBrakes").value.trim(),
+    lastServiceDate:existing?existing.lastServiceDate:null,
+    lastServiceKm:existing?existing.lastServiceKm:null,
+    sample:existing?existing.sample:false,
+    scope:existing?existing.scope:dmScope(),
+    createdAt:existing?existing.createdAt:Date.now()});
+  if(existing&&!existing.sample)
+    userMaintenance=userMaintenance.map(function(x){return x.id===m.id?m:x;});
+  else if(!existing)userMaintenance.unshift(m);
+  var wasSample=existing&&existing.sample;
+  persistMaint(m,"Maintenance record "+(existing?"updated":"added")+" for "+
+    dmVehicleLabel(vehicleKey)+(odo!=null?" (odometer "+Math.round(odo).toLocaleString()+" km)":"")+
+    (wasSample?", converted from sample":"")+".");
+  var w=maintWarnings(m);
+  var msg="Maintenance saved for "+dmVehicleLabel(vehicleKey)+
+    (w.length?" — "+w.length+" warning(s): "+w.map(function(x){return x.label;}).join(", ")+".":" — nothing due.");
+  adminMsg(msg,true);status.textContent=msg;
+  clearMaintForm();renderMaintenance(true);
+}
+document.getElementById("mntSaveBtn").addEventListener("click",saveMaintFromForm);
+document.getElementById("mntClearBtn").addEventListener("click",function(){
+  clearMaintForm();document.getElementById("mntFormStatus").textContent="";renderMaintenance(true);
+});
+document.getElementById("mntSearch").addEventListener("input",function(){
+  mntQuery=this.value;renderMaintenance(true);
+});
+document.getElementById("mntVehicle").addEventListener("change",function(){
+  if(!this.value)return;
+  var existing=visibleMaintenance().filter(function(m){
+    return m.vehicleKey===this.value;})[0];
+  if(existing&&existing.id!==mntEditId)fillMaintForm(existing);
+});
+document.getElementById("maintenanceSection").addEventListener("click",function(e){
+  var card=e.target.closest?e.target.closest("[data-maint]"):null;
+  if(!card)return;
+  var m=findMaint(card.getAttribute("data-maint"));
+  if(!m)return;
+  var act=e.target.getAttribute("data-mnt-act");
+  if(act==="edit"){fillMaintForm(m);return;}
+  if(act==="delete"){
+    armOrRun(e.target,"Confirm delete?",function(){
+      if(m.sample)sampleMaintenance=sampleMaintenance.filter(function(x){return x.id!==m.id;});
+      else{userMaintenance=userMaintenance.filter(function(x){return x.id!==m.id;});saveUserMaintenance();}
+      addAudit("Maintenance record deleted for "+dmVehicleLabel(m.vehicleKey)+
+        (m.sample?" (sample record)":"")+".");
+      adminMsg("Maintenance record deleted for "+dmVehicleLabel(m.vehicleKey)+".",true);
+      if(mntEditId===m.id)clearMaintForm();
+      refreshOpsViews();
+    });
+    return;
+  }
+  if(act==="done"){
+    var odo=maintOdometerKm(m);
+    m.lastServiceDate=dmDateStr(0);
+    m.lastServiceKm=odo!=null?Math.round(odo):m.lastServiceKm;
+    if(odo!=null){
+      m.odometerKm=Math.round(odo);
+      m.trailKmAtEntry=trailDistanceKm(m.vehicleKey);
+      m.nextServiceKm=Math.round(odo)+(m.serviceIntervalKm||15000);
+    }
+    /* Next service date: a year out unless the km interval comes first. */
+    m.nextServiceDate=dmDateStr(365);
+    persistMaint(m,"Service marked done for "+dmVehicleLabel(m.vehicleKey)+
+      (odo!=null?" at "+Math.round(odo).toLocaleString()+" km; next due "+
+        Math.round(m.nextServiceKm).toLocaleString()+" km":"")+ ".");
+    adminMsg("Service done for "+dmVehicleLabel(m.vehicleKey)+
+      (m.nextServiceKm!=null?" — next due at "+Math.round(m.nextServiceKm).toLocaleString()+" km.":"."),true);
+  }
+});
+renderDrivers(true);
+renderMaintenance(true);
+
+
 /* ---- Admin init (before boot renders) ---- */
 syncAddedVehicles();
 adminReady=true;
@@ -8981,18 +10058,25 @@ window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
   jobAlertItems:jobAlertItems,importJobs:importJobs,renderJobs:renderJobs,
   trailStore:function(){return JSON.parse(JSON.stringify(trailStore));},
   recordTrailPoints:recordTrailPoints,trailStats:trailStats,
-  trailStops:trailStops,histPoints:histPoints,renderHistory:renderHistory};
+  trailStops:trailStops,histPoints:histPoints,renderHistory:renderHistory,
+  drivers:function(){return visibleDrivers().map(function(d){return JSON.parse(JSON.stringify(d));});},
+  userDrivers:function(){return plainDrivers();},importDrivers:importDrivers,
+  renderDrivers:renderDrivers,driverHours:driverHours,driverWarnings:driverWarnings,
+  maintenance:function(){return visibleMaintenance().map(function(m){return JSON.parse(JSON.stringify(m));});},
+  userMaintenance:function(){return plainMaintenance();},importMaintenance:importMaintenance,
+  renderMaintenance:renderMaintenance,maintWarnings:maintWarnings,maintOdometerKm:maintOdometerKm,
+  opsAlertItems:opsAlertItems};
 
 
 /* ============ Multi-page navigation (hash routing) ============ */
-var PAGES=["dashboard","map","fleet","jobs","history","routes","geofences","devices","reports","admin","settings"];
-var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",jobs:"Jobs",history:"History",routes:"Routes",geofences:"Geofences",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings"};
+var PAGES=["dashboard","map","fleet","jobs","drivers","history","routes","geofences","maintenance","devices","reports","admin","settings"];
+var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",jobs:"Jobs",drivers:"Drivers",history:"History",routes:"Routes",geofences:"Geofences",maintenance:"Maintenance",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings"};
 var LEGACY_ANCHORS={admin:"admin",deviceLink:"devices",routesHeading:"routes",routesCard:"routes",
   geofencesHeading:"geofences",geofencesCard:"geofences",auditCard:"reports",mapCard:"map",
   detailCard:"map",followCard:"dashboard",settingsBack:"settings",settings:"settings",
-  dashboard:"dashboard",map:"map",fleet:"fleet",jobs:"jobs",history:"history",routes:"routes",geofences:"geofences",
+  dashboard:"dashboard",map:"map",fleet:"fleet",jobs:"jobs",drivers:"drivers",history:"history",routes:"routes",geofences:"geofences",maintenance:"maintenance",
   devices:"devices",reports:"reports",jobsCard:"jobs",jobsHeading:"jobs",
-  historyCard:"history",historyHeading:"history"};
+  historyCard:"history",historyHeading:"history",driversCard:"drivers",driversHeading:"drivers",maintenanceCard:"maintenance",maintenanceHeading:"maintenance"};
 var currentPage="dashboard",lastNonSettingsPage="dashboard",mapNeedsFit=true;
 function pageFromHash(){
   var hash=(window.location.hash||"").replace(/^#/,"");
@@ -9031,6 +10115,8 @@ function showPage(name,scrollTop){
   if(name==="settings"&&typeof fillSettingsForm==="function")fillSettingsForm();
   if(name==="jobs"&&typeof renderJobs==="function")renderJobs(true);
   if(name==="history"&&typeof renderHistory==="function")renderHistory(true);
+  if(name==="drivers"&&typeof renderDrivers==="function")renderDrivers(true);
+  if(name==="maintenance"&&typeof renderMaintenance==="function")renderMaintenance(true);
   if(name!=="history"&&typeof leaveHistoryPage==="function")leaveHistoryPage();
   if(scrollTop!==false&&changed)window.scrollTo(0,0);
 }

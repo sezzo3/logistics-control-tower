@@ -1,0 +1,109 @@
+name: Build desktop and mobile apps
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ""
+          - platform: macos-latest
+            args: "--target universal-apple-darwin"
+          - platform: ubuntu-22.04
+            args: ""
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync web app into desktop dist
+        shell: bash
+        run: cp index.html desktop/dist/index.html
+      - name: Generate app icons
+        shell: bash
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PYEOF'
+          from PIL import Image, ImageDraw
+          import pathlib
+          base=pathlib.Path('desktop/src-tauri/icons'); base.mkdir(parents=True,exist_ok=True)
+          for size,name in [(32,'32x32.png'),(128,'128x128.png'),(256,'128x128@2x.png'),(512,'icon.png')]:
+              im=Image.new('RGBA',(size,size),(13,27,42,255)); d=ImageDraw.Draw(im)
+              m=size//8; d.rounded_rectangle([m,m,size-m,size-m],radius=size//6,fill=(20,184,166,255))
+              d.polygon([(size*0.3,size*0.65),(size*0.5,size*0.3),(size*0.7,size*0.65)],fill=(255,255,255,255))
+              im.save(base/name)
+          PYEOF
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Tauri CLI
+        working-directory: desktop
+        run: npm install
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: desktop
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          releaseName: "Logistics Control Tower ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}"
+          releaseBody: "Desktop builds: Windows .exe, macOS .dmg, Linux AppImage/deb. Unsigned builds may show an OS warning on first open. Data stays on your device; add your own GPS server, AI key, map keys and notification providers in Settings."
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
+  android:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync web app into desktop dist
+        run: cp index.html desktop/dist/index.html
+      - name: Generate app icons
+        shell: bash
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PYEOF'
+          from PIL import Image, ImageDraw
+          import pathlib
+          base=pathlib.Path('desktop/src-tauri/icons'); base.mkdir(parents=True,exist_ok=True)
+          for size,name in [(32,'32x32.png'),(128,'128x128.png'),(256,'128x128@2x.png'),(512,'icon.png')]:
+              im=Image.new('RGBA',(size,size),(13,27,42,255)); d=ImageDraw.Draw(im)
+              m=size//8; d.rounded_rectangle([m,m,size-m,size-m],radius=size//6,fill=(20,184,166,255))
+              d.polygon([(size*0.3,size*0.65),(size*0.5,size*0.3),(size*0.7,size*0.65)],fill=(255,255,255,255))
+              im.save(base/name)
+          PYEOF
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Install NDK
+        run: sdkmanager "ndk;27.0.12077973"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Tauri CLI and init Android
+        working-directory: desktop
+        env:
+          NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.0.12077973
+        run: |
+          npm install
+          npx tauri android init --ci
+          npx tauri android build --apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk-debug
+          path: desktop/src-tauri/gen/android/app/build/outputs/apk/**/*.apk

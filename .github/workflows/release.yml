@@ -102,14 +102,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install Tauri CLI and init Android
+      - name: Install Tauri CLI
         working-directory: desktop
-        env:
-          NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.0.12077973
+        run: npm install
+      - name: Init Android
+        working-directory: desktop
         run: |
-          npm install
+          export NDK_HOME="$ANDROID_HOME/ndk/27.0.12077973"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "NDK_HOME=$NDK_HOME"
+          test -d "$NDK_HOME"
           npx tauri android init --ci
           npx tauri icon ./app-icon.png
+      - name: Build Android APK (debug)
+        working-directory: desktop
+        run: |
+          export NDK_HOME="$ANDROID_HOME/ndk/27.0.12077973"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
           npx tauri android build --apk --debug
       - uses: actions/upload-artifact@v4
         with:

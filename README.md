@@ -6,6 +6,19 @@ Live web version: https://sezzo3.github.io/logistics-control-tower/
 
 > Sample data notice: vehicles, plates, routes, jobs, customers and deliveries shown by default are fictional sample data, clearly labelled. Connect your own GPS server, AI key, map keys and notification providers to run it on real operations. No subscription to us, no server of ours: your data and credentials stay on your device/browser.
 
+## Download the app
+
+Latest release: https://github.com/sezzo3/logistics-control-tower/releases/latest
+
+- **Windows**: [Logistics.Control.Tower_1.0.0_x64-setup.exe](https://github.com/sezzo3/logistics-control-tower/releases/download/v1.0.0/Logistics.Control.Tower_1.0.0_x64-setup.exe) · [MSI](https://github.com/sezzo3/logistics-control-tower/releases/download/v1.0.0/Logistics.Control.Tower_1.0.0_x64_en-US.msi)
+- **macOS**: [Logistics.Control.Tower_1.0.0_universal.dmg](https://github.com/sezzo3/logistics-control-tower/releases/download/v1.0.0/Logistics.Control.Tower_1.0.0_universal.dmg) (Intel + Apple Silicon)
+- **Linux**: [AppImage](https://github.com/sezzo3/logistics-control-tower/releases/download/v1.0.0/Logistics.Control.Tower_1.0.0_amd64.AppImage) · [.deb](https://github.com/sezzo3/logistics-control-tower/releases/download/v1.0.0/Logistics.Control.Tower_1.0.0_amd64.deb) · [.rpm](https://github.com/sezzo3/logistics-control-tower/releases/download/v1.0.0/Logistics.Control.Tower-1.0.0-1.x86_64.rpm)
+- **Android**: APK in the release assets (debug build; Google Play later)
+- **iOS / Mac App Store**: planned (Apple Developer account + TestFlight)
+- **Web**: https://sezzo3.github.io/logistics-control-tower/
+
+Unsigned builds may show an OS warning on first open (Windows SmartScreen / macOS Gatekeeper: right-click → Open). Data stays on your device.
+
 ## What it is
 
 A multi-page operations platform (Dashboard, Map, Fleet, Jobs, Planner, Routes, Geofences, History, Drivers, Maintenance, Fuel, Customers, Notifications, Invoices, Documents, Devices, Reports, Admin, Settings) for two sample operations — Europe Freight (50+ vehicles, 3–4 cross-border shipments weekly) and USA Delivery Fleet (100+ vehicles, 8 states) — and for any business that connects its own systems.

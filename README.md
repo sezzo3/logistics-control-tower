@@ -1,60 +1,58 @@
 # Logistics Control Tower
 
-**Fleet tracking and automated daily reporting — an interactive
-portfolio demo by [Sezgin Baktiaya](https://github.com/sezzo3), London.**
+**Fleet tracking, dispatch, invoicing and reporting platform by [Sezgin Baktiaya](https://github.com/sezzo3), London.**
 
-> **Sample data notice:** every vehicle, plate, route and delivery in this
-> demo is fictional sample data. This project is a recreation demonstrating
-> the method behind two real engagements; it contains no client records and
-> is not the original client system.
+Live web version: https://sezzo3.github.io/logistics-control-tower/
 
-## The work behind the demo
+> Sample data notice: vehicles, plates, routes, jobs, customers and deliveries shown by default are fictional sample data, clearly labelled. Connect your own GPS server, AI key, map keys and notification providers to run it on real operations. No subscription to us, no server of ours: your data and credentials stay on your device/browser.
 
-- **Europe Freight** — established automated daily reporting with Excel Power
-  Query, saving **1 hour a day** and improving accuracy. Tracked **50+
-  vehicles** and **3–4 cross-border Europe shipments weekly**.
-- **USA Delivery Fleet** — introduced AI reporting, saving **2 hours a day**
-  and improving accuracy. Tracked delivery times for **100+ vehicles across
-  8 US states**.
+## What it is
 
-## What the demo does
+A multi-page operations platform (Dashboard, Map, Fleet, Jobs, Planner, Routes, Geofences, History, Drivers, Maintenance, Fuel, Customers, Notifications, Invoices, Documents, Devices, Reports, Admin, Settings) for two sample operations — Europe Freight (50+ vehicles, 3–4 cross-border shipments weekly) and USA Delivery Fleet (100+ vehicles, 8 states) — and for any business that connects its own systems.
 
-One program, two modes — Europe Freight and USA Delivery Fleet — built around the same operating loop: messy daily data in,
-validated exceptions out, report written automatically.
+## Tracking and maps
 
-- **Control tower** — KPI cards, exception queue (late / at-risk / customs
-  hold / no-update), searchable fleet table with shipment timelines.
-- **Map providers, bring your own key** — CARTO is the default (Voyager / Positron / Dark Matter / No Labels; CARTO tiles require a free API key since Sep 2026, added in Settings). Also OpenStreetMap Standard/Humanitarian and Esri Satellite keyless, plus TomTom, Mapbox, Google Maps and Apple Maps with your own key/token. No key saved = clean OpenStreetMap fallback. Keys stay in your browser.
-- **Device Link** — how tracking actually works: GPS tracker / driver phone sends position pings (Traccar/OsmAnd, JSON webhook, MQTT) to an ingestion endpoint feeding the map, table, exceptions and AI briefing. Link a device to a vehicle and run the simulated live feed to see markers move and ping logs fill (demo simulation; in production the endpoint is your own server/Traccar).
-- **Daily Report Builder** — watch the Power Query cleaning steps run on
-  messy sample data: dedupe, plate/date normalisation, lookup merge,
-  missing-ETA flags — then download the daily report as CSV. The M code is
-  in [`power-query/`](power-query/).
-- **AI layer (bring your own key)** — add your own API key in
-  Settings — native Claude (Anthropic) support, plus any OpenAI-compatible
-  provider (presets for OpenAI, Venice AI and OpenRouter, or a custom
-  endpoint) to generate the **AI daily briefing**, use **Follow & Analyse the Fleet**
-  chat, get per-alert explanations, and filter the fleet in natural
-  language. Your key is stored only in your browser and calls go directly
-  from your browser to your provider. Without a key, a clearly labelled
-  offline sample briefing is shown instead.
-- **Realistic heavy-vehicle movement** — trucks drive baked-in OSRM highway geometry at HGV speeds (Europe cruise 78–85 km/h), 3x time by default with 1x real-time option, travelled vs remaining route, fullscreen map.
-- **Excel workbook** — `logistics-control-tower-workbook.xlsx` in this repo: messy raw data, cleaned outputs, daily report, KPI dashboard and full Power Query M code.
-- **Bring your own server** — connect your own Traccar or generic JSON GPS server in Settings (address + optional token, stored only in your browser). Live mode drives map, table, KPIs, exceptions and AI briefing from your real positions. Device Link gives copy-ready tracker endpoints (OsmAnd/Traccar, JSON webhook, MQTT) for your hardware trackers and phones. No subscription needed.
-- **Admin panel** — connection status, vehicles & devices management (add/rename/assign/remove), alert rules (silent-after, late threshold, speed limit) applied live, configuration export/import, report download, audit log and key management.
-- **Manual routes** — add routes in Admin by place search, clicking the map, or coordinates, with optional stops. Real road geometry (OSRM) is drawn on the map immediately with distance and driving time; assign vehicles to routes. Saved in your browser.
-- **Geofences + route-deviation alerts** — circle/polygon zones (depot/customer/border/restricted) drawn on the map with enter/exit/dwell events; vehicles off their assigned route beyond your threshold raise exception alerts.
-- **Delivery jobs + live ETA** — Jobs page: pickup/drop, windows, vehicle/route assignment, status flow to Delivered with proof-of-delivery note; live ETA from remaining route distance and current speed, slipping jobs raise exceptions.
-- **Trip history & playback** — trails recorded per vehicle (simulation and live polls); History page replays a trip on the map with scrub/speed controls, stops, distance and speed stats, CSV export.
-- **Drivers + Maintenance** — driver assignment to vehicles/jobs, hours and rest warnings, licence expiry; per-vehicle service/MOT/insurance due warnings. All in the exception queue.
-- **Fuel, notifications, import, admin login** — fuel fills with L/100 km and cost/km, abnormal-consumption alerts; opt-in browser notifications; bulk CSV import for vehicles/drivers/jobs; optional admin password lock (hashed, browser-only).
-- **Driver view** — phone-first page: today's jobs, big status buttons, shift controls, send phone GPS to move the assigned vehicle.
-- **Customers + notifications + CRM** — customer records linked to jobs, message templates and outbox (WhatsApp/SMS/email), businesses add their own providers (Twilio, Meta WhatsApp, SendGrid, Mailgun, generic HTTP) and CRM webhook/REST integrations.
-- **Route planner / optimiser** — assign jobs to vehicles and order stops on real road distances (OSRM); "Optimise with AI" uses your own AI key to improve the plan, validated and scored against the deterministic plan, best one kept.
-- **Cost & invoices** — rate cards auto-price jobs with cost/margin; Invoices page generates branded invoices (company logo/profile, VAT, numbering, print/PDF, send via providers), paid/overdue tracking, CSV + real XLSX export/import and all-data workbook.
-- **Documents + performance report** — document vault (CMR/POD/licence/inspection/insurance, expiry warnings); weekly performance report with on-time %, km, fuel, revenue/margin, breakdowns, charts, PDF/CSV/XLSX, AI summary. 10 languages.
-- **Audit log** — every correction the automation makes, listed.
+- **Bring your own GPS server** — Traccar, generic JSON API or custom endpoint presets in Settings → Server, with test connection, field mapping, refresh interval and plain-language errors. Live mode drives map, fleet table, KPIs, exceptions, device list and AI briefing from real positions.
+- **Device Link** — copy-ready tracker endpoints for your server: Traccar/OsmAnd GET, JSON webhook POST, MQTT topic, hardware tracker ports, Traccar Client phone setup.
+- **Map providers, bring your own key** — CARTO default (Voyager/Positron/Dark Matter/No Labels), OpenStreetMap and Esri keyless, TomTom, Mapbox, Google Maps, Apple Maps with your own key/token. Fullscreen map, truck icons visible from far zoom, status colours, heading arrows.
+- **Realistic heavy-vehicle movement** — sample trucks drive baked-in OSRM highway geometry at HGV speeds (Europe cruise 78–85 km/h, cap 85; USA cap 105), 3x time by default, 1x real-time option, travelled vs remaining route, follow-selected.
+- **Manual routes** — add by place search, map click or coordinates with via stops; real OSRM road geometry drawn immediately with distance/driving time; assign vehicles.
+- **Geofences + route deviation** — circle/polygon zones (depot/customer/border/restricted), enter/exit/dwell events, restricted and overstay alerts; off-route alerts beyond your threshold.
+- **Trip history & playback** — recorded trails, replay with scrub/speed, stops, distance and speed stats, CSV export.
 
+## Dispatch
+
+- **Delivery jobs + live ETA** — pickup/drop, time windows, vehicle/driver/route assignment, status flow to Delivered with proof-of-delivery note; ETA from remaining route distance and current speed; slipping jobs raise exceptions.
+- **AI route planner / optimiser** — OSRM road matrix + deterministic optimiser baseline; "Optimise with AI" uses your own AI key to improve assignment/stop order, validated and scored against the baseline, best plan kept with reasoning shown. Apply creates routes, assigns jobs, queues customer notifications.
+- **Drivers** — All drivers management (licence, assignment, hours, rest/break warnings) and Driver view phone tab (today's jobs, big status buttons, shift controls, send phone GPS) in one Drivers page.
+- **Maintenance** — service due, insurance expiry, inspection selector: MOT (UK), DOT annual inspection (USA), PTI/TÜV/Contrôle Technique/ITV/APK/Muayene (Europe), custom label; due-soon/overdue warnings.
+- **Fuel & costs** — fills, L/100 km, cost/km, monthly summary, abnormal-consumption alerts.
+
+## Customers, notifications, CRM
+
+- **Customers** — records linked to jobs, preferred channel, CSV import/export.
+- **Notifications outbox** — templates per job event with placeholders, WhatsApp/SMS/email deep links, delivery log with retry, pending badge.
+- **Bring your own providers** — Twilio (SMS+WhatsApp), Meta WhatsApp Cloud API, SendGrid, Mailgun, generic HTTP API; per-channel routing, test sends, credentials browser-only and never exported.
+- **CRM integration** — webhook (Zapier/Make/n8n/HubSpot style) and direct REST API settings, JSON payload preview, event toggles, delivery log. Nothing auto-sends unless you enable it.
+
+## Money and documents
+
+- **Cost & invoices** — rate cards (default + per customer) auto-price jobs with cost/margin; Invoices page generates branded invoices from delivered jobs: company logo/profile section, VAT, numbering, payment terms, print/PDF, send via providers, Draft/Sent/Paid/Overdue tracking.
+- **CSV + real XLSX** — export/import invoices, line items, pricing, rate cards, jobs, customers, fleet, drivers, fuel, maintenance, documents; all-data workbook with one sheet per dataset.
+- **Document vault** — upload photos/PDFs (CMR, POD, licence, inspection, insurance, registration, contract), unlimited documents per driver/vehicle/job/customer, expiry warnings, search/filter, storage meter.
+
+## Reporting and AI
+
+- **Performance report** — This week / Last week / This month / Last month / Last 30/60/90 days / Custom range, previous-period comparison, on-time %, km, fuel, revenue/cost/margin, per-vehicle/driver/customer breakdowns, charts, branded PDF/CSV/XLSX.
+- **Daily Report Builder + Power Query** — messy export cleaned step by step (dedupe, normalisation, lookup merge, missing-ETA flags), M code in [`power-query/`](power-query/), Excel workbook `logistics-control-tower-workbook.xlsx` with raw/cleaned data, KPI dashboard and full M code.
+- **AI layer, bring your own key** — native Claude (Anthropic) plus OpenAI-compatible providers (OpenAI, Venice AI, OpenRouter, custom): daily briefing, Follow & Analyse the Fleet Q&A, per-alert explanations, natural-language filtering, planner optimisation, performance summary. Labelled provider/model, replies in your selected language, offline sample fallback without a key.
+
+## Platform
+
+- **10 languages** — English, Turkish, German, Spanish, French, Portuguese, Polish, Dutch, Italian, Arabic (RTL). Auto-detect first visit, manual choice saved, locale date/number/currency formatting.
+- **Admin panel + optional admin login** — vehicles/devices management, alert rules that apply live, bulk CSV import, config export/import, audit log, key management; optional username/password lock (salted hash, idle auto-lock) for Admin/Settings/editing pages.
+- **Browser notifications** — opt-in alerts for late/silent/speeding/geofence/off-route/job/document/invoice events, per-category toggles.
+- **Desktop & mobile apps (Tauri)** — `desktop/` builds Windows .exe, macOS .dmg, Linux, Android and iOS from the same codebase. GitHub Actions workflow builds installers into a draft Release plus Android APK; iOS/App Store via Mac + Xcode + Apple Developer account. See [`desktop/README.md`](desktop/README.md).
 
 ## Screenshots
 
@@ -88,57 +86,15 @@ validated exceptions out, report written automatically.
 **How it works** — messy export to daily report.
 ![How it works](screenshots/10-how-it-works.png)
 
-## Architecture
-
-```
-Raw daily data (messy)
-  -> Power Query clean + validate        (power-query/*.pq)
-  -> Control tower: KPIs, exceptions, Leaflet/OpenStreetMap map
-  -> AI API briefing / Q&A               (visitor's own key)
-  -> Daily report (CSV / Excel)
-```
-
-## Guided demo — what to try (2 minutes)
-
-The live demo explains itself: a **Start here** panel and a step-by-step
-guided tour walk you through it. The short version:
-
-1. **Switch modes** — Europe Freight ↔ USA Delivery Fleet (USA).
-   Same engine, two operations.
-2. **Click an alert** in the exception queue — the vehicle lights up on the
-   map and its shipment timeline opens. This is the morning triage view.
-3. **Run the Daily Report Builder** — messy sample data goes in; each
-   Power Query cleaning step is explained as it runs (dedupe, plate/date
-   normalisation, lookup merge, missing-ETA flags); download the report.
-4. **Read the daily briefing** — shown offline and labelled as a sample.
-   Then open **Settings**, add your own OpenAI-compatible API key, and
-   regenerate it live, ask the fleet questions in chat, and click an alert
-   for an AI explanation. Your key stays in your browser.
-5. **Check the audit log** — every correction the automation made, listed.
-   Nothing is silently changed.
-
 ## Run it
 
-Open `index.html` in a browser, or use the GitHub Pages deployment.
-No build step, no dependencies to install. To enable live AI, open
-Settings in the demo and enter a Claude API key, or an OpenAI-compatible base URL, model and
-API key, then use **Test connection**.
+Web: open `index.html` or the GitHub Pages link. No build step.
+Desktop/mobile: see [`desktop/README.md`](desktop/README.md).
 
 ## Sample data
 
-[`sample-data/`](sample-data/) holds the messy raw inputs the report
-builder cleans, so you can inspect exactly what the automation fixes:
-duplicate rows, plate spacing/case errors, status typos, mixed date
-formats and missing ETAs.
-
-## Skills demonstrated
-
-Excel Power Query (M) · data cleaning and validation · KPI and exception
-reporting · AI API integration · Leaflet/OpenStreetMap mapping ·
-monitoring and triage design transferred from fraud and payments-risk
-operations.
+[`sample-data/`](sample-data/) holds messy raw inputs the report builder cleans: duplicate rows, plate spacing/case errors, status typos, mixed date formats, missing ETAs.
 
 ## Author
 
-Sezgin Baktiaya — Fraud & OSINT investigations, payments risk and
-operations data. London.
+Sezgin Baktiaya — Fraud & OSINT investigations, payments risk and operations data. London.

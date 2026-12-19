@@ -63,7 +63,7 @@ jobs:
           projectPath: desktop
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
           releaseName: "Logistics Control Tower ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}"
-          releaseBody: "Desktop builds: Windows .exe, macOS .dmg, Linux AppImage/deb. Unsigned builds may show an OS warning on first open. Data stays on your device; add your own GPS server, AI key, map keys and notification providers in Settings."
+          releaseBody: "Desktop builds: Windows .exe, macOS .dmg, Linux AppImage/deb/rpm. Android APK in assets. Unsigned desktop builds may show an OS warning on first open. Data stays on your device; add your own GPS server, AI key, map keys and notification providers in Settings."
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
@@ -115,13 +115,72 @@ jobs:
           test -d "$NDK_HOME"
           npx tauri android init --ci
           npx tauri icon ./app-icon.png
-      - name: Build Android APK (debug)
+      - name: Configure Android release signing (if secrets set)
+        working-directory: desktop
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "No signing secrets set - will build debug APK"
+            echo "SIGNED=false" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+          cat > src-tauri/gen/android/keystore.properties <<EOF
+          password=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=${ANDROID_KEY_ALIAS:-upload}
+          storeFile=$RUNNER_TEMP/upload-keystore.jks
+          EOF
+          python3 - <<'PYEOF'
+          import pathlib
+          f = pathlib.Path("src-tauri/gen/android/app/build.gradle.kts")
+          t = f.read_text()
+          if "keystore.properties" not in t:
+              t = "import java.io.FileInputStream\nimport java.util.Properties\n" + t
+              signing = '''
+              signingConfigs {
+                  create("release") {
+                      val keystorePropertiesFile = rootProject.file("keystore.properties")
+                      val keystoreProperties = Properties()
+                      if (keystorePropertiesFile.exists()) {
+                          keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+                      }
+                      keyAlias = keystoreProperties["keyAlias"] as String
+                      keyPassword = keystoreProperties["password"] as String
+                      storeFile = file(keystoreProperties["storeFile"] as String)
+                      storePassword = keystoreProperties["password"] as String
+                  }
+              }
+          '''
+              assert "buildTypes {" in t, "buildTypes block not found"
+              t = t.replace("buildTypes {", signing + "    buildTypes {", 1)
+              # point the release build type at the release signing config
+              if 'getByName("release") {' in t:
+                  t = t.replace('getByName("release") {', 'getByName("release") {\n            signingConfig = signingConfigs.getByName("release")', 1)
+              else:
+                  assert "release {" in t, "release build type not found"
+                  t = t.replace("release {", 'release {\n            signingConfig = signingConfigs.getByName("release")', 1)
+              f.write_text(t)
+          print("signing configured")
+          PYEOF
+          echo "SIGNED=true" >> "$GITHUB_ENV"
+      - name: Build Android APK
         working-directory: desktop
         run: |
           export NDK_HOME="$ANDROID_HOME/ndk/27.0.12077973"
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
-          npx tauri android build --apk --debug
+          if [ "$SIGNED" = "true" ]; then
+            npx tauri android build --apk
+            npx tauri android build --aab
+          else
+            npx tauri android build --apk --debug
+          fi
       - uses: actions/upload-artifact@v4
         with:
-          name: android-apk-debug
-          path: desktop/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          name: android-apk
+          path: |
+            desktop/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+            desktop/src-tauri/gen/android/app/build/outputs/bundle/**/*.aab
+          if-no-files-found: ignore

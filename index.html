@@ -162,6 +162,12 @@ button.pill{cursor:pointer;font:inherit}
 #followBtn[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .lg-route-done{width:22px;height:0;border-top:5px solid #0e7c86;display:inline-block;border-radius:2px}
 .lg-route-rest{width:22px;height:0;border-top:5px solid #0e7c86;opacity:.35;display:inline-block;border-radius:2px}
+.lg-user-route{width:22px;height:0;border-top:5px solid #ea580c;display:inline-block;border-radius:2px}
+.user-ep{width:28px;height:28px;border-radius:50%;background:#ea580c;color:#fff;border:2.5px solid #fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.5),0 0 0 1.5px rgba(13,27,41,.4);display:grid;place-items:center;
+  font-weight:800;font-size:13px;font-family:Archivo,system-ui,sans-serif}
+.user-ep.via{width:23px;height:23px;background:#fff;color:#ea580c;border-color:#ea580c;font-size:11px}
+.badge.user-route-badge{background:#fde8d7;color:#9a3412}
 @keyframes livePulse{0%,100%{opacity:1}50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.lg-live,.live-badge{animation:none}}
 .leaflet-container{font-family:"IBM Plex Sans",sans-serif}
@@ -396,6 +402,34 @@ body.map-fullscreen-open{overflow:hidden}
   .adm-row .adm-actions{grid-column:1/-1;justify-content:flex-start}
 }
 
+/* Admin routes */
+.routes-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.route-point{border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--panel2);min-width:0}
+.route-point h4{margin:0 0 8px;font-size:14px;font-family:Archivo,system-ui,sans-serif;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.route-point .field{margin-top:9px}
+.route-search-row{display:flex;gap:7px}
+.route-search-row input{flex:1 1 auto;min-width:0}
+.route-results{display:flex;flex-direction:column;gap:5px;margin-top:7px}
+.route-results:empty{display:none}
+.route-results button{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 10px;font-size:13px;cursor:pointer}
+.route-results button:hover{border-color:#ea580c}
+.route-point-status{font-size:12.5px;color:var(--muted);margin-top:7px;word-break:break-word}
+.route-point-status.set{color:var(--ok);font-weight:600}
+.route-pick[aria-pressed="true"]{background:#ea580c;border-color:#ea580c;color:#fff}
+.route-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.route-card{border:1px solid var(--line);border-left:5px solid #ea580c;border-radius:11px;padding:12px;background:var(--panel2);min-width:0}
+.route-card.hidden-route{opacity:.62}
+.route-card-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.route-card-top input[type="text"]{flex:1 1 200px;min-width:0;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:var(--panel);font-weight:700}
+.route-meta{font-size:13.5px;color:var(--muted);margin-top:7px;word-break:break-word}
+.route-meta strong{color:var(--ink)}
+.route-assign{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:9px;font-size:13.5px}
+.route-assign select{flex:1 1 220px;min-width:0;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--panel)}
+.route-vehicles{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.route-vehicles .u-chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 11px;background:var(--panel);font-size:13px}
+.route-vehicles .u-chip button{border:none;background:transparent;cursor:pointer;font-weight:800;color:var(--bad);min-height:26px;padding:0 4px}
+@media (max-width:980px){.routes-form{grid-template-columns:minmax(0,1fr)}}
+
 /* Device Link */
 .device-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
 .device-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
@@ -577,6 +611,7 @@ body.map-fullscreen-open{overflow:hidden}
           <span><i class="lg-route"></i>Highway route (OSRM road geometry) — trucks drive on it; arrow = direction of travel</span>
           <span><i class="lg-route-done"></i>Travelled (selected / device-linked)</span>
           <span><i class="lg-route-rest"></i>Remaining route</span>
+          <span><i class="lg-user-route"></i>Your route (added in Admin; dashed = straight-line fallback)</span>
         </div>
         <p class="map-note" id="routeCountNote"></p>
         <div class="map-note-row"><p class="map-note" id="mapNote">Using OpenStreetMap Standard tiles — add a CARTO key in Settings to activate CARTO styles.</p><button class="btn small" id="mapSettingsBtn" type="button">Add CARTO key in Settings</button></div>
@@ -763,7 +798,7 @@ body.map-fullscreen-open{overflow:hidden}
   <section class="card" id="admin" aria-label="Admin panel">
     <div class="card-head">
       <div><h2>Admin panel</h2>
-      <p class="sub">Connection, vehicles &amp; devices, alert rules, keys and data — saved in this browser. Works on sample data or your live server; multi-user logins would need a backend.</p></div>
+      <p class="sub">Connection, routes, vehicles &amp; devices, alert rules, keys and data — saved in this browser. Works on sample data or your live server; multi-user logins would need a backend.</p></div>
       <span class="tag data-tag" data-sample="Sample data" data-live="Live server">Sample data</span>
     </div>
     <div class="admin-grid">
@@ -818,6 +853,24 @@ body.map-fullscreen-open{overflow:hidden}
       </div>
     </div>
     <div class="ok-box" id="admMsg" role="status" aria-live="polite"></div>
+
+    <h3 class="admin-h" id="routesHeading" style="margin-top:18px">Routes <span class="count-note" id="admRouteCount"></span></h3>
+    <p class="sub" style="color:var(--muted);font-size:13.5px;margin:0">Add a route by place search, clicking the map, or lat,lng. Saving fetches the real driving route (OSRM) and draws it on the map straight away.</p>
+    <div id="routesSection">
+      <div class="field" style="max-width:520px"><label for="routeName">Route name</label><input id="routeName" type="text" autocomplete="off" placeholder="e.g. London → Manchester"></div>
+      <div class="routes-form">
+        <div id="routeOriginPoint"></div>
+        <div id="routeDestPoint"></div>
+      </div>
+      <div id="routeViaPoints" style="display:flex;flex-direction:column;gap:12px;margin-top:12px"></div>
+      <div class="btn-row">
+        <button class="btn" id="routeAddStopBtn" type="button">+ Add via / checkpoint stop</button>
+        <button class="btn primary" id="routeSaveBtn" type="button">Save route &amp; draw on map</button>
+        <button class="btn" id="routeClearBtn" type="button">Clear form</button>
+      </div>
+      <p class="count-note" id="routeFormStatus" role="status" aria-live="polite"></p>
+      <div class="route-list" id="routeList"></div>
+    </div>
 
     <h3 class="admin-h" style="margin-top:16px">Vehicles &amp; devices <span class="count-note" id="admVehCount"></span></h3>
     <p class="sub" id="admVehNote" style="color:var(--muted);font-size:13.5px;margin:0"></p>
@@ -935,7 +988,7 @@ body.map-fullscreen-open{overflow:hidden}
       <div class="ba"><h3>USA Delivery Fleet</h3><ul><li>AI reporting summarised delivery times and surfaced exceptions across 8 states in the USA</li><li><strong>2 hrs/day saved</strong> · 100+ vehicles tracked</li></ul></div>
     </div>
     <h3 style="font-size:15px;margin:14px 0 4px">Skills this demonstrates</h3>
-    <div class="skills"><span>Excel Power Query (M)</span><span>Data cleaning &amp; validation</span><span>Exception triage</span><span>AI API integration — Claude + OpenAI-compatible, bring-your-own-key</span><span>GPS device ingestion — Traccar / webhook / MQTT</span><span>Bring-your-own-server — Traccar / JSON API</span><span>Leaflet / OpenStreetMap / CARTO (bring-your-own-key)</span><span>Admin panel — vehicles, devices, alert rules</span><span>Audit logging</span><span>Operational reporting</span></div>
+    <div class="skills"><span>Excel Power Query (M)</span><span>Data cleaning &amp; validation</span><span>Exception triage</span><span>AI API integration — Claude + OpenAI-compatible, bring-your-own-key</span><span>GPS device ingestion — Traccar / webhook / MQTT</span><span>Bring-your-own-server — Traccar / JSON API</span><span>Leaflet / OpenStreetMap / CARTO (bring-your-own-key)</span><span>Admin panel — routes, vehicles, devices, alert rules</span><span>Audit logging</span><span>Operational reporting</span></div>
     <p class="sub">Source, Excel workbook replica, Power Query (M) code and sample-data CSVs are in the public repo:
     <a href="https://github.com/sezzo3/logistics-control-tower" target="_blank" rel="noopener">github.com/sezzo3/logistics-control-tower</a>.</p>
     <div class="btn-row">
@@ -2122,6 +2175,10 @@ function initMap(){
   map.on("blur",function(){map.scrollWheelZoom.disable();});
   map.on("zoomend",updateZoomTier);
   map.on("dragstart",function(){if(followSelected)setFollowSelected(false);});
+  map.on("click",function(e){
+    if(typeof handleRouteMapPick==="function")
+      handleRouteMapPick(e.latlng.lat,e.latlng.lng);
+  });
   updateZoomTier();
   updateMapStatus();
 }
@@ -2287,6 +2344,10 @@ function initGoogleMap(){
       var c=modeCities()[0];
       googleMapObj=new google.maps.Map(document.getElementById("googleMap"),{
         center:{lat:c.lat,lng:c.lng},zoom:5,mapTypeControl:true,streetViewControl:false});
+      googleMapObj.addListener("click",function(e){
+        if(e.latLng&&typeof handleRouteMapPick==="function")
+          handleRouteMapPick(e.latLng.lat(),e.latLng.lng());
+      });
     }
     refreshGoogleMap();
   }catch(e){specialFailed("google");}
@@ -2295,6 +2356,7 @@ function refreshGoogleMap(keepView){
   if(!googleMapObj||!(window.google&&window.google.maps))return;
   googleMarkers.forEach(function(m){m.setMap(null);});googleMarkers=[];googleVehicleMarkers={};
   googleRoutes.forEach(function(r){r.setMap(null);});googleRoutes=[];
+  if(typeof drawUserRoutesGoogle==="function")drawUserRoutesGoogle();
   if(isLive()){
     var gBounds=new google.maps.LatLngBounds(),gAny=false;
     fleet().forEach(function(v){
@@ -2386,6 +2448,12 @@ function initAppleMap(){
     }
     if(!appleMapObj){
       appleMapObj=new mapkit.Map("appleMap",{showsMapTypeControl:true});
+      try{
+        appleMapObj.addEventListener("single-tap",function(e){
+          if(e.coordinate&&typeof handleRouteMapPick==="function")
+            handleRouteMapPick(e.coordinate.latitude,e.coordinate.longitude);
+        });
+      }catch(err){}
     }
     refreshAppleMap();
   }catch(e){specialFailed("apple");}
@@ -2397,8 +2465,11 @@ function refreshAppleMap(keepView){
     appleAnnotations=[];
     if(appleRoutes.length)appleMapObj.removeOverlays(appleRoutes);
     appleVehicleAnnotations={};
+    var userApple=(typeof userRoutesApple==="function")?userRoutesApple():{overlays:[],annotations:[]};
     if(isLive()){
-      appleRoutes=[];
+      appleRoutes=userApple.overlays;
+      if(appleRoutes.length)appleMapObj.addOverlays(appleRoutes);
+      appleAnnotations=appleAnnotations.concat(userApple.annotations);
       var aLats=[],aLngs=[];
       fleet().forEach(function(v){
         if(v.lat==null)return;
@@ -2427,7 +2498,8 @@ function refreshAppleMap(keepView){
       }
       return;
     }
-    var drawnLanes={},overlays=[];
+    var drawnLanes={},overlays=userApple.overlays.slice();
+    appleAnnotations=appleAnnotations.concat(userApple.annotations);
     fleet().forEach(function(v){
       if(drawnLanes[v.laneKey])return;
       drawnLanes[v.laneKey]=true;
@@ -2495,10 +2567,13 @@ function updateRouteCountNote(){
       serverHost(serverCfg)+") — "+withFix+" with a position fix, updated "+clockTime(liveState.lastOkTs)+
       ", polling every "+serverCfg.pollSec+"s. Markers show each tracker's latest reported position; "+
       "colour = freshness (green fix within 15 min, amber 15-60 min, red 1-6 hours, grey silent over 6 hours or no fix). "+
-      "Click a marker, alert or table row for detail.";
+      "Click a marker, alert or table row for detail."+
+      (typeof visibleUserRoutes==="function"&&visibleUserRoutes().length?
+        " "+visibleUserRoutes().length+" of your routes (orange, added in Admin) drawn on the map.":"");
     var liveMapEl=document.getElementById("map");
     if(liveMapEl){
-      liveMapEl.setAttribute("data-route-count","0");
+      liveMapEl.setAttribute("data-route-count",
+        String(typeof visibleUserRoutes==="function"?visibleUserRoutes().length:0));
       liveMapEl.setAttribute("data-marker-count",String(Object.keys(markers).length));
     }
     return;
@@ -2526,6 +2601,8 @@ function updateRouteCountNote(){
     simScaleText()+", gentle acceleration/braking, slower for curves and cities, stopped on hold/silent). "+
     "Selected and "+linked+" device-linked routes show travelled (solid) vs remaining (light); all routes are cased for contrast. "+
     "Truck icons stay readable at whole-region zoom; depot, destination, checkpoint and border icons show for selected and device-linked vehicles."+
+    (typeof visibleUserRoutes==="function"&&visibleUserRoutes().length?
+      " Plus "+visibleUserRoutes().length+" of your routes in orange (added in Admin; real OSRM road geometry, dashed if straight-line fallback).":"")+
     (map&&window.L?"":" Routes and markers draw as soon as the map library loads.");
   var mapEl=document.getElementById("map");
   if(mapEl){
@@ -2685,6 +2762,7 @@ function renderMap(keepView){
   if(!map.hasLayer(markerLayer))markerLayer.addTo(map);
   routeLayer.clearLayers();routes={};splitLines={};
   markerLayer.clearLayers();markers={};deviceRings={};focusRing=null;
+  if(typeof drawUserRoutesLeaflet==="function")drawUserRoutesLeaflet();
   if(isLive()){
     var liveBounds=[];
     fleet().forEach(function(v){
@@ -2857,7 +2935,9 @@ function filtered(){
   return fleet().filter(function(v){
     if(state.filter!=="all"&&v.status!==state.filter)return false;
     if(!q)return true;
-    return (v.id+" "+v.plate+" "+v.at+" "+v.from+" "+v.to+" "+v.driver+" "+v.load+" "+statusLabel(v)).toLowerCase().indexOf(q)>-1;
+    var assignedRoute=(typeof routeForVehicle==="function")?routeForVehicle(v):null;
+    return (v.id+" "+v.plate+" "+v.at+" "+v.from+" "+v.to+" "+v.driver+" "+v.load+" "+statusLabel(v)+
+      (assignedRoute?" "+assignedRoute.name:"")).toLowerCase().indexOf(q)>-1;
   });
 }
 /* Fade hint at the foot of the shipments table: visible while more
@@ -2897,7 +2977,10 @@ function renderTable(resetScroll){
   document.getElementById("tbody").innerHTML=rows.map(function(v){
     return '<tr data-id="'+esc(v.id)+'" class="'+(state.selected===v.id?"selected":"")+'" tabindex="0">'+
       '<td class="mono">'+esc(v.id)+'</td><td class="mono">'+esc(v.plate)+((v.live||deviceForVehicle(v.id))?' <span class="badge b-ok" title="'+(v.live?"Live GPS device on your server":"Tracking device linked (simulated feed)")+'">GPS</span>':'')+'</td>'+
-      '<td>'+(v.live?"Live position":esc(v.from)+' → '+esc(v.to))+'</td><td>'+esc(v.at)+'</td>'+
+      '<td>'+(v.live?"Live position":esc(v.from)+' → '+esc(v.to))+
+      (function(){var ar=(typeof routeForVehicle==="function")?routeForVehicle(v):null;
+        return ar?'<br><span class="badge user-route-badge">Route: '+esc(ar.name)+'</span>':'';})()+
+      '</td><td>'+esc(v.at)+'</td>'+
       '<td><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span>'+(v.overspeed?' <span class="badge b-risk">Speeding</span>':'')+'</td>'+
       '<td>'+(v.live?speedText(v):etaText(v))+'</td><td>'+lastUpdateText(v)+'</td></tr>';
   }).join("")||'<tr><td colspan="7">No '+(isLive()?"live devices":"sample vehicles")+' match this filter.</td></tr>';
@@ -2981,6 +3064,8 @@ function renderDetail(){
       '<div><span>Last update</span>'+lastUpdateText(v)+(v.lastPingTs?' · '+new Date(v.lastPingTs).toLocaleString():'')+'</div>'+
       '<div><span>Live position</span>'+(v.lat!=null?'<span class="mono">'+v.lat.toFixed(5)+', '+v.lng.toFixed(5)+'</span>':'No fix yet')+'</div>'+
       '<div><span>Source</span>Your server · '+esc(serverHost(serverCfg))+'</div>'+
+      (function(){var ar=(typeof routeForVehicle==="function")?routeForVehicle(v):null;
+        return ar?'<div><span>Assigned route</span>'+esc(ar.name)+' · '+esc(routeDistanceText(ar))+'</div>':'';})()+
       '<div><span>Note</span>'+esc(v.note)+'</div>'+
       '</div>'+
       '<ul class="timeline"><li class="now"><strong>'+esc(v.at)+'</strong><div class="t-when">Latest fix from your server · last update '+lastUpdateText(v)+'</div></li></ul>';
@@ -3004,6 +3089,8 @@ function renderDetail(){
     '<span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span></div>'+
     '<div class="kv">'+
     '<div><span>Route</span>'+esc(v.from)+' → '+esc(v.to)+'</div>'+
+    (function(){var ar=(typeof routeForVehicle==="function")?routeForVehicle(v):null;
+      return ar?'<div><span>Assigned route</span>'+esc(ar.name)+' · '+esc(routeDistanceText(ar))+' · '+esc(routeDurationText(ar))+'</div>':'';})()+
     '<div><span>Now at</span>'+esc(v.at)+'</div>'+
     '<div><span>Driver (sample)</span>'+esc(v.driver)+'</div>'+
     '<div><span>Load</span>'+esc(v.load)+'</div>'+
@@ -4424,7 +4511,7 @@ var TOUR=[
  {sel:"#searchBox",title:"Fleet table + AI filter",text:"Search plates and cities, or filter by exception. With your own AI key, the AI filter button turns “late trucks near Rotterdam” into the right filter automatically."},
  {sel:"#runClean",title:"Daily Report Builder — the Power Query proof",text:"This recreates a European freight operation’s morning: a messy export with duplicates, inconsistent plates, mixed dates and blank ETAs. Run the cleaning steps and watch each Power Query fix happen, then download the clean report and the M code."},
  {sel:"#genBrief",title:"AI briefing, bring your own key",text:"Offline, this briefing is a clearly labelled rule-based sample. Add a Claude (Anthropic) key or any OpenAI-compatible key in Settings (top of page) and it becomes a live AI briefing grounded in the data on screen. Your key is stored only in your browser and sent only to your provider — nothing is baked into the page."},
- {sel:"#admin",title:"Admin panel: run the fleet",text:"Connection status, vehicles and devices (add, rename, assign, remove), alert rules that drive the exception queue (silent-after, late threshold, speed limit), a keys summary that never shows secret values, and configuration export/import. Admin actions are written to the audit log."},
+ {sel:"#admin",title:"Admin panel: run the fleet",text:"Connection status, manual routes drawn on the map with real OSRM road geometry (place search, click-to-pick or lat,lng), vehicles and devices (add, rename, assign, remove), alert rules that drive the exception queue (silent-after, late threshold, speed limit), a keys summary that never shows secret values, and configuration export/import. Admin actions are written to the audit log."},
  {sel:"#auditList",title:"Audit log: trust, but verify",text:"Every automated correction is recorded — duplicates removed, ETAs flagged, values changed. Nothing is silently overwritten. That closes the loop: messy data in, clean report out, evidence throughout."}
 ];
 var tourIdx=-1;
@@ -4479,6 +4566,725 @@ document.addEventListener("keydown",function(e){
   if(tourIdx>-1&&e.key==="ArrowRight")document.getElementById("tourNext").click();
   if(tourIdx>-1&&e.key==="ArrowLeft")document.getElementById("tourBack").click();
 });
+
+/* ============ Manual routes (Admin) ============
+   Operator-added routes, connected directly to the map: origin, via
+   stops and destination are set by place search (OpenStreetMap
+   Nominatim), clicking the map, or lat,lng entry. On save the real
+   driving geometry is fetched from the OSRM public router and drawn
+   immediately in orange on every map style; if OSRM is unreachable
+   the route is still saved as a clearly labelled straight-line
+   fallback with a Retry geometry button. Routes (geometry as an
+   encoded polyline) and vehicle assignments persist in this browser. */
+var USER_ROUTES_STORAGE="lct_user_routes_v1";
+var USER_ROUTE_COLOR="#ea580c";
+function sanitizeUserRoute(r){
+  if(!r||typeof r!=="object"||!Array.isArray(r.points)||r.points.length<2)return null;
+  var points=[];
+  for(var i=0;i<r.points.length;i++){
+    var pt=r.points[i];
+    if(!pt||!isFinite(Number(pt.lat))||!isFinite(Number(pt.lng)))return null;
+    var lat=Number(pt.lat),lng=Number(pt.lng);
+    if(Math.abs(lat)>90||Math.abs(lng)>180)return null;
+    points.push({name:String(pt.name||(lat.toFixed(4)+", "+lng.toFixed(4))).slice(0,160),lat:lat,lng:lng});
+  }
+  return{
+    id:String(r.id||("route-"+Math.random().toString(36).slice(2,9))),
+    name:String(r.name||(points[0].name+" → "+points[points.length-1].name)).slice(0,160),
+    points:points,
+    geometry:(typeof r.geometry==="string"&&r.geometry)?r.geometry:null,
+    source:r.source==="osrm"?"osrm":"straight",
+    distanceKm:isFinite(Number(r.distanceKm))&&Number(r.distanceKm)>0?Number(r.distanceKm):null,
+    durationSec:isFinite(Number(r.durationSec))&&Number(r.durationSec)>0?Number(r.durationSec):null,
+    visible:r.visible!==false,
+    vehicleKeys:Array.isArray(r.vehicleKeys)?r.vehicleKeys.filter(function(k){return typeof k==="string";}):[]
+  };
+}
+function loadUserRoutes(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(USER_ROUTES_STORAGE)||"[]");
+    if(!Array.isArray(raw))return[];
+    return raw.map(sanitizeUserRoute).filter(Boolean);
+  }catch(e){return[];}
+}
+var userRoutes=loadUserRoutes();
+function plainUserRoutes(){
+  return userRoutes.map(function(r){
+    return{id:r.id,name:r.name,points:r.points,geometry:r.geometry,source:r.source,
+      distanceKm:r.distanceKm,durationSec:r.durationSec,visible:r.visible,
+      vehicleKeys:r.vehicleKeys.slice()};
+  });
+}
+function saveUserRoutes(){
+  try{localStorage.setItem(USER_ROUTES_STORAGE,JSON.stringify(plainUserRoutes()));return true;}
+  catch(e){return false;}
+}
+function encodePolyline6(points){
+  var out="",prevLat=0,prevLng=0;
+  function enc(value){
+    var v=value<0?~(value<<1):(value<<1),s="";
+    while(v>=0x20){s+=String.fromCharCode((0x20|(v&0x1f))+63);v>>=5;}
+    return s+String.fromCharCode(v+63);
+  }
+  points.forEach(function(pt){
+    var lat=Math.round(pt.lat*1e6),lng=Math.round(pt.lng*1e6);
+    out+=enc(lat-prevLat)+enc(lng-prevLng);
+    prevLat=lat;prevLng=lng;
+  });
+  return out;
+}
+function routeGeometryPoints(route){
+  if(route._points&&route._points.length>=2)return route._points;
+  var pts=null;
+  if(route.geometry){
+    try{pts=decodePolyline6(route.geometry);}catch(e){pts=null;}
+    if(pts&&pts.length<2)pts=null;
+  }
+  route._points=pts||route.points;
+  return route._points;
+}
+function routeDistanceText(route){
+  if(route.distanceKm==null)return"distance unknown";
+  var d=route.distanceKm<10?route.distanceKm.toFixed(1):String(Math.round(route.distanceKm));
+  return d+" km"+(route.source==="straight"?" (straight-line)":"");
+}
+function routeDurationText(route){
+  if(route.source!=="osrm"||route.durationSec==null)return"driving time unknown";
+  var mins=Math.round(route.durationSec/60),h=Math.floor(mins/60),m=mins%60;
+  return(h?h+"h "+m+"m":m+"m")+" driving (OSRM estimate)";
+}
+function routeSummaryText(route){
+  return route.points.map(function(pt){return pt.name;}).join(" → ");
+}
+function currentVehicleKey(id){return(isLive()?"live":state.mode)+":"+id;}
+function routeForVehicle(v){
+  if(typeof userRoutes==="undefined"||!userRoutes)return null;
+  var key=currentVehicleKey(v.id);
+  for(var i=0;i<userRoutes.length;i++)
+    if(userRoutes[i].vehicleKeys.indexOf(key)>-1)return userRoutes[i];
+  return null;
+}
+function visibleUserRoutes(){
+  return(typeof userRoutes==="undefined"||!userRoutes)?[]:
+    userRoutes.filter(function(r){return r.visible;});
+}
+function assignedVehicleLabel(key){
+  var scope=key.split(":")[0],id=key.slice(scope.length+1);
+  var current=(isLive()?"live":state.mode)===scope;
+  if(current){
+    var v=fleet().filter(function(x){return x.id===id;})[0];
+    if(v)return v.id+" · "+v.plate;
+  }
+  var scopeLabel={europe:"Europe",usaFleet:"USA",live:"live server"}[scope]||scope;
+  return id+" ("+scopeLabel+")";
+}
+
+/* ---- Drawing user routes on each map provider ---- */
+var routePickTarget=null,draftPoints={},draftViaSeq=0,routeSearchResults={},routeSaving=false;
+function draftPointList(){
+  var keys=["origin"];
+  Array.prototype.forEach.call(document.querySelectorAll("#routeViaPoints [data-point]"),
+    function(el){keys.push(el.getAttribute("data-point"));});
+  keys.push("destination");
+  return keys.map(function(k){return draftPoints[k];}).filter(Boolean);
+}
+function userRoutePopupHtml(route){
+  return"<strong>"+esc(route.name)+"</strong><br>"+esc(routeSummaryText(route))+"<br>"+
+    esc(routeDistanceText(route))+" · "+esc(routeDurationText(route))+"<br>"+
+    (route.source==="osrm"?"Real road route (OSRM)":"Straight-line fallback — road geometry unavailable");
+}
+function drawUserRoutesLeaflet(){
+  if(!map||!window.L||!routeLayer||!markerLayer)return;
+  visibleUserRoutes().forEach(function(route){
+    var pts=routeGeometryPoints(route).map(function(pt){return[pt.lat,pt.lng];});
+    L.polyline(pts,{color:"#10222e",weight:8,opacity:.45,interactive:false,lineJoin:"round"}).addTo(routeLayer);
+    L.polyline(pts,{color:USER_ROUTE_COLOR,weight:5,opacity:.95,lineJoin:"round",
+      dashArray:route.source==="straight"?"9 8":null})
+      .bindTooltip("<strong>"+esc(route.name)+"</strong> · "+esc(routeDistanceText(route))+" · "+esc(routeDurationText(route)))
+      .bindPopup(userRoutePopupHtml(route),{autoPan:false})
+      .addTo(routeLayer);
+    route.points.forEach(function(pt,i){
+      var label=i===0?"A":(i===route.points.length-1?"B":String(i));
+      var kind=i===0?"Origin":(i===route.points.length-1?"Destination":"Via stop "+i);
+      L.marker([pt.lat,pt.lng],{
+        icon:L.divIcon({className:"",html:'<div class="user-ep'+(label==="A"||label==="B"?"":" via")+'">'+label+"</div>",
+          iconSize:[28,28],iconAnchor:[14,14]}),
+        title:kind+": "+pt.name+" · "+route.name,zIndexOffset:700,keyboard:false})
+        .bindTooltip(kind+": "+esc(pt.name)+" · "+esc(route.name))
+        .addTo(markerLayer);
+    });
+  });
+  /* Draft preview while the form is being filled in. */
+  var draft=draftPointList();
+  if(draft.length>=2)
+    L.polyline(draft.map(function(pt){return[pt.lat,pt.lng];}),
+      {color:USER_ROUTE_COLOR,weight:4,opacity:.75,dashArray:"4 7",interactive:false}).addTo(routeLayer);
+  draft.forEach(function(pt){
+    L.marker([pt.lat,pt.lng],{
+      icon:L.divIcon({className:"",html:'<div class="user-ep via">•</div>',iconSize:[23,23],iconAnchor:[11,11]}),
+      title:pt.name,zIndexOffset:720,keyboard:false}).addTo(markerLayer);
+  });
+  var mapEl=document.getElementById("map");
+  if(mapEl)mapEl.setAttribute("data-user-route-count",String(visibleUserRoutes().length));
+}
+function drawUserRoutesGoogle(){
+  if(!googleMapObj||!(window.google&&window.google.maps))return;
+  visibleUserRoutes().forEach(function(route){
+    var path=routeGeometryPoints(route).map(function(pt){return{lat:pt.lat,lng:pt.lng};});
+    googleRoutes.push(new google.maps.Polyline({path:path,strokeColor:"#10222e",
+      strokeWeight:8,strokeOpacity:.45,map:googleMapObj}));
+    var line=new google.maps.Polyline({path:path,strokeColor:USER_ROUTE_COLOR,
+      strokeWeight:5,strokeOpacity:.95,map:googleMapObj,
+      icons:route.source==="straight"?[{icon:{path:"M 0,-1 0,1",strokeOpacity:1,scale:3},
+        offset:"0",repeat:"14px"}]:undefined});
+    googleRoutes.push(line);
+    route.points.forEach(function(pt,i){
+      var label=i===0?"A":(i===route.points.length-1?"B":String(i));
+      googleMarkers.push(new google.maps.Marker({
+        position:{lat:pt.lat,lng:pt.lng},map:googleMapObj,
+        title:(i===0?"Origin: ":i===route.points.length-1?"Destination: ":"Via stop "+i+": ")+pt.name+" · "+route.name,
+        label:{text:label,color:"#ffffff",fontSize:"11px",fontWeight:"700"},
+        icon:{path:google.maps.SymbolPath.CIRCLE,scale:11,fillColor:USER_ROUTE_COLOR,
+          fillOpacity:1,strokeColor:"#ffffff",strokeWeight:2},
+        zIndex:700}));
+    });
+  });
+}
+function userRoutesApple(){
+  var overlays=[],annotations=[];
+  if(!window.mapkit)return{overlays:overlays,annotations:annotations};
+  visibleUserRoutes().forEach(function(route){
+    var coords=routeGeometryPoints(route).map(function(pt){return new mapkit.Coordinate(pt.lat,pt.lng);});
+    overlays.push(new mapkit.PolylineOverlay(coords,
+      {style:new mapkit.Style({lineWidth:8,strokeColor:"#10222e",strokeOpacity:.45})}));
+    overlays.push(new mapkit.PolylineOverlay(coords,
+      {style:new mapkit.Style({lineWidth:5,strokeColor:USER_ROUTE_COLOR,strokeOpacity:.95,
+        lineDash:route.source==="straight"?[9,8]:undefined})}));
+    route.points.forEach(function(pt,i){
+      var label=i===0?"A":(i===route.points.length-1?"B":String(i));
+      annotations.push(new mapkit.MarkerAnnotation(new mapkit.Coordinate(pt.lat,pt.lng),{
+        color:USER_ROUTE_COLOR,glyphText:label,glyphColor:"#ffffff",
+        title:(i===0?"Origin: ":i===route.points.length-1?"Destination: ":"Via stop "+i+": ")+pt.name,
+        subtitle:route.name+" · "+routeDistanceText(route)}));
+    });
+  });
+  return{overlays:overlays,annotations:annotations};
+}
+function redrawUserRouteMaps(){
+  renderMap(true);
+  refreshSpecialMap(true);
+}
+function fitUserRoute(route,scroll){
+  var pts=routeGeometryPoints(route);
+  if(!pts.length)return;
+  if(scroll){
+    var card=document.getElementById("mapCard");
+    if(card)card.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  setTimeout(function(){
+    try{
+      if(mapStyle==="google"&&googleMapObj&&window.google&&window.google.maps){
+        var bounds=new google.maps.LatLngBounds();
+        pts.forEach(function(pt){bounds.extend({lat:pt.lat,lng:pt.lng});});
+        googleMapObj.fitBounds(bounds);
+      }else if(mapStyle==="apple"&&appleMapObj&&window.mapkit){
+        var lats=pts.map(function(pt){return pt.lat;}),lngs=pts.map(function(pt){return pt.lng;});
+        appleMapObj.region=new mapkit.CoordinateRegion(
+          new mapkit.Coordinate(
+            (Math.min.apply(null,lats)+Math.max.apply(null,lats))/2,
+            (Math.min.apply(null,lngs)+Math.max.apply(null,lngs))/2),
+          new mapkit.CoordinateSpan(
+            Math.max(0.05,(Math.max.apply(null,lats)-Math.min.apply(null,lats))*1.35),
+            Math.max(0.05,(Math.max.apply(null,lngs)-Math.min.apply(null,lngs))*1.35)));
+      }else if(map&&window.L){
+        map.invalidateSize();
+        map.fitBounds(L.latLngBounds(pts.map(function(pt){return[pt.lat,pt.lng];})).pad(0.12));
+      }
+    }catch(e){}
+  },scroll?350:0);
+}
+
+/* ---- Geocoding (Nominatim) + real road geometry (OSRM) ---- */
+function fetchJsonTimeout(url,ms){
+  var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},ms):null;
+  return fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+    if(timer)clearTimeout(timer);
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  },function(err){
+    if(timer)clearTimeout(timer);
+    throw err;
+  });
+}
+function shortPlaceName(display){
+  var parts=String(display||"").split(",").map(function(x){return x.trim();}).filter(Boolean);
+  return parts.slice(0,2).join(", ")||String(display||"");
+}
+function geocodePlace(query){
+  var url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q="+
+    encodeURIComponent(query);
+  return fetchJsonTimeout(url,15000).then(function(json){
+    if(!Array.isArray(json))throw new Error("Geocoding returned no results");
+    return json.map(function(r){
+      return{name:shortPlaceName(r.display_name),display:String(r.display_name||""),
+        lat:Number(r.lat),lng:Number(r.lon)};
+    }).filter(function(r){return isFinite(r.lat)&&isFinite(r.lng);});
+  });
+}
+function fetchOsrmRoute(points){
+  var coords=points.map(function(pt){return pt.lng+","+pt.lat;}).join(";");
+  var url="https://router.project-osrm.org/route/v1/driving/"+coords+
+    "?overview=full&geometries=geojson&steps=false";
+  return fetchJsonTimeout(url,25000).then(function(json){
+    var route=json&&json.routes&&json.routes[0];
+    var coordsOut=route&&route.geometry&&route.geometry.coordinates;
+    if(!route||!coordsOut||coordsOut.length<2)throw new Error("OSRM returned no driving route");
+    var pts=coordsOut.map(function(c){return{lat:Number(c[1]),lng:Number(c[0])};})
+      .filter(function(pt){return isFinite(pt.lat)&&isFinite(pt.lng);});
+    if(pts.length<2)throw new Error("OSRM returned invalid geometry");
+    var eps=0.00012,simplified=simplifyPoints(pts,eps);
+    while(simplified.length>3000&&eps<0.004){eps*=1.8;simplified=simplifyPoints(pts,eps);}
+    return{points:simplified,
+      distanceKm:Number(route.distance)>0?Number(route.distance)/1000:null,
+      durationSec:Number(route.duration)>0?Number(route.duration):null};
+  });
+}
+function straightDistanceKm(points){
+  var total=0;
+  for(var i=1;i<points.length;i++)total+=haversineKm(points[i-1],points[i]);
+  return total;
+}
+
+/* ---- Add-route form ---- */
+function routePointBlockHtml(key,label,removable){
+  return'<div class="route-point" data-point="'+key+'">'+
+    "<h4>"+esc(label)+(removable?'<button class="btn small danger route-remove-stop" type="button">Remove stop</button>':"")+"</h4>"+
+    '<div class="field" style="margin-top:0"><label>Place search</label>'+
+    '<div class="route-search-row"><input type="text" class="route-search" autocomplete="off" '+
+    'placeholder="e.g. London, or Rotterdam port" aria-label="'+esc(label)+' place search">'+
+    '<button class="btn route-search-btn" type="button">Search</button></div>'+
+    '<div class="route-results"></div></div>'+
+    '<div class="field"><label>Or lat,lng</label>'+
+    '<input type="text" class="route-coords mono" autocomplete="off" spellcheck="false" '+
+    'placeholder="51.5074, -0.1278" aria-label="'+esc(label)+' latitude and longitude"></div>'+
+    '<div class="btn-row"><button class="btn small route-pick" type="button" aria-pressed="false">◎ Pick on map</button></div>'+
+    '<div class="route-point-status">Not set — search a place, pick on the map, or enter lat,lng.</div>'+
+    "</div>";
+}
+function buildRoutePointForms(){
+  document.getElementById("routeOriginPoint").innerHTML=routePointBlockHtml("origin","Origin",false);
+  document.getElementById("routeDestPoint").innerHTML=routePointBlockHtml("destination","Destination",false);
+  document.getElementById("routeViaPoints").innerHTML="";
+}
+function routePointBlock(key){
+  return document.querySelector('#routesSection [data-point="'+key+'"]');
+}
+function routePointLabel(key){
+  if(key==="origin")return"Origin";
+  if(key==="destination")return"Destination";
+  var block=routePointBlock(key);
+  var keys=Array.prototype.map.call(
+    document.querySelectorAll("#routeViaPoints [data-point]"),
+    function(el){return el.getAttribute("data-point");});
+  return"Via stop "+(keys.indexOf(key)+1);
+}
+var routePreviewTimer=null;
+function setDraftPoint(key,point,opts){
+  opts=opts||{};
+  draftPoints[key]=point;
+  var block=routePointBlock(key);
+  if(block){
+    var coords=block.querySelector(".route-coords");
+    if(coords&&document.activeElement!==coords)
+      coords.value=point.lat.toFixed(5)+", "+point.lng.toFixed(5);
+    var search=block.querySelector(".route-search");
+    if(search&&opts.fillSearch)search.value=point.name;
+    var status=block.querySelector(".route-point-status");
+    if(status){
+      status.textContent="✓ "+point.name+" — "+point.lat.toFixed(5)+", "+point.lng.toFixed(5);
+      status.className="route-point-status set";
+    }
+    var results=block.querySelector(".route-results");
+    if(results)results.innerHTML="";
+  }
+  if(!opts.noDraw){
+    clearTimeout(routePreviewTimer);
+    routePreviewTimer=setTimeout(redrawUserRouteMaps,opts.deferDraw?400:0);
+  }
+}
+function parseCoordsText(text){
+  var parts=String(text||"").trim().split(/[\s,;]+/).filter(Boolean);
+  if(parts.length!==2)return null;
+  var lat=Number(parts[0]),lng=Number(parts[1]);
+  if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return null;
+  return{lat:lat,lng:lng};
+}
+function resolveDraftPoint(key,required){
+  var block=routePointBlock(key);
+  var query=block?block.querySelector(".route-search").value.trim():"";
+  var coordsText=block?block.querySelector(".route-coords").value.trim():"";
+  var existing=draftPoints[key];
+  var label=routePointLabel(key);
+  if(coordsText){
+    var parsed=parseCoordsText(coordsText);
+    if(!parsed)return Promise.reject(new Error(label+": enter lat,lng like 51.5074, -0.1278 (latitude −90 to 90, longitude −180 to 180)."));
+    if(existing&&Math.abs(existing.lat-parsed.lat)<0.00001&&Math.abs(existing.lng-parsed.lng)<0.00001&&
+       (!query||query===existing.query||query===existing.name))
+      return Promise.resolve(existing);
+    var manual={name:query||("Coordinates "+parsed.lat.toFixed(4)+", "+parsed.lng.toFixed(4)),
+      lat:parsed.lat,lng:parsed.lng,query:query};
+    setDraftPoint(key,manual,{noDraw:true});
+    return Promise.resolve(manual);
+  }
+  if(existing&&(!query||query===existing.query||query===existing.name))
+    return Promise.resolve(existing);
+  if(query){
+    return geocodePlace(query).then(function(results){
+      if(!results.length)throw new Error(label+": no place found for “"+query+"”. Try a fuller name, pick on the map, or enter lat,lng.");
+      var pt={name:results[0].name,lat:results[0].lat,lng:results[0].lng,query:query};
+      setDraftPoint(key,pt,{noDraw:true});
+      return pt;
+    },function(){
+      throw new Error(label+": place search is unreachable right now. Pick the point on the map or enter lat,lng instead.");
+    });
+  }
+  if(required)return Promise.reject(new Error(label+" is not set — search a place, pick on the map, or enter lat,lng."));
+  return Promise.resolve(null);
+}
+function clearRouteForm(){
+  draftPoints={};
+  routePickTarget=null;
+  document.getElementById("routeName").value="";
+  buildRoutePointForms();
+  updateRoutePickButtons();
+}
+function updateRoutePickButtons(){
+  Array.prototype.forEach.call(document.querySelectorAll("#routesSection .route-pick"),function(btn){
+    var block=btn.closest("[data-point]");
+    var active=block&&routePickTarget===block.getAttribute("data-point");
+    btn.setAttribute("aria-pressed",active?"true":"false");
+    btn.textContent=active?"Click the map… (click again to cancel)":"◎ Pick on map";
+  });
+}
+function handleRouteMapPick(lat,lng){
+  if(!routePickTarget)return false;
+  var key=routePickTarget;
+  var block=routePointBlock(key);
+  var query=block?block.querySelector(".route-search").value.trim():"";
+  routePickTarget=null;
+  updateRoutePickButtons();
+  setDraftPoint(key,{
+    name:query||("Pinned point "+lat.toFixed(4)+", "+lng.toFixed(4)),
+    lat:lat,lng:lng,query:query});
+  adminMsg(routePointLabel(key)+" set from the map: "+lat.toFixed(5)+", "+lng.toFixed(5)+".",true);
+  var heading=document.getElementById("routesHeading");
+  if(heading)heading.scrollIntoView({behavior:"smooth",block:"start"});
+  return true;
+}
+function saveUserRoute(){
+  if(routeSaving)return;
+  var btn=document.getElementById("routeSaveBtn");
+  var status=document.getElementById("routeFormStatus");
+  var viaKeys=Array.prototype.map.call(
+    document.querySelectorAll("#routeViaPoints [data-point]"),
+    function(el){return el.getAttribute("data-point");});
+  routeSaving=true;
+  btn.disabled=true;btn.textContent="Fetching road geometry…";
+  status.textContent="Resolving places, then fetching the real driving route from OSRM…";
+  var pointsPromise=resolveDraftPoint("origin",true).then(function(origin){
+    var chain=Promise.resolve([origin]);
+    viaKeys.forEach(function(key){
+      chain=chain.then(function(pts){
+        return resolveDraftPoint(key,false).then(function(pt){
+          if(pt)pts.push(pt);
+          return pts;
+        });
+      });
+    });
+    return chain.then(function(pts){
+      return resolveDraftPoint("destination",true).then(function(dest){
+        pts.push(dest);
+        return pts;
+      });
+    });
+  });
+  pointsPromise.then(function(points){
+    if(straightDistanceKm(points)<0.05)
+      throw new Error("Origin and destination are effectively the same point — pick two different places.");
+    var cleanPoints=points.map(function(pt){return{name:pt.name,lat:pt.lat,lng:pt.lng};});
+    var name=document.getElementById("routeName").value.trim()||
+      (cleanPoints[0].name+" → "+cleanPoints[cleanPoints.length-1].name);
+    return fetchOsrmRoute(cleanPoints).then(function(osrm){
+      return{name:name,points:cleanPoints,source:"osrm",
+        geometry:encodePolyline6(osrm.points),
+        distanceKm:osrm.distanceKm,durationSec:osrm.durationSec};
+    },function(){
+      return{name:name,points:cleanPoints,source:"straight",
+        geometry:encodePolyline6(cleanPoints),
+        distanceKm:straightDistanceKm(cleanPoints),durationSec:null};
+    });
+  }).then(function(data){
+    var route=sanitizeUserRoute({
+      id:"route-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+      name:data.name,points:data.points,geometry:data.geometry,source:data.source,
+      distanceKm:data.distanceKm,durationSec:data.durationSec,visible:true,vehicleKeys:[]});
+    userRoutes.push(route);
+    var persisted=saveUserRoutes();
+    addAudit("Route “"+route.name+"” added ("+routeSummaryText(route)+", "+
+      routeDistanceText(route)+", "+
+      (route.source==="osrm"?"real road route via OSRM, "+routeDurationText(route)
+        :"straight-line fallback, OSRM unreachable")+").");
+    clearRouteForm();
+    renderUserRoutes(true);
+    redrawUserRouteMaps();
+    fitUserRoute(route,true);
+    var msg=route.source==="osrm"
+      ?"Route “"+route.name+"” saved — "+routeDistanceText(route)+", "+routeDurationText(route)+
+       ". It is drawn on the map in orange."
+      :"Route “"+route.name+"” saved as a straight-line fallback ("+routeDistanceText(route)+
+       ") — OSRM was unreachable. Use “Retry geometry” on the route to fetch the real road route.";
+    if(!persisted)msg+=" Warning: this browser refused to store it (storage full), so it will not survive a reload.";
+    adminMsg(msg,route.source==="osrm");
+    status.textContent=msg;
+  }).catch(function(err){
+    adminMsg(err.message,false);
+    status.textContent=err.message;
+  }).then(function(){
+    routeSaving=false;
+    btn.disabled=false;btn.textContent="Save route & draw on map";
+  });
+}
+function retryRouteGeometry(route,btn){
+  if(btn){btn.disabled=true;btn.textContent="Fetching…";}
+  fetchOsrmRoute(route.points).then(function(osrm){
+    route.source="osrm";
+    route.geometry=encodePolyline6(osrm.points);
+    route.distanceKm=osrm.distanceKm;
+    route.durationSec=osrm.durationSec;
+    route._points=null;
+    saveUserRoutes();
+    addAudit("Route “"+route.name+"” geometry fetched from OSRM ("+
+      routeDistanceText(route)+", "+routeDurationText(route)+").");
+    adminMsg("Route “"+route.name+"” now follows the real road route — "+
+      routeDistanceText(route)+", "+routeDurationText(route)+".",true);
+    renderUserRoutes(true);
+    redrawUserRouteMaps();
+    fitUserRoute(route,true);
+  }).catch(function(){
+    adminMsg("OSRM is still unreachable — route “"+route.name+"” stays a straight-line fallback.",false);
+    renderUserRoutes(true);
+  });
+}
+
+/* ---- Routes list ---- */
+function renderUserRoutes(force){
+  var list=document.getElementById("routeList");
+  if(!list)return;
+  var active=document.activeElement;
+  if(!force&&active&&list.contains(active)&&
+     (active.tagName==="INPUT"||active.tagName==="SELECT"))return;
+  document.getElementById("admRouteCount").textContent=
+    userRoutes.length?"— "+userRoutes.length+" saved":"";
+  if(!userRoutes.length){
+    list.innerHTML='<p class="count-note">No routes added yet. Add one above — it appears on the map as soon as you save it.</p>';
+    return;
+  }
+  var currentKeyPrefix=(isLive()?"live":state.mode)+":";
+  list.innerHTML=userRoutes.map(function(route){
+    var assigned=route.vehicleKeys.map(function(key){
+      return'<span class="u-chip"><span>'+esc(assignedVehicleLabel(key))+'</span>'+
+        '<button type="button" class="route-unassign" data-vehicle-key="'+esc(key)+
+        '" aria-label="Unassign '+esc(assignedVehicleLabel(key))+' from '+esc(route.name)+'">×</button></span>';
+    }).join("");
+    var options='<option value="">Assign a vehicle…</option>'+fleet().map(function(v){
+      var key=currentKeyPrefix+v.id;
+      var onThis=route.vehicleKeys.indexOf(key)>-1;
+      var other=!onThis&&routeForVehicle(v);
+      return'<option value="'+esc(v.id)+'">'+esc(v.id+" · "+v.plate)+
+        (onThis?" (on this route)":other?" (on “"+esc(other.name)+"”)":"")+"</option>";
+    }).join("");
+    return'<div class="route-card'+(route.visible?"":" hidden-route")+'" data-route="'+esc(route.id)+'">'+
+      '<div class="route-card-top">'+
+      '<input type="text" class="route-rename" value="'+esc(route.name)+'" aria-label="Rename route '+esc(route.name)+'" autocomplete="off">'+
+      (route.source==="osrm"
+        ?'<span class="badge b-ok">Real road route (OSRM)</span>'
+        :'<span class="badge b-risk">Straight-line fallback</span>')+
+      (route.visible?"":'<span class="badge b-silent">Hidden on map</span>')+
+      "</div>"+
+      '<div class="route-meta"><strong>'+esc(routeSummaryText(route))+"</strong><br>"+
+      esc(routeDistanceText(route))+" · "+esc(routeDurationText(route))+
+      " · "+route.vehicleKeys.length+" vehicle"+(route.vehicleKeys.length===1?"":"s")+" assigned</div>"+
+      '<div class="btn-row">'+
+      '<button class="btn small" type="button" data-act="fit">Show on map</button>'+
+      '<button class="btn small" type="button" data-act="toggle">'+(route.visible?"Hide on map":"Show route")+"</button>"+
+      (route.source==="straight"?'<button class="btn small" type="button" data-act="retry">Retry geometry</button>':"")+
+      '<button class="btn small danger" type="button" data-act="delete">Delete route</button>'+
+      "</div>"+
+      '<div class="route-assign"><select class="route-assign-select" aria-label="Assign vehicle to '+esc(route.name)+'">'+
+      options+'</select><button class="btn small" type="button" data-act="assign">Assign vehicle</button></div>'+
+      (assigned?'<div class="route-vehicles">'+assigned+"</div>":"")+
+      "</div>";
+  }).join("");
+}
+function findUserRoute(id){
+  return userRoutes.filter(function(r){return r.id===id;})[0]||null;
+}
+document.getElementById("routesSection").addEventListener("click",function(e){
+  var block=e.target.closest?e.target.closest("[data-point]"):null;
+  var card=e.target.closest?e.target.closest("[data-route]"):null;
+  if(e.target.classList.contains("route-search-btn")&&block){
+    var key=block.getAttribute("data-point");
+    var query=block.querySelector(".route-search").value.trim();
+    var resultsBox=block.querySelector(".route-results");
+    if(!query){resultsBox.innerHTML='<span class="count-note">Type a place name first.</span>';return;}
+    resultsBox.innerHTML='<span class="count-note">Searching places…</span>';
+    geocodePlace(query).then(function(results){
+      routeSearchResults[key]=results;
+      if(!results.length){
+        resultsBox.innerHTML='<span class="count-note">No places found for “'+esc(query)+'”. Try a fuller name, pick on the map, or enter lat,lng.</span>';
+        return;
+      }
+      resultsBox.innerHTML=results.map(function(r,i){
+        return'<button type="button" class="route-result" data-idx="'+i+'">'+esc(r.display)+"</button>";
+      }).join("");
+    }).catch(function(){
+      resultsBox.innerHTML='<span class="count-note">Place search is unreachable right now — pick on the map or enter lat,lng instead.</span>';
+    });
+    return;
+  }
+  if(e.target.classList.contains("route-result")&&block){
+    var rKey=block.getAttribute("data-point");
+    var result=(routeSearchResults[rKey]||[])[Number(e.target.getAttribute("data-idx"))];
+    if(result)setDraftPoint(rKey,{name:result.name,lat:result.lat,lng:result.lng,
+      query:block.querySelector(".route-search").value.trim()});
+    return;
+  }
+  if(e.target.classList.contains("route-pick")&&block){
+    var pKey=block.getAttribute("data-point");
+    if(routePickTarget===pKey){routePickTarget=null;updateRoutePickButtons();return;}
+    routePickTarget=pKey;
+    updateRoutePickButtons();
+    adminMsg("Click the map to set "+routePointLabel(pKey).toLowerCase()+".",true);
+    var mapCard=document.getElementById("mapCard");
+    if(mapCard)mapCard.scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  if(e.target.classList.contains("route-remove-stop")&&block){
+    delete draftPoints[block.getAttribute("data-point")];
+    block.parentNode.removeChild(block);
+    redrawUserRouteMaps();
+    return;
+  }
+  if(!card)return;
+  var route=findUserRoute(card.getAttribute("data-route"));
+  if(!route)return;
+  if(e.target.classList.contains("route-unassign")){
+    var vKey=e.target.getAttribute("data-vehicle-key");
+    route.vehicleKeys=route.vehicleKeys.filter(function(k){return k!==vKey;});
+    saveUserRoutes();
+    addAudit("Vehicle "+vKey.split(":").slice(1).join(":")+" unassigned from route “"+route.name+"”.");
+    adminMsg("Vehicle unassigned from route “"+route.name+"”.",true);
+    renderUserRoutes(true);renderTable();renderAdminVehicles();
+    return;
+  }
+  var act=e.target.getAttribute("data-act");
+  if(act==="fit"){
+    if(!route.visible){route.visible=true;saveUserRoutes();renderUserRoutes(true);}
+    redrawUserRouteMaps();
+    fitUserRoute(route,true);
+  }else if(act==="toggle"){
+    route.visible=!route.visible;
+    saveUserRoutes();
+    renderUserRoutes(true);
+    redrawUserRouteMaps();
+    adminMsg("Route “"+route.name+"” "+(route.visible?"shown on":"hidden from")+" the map.",true);
+  }else if(act==="retry"){
+    retryRouteGeometry(route,e.target);
+  }else if(act==="delete"){
+    armOrRun(e.target,"Confirm delete?",function(){
+      userRoutes=userRoutes.filter(function(r){return r.id!==route.id;});
+      saveUserRoutes();
+      addAudit("Route “"+route.name+"” deleted ("+routeSummaryText(route)+").");
+      adminMsg("Route “"+route.name+"” deleted.",true);
+      renderUserRoutes(true);
+      redrawUserRouteMaps();
+      renderTable();renderAdminVehicles();
+    });
+  }else if(act==="assign"){
+    var select=card.querySelector(".route-assign-select");
+    var vehicleId=select?select.value:"";
+    if(!vehicleId){adminMsg("Pick a vehicle to assign to route “"+route.name+"” first.",false);return;}
+    var key2=currentVehicleKey(vehicleId);
+    if(route.vehicleKeys.indexOf(key2)>-1){
+      adminMsg(vehicleId+" is already on route “"+route.name+"”.",true);return;
+    }
+    userRoutes.forEach(function(r){
+      r.vehicleKeys=r.vehicleKeys.filter(function(k){return k!==key2;});
+    });
+    route.vehicleKeys.push(key2);
+    saveUserRoutes();
+    addAudit("Vehicle "+vehicleId+" assigned to route “"+route.name+"”.");
+    adminMsg(vehicleId+" assigned to route “"+route.name+"” — shown in the table and under the route here. Its position is unchanged.",true);
+    renderUserRoutes(true);renderTable();renderAdminVehicles();
+  }
+});
+document.getElementById("routesSection").addEventListener("change",function(e){
+  var card=e.target.closest?e.target.closest("[data-route]"):null;
+  if(card&&e.target.classList.contains("route-rename")){
+    var route=findUserRoute(card.getAttribute("data-route"));
+    if(!route)return;
+    var newName=e.target.value.trim();
+    if(!newName){adminMsg("Route name cannot be empty.",false);renderUserRoutes(true);return;}
+    if(newName===route.name)return;
+    var old=route.name;
+    route.name=newName;
+    saveUserRoutes();
+    addAudit("Route renamed “"+old+"” → “"+newName+"”.");
+    adminMsg("Route renamed to “"+newName+"”.",true);
+    renderUserRoutes(true);renderTable();redrawUserRouteMaps();
+  }
+});
+document.getElementById("routesSection").addEventListener("input",function(e){
+  var block=e.target.closest?e.target.closest("[data-point]"):null;
+  if(!block)return;
+  var key=block.getAttribute("data-point");
+  if(e.target.classList.contains("route-coords")){
+    var parsed=parseCoordsText(e.target.value);
+    if(parsed){
+      var query=block.querySelector(".route-search").value.trim();
+      setDraftPoint(key,{name:query||("Coordinates "+parsed.lat.toFixed(4)+", "+parsed.lng.toFixed(4)),
+        lat:parsed.lat,lng:parsed.lng,query:query},{deferDraw:true});
+    }
+  }
+});
+document.getElementById("routesSection").addEventListener("keydown",function(e){
+  if(e.key!=="Enter")return;
+  var block=e.target.closest?e.target.closest("[data-point]"):null;
+  if(block&&e.target.classList.contains("route-search")){
+    e.preventDefault();
+    block.querySelector(".route-search-btn").click();
+  }else if(e.target.classList.contains("route-rename")){
+    e.target.blur();
+  }
+});
+document.getElementById("routeAddStopBtn").addEventListener("click",function(){
+  var existing=document.querySelectorAll("#routeViaPoints [data-point]").length;
+  if(existing>=8){adminMsg("Up to 8 via stops per route.",false);return;}
+  draftViaSeq++;
+  var key="via"+draftViaSeq;
+  var wrap=document.createElement("div");
+  wrap.innerHTML=routePointBlockHtml(key,"Via / checkpoint stop",true);
+  document.getElementById("routeViaPoints").appendChild(wrap.firstChild);
+});
+document.getElementById("routeSaveBtn").addEventListener("click",saveUserRoute);
+document.getElementById("routeClearBtn").addEventListener("click",function(){
+  clearRouteForm();
+  document.getElementById("routeFormStatus").textContent="";
+  redrawUserRouteMaps();
+});
+buildRoutePointForms();
+
 
 /* ============ Admin panel ============
    One place to run the tower: connection status, vehicles & devices
@@ -4671,6 +5477,7 @@ function refreshFleetViews(){
   populateDeviceVehicles();renderDevices();renderPingLog();
   renderOfflineBriefing();updateSimStatus();
   renderAdminVehicles();renderAdminStatus();
+  if(typeof renderUserRoutes==="function")renderUserRoutes();
 }
 function renderAdminStatus(){
   if(!adminReady)return;
@@ -4758,7 +5565,10 @@ function renderAdminVehicles(){
         '" aria-label="Rename vehicle '+esc(v.id)+'" autocomplete="off"></span>'+
       '<span><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span>'+
         (v.overspeed?' <span class="badge b-risk">Speeding</span>':'')+
-        '<span class="count-note" style="display:block;margin-top:2px">'+esc(lastUpdateText(v))+'</span></span>'+
+        '<span class="count-note" style="display:block;margin-top:2px">'+esc(lastUpdateText(v))+'</span>'+
+        (function(){var ar=(typeof routeForVehicle==="function")?routeForVehicle(v):null;
+          return ar?'<span class="badge user-route-badge" style="margin-top:3px">Route: '+esc(ar.name)+'</span>':'';})()+
+        '</span>'+
       '<span class="adm-device">'+(live?
         '<span class="mono">'+esc(v.uniqueId||v.id)+'</span>':
         '<select class="adm-assign" aria-label="Assign device to '+esc(v.id)+'">'+
@@ -4800,7 +5610,7 @@ function renderAdminVehicles(){
   if(prevVeh)vehSel.value=prevVeh;
   document.getElementById("admAddGrid").style.display=live?"none":"";
 }
-function renderAdmin(){renderAdminStatus();renderAdminVehicles();}
+function renderAdmin(){renderAdminStatus();renderAdminVehicles();if(typeof renderUserRoutes==="function")renderUserRoutes();}
 
 /* ---- Two-step in-page confirmation for destructive actions ---- */
 function armOrRun(btn,label,fn){
@@ -5063,7 +5873,8 @@ function buildConfig(includeSecrets){
     map:{style:mapStyle},
     admin:{rules:Object.assign({},adminRules),
       overlay:JSON.parse(JSON.stringify(adminOverlay)),
-      devices:JSON.parse(JSON.stringify(devices))}
+      devices:JSON.parse(JSON.stringify(devices)),
+      routes:(typeof plainUserRoutes==="function")?plainUserRoutes():[]}
   };
   if(includeSecrets){
     cfg.server.token=serverCfg.token;
@@ -5127,6 +5938,10 @@ function importConfig(cfg){
     if(cfg.admin.devices&&Array.isArray(cfg.admin.devices.europe)&&
        Array.isArray(cfg.admin.devices.usaFleet)){
       devices=cfg.admin.devices;saveDevices();
+    }
+    if(Array.isArray(cfg.admin.routes)){
+      userRoutes=cfg.admin.routes.map(sanitizeUserRoute).filter(Boolean);
+      saveUserRoutes();
     }
   }
   fillRuleInputs();
@@ -5226,7 +6041,9 @@ window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
   applyAlertRules:applyAlertRules,addAudit:addAudit,renderAdmin:renderAdmin,
   buildConfig:buildConfig,importConfig:importConfig,
   adminAudit:function(){return adminAudit.slice();},
-  adminOverlay:function(){return JSON.parse(JSON.stringify(adminOverlay));}};
+  adminOverlay:function(){return JSON.parse(JSON.stringify(adminOverlay));},
+  userRoutes:function(){return plainUserRoutes();},
+  encodePolyline6:encodePolyline6,routeForVehicle:routeForVehicle};
 
 /* ============ Boot ============ */
 renderMessy();

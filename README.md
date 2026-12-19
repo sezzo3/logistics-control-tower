@@ -42,6 +42,7 @@ validated exceptions out, report written automatically.
 - **Excel workbook** — `logistics-control-tower-workbook.xlsx` in this repo: messy raw data, cleaned outputs, daily report, KPI dashboard and full Power Query M code.
 - **Bring your own server** — connect your own Traccar or generic JSON GPS server in Settings (address + optional token, stored only in your browser). Live mode drives map, table, KPIs, exceptions and AI briefing from your real positions. Device Link gives copy-ready tracker endpoints (OsmAnd/Traccar, JSON webhook, MQTT) for your hardware trackers and phones. No subscription needed.
 - **Admin panel** — connection status, vehicles & devices management (add/rename/assign/remove), alert rules (silent-after, late threshold, speed limit) applied live, configuration export/import, report download, audit log and key management.
+- **Manual routes** — add routes in Admin by place search, clicking the map, or coordinates, with optional stops. Real road geometry (OSRM) is drawn on the map immediately with distance and driving time; assign vehicles to routes. Saved in your browser.
 - **Audit log** — every correction the automation makes, listed.
 
 

@@ -430,6 +430,42 @@ body.map-fullscreen-open{overflow:hidden}
 .route-vehicles .u-chip button{border:none;background:transparent;cursor:pointer;font-weight:800;color:var(--bad);min-height:26px;padding:0 4px}
 @media (max-width:980px){.routes-form{grid-template-columns:minmax(0,1fr)}}
 
+/* Admin geofences */
+.geo-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.geo-box{border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--panel2);min-width:0}
+.geo-box h4{margin:0 0 8px;font-size:14px;font-family:Archivo,system-ui,sans-serif}
+.geo-shape-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.geo-shape-row .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.geo-radius-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.geo-radius-row input[type="range"]{flex:1 1 160px;min-width:0;accent-color:var(--accent)}
+.geo-radius-row input[type="number"]{width:110px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--panel)}
+.geo-pick[aria-pressed="true"]{background:#c0392b;border-color:#c0392b;color:#fff}
+.geo-status{font-size:12.5px;color:var(--muted);margin-top:7px;word-break:break-word}
+.geo-status.set{color:var(--ok);font-weight:600}
+.geo-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.geo-card{border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:11px;padding:12px;background:var(--panel2);min-width:0}
+.geo-card.hidden-zone{opacity:.62}
+.geo-card-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.geo-card-top input[type="text"]{flex:1 1 180px;min-width:0;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:var(--panel);font-weight:700}
+.geo-card-top select{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--panel)}
+.geo-meta{font-size:13.5px;color:var(--muted);margin-top:7px;word-break:break-word}
+.geo-meta strong{color:var(--ink)}
+.geo-inside{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.geo-inside .u-chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:var(--panel);font-size:12.5px}
+.geo-events{list-style:none;margin:10px 0 0;padding:0;font-size:13px;max-height:260px;overflow:auto}
+.geo-events li{display:flex;gap:11px;padding:8px 0;border-bottom:1px solid var(--line)}
+.geo-events li:last-child{border-bottom:none}
+.geo-events .a-time{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);white-space:nowrap;padding-top:2px}
+.badge.b-geo-depot{background:#d9f0f2;color:#0b5a61}
+.badge.b-geo-customer{background:var(--info-bg);color:var(--info)}
+.badge.b-geo-border{background:#ece4fb;color:#5b21b6}
+.badge.b-geo-restricted{background:var(--bad-bg);color:var(--bad)}
+.badge.b-offroute{background:var(--bad-bg);color:var(--bad)}
+.badge.b-dwell{background:var(--warn-bg);color:var(--warn)}
+.lg-geo{width:13px;height:13px;border-radius:50%;display:inline-block;border:2px solid currentColor;vertical-align:middle}
+@media (prefers-color-scheme:dark){.badge.b-geo-depot{background:#0d2f33;color:#5fd4de}.badge.b-geo-border{background:#2a1b4d;color:#c4b5fd}}
+@media (max-width:980px){.geo-form{grid-template-columns:minmax(0,1fr)}}
+
 /* Device Link */
 .device-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
 .device-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
@@ -612,6 +648,7 @@ body.map-fullscreen-open{overflow:hidden}
           <span><i class="lg-route-done"></i>Travelled (selected / device-linked)</span>
           <span><i class="lg-route-rest"></i>Remaining route</span>
           <span><i class="lg-user-route"></i>Your route (added in Admin; dashed = straight-line fallback)</span>
+          <span>Geofence (Admin): <i class="lg-geo" style="color:#0e7c86;background:rgba(14,124,134,.18)"></i>depot <i class="lg-geo" style="color:#2563eb;background:rgba(37,99,235,.18)"></i>customer <i class="lg-geo" style="color:#6d28d9;background:rgba(109,40,217,.18)"></i>border <i class="lg-geo" style="color:#c0392b;background:rgba(192,57,43,.2)"></i>restricted</span>
         </div>
         <p class="map-note" id="routeCountNote"></p>
         <div class="map-note-row"><p class="map-note" id="mapNote">Using OpenStreetMap Standard tiles — add a CARTO key in Settings to activate CARTO styles.</p><button class="btn small" id="mapSettingsBtn" type="button">Add CARTO key in Settings</button></div>
@@ -798,7 +835,7 @@ body.map-fullscreen-open{overflow:hidden}
   <section class="card" id="admin" aria-label="Admin panel">
     <div class="card-head">
       <div><h2>Admin panel</h2>
-      <p class="sub">Connection, routes, vehicles &amp; devices, alert rules, keys and data — saved in this browser. Works on sample data or your live server; multi-user logins would need a backend.</p></div>
+      <p class="sub">Connection, routes, geofences, vehicles &amp; devices, alert rules, keys and data — saved in this browser. Works on sample data or your live server; multi-user logins would need a backend.</p></div>
       <span class="tag data-tag" data-sample="Sample data" data-live="Live server">Sample data</span>
     </div>
     <div class="admin-grid">
@@ -829,6 +866,8 @@ body.map-fullscreen-open{overflow:hidden}
           <div class="field"><label for="admSilent">Silent after (hours)</label><input id="admSilent" type="number" min="0.5" max="72" step="0.5"></div>
           <div class="field"><label for="admLate">Late after (minutes)</label><input id="admLate" type="number" min="5" max="1440" step="5"></div>
           <div class="field"><label for="admSpeed">Speed limit (km/h)</label><input id="admSpeed" type="number" min="30" max="160" step="5"></div>
+          <div class="field"><label for="admDeviation">Route deviation alert over (km)</label><input id="admDeviation" type="number" min="0.1" max="50" step="0.1"></div>
+          <div class="field"><label for="admDwell">Geofence dwell alert over (minutes)</label><input id="admDwell" type="number" min="1" max="1440" step="1"></div>
         </div>
         <p class="count-note" id="admRulesNow"></p>
         <div class="btn-row">
@@ -870,6 +909,62 @@ body.map-fullscreen-open{overflow:hidden}
       </div>
       <p class="count-note" id="routeFormStatus" role="status" aria-live="polite"></p>
       <div class="route-list" id="routeList"></div>
+    </div>
+
+    <h3 class="admin-h" id="geofencesHeading" style="margin-top:18px">Geofences <span class="count-note" id="admGeoCount"></span></h3>
+    <p class="sub" style="color:var(--muted);font-size:13.5px;margin:0">Draw a zone on the map — circle or polygon. Vehicles entering/leaving are logged; restricted-zone entry and long dwell raise exceptions. Off-route vehicles (assigned route, threshold in Alert rules) raise exceptions too.</p>
+    <div id="geofencesSection">
+      <div class="geo-form">
+        <div class="geo-box">
+          <h4>New zone</h4>
+          <div class="field" style="margin-top:0"><label for="geoName">Zone name</label><input id="geoName" type="text" autocomplete="off" placeholder="e.g. Rotterdam depot"></div>
+          <div class="field"><label for="geoType">Type</label>
+            <select id="geoType">
+              <option value="depot">Depot</option>
+              <option value="customer">Customer site</option>
+              <option value="border">Border area</option>
+              <option value="restricted">Restricted</option>
+            </select></div>
+          <div class="field"><label>Shape</label>
+            <div class="geo-shape-row" role="group" aria-label="Geofence shape">
+              <button class="btn small" id="geoShapeCircle" type="button" aria-pressed="true">● Circle</button>
+              <button class="btn small" id="geoShapePolygon" type="button" aria-pressed="false">⬠ Polygon</button>
+            </div></div>
+        </div>
+        <div class="geo-box" id="geoCircleBox">
+          <h4>Circle</h4>
+          <div class="field" style="margin-top:0"><label for="geoCentre">Centre lat,lng</label>
+            <input id="geoCentre" class="mono" type="text" autocomplete="off" spellcheck="false" placeholder="51.9244, 4.4777"></div>
+          <div class="btn-row"><button class="btn small geo-pick" id="geoPickCentre" type="button" aria-pressed="false">◎ Pick centre on map</button></div>
+          <div class="field"><label for="geoRadiusRange">Radius (metres)</label>
+            <div class="geo-radius-row">
+              <input id="geoRadiusRange" type="range" min="100" max="20000" step="50" value="1000" aria-label="Geofence radius in metres (slider)">
+              <input id="geoRadius" type="number" min="50" max="100000" step="50" value="1000" aria-label="Geofence radius in metres">
+            </div></div>
+          <div class="geo-status" id="geoCircleStatus">No centre yet — pick it on the map or enter lat,lng.</div>
+        </div>
+        <div class="geo-box" id="geoPolygonBox" style="display:none">
+          <h4>Polygon</h4>
+          <div class="btn-row" style="margin-top:0">
+            <button class="btn small geo-pick" id="geoPickPolygon" type="button" aria-pressed="false">◎ Add points on map</button>
+            <button class="btn small" id="geoUndoPoint" type="button">Undo point</button>
+            <button class="btn small" id="geoClearPoints" type="button">Clear points</button>
+          </div>
+          <div class="field"><label for="geoPointCoords">Or add a point by lat,lng</label>
+            <div class="route-search-row"><input id="geoPointCoords" class="mono" type="text" autocomplete="off" spellcheck="false" placeholder="51.9244, 4.4777">
+            <button class="btn" id="geoAddPoint" type="button">Add point</button></div></div>
+          <div class="geo-status" id="geoPolygonStatus">No points yet — add at least 3 on the map.</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="geoSaveBtn" type="button">Save geofence &amp; draw on map</button>
+        <button class="btn" id="geoClearBtn" type="button">Clear form</button>
+      </div>
+      <p class="count-note" id="geoFormStatus" role="status" aria-live="polite"></p>
+      <div class="geo-list" id="geoList"></div>
+      <h4 class="admin-h" style="margin-top:16px;font-size:14px">Zone &amp; route events <span class="count-note" id="geoEventCount"></span></h4>
+      <ul class="geo-events" id="geoEvents"></ul>
+      <div class="btn-row"><button class="btn small danger" id="geoEventsClear" type="button">Clear events</button></div>
     </div>
 
     <h3 class="admin-h" style="margin-top:16px">Vehicles &amp; devices <span class="count-note" id="admVehCount"></span></h3>
@@ -988,7 +1083,7 @@ body.map-fullscreen-open{overflow:hidden}
       <div class="ba"><h3>USA Delivery Fleet</h3><ul><li>AI reporting summarised delivery times and surfaced exceptions across 8 states in the USA</li><li><strong>2 hrs/day saved</strong> · 100+ vehicles tracked</li></ul></div>
     </div>
     <h3 style="font-size:15px;margin:14px 0 4px">Skills this demonstrates</h3>
-    <div class="skills"><span>Excel Power Query (M)</span><span>Data cleaning &amp; validation</span><span>Exception triage</span><span>AI API integration — Claude + OpenAI-compatible, bring-your-own-key</span><span>GPS device ingestion — Traccar / webhook / MQTT</span><span>Bring-your-own-server — Traccar / JSON API</span><span>Leaflet / OpenStreetMap / CARTO (bring-your-own-key)</span><span>Admin panel — routes, vehicles, devices, alert rules</span><span>Audit logging</span><span>Operational reporting</span></div>
+    <div class="skills"><span>Excel Power Query (M)</span><span>Data cleaning &amp; validation</span><span>Exception triage</span><span>AI API integration — Claude + OpenAI-compatible, bring-your-own-key</span><span>GPS device ingestion — Traccar / webhook / MQTT</span><span>Bring-your-own-server — Traccar / JSON API</span><span>Leaflet / OpenStreetMap / CARTO (bring-your-own-key)</span><span>Admin panel — routes, geofences, route-deviation alerts, vehicles, devices, alert rules</span><span>Audit logging</span><span>Operational reporting</span></div>
     <p class="sub">Source, Excel workbook replica, Power Query (M) code and sample-data CSVs are in the public repo:
     <a href="https://github.com/sezzo3/logistics-control-tower" target="_blank" rel="noopener">github.com/sezzo3/logistics-control-tower</a>.</p>
     <div class="btn-row">
@@ -1017,7 +1112,7 @@ body.map-fullscreen-open{overflow:hidden}
       <li><strong>Connect your server (optional)</strong> — Settings → Server: enter your Traccar address or JSON positions API, test, connect. Your own trackers, no subscription here. Tracker endpoints are listed in Device Link.</li>
       <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key with the “🗺 Add map key” button at the top of the page (Settings → Map — CARTO API key) for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
       <li><strong>Check Device Link</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed — or connect your own server in Settings for live positions — and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× time by default; 1× real time and fast-forward options are on the map toolbar; cruise 78–85 km/h in Europe, 95–102 km/h in the USA) while pings land.</li>
-      <li><strong>Admin panel</strong> — the 🛠 Admin button at the top: connection status, add/rename/remove vehicles, assign devices, alert rules (silent-after, late threshold, speed limit), keys summary, and export/import of your configuration.</li>
+      <li><strong>Admin panel</strong> — the 🛠 Admin button at the top: connection status, manual routes, geofences with enter/exit and dwell alerts, route-deviation alerts, add/rename/remove vehicles, assign devices, alert rules (silent-after, late threshold, speed limit, deviation km, dwell minutes), keys summary, and export/import of your configuration.</li>
       <li><strong>Run the Daily Report Builder</strong> — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
       <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Follow &amp; Analyse the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
     </ol>
@@ -1909,7 +2004,8 @@ function fleetContext(){
       "\nTotal devices tracked: "+f.length+
       "\nStatus counts (by last-update age: ok = fix within 15 min, risk = 15-60 min, late = 1-6 hours, silent = over 6 hours or no fix): "+
       JSON.stringify(counts)+
-      "\nException vehicles (live server data):\n"+liveExceptions;
+      "\nException vehicles (live server data):\n"+liveExceptions+
+      (typeof geoContextText==="function"?geoContextText():"");
   }
   f.forEach(function(v){counts[v.status]=(counts[v.status]||0)+1;});
   var exceptions=f.filter(function(v){return v.status!=="ok";}).slice(0,25).map(function(v){
@@ -1920,7 +2016,8 @@ function fleetContext(){
     "\nLinked tracking devices (simulated sample feed): "+devices[state.mode].length+" linked, "+
     devices[state.mode].filter(function(d){return d.status==="online";}).length+" online, "+
     devices[state.mode].filter(function(d){return d.status!=="online";}).length+" silent"+
-    "\nException vehicles (sample data):\n"+exceptions;
+    "\nException vehicles (sample data):\n"+exceptions+
+    (typeof geoContextText==="function"?geoContextText():"");
 }
 function aiChatOpenAI(system,user){
   var url=settings.baseUrl.replace(/\/+$/,"")+"/chat/completions";
@@ -2131,7 +2228,7 @@ function setMapStyle(styleId){
 }
 
 /* ============ Leaflet map + Google/Apple containers ============ */
-var map=null,markerLayer=null,routeLayer=null,markers={},routes={},deviceRings={},baseLayer=null;
+var map=null,markerLayer=null,routeLayer=null,geoLayer=null,markers={},routes={},deviceRings={},baseLayer=null;
 var splitLines={},followSelected=false,followLastTs=0;
 var focusRing=null,focusVehicleId=null,pulseRaf=null;
 function createBaseLayer(){
@@ -2169,6 +2266,7 @@ function initMap(){
   map=L.map("map",{scrollWheelZoom:false,preferCanvas:true});
   map.setView([49.5,9.4],5);
   baseLayer=createBaseLayer().addTo(map);
+  geoLayer=L.layerGroup().addTo(map);
   routeLayer=L.layerGroup().addTo(map);
   markerLayer=L.layerGroup().addTo(map);
   map.on("focus",function(){map.scrollWheelZoom.enable();});
@@ -2176,6 +2274,8 @@ function initMap(){
   map.on("zoomend",updateZoomTier);
   map.on("dragstart",function(){if(followSelected)setFollowSelected(false);});
   map.on("click",function(e){
+    if(typeof handleGeofenceMapPick==="function"&&
+       handleGeofenceMapPick(e.latlng.lat,e.latlng.lng))return;
     if(typeof handleRouteMapPick==="function")
       handleRouteMapPick(e.latlng.lat,e.latlng.lng);
   });
@@ -2345,7 +2445,10 @@ function initGoogleMap(){
       googleMapObj=new google.maps.Map(document.getElementById("googleMap"),{
         center:{lat:c.lat,lng:c.lng},zoom:5,mapTypeControl:true,streetViewControl:false});
       googleMapObj.addListener("click",function(e){
-        if(e.latLng&&typeof handleRouteMapPick==="function")
+        if(!e.latLng)return;
+        if(typeof handleGeofenceMapPick==="function"&&
+           handleGeofenceMapPick(e.latLng.lat(),e.latLng.lng()))return;
+        if(typeof handleRouteMapPick==="function")
           handleRouteMapPick(e.latLng.lat(),e.latLng.lng());
       });
     }
@@ -2357,6 +2460,7 @@ function refreshGoogleMap(keepView){
   googleMarkers.forEach(function(m){m.setMap(null);});googleMarkers=[];googleVehicleMarkers={};
   googleRoutes.forEach(function(r){r.setMap(null);});googleRoutes=[];
   if(typeof drawUserRoutesGoogle==="function")drawUserRoutesGoogle();
+  if(typeof drawGeofencesGoogle==="function")drawGeofencesGoogle();
   if(isLive()){
     var gBounds=new google.maps.LatLngBounds(),gAny=false;
     fleet().forEach(function(v){
@@ -2450,7 +2554,10 @@ function initAppleMap(){
       appleMapObj=new mapkit.Map("appleMap",{showsMapTypeControl:true});
       try{
         appleMapObj.addEventListener("single-tap",function(e){
-          if(e.coordinate&&typeof handleRouteMapPick==="function")
+          if(!e.coordinate)return;
+          if(typeof handleGeofenceMapPick==="function"&&
+             handleGeofenceMapPick(e.coordinate.latitude,e.coordinate.longitude))return;
+          if(typeof handleRouteMapPick==="function")
             handleRouteMapPick(e.coordinate.latitude,e.coordinate.longitude);
         });
       }catch(err){}
@@ -2466,6 +2573,10 @@ function refreshAppleMap(keepView){
     if(appleRoutes.length)appleMapObj.removeOverlays(appleRoutes);
     appleVehicleAnnotations={};
     var userApple=(typeof userRoutesApple==="function")?userRoutesApple():{overlays:[],annotations:[]};
+    if(typeof geofencesApple==="function"){
+      var geoApple=geofencesApple();
+      userApple={overlays:geoApple.concat(userApple.overlays),annotations:userApple.annotations};
+    }
     if(isLive()){
       appleRoutes=userApple.overlays;
       if(appleRoutes.length)appleMapObj.addOverlays(appleRoutes);
@@ -2569,7 +2680,9 @@ function updateRouteCountNote(){
       "colour = freshness (green fix within 15 min, amber 15-60 min, red 1-6 hours, grey silent over 6 hours or no fix). "+
       "Click a marker, alert or table row for detail."+
       (typeof visibleUserRoutes==="function"&&visibleUserRoutes().length?
-        " "+visibleUserRoutes().length+" of your routes (orange, added in Admin) drawn on the map.":"");
+        " "+visibleUserRoutes().length+" of your routes (orange, added in Admin) drawn on the map.":"")+
+      (typeof visibleGeofences==="function"&&visibleGeofences().length?
+        " "+visibleGeofences().length+" geofence zone"+(visibleGeofences().length===1?"":"s")+" drawn (Admin).":"");
     var liveMapEl=document.getElementById("map");
     if(liveMapEl){
       liveMapEl.setAttribute("data-route-count",
@@ -2603,6 +2716,8 @@ function updateRouteCountNote(){
     "Truck icons stay readable at whole-region zoom; depot, destination, checkpoint and border icons show for selected and device-linked vehicles."+
     (typeof visibleUserRoutes==="function"&&visibleUserRoutes().length?
       " Plus "+visibleUserRoutes().length+" of your routes in orange (added in Admin; real OSRM road geometry, dashed if straight-line fallback).":"")+
+    (typeof visibleGeofences==="function"&&visibleGeofences().length?
+      " "+visibleGeofences().length+" geofence zone"+(visibleGeofences().length===1?"":"s")+" drawn (colour by type, added in Admin).":"")+
     (map&&window.L?"":" Routes and markers draw as soon as the map library loads.");
   var mapEl=document.getElementById("map");
   if(mapEl){
@@ -2763,6 +2878,7 @@ function renderMap(keepView){
   routeLayer.clearLayers();routes={};splitLines={};
   markerLayer.clearLayers();markers={};deviceRings={};focusRing=null;
   if(typeof drawUserRoutesLeaflet==="function")drawUserRoutesLeaflet();
+  if(typeof drawGeofencesLeaflet==="function")drawGeofencesLeaflet();
   if(isLive()){
     var liveBounds=[];
     fleet().forEach(function(v){
@@ -2937,7 +3053,8 @@ function filtered(){
     if(!q)return true;
     var assignedRoute=(typeof routeForVehicle==="function")?routeForVehicle(v):null;
     return (v.id+" "+v.plate+" "+v.at+" "+v.from+" "+v.to+" "+v.driver+" "+v.load+" "+statusLabel(v)+
-      (assignedRoute?" "+assignedRoute.name:"")).toLowerCase().indexOf(q)>-1;
+      (assignedRoute?" "+assignedRoute.name:"")+
+      (typeof geoSearchText==="function"?" "+geoSearchText(v):"")).toLowerCase().indexOf(q)>-1;
   });
 }
 /* Fade hint at the foot of the shipments table: visible while more
@@ -2969,6 +3086,7 @@ function revealSelectedRow(){
   wrap.scrollTo({top:wrap.scrollTop+delta,behavior:reduce?"auto":"smooth"});
 }
 function renderTable(resetScroll){
+  if(typeof evaluateGeoAlerts==="function")evaluateGeoAlerts();
   var rows=filtered();
   /* All matching rows render into the capped, scrollable container
      (54 Europe / 112 USA) — the section stays short, nothing is cut off.
@@ -2981,7 +3099,8 @@ function renderTable(resetScroll){
       (function(){var ar=(typeof routeForVehicle==="function")?routeForVehicle(v):null;
         return ar?'<br><span class="badge user-route-badge">Route: '+esc(ar.name)+'</span>':'';})()+
       '</td><td>'+esc(v.at)+'</td>'+
-      '<td><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span>'+(v.overspeed?' <span class="badge b-risk">Speeding</span>':'')+'</td>'+
+      '<td><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span>'+(v.overspeed?' <span class="badge b-risk">Speeding</span>':'')+
+      (typeof geoBadgesHtml==="function"?geoBadgesHtml(v):'')+'</td>'+
       '<td>'+(v.live?speedText(v):etaText(v))+'</td><td>'+lastUpdateText(v)+'</td></tr>';
   }).join("")||'<tr><td colspan="7">No '+(isLive()?"live devices":"sample vehicles")+' match this filter.</td></tr>';
   var hint=document.getElementById("tableScrollHint");
@@ -3005,18 +3124,28 @@ function renderTable(resetScroll){
   else updateShipmentsScrollFade();
 }
 function renderAlerts(){
-  var order={late:0,hold:1,silent:2,risk:3};
-  var alerts=fleet().filter(function(v){return v.status!=="ok";})
-    .sort(function(a,b){return order[a.status]-order[b.status]||(isLive()?b.silentH-a.silentH:a.etaH-b.etaH);}).slice(0,14);
-  document.getElementById("alertList").innerHTML=alerts.map(function(v){
+  if(typeof evaluateGeoAlerts==="function")evaluateGeoAlerts();
+  var order={late:1,hold:4,silent:5,risk:6};
+  var items=fleet().filter(function(v){return v.status!=="ok";}).map(function(v){
+    return{v:v,rank:order[v.status],geo:null};
+  });
+  if(typeof geoAlertItems==="function")items=items.concat(geoAlertItems());
+  var alerts=items.sort(function(a,b){
+    return a.rank-b.rank||(isLive()?b.v.silentH-a.v.silentH:a.v.etaH-b.v.etaH);
+  }).slice(0,20);
+  document.getElementById("alertList").innerHTML=alerts.map(function(item){
+    var v=item.v,geo=item.geo;
     return '<div class="alert '+(state.selected===v.id?"selected":"")+'" data-id="'+esc(v.id)+'" role="button" tabindex="0">'+
-      '<div class="a-top"><span class="a-title mono">'+esc(v.id)+' · '+esc(v.plate)+'</span><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span></div>'+
-      '<div class="a-meta">'+(v.live
+      '<div class="a-top"><span class="a-title mono">'+esc(v.id)+' · '+esc(v.plate)+'</span>'+
+      (geo?'<span class="badge '+geo.cls+'">'+esc(geo.label)+'</span>'
+          :'<span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span>')+'</div>'+
+      '<div class="a-meta">'+(geo?esc(geo.text)+(v.live?'':' (sample)')
+        :(v.live
         ?esc(v.at)+' · speed '+speedText(v)+' · last update '+lastUpdateText(v)+'<br>'+esc(v.note)
-        :esc(v.at)+' → '+esc(v.to)+' · ETA '+etaText(v)+' · last update '+lastUpdateText(v)+'<br>'+esc(v.note)+' (sample)')+'</div>'+
+        :esc(v.at)+' → '+esc(v.to)+' · ETA '+etaText(v)+' · last update '+lastUpdateText(v)+'<br>'+esc(v.note)+' (sample)'))+'</div>'+
       '<div style="margin-top:8px"><button class="btn small" type="button" data-explain="'+esc(v.id)+'">✦ AI: explain + action</button></div>'+
       '<div class="ai-slot"></div></div>';
-  }).join("");
+  }).join("")||'<p class="detail-empty">No exceptions — every vehicle is on time, on route and outside restricted zones.</p>';
   Array.prototype.forEach.call(document.querySelectorAll("#alertList .alert"),function(el){
     el.addEventListener("click",function(e){
       if(e.target.hasAttribute("data-explain"))return;
@@ -3038,7 +3167,8 @@ function explainAlert(id,btn){
   btn.disabled=true;btn.textContent="Asking "+providerName()+"…";
   aiChat(sysPrompt(),"Explain this single exception and give the recommended next action (2-4 sentences).\n\n"+fleetContext()+"\n\nFocus vehicle: "+(v.live
     ?v.id+" | "+v.plate+" | now at "+v.at+" | "+statusLabel(v)+" | speed "+speedText(v)+" | last update "+lastUpdateText(v)+" | note: "+v.note
-    :v.id+" | "+v.plate+" | "+v.from+" -> "+v.to+" | now at "+v.at+" | "+statusLabel(v)+" | ETA "+etaText(v)+" | last update "+v.silentH+"h ago | load "+v.load+" | note: "+v.note))
+    :v.id+" | "+v.plate+" | "+v.from+" -> "+v.to+" | now at "+v.at+" | "+statusLabel(v)+" | ETA "+etaText(v)+" | last update "+v.silentH+"h ago | load "+v.load+" | note: "+v.note)+
+    (typeof geoAlertText==="function"&&geoAlertText(v)?"\nGeofence/route alerts: "+geoAlertText(v):""))
     .then(function(text){
       slot.innerHTML='<div class="ai-explain">'+esc(text)+'<span class="src">AI output · '+esc(providerName())+' · '+esc(settings.model)+' · from '+dataLabel()+'</span></div>';
     })
@@ -3066,6 +3196,7 @@ function renderDetail(){
       '<div><span>Source</span>Your server · '+esc(serverHost(serverCfg))+'</div>'+
       (function(){var ar=(typeof routeForVehicle==="function")?routeForVehicle(v):null;
         return ar?'<div><span>Assigned route</span>'+esc(ar.name)+' · '+esc(routeDistanceText(ar))+'</div>':'';})()+
+      (typeof geoDetailHtml==="function"?geoDetailHtml(v):'')+
       '<div><span>Note</span>'+esc(v.note)+'</div>'+
       '</div>'+
       '<ul class="timeline"><li class="now"><strong>'+esc(v.at)+'</strong><div class="t-when">Latest fix from your server · last update '+lastUpdateText(v)+'</div></li></ul>';
@@ -3098,6 +3229,7 @@ function renderDetail(){
     '<div><span>Speed</span>'+speedText(v)+(vehicleStopped(v)?' (stopped)':'')+' · '+Math.round(v.remainingKm)+' km to '+esc(v.to)+'</div>'+
     '<div><span>Live position</span><span class="mono">'+v.lat.toFixed(4)+', '+v.lng.toFixed(4)+'</span> · '+Math.round(v.progress*100)+'% of route · last update '+lastUpdateText(v)+'</div>'+
     '<div><span>Note</span>'+esc(v.note)+'</div>'+
+    (typeof geoDetailHtml==="function"?geoDetailHtml(v):'')+
     (function(){var d=deviceForVehicle(v.id);return '<div><span>Device link</span>'+(d?esc(d.deviceId)+' · '+esc(d.protocol)+' · '+d.status+' · battery '+d.battery+'% · last ping '+relTime(d.lastPingTs)+(d.sample?' (sample device)':''):'No device linked — link one in Device Link below')+'</div>';})()+
     '</div>'+
     '<ul class="timeline">'+steps+'</ul>';
@@ -3123,7 +3255,8 @@ function offlineBriefing(){
     return "Live fleet ("+serverHost(serverCfg)+") — offline summary (rule-based summary of live server data, not AI output).\n\n"+
       f.length+" devices tracked; "+(f.length?Math.round(c.ok/f.length*100):0)+"% reporting within 15 minutes. "+
       c.risk+" stale over 15 minutes, "+c.late+" late (no update for over "+lateMinutesRule()+" minutes), "+c.silent+" silent over "+silentHoursRule()+" hours or without a fix.\n\n"+
-      "Needs attention first: "+(liveWorst||"nothing critical")+".\n\n"+
+      "Needs attention first: "+(liveWorst||"nothing critical")+"."+
+      (typeof geoBriefingText==="function"?geoBriefingText():"")+"\n\n"+
       "Add your API key in Settings to replace this with a live AI briefing from your own provider.";
   }
   f.forEach(function(v){c[v.status]++;});
@@ -3134,7 +3267,8 @@ function offlineBriefing(){
   return name+" — offline sample briefing (rule-based summary of the sample data, not AI output).\n\n"+
     f.length+" vehicles tracked; "+Math.round(c.ok/f.length*100)+"% on time. "+
     c.late+" late, "+c.hold+(state.mode==="europe"?" on border hold":" held")+", "+c.risk+" at risk, "+c.silent+" with no update for over "+silentHoursRule()+" hours.\n\n"+
-    "Needs attention first: "+(worst||"nothing critical")+".\n\n"+
+    "Needs attention first: "+(worst||"nothing critical")+"."+
+    (typeof geoBriefingText==="function"?geoBriefingText():"")+"\n\n"+
     "Add your API key in Settings to replace this with a live AI briefing from your own provider.";
 }
 function renderOfflineBriefing(){
@@ -3201,6 +3335,7 @@ function setMode(mode){
   Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(ch){
     ch.setAttribute("aria-pressed",ch.getAttribute("data-filter")==="all");
   });
+  if(typeof evaluateGeoAlerts==="function")evaluateGeoAlerts();
   renderKpis();renderMap();refreshSpecialMap();renderTable(true);renderAlerts();renderDetail();renderAudit();renderSuggestions();renderOfflineBriefing();
   populateDeviceVehicles();renderDevices();renderPingLog();updateSimStatus();
   applyDataChrome();
@@ -3474,6 +3609,13 @@ function simFrame(ts){
       });
     }
   }
+  if(ts-(simFrame._geoTs||0)>500){
+    simFrame._geoTs=ts;
+    if(typeof evaluateGeoAlerts==="function"&&evaluateGeoAlerts()){
+      renderAlerts();renderTable();
+      if(state.selected)renderDetail();
+    }
+  }
   var clockTxt=simClockText();
   if(clockTxt!==simClockShown){
     simClockShown=clockTxt;
@@ -3483,7 +3625,8 @@ function simFrame(ts){
 }
 function simTick(){
   var now=Date.now(),statusChanged=false,pinged=0;
-  var sigBefore=fleet().map(function(v){return v.id+":"+v.status;}).join("|");
+  var sigBefore=fleet().map(function(v){return v.id+":"+v.status;}).join("|")+
+    (typeof geoAlertSig==="function"?geoAlertSig():"");
   /* Self-heal: if the marker/route layer is missing (basemap swap,
      hidden container, style switch), rebuild it before pinging. */
   if(map&&window.L&&(!markerLayer||!map.hasLayer(markerLayer)||!Object.keys(markers).length))renderMap(true);
@@ -3529,11 +3672,13 @@ function simTick(){
         ", simulated live ping "+new Date(now).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+").");
     }
   });
+  if(typeof evaluateGeoAlerts==="function")evaluateGeoAlerts();
   pingLog=pingLog.slice(0,8);
   simLastPingTs=now;simLastPinged=pinged;
   saveDevices();
   renderDevices();renderPingLog();renderTable();
-  var sigAfter=fleet().map(function(v){return v.id+":"+v.status;}).join("|");
+  var sigAfter=fleet().map(function(v){return v.id+":"+v.status;}).join("|")+
+    (typeof geoAlertSig==="function"?geoAlertSig():"");
   if(statusChanged||sigAfter!==sigBefore){renderKpis();renderAlerts();renderMap(true);
     if(typeof renderAdminStatus==="function")renderAdminStatus();}
   if(state.selected)renderDetail();
@@ -4179,9 +4324,11 @@ document.addEventListener("visibilitychange",function(){
 function refreshLiveViews(){
   if(state.selected&&!fleet().some(function(v){return v.id===state.selected;}))
     state.selected=null;
+  if(typeof evaluateGeoAlerts==="function")evaluateGeoAlerts();
   renderKpis();renderTable();renderDetail();renderDevices();renderPingLog();
   var sig=fleet().filter(function(v){return v.status!=="ok";})
-    .map(function(v){return v.id+":"+v.status;}).join("|");
+    .map(function(v){return v.id+":"+v.status;}).join("|")+
+    (typeof geoAlertSig==="function"?geoAlertSig():"");
   if(sig!==liveState.alertSig){liveState.alertSig=sig;renderAlerts();}
   updateLiveMarkers();
   refreshSpecialMap(true);
@@ -4189,6 +4336,7 @@ function refreshLiveViews(){
   updateLiveBadge();
   updateSimStatus();
   if(typeof renderAdminVehicles==="function")renderAdminVehicles();
+  if(typeof renderGeofences==="function")renderGeofences();
 }
 function updateLiveMarkers(){
   if(!map||!window.L){renderMap(true);return;}
@@ -4511,7 +4659,7 @@ var TOUR=[
  {sel:"#searchBox",title:"Fleet table + AI filter",text:"Search plates and cities, or filter by exception. With your own AI key, the AI filter button turns “late trucks near Rotterdam” into the right filter automatically."},
  {sel:"#runClean",title:"Daily Report Builder — the Power Query proof",text:"This recreates a European freight operation’s morning: a messy export with duplicates, inconsistent plates, mixed dates and blank ETAs. Run the cleaning steps and watch each Power Query fix happen, then download the clean report and the M code."},
  {sel:"#genBrief",title:"AI briefing, bring your own key",text:"Offline, this briefing is a clearly labelled rule-based sample. Add a Claude (Anthropic) key or any OpenAI-compatible key in Settings (top of page) and it becomes a live AI briefing grounded in the data on screen. Your key is stored only in your browser and sent only to your provider — nothing is baked into the page."},
- {sel:"#admin",title:"Admin panel: run the fleet",text:"Connection status, manual routes drawn on the map with real OSRM road geometry (place search, click-to-pick or lat,lng), vehicles and devices (add, rename, assign, remove), alert rules that drive the exception queue (silent-after, late threshold, speed limit), a keys summary that never shows secret values, and configuration export/import. Admin actions are written to the audit log."},
+ {sel:"#admin",title:"Admin panel: run the fleet",text:"Connection status, manual routes drawn on the map with real OSRM road geometry (place search, click-to-pick or lat,lng), geofences (circle or polygon zones with enter/exit, dwell and restricted-zone alerts), route-deviation alerts for assigned vehicles, vehicles and devices (add, rename, assign, remove), alert rules that drive the exception queue (silent-after, late threshold, speed limit, deviation km, dwell minutes), a keys summary that never shows secret values, and configuration export/import. Admin actions are written to the audit log."},
  {sel:"#auditList",title:"Audit log: trust, but verify",text:"Every automated correction is recorded — duplicates removed, ETAs flagged, values changed. Nothing is silently overwritten. That closes the loop: messy data in, clean report out, evidence throughout."}
 ];
 var tourIdx=-1;
@@ -5185,7 +5333,8 @@ document.getElementById("routesSection").addEventListener("click",function(e){
     saveUserRoutes();
     addAudit("Vehicle "+vKey.split(":").slice(1).join(":")+" unassigned from route “"+route.name+"”.");
     adminMsg("Vehicle unassigned from route “"+route.name+"”.",true);
-    renderUserRoutes(true);renderTable();renderAdminVehicles();
+    if(typeof evaluateGeoAlerts==="function")evaluateGeoAlerts();
+    renderUserRoutes(true);renderTable();renderAlerts();renderAdminVehicles();
     return;
   }
   var act=e.target.getAttribute("data-act");
@@ -5207,9 +5356,10 @@ document.getElementById("routesSection").addEventListener("click",function(e){
       saveUserRoutes();
       addAudit("Route “"+route.name+"” deleted ("+routeSummaryText(route)+").");
       adminMsg("Route “"+route.name+"” deleted.",true);
+      if(typeof evaluateGeoAlerts==="function")evaluateGeoAlerts();
       renderUserRoutes(true);
       redrawUserRouteMaps();
-      renderTable();renderAdminVehicles();
+      renderTable();renderAlerts();renderAdminVehicles();
     });
   }else if(act==="assign"){
     var select=card.querySelector(".route-assign-select");
@@ -5225,8 +5375,9 @@ document.getElementById("routesSection").addEventListener("click",function(e){
     route.vehicleKeys.push(key2);
     saveUserRoutes();
     addAudit("Vehicle "+vehicleId+" assigned to route “"+route.name+"”.");
-    adminMsg(vehicleId+" assigned to route “"+route.name+"” — shown in the table and under the route here. Its position is unchanged.",true);
-    renderUserRoutes(true);renderTable();renderAdminVehicles();
+    adminMsg(vehicleId+" assigned to route “"+route.name+"” — shown in the table and under the route here. Its position is unchanged. Route-deviation alerts now watch it against this route.",true);
+    if(typeof evaluateGeoAlerts==="function")evaluateGeoAlerts();
+    renderUserRoutes(true);renderTable();renderAlerts();renderAdminVehicles();
   }
 });
 document.getElementById("routesSection").addEventListener("change",function(e){
@@ -5298,14 +5449,16 @@ buildRoutePointForms();
 var ADMIN_RULES_STORAGE="lct_admin_rules";
 var ADMIN_FLEET_STORAGE="lct_admin_fleet";
 var ADMIN_AUDIT_STORAGE="lct_admin_audit";
-var ADMIN_DEFAULT_RULES={silentHours:6,lateMinutes:60,speedLimitKmh:110};
+var ADMIN_DEFAULT_RULES={silentHours:6,lateMinutes:60,speedLimitKmh:110,deviationKm:2,dwellMinutes:120};
 function sanitizeRules(r){
   r=r||{};
   function clamp(v,d,min,max){v=Number(v);return isFinite(v)?Math.min(max,Math.max(min,v)):d;}
   return{
     silentHours:clamp(r.silentHours,ADMIN_DEFAULT_RULES.silentHours,0.5,72),
     lateMinutes:Math.round(clamp(r.lateMinutes,ADMIN_DEFAULT_RULES.lateMinutes,5,1440)),
-    speedLimitKmh:Math.round(clamp(r.speedLimitKmh,ADMIN_DEFAULT_RULES.speedLimitKmh,30,160))
+    speedLimitKmh:Math.round(clamp(r.speedLimitKmh,ADMIN_DEFAULT_RULES.speedLimitKmh,30,160)),
+    deviationKm:Math.round(clamp(r.deviationKm,ADMIN_DEFAULT_RULES.deviationKm,0.1,50)*10)/10,
+    dwellMinutes:Math.round(clamp(r.dwellMinutes,ADMIN_DEFAULT_RULES.dwellMinutes,1,1440))
   };
 }
 function loadAdminRules(){
@@ -5316,6 +5469,8 @@ var adminRules=loadAdminRules();
 function silentHoursRule(){return (typeof adminRules!=="undefined"&&adminRules)?adminRules.silentHours:6;}
 function lateMinutesRule(){return (typeof adminRules!=="undefined"&&adminRules)?adminRules.lateMinutes:60;}
 function speedLimitRule(){return (typeof adminRules!=="undefined"&&adminRules)?adminRules.speedLimitKmh:110;}
+function deviationKmRule(){return (typeof adminRules!=="undefined"&&adminRules&&adminRules.deviationKm!=null)?adminRules.deviationKm:2;}
+function dwellMinutesRule(){return (typeof adminRules!=="undefined"&&adminRules&&adminRules.dwellMinutes!=null)?adminRules.dwellMinutes:120;}
 function defaultAdminOverlay(){
   return{renamed:{europe:{},usaFleet:{},live:{}},
          removed:{europe:[],usaFleet:[],live:[]},
@@ -5478,6 +5633,7 @@ function refreshFleetViews(){
   renderOfflineBriefing();updateSimStatus();
   renderAdminVehicles();renderAdminStatus();
   if(typeof renderUserRoutes==="function")renderUserRoutes();
+  if(typeof renderGeofences==="function")renderGeofences();
 }
 function renderAdminStatus(){
   if(!adminReady)return;
@@ -5515,9 +5671,12 @@ function renderAdminStatus(){
   var nSilent=f.filter(function(v){return v.status==="silent";}).length;
   var nLate=f.filter(function(v){return v.status==="late";}).length;
   var nSpeed=f.filter(function(v){return v.overspeed;}).length;
+  var nGeo=(typeof geoAlertItems==="function")?geoAlertItems().length:0;
   document.getElementById("admRulesNow").textContent=
     "Applied to the exception queue now: "+nSilent+" silent (>"+adminRules.silentHours+"h), "+
-    nLate+" late (>"+adminRules.lateMinutes+" min), "+nSpeed+" over "+adminRules.speedLimitKmh+" km/h.";
+    nLate+" late (>"+adminRules.lateMinutes+" min), "+nSpeed+" over "+adminRules.speedLimitKmh+" km/h, "+
+    nGeo+" geofence/route-deviation alert"+(nGeo===1?"":"s")+
+    " (off route >"+deviationKmRule()+" km, dwell >"+dwellMinutesRule()+" min).";
 }
 function adminDeviceOptions(vehicleId){
   var current=deviceForVehicle(vehicleId);
@@ -5565,6 +5724,7 @@ function renderAdminVehicles(){
         '" aria-label="Rename vehicle '+esc(v.id)+'" autocomplete="off"></span>'+
       '<span><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span>'+
         (v.overspeed?' <span class="badge b-risk">Speeding</span>':'')+
+        (typeof geoBadgesHtml==="function"?geoBadgesHtml(v):'')+
         '<span class="count-note" style="display:block;margin-top:2px">'+esc(lastUpdateText(v))+'</span>'+
         (function(){var ar=(typeof routeForVehicle==="function")?routeForVehicle(v):null;
           return ar?'<span class="badge user-route-badge" style="margin-top:3px">Route: '+esc(ar.name)+'</span>':'';})()+
@@ -5610,7 +5770,7 @@ function renderAdminVehicles(){
   if(prevVeh)vehSel.value=prevVeh;
   document.getElementById("admAddGrid").style.display=live?"none":"";
 }
-function renderAdmin(){renderAdminStatus();renderAdminVehicles();if(typeof renderUserRoutes==="function")renderUserRoutes();}
+function renderAdmin(){renderAdminStatus();renderAdminVehicles();if(typeof renderUserRoutes==="function")renderUserRoutes();if(typeof renderGeofences==="function")renderGeofences();}
 
 /* ---- Two-step in-page confirmation for destructive actions ---- */
 function armOrRun(btn,label,fn){
@@ -5837,17 +5997,23 @@ function fillRuleInputs(){
   document.getElementById("admSilent").value=adminRules.silentHours;
   document.getElementById("admLate").value=adminRules.lateMinutes;
   document.getElementById("admSpeed").value=adminRules.speedLimitKmh;
+  document.getElementById("admDeviation").value=adminRules.deviationKm;
+  document.getElementById("admDwell").value=adminRules.dwellMinutes;
 }
 document.getElementById("admRulesSave").addEventListener("click",function(){
   adminRules=sanitizeRules({
     silentHours:document.getElementById("admSilent").value,
     lateMinutes:document.getElementById("admLate").value,
-    speedLimitKmh:document.getElementById("admSpeed").value
+    speedLimitKmh:document.getElementById("admSpeed").value,
+    deviationKm:document.getElementById("admDeviation").value,
+    dwellMinutes:document.getElementById("admDwell").value
   });
   fillRuleInputs();
   saveAdmin();
   addAudit("Alert rules updated: silent after "+adminRules.silentHours+"h, late after "+
-    adminRules.lateMinutes+" min, speed limit "+adminRules.speedLimitKmh+" km/h.");
+    adminRules.lateMinutes+" min, speed limit "+adminRules.speedLimitKmh+
+    " km/h, route deviation over "+adminRules.deviationKm+
+    " km, geofence dwell over "+adminRules.dwellMinutes+" min.");
   adminMsg("Alert rules applied — exception queue, KPIs, table and map updated.",true);
   refreshFleetViews();
 });
@@ -5855,7 +6021,7 @@ document.getElementById("admRulesReset").addEventListener("click",function(){
   adminRules=sanitizeRules(null);
   fillRuleInputs();
   saveAdmin();
-  addAudit("Alert rules reset to defaults (silent 6h, late 60 min, speed limit 110 km/h).");
+  addAudit("Alert rules reset to defaults (silent 6h, late 60 min, speed limit 110 km/h, deviation 2 km, dwell 120 min).");
   adminMsg("Alert rules reset to defaults.",true);
   refreshFleetViews();
 });
@@ -5874,7 +6040,8 @@ function buildConfig(includeSecrets){
     admin:{rules:Object.assign({},adminRules),
       overlay:JSON.parse(JSON.stringify(adminOverlay)),
       devices:JSON.parse(JSON.stringify(devices)),
-      routes:(typeof plainUserRoutes==="function")?plainUserRoutes():[]}
+      routes:(typeof plainUserRoutes==="function")?plainUserRoutes():[],
+      geofences:(typeof plainGeofences==="function")?plainGeofences():[]}
   };
   if(includeSecrets){
     cfg.server.token=serverCfg.token;
@@ -5943,6 +6110,8 @@ function importConfig(cfg){
       userRoutes=cfg.admin.routes.map(sanitizeUserRoute).filter(Boolean);
       saveUserRoutes();
     }
+    if(Array.isArray(cfg.admin.geofences)&&typeof importGeofences==="function")
+      importGeofences(cfg.admin.geofences);
   }
   fillRuleInputs();
   syncAddedVehicles();
@@ -5993,11 +6162,13 @@ document.getElementById("admImportFile").addEventListener("change",function(){
 document.getElementById("admReportBtn").addEventListener("click",function(){
   var live=isLive();
   var rows=[["ID","Vehicle","Device","Route","Now at","Status","ETA / Speed","Last update","Speed km/h","Note"]];
+  if(typeof evaluateGeoAlerts==="function")evaluateGeoAlerts();
   fleet().forEach(function(v){
     var d=live?null:deviceForVehicle(v.id);
     rows.push([v.id,v.plate,live?(v.uniqueId||v.id):(d?d.deviceId:""),
       live?"Live position":v.from+" → "+v.to,v.at,statusLabel(v)+(v.overspeed?" (speeding)":""),
-      live?speedText(v):etaText(v),lastUpdateText(v),Math.round(v.speedKmh||0),v.note]);
+      live?speedText(v):etaText(v),lastUpdateText(v),Math.round(v.speedKmh||0),
+      v.note+((typeof geoAlertText==="function"&&geoAlertText(v))?" · "+geoAlertText(v):"")]);
   });
   var today=new Date().toISOString().slice(0,10);
   download("daily_report_"+today+(live?"_live":"_sample")+".csv",toCsv(rows),"text/csv");
@@ -6016,6 +6187,897 @@ document.getElementById("admAuditClear").addEventListener("click",function(){
     adminMsg("Audit log cleared. New admin actions will be recorded from here.",true);
   });
 });
+
+
+/* ============ Geofences + route-deviation alerts ============
+   Operator-drawn zones (circle by map click + radius, or polygon by
+   map points) and off-route detection for vehicles assigned to a
+   manual route (sample vehicles also check against their baked
+   corridor). Detection runs on every position update: simulation
+   frames/ticks and live server polls. Enter/exit, dwell-limit and
+   deviation events go to the audit log and the events list below;
+   restricted-zone entry, long dwell and off-route vehicles join the
+   exception queue. Zones, events and presence/dwell state persist
+   in this browser; zones are in config export/import. */
+var GEOFENCES_STORAGE="lct_geofences_v1";
+var GEO_EVENTS_STORAGE="lct_geo_events_v1";
+var GEO_PRESENCE_STORAGE="lct_geo_presence_v1";
+var GEO_TYPES={
+  depot:{label:"Depot",color:"#0e7c86"},
+  customer:{label:"Customer site",color:"#2563eb"},
+  border:{label:"Border area",color:"#6d28d9"},
+  restricted:{label:"Restricted",color:"#c0392b"}
+};
+function sanitizeGeofence(g){
+  if(!g||typeof g!=="object")return null;
+  var type=GEO_TYPES[g.type]?g.type:"depot";
+  var base={
+    id:String(g.id||("zone-"+Math.random().toString(36).slice(2,9))),
+    name:String(g.name||GEO_TYPES[type].label+" zone").slice(0,120),
+    type:type,visible:g.visible!==false
+  };
+  if(g.shape==="polygon"&&Array.isArray(g.points)){
+    var pts=[];
+    for(var i=0;i<g.points.length&&pts.length<200;i++){
+      var pt=g.points[i];
+      if(!pt||!isFinite(Number(pt.lat))||!isFinite(Number(pt.lng)))return null;
+      var lat=Number(pt.lat),lng=Number(pt.lng);
+      if(Math.abs(lat)>90||Math.abs(lng)>180)return null;
+      pts.push({lat:lat,lng:lng});
+    }
+    if(pts.length<3)return null;
+    base.shape="polygon";base.points=pts;
+    return base;
+  }
+  var c=g.centre||{};
+  var clat=Number(c.lat),clng=Number(c.lng),radius=Number(g.radiusM);
+  if(!isFinite(clat)||!isFinite(clng)||Math.abs(clat)>90||Math.abs(clng)>180)return null;
+  if(!isFinite(radius))radius=1000;
+  base.shape="circle";
+  base.centre={lat:clat,lng:clng};
+  base.radiusM=Math.min(100000,Math.max(50,Math.round(radius)));
+  return base;
+}
+function loadGeofences(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(GEOFENCES_STORAGE)||"[]");
+    if(!Array.isArray(raw))return[];
+    return raw.map(sanitizeGeofence).filter(Boolean);
+  }catch(e){return[];}
+}
+var geofences=loadGeofences();
+function plainGeofences(){
+  return geofences.map(function(z){
+    var out={id:z.id,name:z.name,type:z.type,shape:z.shape,visible:z.visible};
+    if(z.shape==="circle"){out.centre={lat:z.centre.lat,lng:z.centre.lng};out.radiusM=z.radiusM;}
+    else out.points=z.points.map(function(pt){return{lat:pt.lat,lng:pt.lng};});
+    return out;
+  });
+}
+function saveGeofences(){
+  try{localStorage.setItem(GEOFENCES_STORAGE,JSON.stringify(plainGeofences()));return true;}
+  catch(e){return false;}
+}
+function visibleGeofences(){return geofences.filter(function(z){return z.visible;});}
+function findGeofence(id){return geofences.filter(function(z){return z.id===id;})[0]||null;}
+var geoEvents=[];
+try{
+  var storedEvents=JSON.parse(localStorage.getItem(GEO_EVENTS_STORAGE)||"[]");
+  if(Array.isArray(storedEvents))geoEvents=storedEvents.filter(function(e){
+    return e&&isFinite(Number(e.ts))&&typeof e.text==="string";
+  }).slice(0,100);
+}catch(e){}
+function saveGeoEvents(){
+  try{localStorage.setItem(GEO_EVENTS_STORAGE,JSON.stringify(geoEvents.slice(0,100)));}catch(e){}
+}
+/* Presence: zones{"scope|vehicleId|zoneId":{inside,enteredWall,enteredEff,dwellBaseMin,dwellAlerted}}
+   Deviation: dev{"scope|vehicleId":{off,sinceWall,routeName,maxKm}} */
+var geoPresence={zones:{},dev:{}};
+try{
+  var storedPresence=JSON.parse(localStorage.getItem(GEO_PRESENCE_STORAGE)||"null");
+  if(storedPresence&&typeof storedPresence==="object"){
+    if(storedPresence.zones&&typeof storedPresence.zones==="object")geoPresence.zones=storedPresence.zones;
+    if(storedPresence.dev&&typeof storedPresence.dev==="object")geoPresence.dev=storedPresence.dev;
+  }
+}catch(e){}
+Object.keys(geoPresence.zones).forEach(function(k){
+  var e=geoPresence.zones[k];
+  if(e&&e.inside){ /* sample dwell resumes from saved duration, not closed-page time */
+    e.dwellBaseMin=Math.max(0,Number(e.dwellMin)||0);
+    e.enteredEff=Date.now();
+  }
+});
+function geoNowEff(){
+  if(isLive()||!simClockBase)return Date.now();
+  return simClockBase+simClockSec*1000;
+}
+function saveGeoPresence(){
+  var nowEff=geoNowEff();
+  Object.keys(geoPresence.zones).forEach(function(k){
+    var e=geoPresence.zones[k];
+    if(e&&e.inside&&k.indexOf("live|")!==0)
+      e.dwellMin=Math.max(0,(e.dwellBaseMin||0)+(nowEff-(e.enteredEff||nowEff))/60000);
+  });
+  try{localStorage.setItem(GEO_PRESENCE_STORAGE,JSON.stringify(geoPresence));}catch(e){}
+}
+function geoDwellMin(entry,scope,nowEff,nowWall){
+  if(!entry||!entry.inside)return 0;
+  var mins=scope==="live"
+    ?(nowWall-(entry.enteredWall||nowWall))/60000
+    :(entry.dwellBaseMin||0)+(nowEff-(entry.enteredEff||nowEff))/60000;
+  return Math.max(0,mins);
+}
+function fmtDurMin(mins){
+  mins=Math.max(0,Math.round(mins));
+  if(mins<1)return"under 1 min";
+  if(mins<60)return mins+" min";
+  var h=Math.floor(mins/60),m=mins%60;
+  return h+"h "+(m<10?"0":"")+m+"m";
+}
+function fmtKm(km){return km<10?km.toFixed(1):String(Math.round(km));}
+function geoClock(ts){
+  return new Date(ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+}
+
+/* ---- Geometry ---- */
+function pointInPolygon(lat,lng,points){
+  var inside=false;
+  for(var i=0,j=points.length-1;i<points.length;j=i++){
+    var xi=points[i].lng,yi=points[i].lat,xj=points[j].lng,yj=points[j].lat;
+    if(((yi>lat)!==(yj>lat))&&(lng<(xj-xi)*(lat-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside;
+}
+function pointInGeofence(v,zone){
+  if(v.lat==null||v.lng==null)return false;
+  if(zone.shape==="circle")
+    return haversineKm(v,zone.centre)*1000<=zone.radiusM;
+  return pointInPolygon(v.lat,v.lng,zone.points);
+}
+function distToSegmentKm(v,a,b){
+  var kx=111.32*Math.cos(v.lat*Math.PI/180),ky=110.57;
+  var ax=(a.lng-v.lng)*kx,ay=(a.lat-v.lat)*ky;
+  var bx=(b.lng-v.lng)*kx,by=(b.lat-v.lat)*ky;
+  var dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy;
+  var t=len2>0?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/len2)):0;
+  var px=ax+dx*t,py=ay+dy*t;
+  return Math.sqrt(px*px+py*py);
+}
+function distToPolylineKm(v,points){
+  var best=Infinity;
+  for(var i=1;i<points.length;i++){
+    var d=distToSegmentKm(v,points[i-1],points[i]);
+    if(d<best)best=d;
+  }
+  return best;
+}
+function deviationFor(v){
+  if(v.lat==null||v.lng==null)return null;
+  var route=(typeof routeForVehicle==="function")?routeForVehicle(v):null;
+  if(route){
+    return{km:distToPolylineKm(v,routeGeometryPoints(route)),
+      routeName:route.name,manual:true,
+      straight:route.source==="straight"};
+  }
+  if(!v.live&&v.laneKey&&laneGeoms[v.laneKey]){
+    var geom=laneGeoms[v.laneKey];
+    /* Sample trucks drive exactly on their corridor: check the
+       segments around their distance first, full scan only if that
+       window is somehow beyond the threshold. */
+    var lo=0,hi=geom.cum.length-1;
+    while(lo<hi-1){var mid=(lo+hi)>>1;if(geom.cum[mid]<=v.distKm)lo=mid;else hi=mid;}
+    var best=Infinity;
+    for(var i=Math.max(1,lo-3);i<=Math.min(geom.points.length-1,lo+4);i++)
+      best=Math.min(best,distToSegmentKm(v,geom.points[i-1],geom.points[i]));
+    if(best>deviationKmRule())best=distToPolylineKm(v,geom.points);
+    return{km:best,routeName:v.from+" → "+v.to+" corridor",manual:false,straight:false};
+  }
+  return null;
+}
+
+/* ---- Detection ---- */
+var geoEvaluating=false,geoLastSig=null;
+function geoAlertItems(){
+  var items=[];
+  fleet().forEach(function(v){
+    (v._geoAlerts||[]).forEach(function(a){items.push({v:v,rank:a.rank,geo:a});});
+  });
+  return items;
+}
+function geoAlertSig(){
+  return geoAlertItems().map(function(i){
+    return i.v.id+":"+i.geo.kind+":"+(i.geo.zoneId||i.geo.routeName||"")+":"+
+      (i.geo.km!=null?Math.round(i.geo.km*10):Math.round(i.geo.dwellMin||0));
+  }).sort().join("|");
+}
+function evaluateGeoAlerts(){
+  if(geoEvaluating)return false;
+  geoEvaluating=true;
+  try{
+    var scope=isLive()?"live":state.mode;
+    var f=fleet(),nowWall=Date.now(),nowEff=geoNowEff();
+    var threshold=deviationKmRule(),dwellLimit=dwellMinutesRule();
+    var events=[],presenceDirty=false;
+    var liveIds={};
+    f.forEach(function(v){liveIds[v.id]=true;});
+    /* Prune other scopes, removed vehicles and deleted zones. */
+    Object.keys(geoPresence.zones).forEach(function(k){
+      var parts=k.split("|");
+      if(parts[0]!==scope||!liveIds[parts[1]]||!findGeofence(parts[2])){
+        delete geoPresence.zones[k];presenceDirty=true;
+      }
+    });
+    Object.keys(geoPresence.dev).forEach(function(k){
+      var parts=k.split("|");
+      if(parts[0]!==scope||!liveIds[parts[1]]){
+        delete geoPresence.dev[k];presenceDirty=true;
+      }
+    });
+    f.forEach(function(v){
+      v._geoAlerts=[];v._geoInside=[];v._deviation=null;
+      if(v.lat==null||v.lng==null)return;
+      geofences.forEach(function(zone){
+        var key=scope+"|"+v.id+"|"+zone.id;
+        var entry=geoPresence.zones[key];
+        var inside=pointInGeofence(v,zone);
+        if(!entry){
+          entry={inside:inside,enteredWall:nowWall,enteredEff:nowEff,
+            dwellBaseMin:0,dwellAlerted:false};
+          geoPresence.zones[key]=entry;presenceDirty=true;
+          if(inside&&zone.type==="restricted")
+            events.push(v.id+" · "+v.plate+" is inside restricted zone “"+zone.name+"”"+
+              (v.live?" (live server)":" (sample)")+".");
+        }else if(inside&&!entry.inside){
+          entry.inside=true;entry.enteredWall=nowWall;entry.enteredEff=nowEff;
+          entry.dwellBaseMin=0;entry.dwellAlerted=false;presenceDirty=true;
+          events.push(v.id+" · "+v.plate+" entered "+GEO_TYPES[zone.type].label.toLowerCase()+
+            " zone “"+zone.name+"” at "+geoClock(nowWall)+(v.live?" (live server)":" (sample)")+".");
+        }else if(!inside&&entry.inside){
+          var dwell=geoDwellMin(entry,scope,nowEff,nowWall);
+          entry.inside=false;entry.dwellAlerted=false;presenceDirty=true;
+          events.push(v.id+" · "+v.plate+" left zone “"+zone.name+"” at "+geoClock(nowWall)+
+            " after "+fmtDurMin(dwell)+" inside"+(v.live?" (live server)":" (sample)")+".");
+        }
+        if(inside){
+          var dwellMin=geoDwellMin(entry,scope,nowEff,nowWall);
+          v._geoInside.push({zone:zone,dwellMin:dwellMin});
+          if(zone.type==="restricted"){
+            v._geoAlerts.push({kind:"restricted",zoneId:zone.id,rank:0,
+              label:"Restricted zone",cls:"b-geo-restricted",dwellMin:dwellMin,
+              badge:"Restricted: "+zone.name,
+              text:"Inside restricted zone “"+zone.name+"” — entered "+
+                geoClock(entry.enteredWall)+", dwell "+fmtDurMin(dwellMin)+
+                ". Move it out or confirm it is authorised."});
+          }else if(dwellMin>dwellLimit){
+            if(!entry.dwellAlerted){
+              entry.dwellAlerted=true;presenceDirty=true;
+              events.push(v.id+" · "+v.plate+" has been in zone “"+zone.name+"” for "+
+                fmtDurMin(dwellMin)+" — over the "+dwellLimit+" min dwell limit"+
+                (v.live?" (live server)":" (sample)")+".");
+            }
+            v._geoAlerts.push({kind:"dwell",zoneId:zone.id,rank:3,
+              label:"Long dwell",cls:"b-dwell",dwellMin:dwellMin,
+              badge:"Dwell "+fmtDurMin(dwellMin)+" in "+zone.name,
+              text:"In "+GEO_TYPES[zone.type].label.toLowerCase()+" zone “"+zone.name+
+                "” for "+fmtDurMin(dwellMin)+" — over the "+dwellLimit+
+                " min dwell limit. Check loading, paperwork or driver rest."});
+          }
+        }
+      });
+      var dev=deviationFor(v);
+      if(dev){
+        v._deviation=dev;
+        var dKey=scope+"|"+v.id;
+        var dState=geoPresence.dev[dKey];
+        var off=dev.km>threshold;
+        if(off&&(!dState||!dState.off)){
+          geoPresence.dev[dKey]={off:true,sinceWall:nowWall,
+            routeName:dev.routeName,maxKm:dev.km};
+          presenceDirty=true;
+          events.push(v.id+" · "+v.plate+" is off route by "+fmtKm(dev.km)+" km from “"+
+            dev.routeName+"” (threshold "+fmtKm(threshold)+" km)"+
+            (v.live?" (live server)":" (sample)")+".");
+        }else if(!off&&dState&&dState.off){
+          geoPresence.dev[dKey]={off:false,sinceWall:nowWall,
+            routeName:dev.routeName,maxKm:0};
+          presenceDirty=true;
+          events.push(v.id+" · "+v.plate+" is back on route “"+dev.routeName+
+            "” (within "+fmtKm(threshold)+" km)"+(v.live?" (live server)":" (sample)")+".");
+        }else if(off&&dState&&dev.km>(dState.maxKm||0)){
+          dState.maxKm=dev.km;presenceDirty=true;
+        }
+        if(off){
+          v._geoAlerts.push({kind:"deviation",routeName:dev.routeName,rank:2,
+            label:"Off route",cls:"b-offroute",km:dev.km,
+            badge:"Off route "+fmtKm(dev.km)+" km",
+            text:"Off route by "+fmtKm(dev.km)+" km from “"+dev.routeName+"”"+
+              (dev.straight?" (straight-line route — fetch road geometry for an exact line)":"")+
+              " — threshold "+fmtKm(threshold)+" km. Check diversion, wrong turn or unauthorised stop."});
+        }
+      }
+    });
+    if(events.length){
+      events.forEach(function(text){
+        geoEvents.unshift({ts:nowWall,text:text});
+      });
+      geoEvents=geoEvents.slice(0,100);
+      saveGeoEvents();
+      events.forEach(function(text){addAudit(text);});
+      renderGeoEvents();
+    }
+    var sig=geoAlertSig();
+    var changed=sig!==geoLastSig||events.length>0;
+    geoLastSig=sig;
+    if(presenceDirty||changed)saveGeoPresence();
+    if(changed){
+      renderGeofences();
+      if(typeof renderAdminStatus==="function")renderAdminStatus();
+    }
+    return changed;
+  }finally{
+    geoEvaluating=false;
+  }
+}
+function geoAlertText(v){
+  return (v._geoAlerts||[]).map(function(a){return a.text;}).join(" ");
+}
+function geoSearchText(v){
+  var parts=(v._geoAlerts||[]).map(function(a){return a.label+" "+a.badge;});
+  (v._geoInside||[]).forEach(function(x){parts.push("in "+x.zone.name);});
+  if(v._deviation&&v._deviation.manual)parts.push("route deviation "+fmtKm(v._deviation.km)+" km");
+  return parts.join(" ");
+}
+function geoBadgesHtml(v){
+  return (v._geoAlerts||[]).map(function(a){
+    return ' <span class="badge '+a.cls+'" title="'+esc(a.text)+'">'+esc(a.badge)+'</span>';
+  }).join("");
+}
+function geoDetailHtml(v){
+  var html="";
+  if(geofences.length){
+    html+='<div><span>Geofences</span>'+((v._geoInside&&v._geoInside.length)
+      ?v._geoInside.map(function(x){
+          return esc(x.zone.name)+" ("+GEO_TYPES[x.zone.type].label.toLowerCase()+
+            ", dwell "+fmtDurMin(x.dwellMin)+")";
+        }).join("; ")
+      :"Not in any zone")+'</div>';
+  }
+  if(v._deviation&&v._deviation.manual){
+    var threshold=deviationKmRule();
+    html+='<div><span>Route deviation</span>'+(v._deviation.km>threshold
+      ?"Off route by "+fmtKm(v._deviation.km)+" km (threshold "+fmtKm(threshold)+" km)"
+      :"On route — "+fmtKm(v._deviation.km)+" km from the line (threshold "+
+        fmtKm(threshold)+" km)")+'</div>';
+  }
+  return html;
+}
+function geoContextText(){
+  evaluateGeoAlerts();
+  var items=geoAlertItems();
+  if(!items.length)return geofences.length?
+    "\nGeofence/route-deviation alerts: none.":"";
+  return "\nGeofence/route-deviation alerts:\n"+items.slice(0,25).map(function(i){
+    return i.v.id+" | "+i.v.plate+" | "+i.geo.label+" | "+i.geo.text;
+  }).join("\n");
+}
+function geoBriefingText(){
+  evaluateGeoAlerts();
+  var items=geoAlertItems();
+  if(!items.length)return"";
+  return " Geofence/route alerts: "+items.length+" — "+items.slice(0,3).map(function(i){
+    return i.v.id+" "+i.geo.badge.toLowerCase();
+  }).join("; ")+".";
+}
+
+/* ---- Drawing zones on each map provider ---- */
+var geoDraft={shape:"circle",centre:null,radiusM:1000,points:[]};
+var geoPickMode=null;
+function geoZoneStyle(zone){
+  var color=GEO_TYPES[zone.type].color;
+  return{color:color,weight:zone.type==="restricted"?3:2.5,opacity:.95,
+    fillColor:color,fillOpacity:zone.type==="restricted"?.2:.13};
+}
+function geoDraftZone(){
+  if(geoDraft.shape==="circle"&&geoDraft.centre)
+    return{id:"draft",name:"New zone (draft)",type:document.getElementById("geoType").value,
+      shape:"circle",centre:geoDraft.centre,radiusM:geoDraft.radiusM,visible:true};
+  if(geoDraft.shape==="polygon"&&geoDraft.points.length>=3)
+    return{id:"draft",name:"New zone (draft)",type:document.getElementById("geoType").value,
+      shape:"polygon",points:geoDraft.points,visible:true};
+  return null;
+}
+function geoInsideCount(zoneId){
+  return fleet().filter(function(v){
+    return (v._geoInside||[]).some(function(x){return x.zone.id===zoneId;});
+  }).length;
+}
+function drawGeofencesLeaflet(){
+  if(!map||!window.L)return;
+  if(!geoLayer)geoLayer=L.layerGroup().addTo(map);
+  if(!map.hasLayer(geoLayer))geoLayer.addTo(map);
+  geoLayer.clearLayers();
+  var picking=!!geoPickMode;
+  visibleGeofences().forEach(function(zone){
+    var style=geoZoneStyle(zone);
+    style.interactive=!picking;
+    var shape=zone.shape==="circle"
+      ?L.circle([zone.centre.lat,zone.centre.lng],
+          Object.assign({radius:zone.radiusM},style))
+      :L.polygon(zone.points.map(function(pt){return[pt.lat,pt.lng];}),style);
+    if(!picking){
+      var n=geoInsideCount(zone.id);
+      shape.bindTooltip("<strong>"+esc(zone.name)+"</strong> · "+
+          GEO_TYPES[zone.type].label+" geofence<br>"+
+          (zone.shape==="circle"?"Radius "+zone.radiusM+" m":zone.points.length+" points")+
+          " · "+n+" vehicle"+(n===1?"":"s")+" inside now")
+        .bindPopup("<strong>"+esc(zone.name)+"</strong><br>"+
+          GEO_TYPES[zone.type].label+" geofence · "+
+          (zone.shape==="circle"?"circle, radius "+zone.radiusM+" m"
+            :"polygon, "+zone.points.length+" points")+
+          "<br>"+n+" vehicle"+(n===1?"":"s")+" inside now",{autoPan:false});
+    }
+    shape.addTo(geoLayer);
+  });
+  var draft=geoDraftZone();
+  if(draft){
+    var dStyle=geoZoneStyle(draft);
+    dStyle.dashArray="6 6";dStyle.interactive=false;
+    (draft.shape==="circle"
+      ?L.circle([draft.centre.lat,draft.centre.lng],
+          Object.assign({radius:draft.radiusM},dStyle))
+      :L.polygon(draft.points.map(function(pt){return[pt.lat,pt.lng];}),dStyle)
+    ).addTo(geoLayer);
+  }
+  if(geoDraft.shape==="polygon"&&geoDraft.points.length){
+    if(geoDraft.points.length>=2)
+      L.polyline(geoDraft.points.map(function(pt){return[pt.lat,pt.lng];}),
+        {color:"#c0392b",weight:3,dashArray:"4 6",interactive:false}).addTo(geoLayer);
+    geoDraft.points.forEach(function(pt,i){
+      L.marker([pt.lat,pt.lng],{
+        icon:L.divIcon({className:"",html:'<div class="user-ep via">'+(i+1)+"</div>",
+          iconSize:[23,23],iconAnchor:[11,11]}),
+        title:"Geofence point "+(i+1),zIndexOffset:730,keyboard:false}).addTo(geoLayer);
+    });
+  }
+  var mapEl=document.getElementById("map");
+  if(mapEl)mapEl.setAttribute("data-geofence-count",String(visibleGeofences().length));
+}
+function drawGeofencesGoogle(){
+  if(!googleMapObj||!(window.google&&window.google.maps))return;
+  var zones=visibleGeofences().slice();
+  var draft=geoDraftZone();
+  if(draft)zones.push(draft);
+  zones.forEach(function(zone){
+    var color=GEO_TYPES[zone.type].color;
+    var common={strokeColor:color,strokeWeight:zone.type==="restricted"?3:2.5,
+      strokeOpacity:.95,fillColor:color,
+      fillOpacity:zone.type==="restricted"?.2:.13,map:googleMapObj,clickable:!geoPickMode};
+    var shape=zone.shape==="circle"
+      ?new google.maps.Circle(Object.assign(
+          {center:{lat:zone.centre.lat,lng:zone.centre.lng},radius:zone.radiusM},common))
+      :new google.maps.Polygon(Object.assign(
+          {paths:zone.points.map(function(pt){return{lat:pt.lat,lng:pt.lng};})},common));
+    googleRoutes.push(shape);
+  });
+}
+function geofencesApple(){
+  var overlays=[];
+  if(!window.mapkit)return overlays;
+  var zones=visibleGeofences().slice();
+  var draft=geoDraftZone();
+  if(draft)zones.push(draft);
+  zones.forEach(function(zone){
+    try{
+      var color=GEO_TYPES[zone.type].color;
+      var style=new mapkit.Style({
+        lineWidth:zone.type==="restricted"?3:2.5,strokeColor:color,strokeOpacity:.95,
+        fillColor:color,fillOpacity:zone.type==="restricted"?.2:.13});
+      if(zone.shape==="circle"&&mapkit.CircleOverlay){
+        overlays.push(new mapkit.CircleOverlay(
+          new mapkit.Coordinate(zone.centre.lat,zone.centre.lng),
+          zone.radiusM,{style:style}));
+      }else if(zone.shape==="polygon"&&mapkit.PolygonOverlay){
+        overlays.push(new mapkit.PolygonOverlay(
+          zone.points.map(function(pt){return new mapkit.Coordinate(pt.lat,pt.lng);}),
+          {style:style}));
+      }
+    }catch(e){/* zone still listed/monitored if this provider cannot draw it */}
+  });
+  return overlays;
+}
+function redrawGeofenceMaps(){
+  renderMap(true);
+  refreshSpecialMap(true);
+}
+function fitGeofence(zone,scroll){
+  if(scroll){
+    var card=document.getElementById("mapCard");
+    if(card)card.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  setTimeout(function(){
+    try{
+      var pts=zone.shape==="circle"?[zone.centre]:zone.points;
+      var lats=pts.map(function(pt){return pt.lat;});
+      var lngs=pts.map(function(pt){return pt.lng;});
+      var padLat=zone.shape==="circle"?zone.radiusM/110570:0;
+      var padLng=zone.shape==="circle"
+        ?zone.radiusM/(111320*Math.max(.2,Math.cos(zone.centre.lat*Math.PI/180))):0;
+      var south=Math.min.apply(null,lats)-padLat,north=Math.max.apply(null,lats)+padLat;
+      var west=Math.min.apply(null,lngs)-padLng,east=Math.max.apply(null,lngs)+padLng;
+      if(mapStyle==="google"&&googleMapObj&&window.google&&window.google.maps){
+        var bounds=new google.maps.LatLngBounds(
+          {lat:south,lng:west},{lat:north,lng:east});
+        googleMapObj.fitBounds(bounds);
+      }else if(mapStyle==="apple"&&appleMapObj&&window.mapkit){
+        appleMapObj.region=new mapkit.CoordinateRegion(
+          new mapkit.Coordinate((south+north)/2,(west+east)/2),
+          new mapkit.CoordinateSpan(
+            Math.max(.02,(north-south)*1.4),Math.max(.02,(east-west)*1.4)));
+      }else if(map&&window.L){
+        map.invalidateSize();
+        map.fitBounds(L.latLngBounds([[south,west],[north,east]]).pad(0.15));
+      }
+    }catch(e){}
+  },scroll?350:0);
+}
+
+/* ---- Admin list + events ---- */
+function geoShapeSummary(zone){
+  return zone.shape==="circle"
+    ?"Circle · radius "+zone.radiusM+" m · centre "+
+      zone.centre.lat.toFixed(5)+", "+zone.centre.lng.toFixed(5)
+    :"Polygon · "+zone.points.length+" points";
+}
+function renderGeofences(force){
+  var list=document.getElementById("geoList");
+  if(!list)return;
+  var active=document.activeElement;
+  if(!force&&active&&list.contains(active)&&
+     (active.tagName==="INPUT"||active.tagName==="SELECT"))return;
+  document.getElementById("admGeoCount").textContent=
+    geofences.length?"— "+geofences.length+" saved":"";
+  if(!geofences.length){
+    list.innerHTML='<p class="count-note">No geofences yet. Draw one above — it appears on the map and starts monitoring as soon as you save it.</p>';
+    return;
+  }
+  list.innerHTML=geofences.map(function(zone){
+    var inside=fleet().filter(function(v){
+      return (v._geoInside||[]).some(function(x){return x.zone.id===zone.id;});
+    }).map(function(v){
+      var x=v._geoInside.filter(function(y){return y.zone.id===zone.id;})[0];
+      return '<span class="u-chip"><span class="mono">'+esc(v.id)+'</span> dwell '+
+        fmtDurMin(x.dwellMin)+'</span>';
+    }).join("");
+    var typeOptions=Object.keys(GEO_TYPES).map(function(t){
+      return '<option value="'+t+'"'+(zone.type===t?" selected":"")+'>'+
+        GEO_TYPES[t].label+'</option>';
+    }).join("");
+    return '<div class="geo-card'+(zone.visible?"":" hidden-zone")+
+      '" data-zone="'+esc(zone.id)+'" style="border-left-color:'+
+      GEO_TYPES[zone.type].color+'">'+
+      '<div class="geo-card-top">'+
+      '<input type="text" class="geo-rename" value="'+esc(zone.name)+
+        '" aria-label="Rename geofence '+esc(zone.name)+'" autocomplete="off">'+
+      '<select class="geo-type" aria-label="Geofence type for '+esc(zone.name)+'">'+
+        typeOptions+'</select>'+
+      '<span class="badge b-geo-'+zone.type+'">'+GEO_TYPES[zone.type].label+'</span>'+
+      (zone.visible?"":'<span class="badge b-silent">Hidden on map — still monitored</span>')+
+      '</div>'+
+      '<div class="geo-meta"><strong>'+esc(geoShapeSummary(zone))+'</strong></div>'+
+      (inside?'<div class="geo-inside"><strong style="font-size:13px">Inside now:</strong>'+inside+'</div>'
+             :'<div class="geo-meta">No vehicles inside now.</div>')+
+      '<div class="btn-row">'+
+      '<button class="btn small" type="button" data-act="fit">Show on map</button>'+
+      '<button class="btn small" type="button" data-act="toggle">'+
+        (zone.visible?"Hide on map":"Show zone")+'</button>'+
+      '<button class="btn small danger" type="button" data-act="delete">Delete zone</button>'+
+      '</div></div>';
+  }).join("");
+}
+function renderGeoEvents(){
+  var list=document.getElementById("geoEvents");
+  if(!list)return;
+  document.getElementById("geoEventCount").textContent=
+    geoEvents.length?"— latest "+Math.min(30,geoEvents.length)+" of "+geoEvents.length:"";
+  list.innerHTML=geoEvents.slice(0,30).map(function(e){
+    return '<li><span class="a-time">'+
+      esc(new Date(e.ts).toLocaleString([],{day:"2-digit",month:"short",
+        hour:"2-digit",minute:"2-digit"}))+'</span><span>'+esc(e.text)+'</span></li>';
+  }).join("")||'<li><span class="a-time">—</span><span>No zone or route events yet. Enter/exit, dwell-limit and off-route events will appear here and in the audit log.</span></li>';
+}
+function importGeofences(arr){
+  geofences=(arr||[]).map(sanitizeGeofence).filter(Boolean);
+  saveGeofences();
+  geoPresence.zones={};
+  saveGeoPresence();
+  evaluateGeoAlerts();
+  renderGeofences(true);
+  redrawGeofenceMaps();
+  renderAlerts();renderTable();
+}
+
+/* ---- Add-zone form ---- */
+function updateGeoPickButtons(){
+  var centreBtn=document.getElementById("geoPickCentre");
+  var polyBtn=document.getElementById("geoPickPolygon");
+  centreBtn.setAttribute("aria-pressed",geoPickMode==="centre"?"true":"false");
+  centreBtn.textContent=geoPickMode==="centre"
+    ?"Click the map… (click again to cancel)":"◎ Pick centre on map";
+  polyBtn.setAttribute("aria-pressed",geoPickMode==="polygon"?"true":"false");
+  polyBtn.textContent=geoPickMode==="polygon"
+    ?"Click map to add points… (click again to stop)":"◎ Add points on map";
+}
+function updateGeoDraftStatus(){
+  var circleStatus=document.getElementById("geoCircleStatus");
+  circleStatus.textContent=geoDraft.centre
+    ?"✓ Centre "+geoDraft.centre.lat.toFixed(5)+", "+geoDraft.centre.lng.toFixed(5)+
+     " · radius "+geoDraft.radiusM+" m"
+    :"No centre yet — pick it on the map or enter lat,lng.";
+  circleStatus.className="geo-status"+(geoDraft.centre?" set":"");
+  var polyStatus=document.getElementById("geoPolygonStatus");
+  var n=geoDraft.points.length;
+  polyStatus.textContent=n===0
+    ?"No points yet — add at least 3 on the map."
+    :n+" point"+(n===1?"":"s")+" set"+(n<3?" — add "+(3-n)+" more to close the zone.":
+      " — zone ready to save. Keep clicking to add more points.");
+  polyStatus.className="geo-status"+(n>=3?" set":"");
+}
+function setGeoShape(shape){
+  geoDraft.shape=shape;
+  geoPickMode=null;
+  updateGeoPickButtons();
+  document.getElementById("geoShapeCircle").setAttribute("aria-pressed",
+    shape==="circle"?"true":"false");
+  document.getElementById("geoShapePolygon").setAttribute("aria-pressed",
+    shape==="polygon"?"true":"false");
+  document.getElementById("geoCircleBox").style.display=shape==="circle"?"":"none";
+  document.getElementById("geoPolygonBox").style.display=shape==="polygon"?"":"none";
+  updateGeoDraftStatus();
+  redrawGeofenceMaps();
+}
+function startGeoPick(mode){
+  if(geoPickMode===mode){geoPickMode=null;updateGeoPickButtons();redrawGeofenceMaps();return;}
+  geoPickMode=mode;
+  if(typeof routePickTarget!=="undefined"&&routePickTarget){
+    routePickTarget=null;
+    if(typeof updateRoutePickButtons==="function")updateRoutePickButtons();
+  }
+  updateGeoPickButtons();
+  redrawGeofenceMaps();
+  adminMsg(mode==="centre"
+    ?"Click the map to set the geofence centre."
+    :"Click the map to add polygon points — at least 3, then scroll back to Admin → Geofences to save.",true);
+  var mapCard=document.getElementById("mapCard");
+  if(mapCard)mapCard.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function handleGeofenceMapPick(lat,lng){
+  if(!geoPickMode)return false;
+  if(geoPickMode==="centre"){
+    geoDraft.centre={lat:lat,lng:lng};
+    geoPickMode=null;
+    updateGeoPickButtons();
+    document.getElementById("geoCentre").value=lat.toFixed(5)+", "+lng.toFixed(5);
+    updateGeoDraftStatus();
+    redrawGeofenceMaps();
+    adminMsg("Geofence centre set from the map: "+lat.toFixed(5)+", "+lng.toFixed(5)+
+      ". Set the radius, then save.",true);
+    var heading=document.getElementById("geofencesHeading");
+    if(heading)heading.scrollIntoView({behavior:"smooth",block:"start"});
+    return true;
+  }
+  geoDraft.points.push({lat:lat,lng:lng});
+  updateGeoDraftStatus();
+  redrawGeofenceMaps();
+  setMapFocusStatus("Geofence polygon: "+geoDraft.points.length+" point"+
+    (geoDraft.points.length===1?"":"s")+" set"+
+    (geoDraft.points.length<3?" — add "+(3-geoDraft.points.length)+" more.":
+      " — zone ready. Scroll to Admin → Geofences to save, or keep clicking to add points."));
+  return true;
+}
+function clearGeoForm(){
+  geoDraft={shape:geoDraft.shape,centre:null,radiusM:1000,points:[]};
+  geoPickMode=null;
+  document.getElementById("geoName").value="";
+  document.getElementById("geoCentre").value="";
+  document.getElementById("geoPointCoords").value="";
+  document.getElementById("geoRadius").value=1000;
+  document.getElementById("geoRadiusRange").value=1000;
+  updateGeoPickButtons();
+  updateGeoDraftStatus();
+}
+function saveGeofence(){
+  var status=document.getElementById("geoFormStatus");
+  var type=document.getElementById("geoType").value;
+  var name=document.getElementById("geoName").value.trim()||
+    (GEO_TYPES[type].label+" zone "+(geofences.length+1));
+  var zone=null;
+  if(geoDraft.shape==="circle"){
+    var parsed=parseCoordsText(document.getElementById("geoCentre").value);
+    var centre=parsed||geoDraft.centre;
+    if(!centre){
+      status.textContent="Set the circle centre first — pick it on the map or enter lat,lng.";
+      adminMsg(status.textContent,false);
+      return;
+    }
+    var radius=Number(document.getElementById("geoRadius").value);
+    if(!isFinite(radius)||radius<50||radius>100000){
+      status.textContent="Radius must be between 50 and 100,000 metres.";
+      adminMsg(status.textContent,false);
+      return;
+    }
+    zone=sanitizeGeofence({id:"zone-"+Date.now().toString(36)+
+      Math.random().toString(36).slice(2,7),name:name,type:type,shape:"circle",
+      centre:centre,radiusM:radius,visible:true});
+  }else{
+    if(geoDraft.points.length<3){
+      status.textContent="A polygon needs at least 3 points — add them on the map or by lat,lng.";
+      adminMsg(status.textContent,false);
+      return;
+    }
+    zone=sanitizeGeofence({id:"zone-"+Date.now().toString(36)+
+      Math.random().toString(36).slice(2,7),name:name,type:type,shape:"polygon",
+      points:geoDraft.points,visible:true});
+  }
+  if(!zone){
+    status.textContent="That zone could not be saved — check the coordinates.";
+    adminMsg(status.textContent,false);
+    return;
+  }
+  geofences.push(zone);
+  var persisted=saveGeofences();
+  addAudit("Geofence “"+zone.name+"” added ("+GEO_TYPES[zone.type].label+", "+
+    geoShapeSummary(zone)+").");
+  clearGeoForm();
+  evaluateGeoAlerts();
+  renderGeofences(true);
+  redrawGeofenceMaps();
+  renderAlerts();renderTable();
+  fitGeofence(zone,true);
+  var inside=geoInsideCount(zone.id);
+  var msg="Geofence “"+zone.name+"” saved and drawn on the map — "+inside+
+    " vehicle"+(inside===1?"":"s")+" inside now. Enter/exit and dwell are monitored"+
+    (zone.type==="restricted"?"; restricted entry raises an exception.":".");
+  if(!persisted)msg+=" Warning: this browser refused to store it (storage full), so it will not survive a reload.";
+  status.textContent=msg;
+  adminMsg(msg,persisted);
+}
+document.getElementById("geoShapeCircle").addEventListener("click",function(){setGeoShape("circle");});
+document.getElementById("geoShapePolygon").addEventListener("click",function(){setGeoShape("polygon");});
+document.getElementById("geoType").addEventListener("change",redrawGeofenceMaps);
+document.getElementById("geoPickCentre").addEventListener("click",function(){startGeoPick("centre");});
+document.getElementById("geoPickPolygon").addEventListener("click",function(){startGeoPick("polygon");});
+document.getElementById("geoCentre").addEventListener("input",function(){
+  var parsed=parseCoordsText(this.value);
+  if(parsed){geoDraft.centre=parsed;updateGeoDraftStatus();redrawGeofenceMaps();}
+});
+var geoRadiusTimer=null;
+function geoRadiusChanged(value,source){
+  var radius=Math.round(Number(value));
+  if(!isFinite(radius))return;
+  radius=Math.min(100000,Math.max(50,radius));
+  geoDraft.radiusM=radius;
+  if(source!=="range")
+    document.getElementById("geoRadiusRange").value=Math.min(20000,Math.max(100,radius));
+  if(source!=="number")document.getElementById("geoRadius").value=radius;
+  updateGeoDraftStatus();
+  clearTimeout(geoRadiusTimer);
+  geoRadiusTimer=setTimeout(redrawGeofenceMaps,120);
+}
+document.getElementById("geoRadiusRange").addEventListener("input",function(){
+  geoRadiusChanged(this.value,"range");
+});
+document.getElementById("geoRadius").addEventListener("input",function(){
+  geoRadiusChanged(this.value,"number");
+});
+document.getElementById("geoAddPoint").addEventListener("click",function(){
+  var input=document.getElementById("geoPointCoords");
+  var parsed=parseCoordsText(input.value);
+  if(!parsed){
+    adminMsg("Enter a point as lat,lng, e.g. 51.9244, 4.4777.",false);
+    return;
+  }
+  geoDraft.points.push(parsed);
+  input.value="";
+  updateGeoDraftStatus();
+  redrawGeofenceMaps();
+});
+document.getElementById("geoUndoPoint").addEventListener("click",function(){
+  geoDraft.points.pop();
+  updateGeoDraftStatus();
+  redrawGeofenceMaps();
+});
+document.getElementById("geoClearPoints").addEventListener("click",function(){
+  geoDraft.points=[];
+  updateGeoDraftStatus();
+  redrawGeofenceMaps();
+});
+document.getElementById("geoSaveBtn").addEventListener("click",saveGeofence);
+document.getElementById("geoClearBtn").addEventListener("click",function(){
+  clearGeoForm();
+  document.getElementById("geoFormStatus").textContent="";
+  redrawGeofenceMaps();
+});
+document.getElementById("geofencesSection").addEventListener("click",function(e){
+  var card=e.target.closest?e.target.closest("[data-zone]"):null;
+  if(!card)return;
+  var zone=findGeofence(card.getAttribute("data-zone"));
+  if(!zone)return;
+  var act=e.target.getAttribute("data-act");
+  if(act==="fit"){
+    if(!zone.visible){zone.visible=true;saveGeofences();renderGeofences(true);}
+    redrawGeofenceMaps();
+    fitGeofence(zone,true);
+  }else if(act==="toggle"){
+    zone.visible=!zone.visible;
+    saveGeofences();
+    renderGeofences(true);
+    redrawGeofenceMaps();
+    adminMsg("Geofence “"+zone.name+"” "+(zone.visible
+      ?"shown on the map.":"hidden from the map — still monitored."),true);
+  }else if(act==="delete"){
+    armOrRun(e.target,"Confirm delete?",function(){
+      geofences=geofences.filter(function(z){return z.id!==zone.id;});
+      saveGeofences();
+      Object.keys(geoPresence.zones).forEach(function(k){
+        if(k.split("|")[2]===zone.id)delete geoPresence.zones[k];
+      });
+      saveGeoPresence();
+      addAudit("Geofence “"+zone.name+"” deleted ("+GEO_TYPES[zone.type].label+", "+
+        geoShapeSummary(zone)+").");
+      adminMsg("Geofence “"+zone.name+"” deleted.",true);
+      evaluateGeoAlerts();
+      renderGeofences(true);
+      redrawGeofenceMaps();
+      renderAlerts();renderTable();
+    });
+  }
+});
+document.getElementById("geofencesSection").addEventListener("change",function(e){
+  var card=e.target.closest?e.target.closest("[data-zone]"):null;
+  if(!card)return;
+  var zone=findGeofence(card.getAttribute("data-zone"));
+  if(!zone)return;
+  if(e.target.classList.contains("geo-rename")){
+    var newName=e.target.value.trim();
+    if(!newName){adminMsg("Zone name cannot be empty.",false);renderGeofences(true);return;}
+    if(newName===zone.name)return;
+    var old=zone.name;
+    zone.name=newName;
+    saveGeofences();
+    addAudit("Geofence renamed “"+old+"” → “"+newName+"”.");
+    adminMsg("Geofence renamed to “"+newName+"”.",true);
+    evaluateGeoAlerts();
+    renderGeofences(true);
+    redrawGeofenceMaps();
+    renderAlerts();renderTable();
+  }else if(e.target.classList.contains("geo-type")){
+    var newType=e.target.value;
+    if(!GEO_TYPES[newType]||newType===zone.type)return;
+    var oldType=zone.type;
+    zone.type=newType;
+    saveGeofences();
+    addAudit("Geofence “"+zone.name+"” type changed "+
+      GEO_TYPES[oldType].label+" → "+GEO_TYPES[newType].label+".");
+    adminMsg("Geofence “"+zone.name+"” is now "+GEO_TYPES[newType].label+
+      (newType==="restricted"?" — vehicles inside raise an exception.":"."),true);
+    evaluateGeoAlerts();
+    renderGeofences(true);
+    redrawGeofenceMaps();
+    renderAlerts();renderTable();
+  }
+});
+document.getElementById("geoEventsClear").addEventListener("click",function(){
+  armOrRun(this,"Confirm clear?",function(){
+    geoEvents=[];
+    saveGeoEvents();
+    renderGeoEvents();
+    addAudit("Zone & route events list cleared from the Admin panel.");
+    adminMsg("Zone & route events cleared. New events will be recorded from here.",true);
+  });
+});
+updateGeoDraftStatus();
+renderGeoEvents();
+
 
 /* ---- Admin init (before boot renders) ---- */
 syncAddedVehicles();
@@ -6043,7 +7105,13 @@ window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
   adminAudit:function(){return adminAudit.slice();},
   adminOverlay:function(){return JSON.parse(JSON.stringify(adminOverlay));},
   userRoutes:function(){return plainUserRoutes();},
-  encodePolyline6:encodePolyline6,routeForVehicle:routeForVehicle};
+  encodePolyline6:encodePolyline6,routeForVehicle:routeForVehicle,
+  geofences:function(){return plainGeofences();},
+  geoEvents:function(){return geoEvents.slice();},
+  evaluateGeoAlerts:evaluateGeoAlerts,deviationFor:deviationFor,
+  pointInGeofence:pointInGeofence,distToPolylineKm:distToPolylineKm,
+  geoAlertItems:geoAlertItems,importGeofences:importGeofences,
+  sanitizeGeofence:sanitizeGeofence};
 
 /* ============ Boot ============ */
 renderMessy();

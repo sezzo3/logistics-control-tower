@@ -795,6 +795,76 @@ table.imp-preview{min-width:560px}
   [data-page="planner"] #map,[data-page="planner"] #googleMap,[data-page="planner"] #appleMap{height:320px}
   [data-page="fleet"] .table-wrap.shipments-scroll{max-height:58vh}
 }
+
+/* Cost, pricing & invoices */
+.badge.b-inv-draft{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.badge.b-inv-sent{background:var(--info-bg);color:var(--info)}
+.badge.b-inv-paid{background:var(--ok-bg);color:var(--ok)}
+.badge.b-inv-overdue{background:var(--bad-bg);color:var(--bad)}
+.badge.b-inv-cancelled{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.job-price{margin-top:8px;font-size:13.5px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
+.job-price .jp-main{font-size:15px}
+.job-price .jp-margin-ok{color:var(--ok);font-weight:700}
+.job-price .jp-margin-bad{color:var(--bad);font-weight:700}
+.job-price details{margin-top:8px;background:var(--panel2)}
+.price-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.price-grid .field{margin-top:0}
+.price-grid input{width:100%;min-width:0}
+.extra-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.extra-row input[type="text"]{flex:2 1 160px;min-width:0;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--panel)}
+.extra-row input[type="number"]{flex:1 1 110px;min-width:0;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--panel)}
+.inv-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.inv-form .field{margin-top:0}
+.inv-form textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);min-height:56px;resize:vertical}
+.inv-job-pick{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.inv-job-row{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel2);font-size:13.5px;cursor:pointer}
+.inv-job-row input{width:19px;height:19px;accent-color:var(--accent);min-height:19px;flex:none;margin-top:2px}
+.inv-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.inv-card{border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:11px;padding:12px;background:var(--panel2);min-width:0}
+.inv-card.inv-overdue{border-left-color:var(--bad)}
+.inv-card.inv-paid{opacity:.78}
+.inv-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.inv-num{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:16px}
+.inv-meta{font-size:13.5px;color:var(--muted);margin-top:6px;word-break:break-word}
+.inv-meta strong{color:var(--ink)}
+.inv-total{margin-left:auto;font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:18px;white-space:nowrap}
+.logo-preview{max-width:220px;max-height:90px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;display:block;margin-top:8px}
+.brand-mark img{width:100%;height:100%;object-fit:contain;border-radius:11px;background:#fff;padding:3px}
+.data-export-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.data-export-row:last-child{border-bottom:none}
+.data-export-row .de-name{flex:1 1 220px;min-width:0}
+.data-export-row .de-name span{display:block;color:var(--muted);font-size:12.5px}
+/* Printable invoice sheet */
+.invoice-sheet{background:#fff;color:#14202b;border:1px solid var(--line);border-radius:12px;padding:34px;max-width:820px;margin:14px auto;box-shadow:var(--shadow);font-size:14.5px}
+.invoice-sheet .inv-head{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:4px solid var(--inv-brand,#0e7c86);padding-bottom:16px}
+.invoice-sheet .inv-logo{max-width:230px;max-height:84px;object-fit:contain;display:block}
+.invoice-sheet .inv-logo-text{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:26px;color:var(--inv-brand,#0e7c86)}
+.invoice-sheet .inv-co{margin-top:8px;color:#41556a;white-space:pre-line}
+.invoice-sheet .inv-title{text-align:right}
+.invoice-sheet .inv-title h2{font-size:30px;letter-spacing:.04em;color:var(--inv-brand,#0e7c86)}
+.invoice-sheet .inv-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}
+.invoice-sheet h3{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#5b6b7a;margin-bottom:6px}
+.invoice-sheet .inv-party{white-space:pre-line}
+.invoice-sheet table{min-width:0;width:100%}
+.invoice-sheet th{background:#f2f6f9;color:#41556a}
+.invoice-sheet td,.invoice-sheet th{border-bottom:1px solid #d8e0e8}
+.invoice-sheet .num{text-align:right;white-space:nowrap}
+.invoice-sheet .inv-totals{margin-left:auto;width:min(320px,100%);margin-top:14px}
+.invoice-sheet .inv-totals div{display:flex;justify-content:space-between;gap:16px;padding:5px 0}
+.invoice-sheet .inv-totals .grand{border-top:2px solid var(--inv-brand,#0e7c86);font-weight:800;font-size:17px}
+.invoice-sheet .inv-pay{margin-top:22px;background:#f2f6f9;border-radius:10px;padding:13px 15px;white-space:pre-line}
+.invoice-sheet .inv-foot{margin-top:18px;color:#5b6b7a;font-size:13px;white-space:pre-line}
+.inv-changed-note{max-width:820px;margin:10px auto 0;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);border-radius:10px;padding:9px 13px;font-size:13.5px}
+@media (max-width:980px){.inv-form,.price-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.invoice-sheet{padding:20px 16px}.invoice-sheet .inv-cols{grid-template-columns:1fr}.invoice-sheet .inv-title{text-align:left}.inv-total{margin-left:0}}
+@media print{
+  body *{visibility:hidden}
+  #invoicePrintWrap,#invoicePrintWrap *{visibility:visible}
+  #invoicePrintWrap{position:absolute;inset:0;margin:0;padding:0}
+  #invoicePrintWrap .no-print{display:none!important}
+  .invoice-sheet{box-shadow:none;border:none;border-radius:0;max-width:none;margin:0;padding:10mm}
+}
+
 </style>
 </head>
 <body>
@@ -827,6 +897,7 @@ table.imp-preview{min-width:560px}
       <a href="#/planner" data-nav="planner">Planner</a>
       <a href="#/customers" data-nav="customers">Customers</a>
       <a href="#/notifications" data-nav="notifications">Notifications<span class="nav-badge" id="notifyNavBadge" hidden>0</span></a>
+      <a href="#/invoices" data-nav="invoices">Invoices<span class="nav-badge" id="invNavBadge" hidden>0</span></a>
       <a href="#/drivers" data-nav="drivers">Drivers</a>
       <a href="#/driver" data-nav="driver">Driver</a>
       <a href="#/history" data-nav="history">History</a>
@@ -1028,6 +1099,12 @@ table.imp-preview{min-width:560px}
     <span class="tag data-tag" data-sample="Sample jobs labelled" data-live="Live server">Sample jobs labelled</span></div>
     <div class="ok-box adm-msg-box" role="status" aria-live="polite"></div>
     <div class="jobs-summary" id="jobsSummary"></div>
+    <div class="btn-row" style="margin-top:0">
+      <a class="btn small" href="#/invoices">Rate cards &amp; invoices</a>
+      <button class="btn small" type="button" data-export-dataset="jobs" data-export-format="csv">⬇ Jobs (CSV)</button>
+      <button class="btn small" type="button" data-export-dataset="jobs" data-export-format="xlsx">⬇ Jobs (XLSX)</button>
+      <button class="btn small" type="button" data-export-dataset="pricing" data-export-format="xlsx">⬇ Pricing &amp; margin (XLSX)</button>
+    </div>
     <div id="jobsSection">
       <h3 class="admin-h">New job</h3>
       <div class="jobs-form">
@@ -1205,6 +1282,94 @@ table.imp-preview{min-width:560px}
       <button class="btn" id="deliveryLogSettingsBtn" type="button">Integration settings</button>
       <button class="btn danger" id="deliveryLogClearBtn" type="button">Clear delivery log</button>
     </div>
+  </section>
+  </div>
+  <div class="page" data-page="invoices" hidden>
+  <section class="card" id="invoicesCard" aria-label="Cost and invoices">
+    <div class="card-head"><div><h2 id="invoicesHeading">Cost &amp; invoices</h2><p class="sub">Rate cards price every job (distance, hours, waiting, extras) with cost and margin on the job card. Invoice delivered jobs, send by email/WhatsApp/SMS, track paid and overdue. <span class="count-note" id="invoiceCount"></span></p></div>
+    <span class="tag data-tag" data-sample="Sample invoice/rates labelled" data-live="Live server">Sample invoice/rates labelled</span></div>
+    <div class="ok-box adm-msg-box" role="status" aria-live="polite"></div>
+    <div class="crm-summary" id="invoicesSummary"></div>
+
+    <h3 class="admin-h">Create invoice</h3>
+    <div class="inv-form">
+      <div class="field"><label for="invCustomerPick">Customer</label><select id="invCustomerPick"></select></div>
+      <div class="field"><label for="invIssueDate">Issue date</label><input id="invIssueDate" type="date"></div>
+      <div class="field"><label for="invDueDate">Due date (blank = payment terms)</label><input id="invDueDate" type="date"></div>
+    </div>
+    <p class="count-note">Delivered, not yet invoiced jobs for this customer — tick the ones to bill. Prices come from the rate card; edit a job's price on its job card first if needed.</p>
+    <div class="inv-job-pick" id="invJobPick"></div>
+    <div class="btn-row">
+      <button class="btn primary" id="invGenerateBtn" type="button">Generate invoice</button>
+      <a class="btn" href="#/jobs">Jobs &amp; pricing</a>
+      <a class="btn" href="#/customers">Customers</a>
+    </div>
+    <p class="count-note" id="invCreateStatus" role="status" aria-live="polite"></p>
+
+    <h3 class="admin-h" style="margin-top:20px">Invoices</h3>
+    <div class="filters">
+      <input type="search" id="invSearch" placeholder="Search number, customer, job…" aria-label="Search invoices">
+    </div>
+    <div class="filters" id="invChips" role="group" aria-label="Invoice status filters"></div>
+    <div class="inv-list" id="invoiceList"></div>
+    <div id="invoicePrintWrap"></div>
+
+    <h3 class="admin-h" style="margin-top:20px">Export / import (CSV &amp; XLSX)</h3>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn" type="button" data-export-dataset="invoices" data-export-format="csv">⬇ Invoices (CSV)</button>
+      <button class="btn" type="button" data-export-dataset="invoices" data-export-format="xlsx">⬇ Invoices (XLSX)</button>
+      <button class="btn" type="button" data-export-dataset="invoiceLines" data-export-format="csv">⬇ Line items (CSV)</button>
+      <button class="btn" type="button" data-export-dataset="invoiceLines" data-export-format="xlsx">⬇ Line items (XLSX)</button>
+      <button class="btn" type="button" data-export-dataset="pricing" data-export-format="csv">⬇ Job pricing &amp; margin (CSV)</button>
+      <button class="btn" type="button" data-export-dataset="pricing" data-export-format="xlsx">⬇ Job pricing &amp; margin (XLSX)</button>
+      <button class="btn" type="button" data-export-dataset="rates" data-export-format="csv">⬇ Rate cards (CSV)</button>
+      <button class="btn" type="button" data-export-dataset="rates" data-export-format="xlsx">⬇ Rate cards (XLSX)</button>
+    </div>
+    <div class="inv-form">
+      <div class="field"><label for="rateImportFile">Import rate cards (CSV/XLSX)</label><input id="rateImportFile" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>
+      <div class="field"><label for="payImportFile">Import payments / status (CSV/XLSX)</label><input id="payImportFile" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>
+      <div class="field"><label>Templates</label><div class="btn-row" style="margin-top:0">
+        <button class="btn" id="rateTemplateBtn" type="button">⬇ Rate template (CSV)</button>
+        <button class="btn" id="payTemplateBtn" type="button">⬇ Payment template (CSV)</button>
+      </div></div>
+    </div>
+    <p class="count-note">Rate import columns: customer (blank or “default” for the default card), currency, per_km, per_hour, waiting_per_hour, minimum_charge, fuel_surcharge_pct, vat_pct. Payment import columns: invoice_number, status (sent/paid/cancelled), paid_date, payment_ref. Matching rows update in place; nothing else is touched.</p>
+    <p class="count-note" id="invImportStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="ratesCard" aria-label="Rate cards and cost settings">
+    <div class="card-head"><div><h2>Rate cards &amp; costs</h2><p class="sub">Default card plus per-customer overrides. Job price = km × rate + hours × rate + waiting, plus fuel surcharge and extras, with a minimum charge. Cost uses fuel, driver hours and maintenance per km.</p></div>
+    <span class="tag" id="rateSampleTag">Sample rates</span></div>
+    <div class="inv-form">
+      <div class="field"><label for="rateScope">Rate card for</label><select id="rateScope"></select></div>
+      <div class="field"><label for="rateCurrency">Currency</label>
+        <select id="rateCurrency"><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="$">$ USD</option></select></div>
+      <div class="field"><label for="rateVat">VAT %</label><input id="rateVat" type="number" min="0" max="40" step="0.5"></div>
+      <div class="field"><label for="ratePerKm">Price per km</label><input id="ratePerKm" type="number" min="0" step="0.01"></div>
+      <div class="field"><label for="ratePerHour">Price per hour</label><input id="ratePerHour" type="number" min="0" step="0.5"></div>
+      <div class="field"><label for="rateWaiting">Waiting per hour</label><input id="rateWaiting" type="number" min="0" step="0.5"></div>
+      <div class="field"><label for="rateMinimum">Minimum charge</label><input id="rateMinimum" type="number" min="0" step="1"></div>
+      <div class="field"><label for="rateFuelSurcharge">Fuel surcharge %</label><input id="rateFuelSurcharge" type="number" min="0" max="100" step="0.5"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" id="rateSaveBtn" type="button">Save rate card</button>
+      <button class="btn danger" id="rateDeleteBtn" type="button">Delete customer override</button>
+    </div>
+    <p class="count-note" id="rateStatus" role="status" aria-live="polite"></p>
+    <h3 class="admin-h" style="margin-top:18px">Cost settings (margin estimate)</h3>
+    <div class="inv-form">
+      <div class="field"><label for="costFuelPrice">Fuel price per litre</label><input id="costFuelPrice" type="number" min="0" step="0.01"></div>
+      <div class="field"><label for="costConsumption">Consumption (L/100 km, if no fuel records)</label><input id="costConsumption" type="number" min="1" step="0.5"></div>
+      <div class="field"><label for="costDriverHour">Driver cost per hour</label><input id="costDriverHour" type="number" min="0" step="0.5"></div>
+      <div class="field"><label for="costMaintKm">Maintenance per km</label><input id="costMaintKm" type="number" min="0" step="0.01"></div>
+    </div>
+    <div class="btn-row"><button class="btn primary" id="costSaveBtn" type="button">Save cost settings</button></div>
+    <p class="count-note" id="costStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="companyCard" aria-label="Company profile">
+    <div class="card-head"><div><h2>Company profile</h2><p class="sub">Logo, company details and bank details for invoices. Also in Settings → Company — same profile, changing it regenerates invoice previews instantly. Bank details and logo stay in this browser and are excluded from configuration exports.</p></div></div>
+    <div id="companyFormInvoices"></div>
   </section>
   </div>
   <div class="page" data-page="history" hidden>
@@ -1539,6 +1704,16 @@ table.imp-preview{min-width:560px}
   </section>
   </div>
   <div class="page" data-page="reports" hidden>
+<section class="card" aria-label="Data exports">
+    <div class="card-head"><div><h2>Data exports — CSV &amp; XLSX</h2>
+    <p class="sub">Every main list as CSV or a real Excel workbook (.xlsx). The all-data workbook has one sheet per dataset.</p></div></div>
+    <div class="ok-box adm-msg-box" role="status" aria-live="polite"></div>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn primary" type="button" data-export-all="1">⬇ All data workbook (XLSX)</button>
+      <a class="btn" href="#/invoices">Invoices &amp; pricing</a>
+    </div>
+    <div id="dataExportsList"></div>
+  </section>
 <section class="card" aria-label="Daily Report Builder">
     <div class="card-head">
       <div><h2>Daily Report Builder — the Power Query proof</h2>
@@ -1686,13 +1861,15 @@ table.imp-preview{min-width:560px}
           <label class="btn" for="admImportFile" style="cursor:pointer">⬆ Import configuration</label>
           <input id="admImportFile" type="file" accept=".json,application/json" style="display:none">
           <button class="btn" id="admReportBtn" type="button">⬇ Daily report (CSV)</button>
+          <button class="btn" type="button" data-export-all="1">⬇ All data workbook (XLSX)</button>
+          <a class="btn" href="#/invoices" style="text-decoration:none">Invoices &amp; pricing</a>
           <button class="btn" id="admAuditView" type="button">View audit log</button>
           <button class="btn danger" id="admAuditClear" type="button">Clear audit log</button>
         </div>
         <div class="btn-row">
           <button class="btn" id="admSecretsToggle" type="button" aria-pressed="false">Include secret keys/tokens in export: Off</button>
         </div>
-        <p class="count-note" id="admSecretsNote">Export excludes API keys and tokens by default. CRM/provider credentials are never exported. Turn this on only for a private backup you control.</p>
+        <p class="count-note" id="admSecretsNote">Export excludes API keys, tokens, bank details and the company logo by default. CRM/provider credentials are never exported. Turn this on only for a private backup you control.</p>
       </div>
       <div class="admin-box">
         <h3>Alert notifications</h3>
@@ -1791,6 +1968,7 @@ table.imp-preview{min-width:560px}
       <button class="settings-tab" type="button" role="tab" data-settings-tab="ai" aria-selected="false">AI</button>
       <button class="settings-tab" type="button" role="tab" data-settings-tab="alerts" aria-selected="false">Alerts</button>
       <button class="settings-tab" type="button" role="tab" data-settings-tab="integrations" aria-selected="false">Integrations (CRM)</button>
+      <button class="settings-tab" type="button" role="tab" data-settings-tab="company" aria-selected="false">Company</button>
       <button class="settings-tab" type="button" role="tab" data-settings-tab="security" aria-selected="false">🔐 Admin login</button>
     </div>
     <div class="settings-section" id="serverSettingsSection" data-settings-panel="server">
@@ -2164,6 +2342,12 @@ table.imp-preview{min-width:560px}
     </div>
     </div>
 
+    <div class="settings-section" id="companySettingsSection" data-settings-panel="company" hidden>
+    <h3 class="settings-h">Company — logo, details &amp; bank for invoices</h3>
+    <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Used on invoice print/PDF views with your brand colour. Changing it regenerates invoice previews instantly; existing invoices re-render with the current profile. Bank details and logo stay in this browser and are excluded from configuration exports. Same profile as Invoices → Company profile.</p>
+    <div id="companyFormSettings"></div>
+    </div>
+
     <div class="settings-section" id="securitySettingsSection" data-settings-panel="security" hidden>
     <h3 class="settings-h">Admin login — optional password lock</h3>
     <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Set up an admin login here. Optional — when set, Admin, Settings, Customers, Notifications, Routes, Geofences, Drivers, Maintenance and Fuel need this password to open; Dashboard, Map, Fleet, Jobs, History and Reports stay viewable. This locks <strong>this browser only</strong> — it is not multi-user security, which needs your own server. The password is stored only as a salted PBKDF2 hash, never in plain text and never in configuration exports. <strong>Forgotten password?</strong> There is no reset — clear this site's browser data to remove the lock (your saved settings in this browser go with it).</p>
@@ -2220,11 +2404,11 @@ table.imp-preview{min-width:560px}
     <div class="guide-note"><strong>Sample data, honestly labelled — until you connect your server.</strong> The sample operations are fictional. Connect your own GPS server in Settings (Traccar or any JSON API) and the same tower runs on your live fleet; the banner and tags switch from SAMPLE to LIVE SERVER.</div>
     <h3 style="font-size:16px">Try it in 2 minutes</h3>
     <ol class="guide-steps">
-      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Jobs, Planner (route optimiser, with AI if you add your key), Customers, Notifications, Drivers, Driver (phone view: today's jobs, shift, GPS), History, Routes, Geofences, Maintenance, Fuel, Devices, Reports, Admin, Settings.</li>
+      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Jobs, Planner (route optimiser, with AI if you add your key), Customers, Notifications, Invoices, Drivers, Driver (phone view: today's jobs, shift, GPS), History, Routes, Geofences, Maintenance, Fuel, Devices, Reports, Admin, Settings.</li>
       <li><strong>Connect your server (optional)</strong> — Settings → Server: enter your Traccar address or JSON positions API, test, connect. Your own trackers, no subscription here. Tracker endpoints are listed on the Devices page.</li>
       <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key in Settings → Map for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
       <li><strong>Check Devices</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed — or connect your own server in Settings for live positions — and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× time by default; 1× real time and fast-forward options are on the map toolbar; cruise 78–85 km/h in Europe, 95–102 km/h in the USA) while pings land.</li>
-      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Jobs page: delivery jobs pickup → delivery with live ETA and late/at-risk alerts. Planner page: select jobs + vehicles, optimise stop order on real road distances, optionally with your own AI provider, then apply to create routes and assignments. Customers page: contact records linked to jobs. Notifications page: ready-to-send WhatsApp/SMS/email messages from job events, editable templates and a CRM delivery log. Settings → Integrations: add your own Twilio, Meta WhatsApp, SendGrid, Mailgun, generic HTTP, webhook/CRM (Zapier/Make/n8n/HubSpot) or REST API providers, route each channel, and test-send to yourself. Drivers page: licence, shift/rest warnings, vehicle and job assignment. Driver page: phone view with today's jobs, big status buttons, shift start/break/end and opt-in phone GPS for this browser. History page: recorded trip trails with playback, stops and CSV export. Maintenance page: service, MOT/inspection and insurance due warnings. Fuel page: fills, consumption, cost per km, abnormal-use alerts. Admin: bulk CSV import (vehicles/drivers/jobs) and an optional admin login (header 🔐 Admin login, or Settings → Admin login). Settings → Alerts: browser notifications for new exceptions. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
+      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Jobs page: delivery jobs pickup → delivery with live ETA and late/at-risk alerts. Planner page: select jobs + vehicles, optimise stop order on real road distances, optionally with your own AI provider, then apply to create routes and assignments. Customers page: contact records linked to jobs. Notifications page: ready-to-send WhatsApp/SMS/email messages from job events, editable templates and a CRM delivery log. Settings → Integrations: add your own Twilio, Meta WhatsApp, SendGrid, Mailgun, generic HTTP, webhook/CRM (Zapier/Make/n8n/HubSpot) or REST API providers, route each channel, and test-send to yourself. Drivers page: licence, shift/rest warnings, vehicle and job assignment. Driver page: phone view with today's jobs, big status buttons, shift start/break/end and opt-in phone GPS for this browser. History page: recorded trip trails with playback, stops and CSV export. Maintenance page: service, MOT/inspection and insurance due warnings. Fuel page: fills, consumption, cost per km, abnormal-use alerts. Invoices page: rate cards price every job with cost/margin, invoices from delivered jobs (send via your providers or WhatsApp/SMS/email links, print/PDF view, paid/overdue tracking), company profile with logo in Settings → Company, and CSV/XLSX export/import (Reports → Data exports has an all-data workbook). Admin: bulk CSV import (vehicles/drivers/jobs) and an optional admin login (header 🔐 Admin login, or Settings → Admin login). Settings → Alerts: browser notifications for new exceptions. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
       <li><strong>Run the Daily Report Builder</strong> on the Reports page — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
       <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Follow &amp; Analyse the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
     </ol>
@@ -4095,6 +4279,7 @@ function renderAlerts(){
   if(typeof jobAlertItems==="function")items=items.concat(jobAlertItems());
   if(typeof opsAlertItems==="function")items=items.concat(opsAlertItems());
   if(typeof fuelAlertItems==="function")items=items.concat(fuelAlertItems());
+  if(typeof invoiceAlertItems==="function")items=items.concat(invoiceAlertItems());
   var alerts=items.sort(function(a,b){
     return a.rank-b.rank||((b.v?b.v.silentH:0)-(a.v?a.v.silentH:0))||((a.v?a.v.etaH:0)-(b.v?b.v.etaH:0));
   }).slice(0,20);
@@ -4124,7 +4309,7 @@ function renderAlerts(){
         :esc(v.at)+' → '+esc(v.to)+' · ETA '+etaText(v)+' · last update '+lastUpdateText(v)+'<br>'+esc(v.note)+' (sample)'))+'</div>'+
       '<div style="margin-top:8px"><button class="btn small" type="button" data-explain="'+esc(v.id)+'">✦ AI: explain + action</button></div>'+
       '<div class="ai-slot"></div></div>';
-  }).join("")||'<p class="detail-empty">No exceptions — every vehicle is on time, on route, outside restricted zones, no job is late or at risk, and no driver, maintenance or fuel warning is due.</p>';
+  }).join("")||'<p class="detail-empty">No exceptions — every vehicle is on time, on route, outside restricted zones, no job is late or at risk, and no driver, maintenance or fuel warning is due and no invoice is overdue.</p>';
   Array.prototype.forEach.call(document.querySelectorAll("#alertList .alert"),function(el){
     el.addEventListener("click",function(e){
       if(e.target.hasAttribute("data-explain"))return;
@@ -7104,7 +7289,8 @@ function buildConfig(includeSecrets){
       notify:(typeof notifyPrefs!=="undefined")?JSON.parse(JSON.stringify(notifyPrefs)):null,
       customers:(typeof plainCustomers==="function")?plainCustomers():[],
       templates:(typeof plainTemplates==="function")?plainTemplates():null,
-      integrations:(typeof plainIntegrations==="function")?plainIntegrations():null}
+      integrations:(typeof plainIntegrations==="function")?plainIntegrations():null,
+      pricing:(typeof plainPricingExport==="function")?plainPricingExport(!!includeSecrets):null}
   };
   if(includeSecrets){
     cfg.server.token=serverCfg.token;
@@ -7199,6 +7385,8 @@ function importConfig(cfg){
       importTemplates(cfg.admin.templates);
     if(cfg.admin.integrations&&typeof importIntegrations==="function")
       importIntegrations(cfg.admin.integrations);
+    if(cfg.admin.pricing&&typeof importPricing==="function")
+      importPricing(cfg.admin.pricing);
   }
   fillRuleInputs();
   syncAddedVehicles();
@@ -8228,6 +8416,15 @@ function sanitizeJob(j){
     vehicleKey:typeof j.vehicleKey==="string"&&j.vehicleKey?j.vehicleKey:null,
     driverId:typeof j.driverId==="string"&&j.driverId?j.driverId:null,
     routeId:typeof j.routeId==="string"&&j.routeId?j.routeId:null,
+    pricing:(j.pricing&&typeof j.pricing==="object")?{
+      distanceKm:isFinite(Number(j.pricing.distanceKm))&&Number(j.pricing.distanceKm)>0?Number(j.pricing.distanceKm):null,
+      hours:isFinite(Number(j.pricing.hours))&&Number(j.pricing.hours)>0?Number(j.pricing.hours):null,
+      waitingHours:Math.min(200,Math.max(0,Number(j.pricing.waitingHours)||0)),
+      extras:(Array.isArray(j.pricing.extras)?j.pricing.extras:[]).slice(0,20).map(function(x){
+        return{label:String((x&&x.label)||"Extra").slice(0,80),
+          amount:Math.round((Number(x&&x.amount)||0)*100)/100};}),
+      priceOverride:isFinite(Number(j.pricing.priceOverride))&&j.pricing.priceOverride!=null&&Number(j.pricing.priceOverride)>=0?Number(j.pricing.priceOverride):null
+    }:null,
     status:JOB_STATUS_META[j.status]?j.status:"unassigned",
     sample:!!j.sample,
     scope:typeof j.scope==="string"?j.scope:null,
@@ -8254,7 +8451,7 @@ function plainJobs(){
     return{id:j.id,ref:j.ref,customer:j.customer,customerId:j.customerId||null,pickup:j.pickup,drop:j.drop,
       pickupFrom:j.pickupFrom,pickupTo:j.pickupTo,
       deliveryFrom:j.deliveryFrom,deliveryTo:j.deliveryTo,
-      notes:j.notes,podNote:j.podNote,vehicleKey:j.vehicleKey,driverId:j.driverId||null,routeId:j.routeId,
+      notes:j.notes,podNote:j.podNote,pricing:j.pricing||null,vehicleKey:j.vehicleKey,driverId:j.driverId||null,routeId:j.routeId,
       status:j.status,sample:false,scope:j.scope,createdAt:j.createdAt,
       history:j.history.slice()};
   });
@@ -8939,6 +9136,7 @@ function jobCardHtml(job){
     (route?" · Route: <strong>"+esc(route.name)+"</strong> ("+esc(routeDistanceText(route))+")":"")+
     (job.notes?"<br>Notes: "+esc(job.notes):"")+"</div>"+
     etaHtml+
+    ((typeof jobPricingHtml==="function")?jobPricingHtml(job):"")+
     (jobIsActive(job)?
       '<div class="job-assign"><select class="job-vehicle-select" aria-label="Assign vehicle to job '+
       esc(job.ref)+'">'+vehicleOptions+"</select>"+
@@ -11283,7 +11481,8 @@ var NOTIFY_CATS=[
   {id:"offroute",label:"Off route"},
   {id:"jobs",label:"Jobs late / ETA slipping"},
   {id:"ops",label:"Driver & maintenance warnings"},
-  {id:"fuel",label:"Abnormal fuel use"}
+  {id:"fuel",label:"Abnormal fuel use"},
+  {id:"invoices",label:"Overdue invoices"}
 ];
 function loadNotifyPrefs(){
   var d={enabled:false,mute:false,cats:{}};
@@ -11337,6 +11536,10 @@ function collectNotifyAlerts(){
     out.push({key:"ops:"+i.ops.page+":"+i.ops.title+":"+i.ops.label,
       cat:"ops",page:i.ops.page,
       title:i.ops.title+" — "+i.ops.label,body:i.ops.text});
+  });
+  if(typeof invoiceAlertItems==="function")invoiceAlertItems().forEach(function(i){
+    out.push({key:"invoice:"+i.ops.title,cat:"invoices",page:"invoices",
+      title:i.ops.title+" — overdue",body:i.ops.text});
   });
   fuelAlertItems().forEach(function(i){
     out.push({key:"fuel:"+i.ops.title,cat:"fuel",page:"fuel",
@@ -14132,7 +14335,7 @@ checkEtaSlipNotifications();
 var LOCK_STORAGE="lct_admin_lock_v1";
 var LOCK_ATTEMPTS_STORAGE="lct_admin_lock_attempts_v1";
 var LOCK_PAGES=["admin","settings","customers","notifications","routes",
-  "geofences","drivers","maintenance","fuel","planner"];
+  "geofences","drivers","maintenance","fuel","planner","invoices"];
 var lockUnlocked=false,lockIntendedPage="admin",lockLastActivity=Date.now();
 var lockLastActivityPerf=performance.now(),lockCountdownTimer=null;
 var lockWaitPerfUntil=0; /* monotonic wait deadline (see below) */
@@ -15883,6 +16086,1964 @@ function plannerApplyPlan(){
   });
 })();
 
+
+/* ============ Cost, pricing & invoices ============
+   Rate cards (default + per customer) price every job from its
+   distance and duration plus waiting and extras; cost is fuel
+   (vehicle records where available), driver hours and maintenance
+   per km, giving margin on the job card. Invoices are generated
+   from delivered, uninvoiced jobs with frozen line items, sent via
+   the existing notification providers/deep links, tracked
+   draft/sent/paid/overdue/cancelled, overdue joining the exception
+   queue. Company profile (logo, details, bank, brand colour) is
+   shared with Settings -> Company and re-renders invoice previews
+   instantly. Everything persists in this browser; bank details and
+   the logo are excluded from configuration exports. Sample rates
+   and a sample invoice are labelled and never exported. */
+var PRICING_STORAGE="lct_pricing_invoices_v1";
+function invNum(v,def,min,max){
+  var n=Number(v);
+  if(!isFinite(n))n=def;
+  if(min!=null)n=Math.max(min,n);
+  if(max!=null)n=Math.min(max,n);
+  return n;
+}
+function invRound2(n){return Math.round(Number(n||0)*100)/100;}
+function fmtMoney(cur,amount){
+  var n=Number(amount||0);
+  return (n<0?"-":"")+cur+Math.abs(n).toLocaleString([],{
+    minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function sanitizeRate(r){
+  r=r||{};
+  return{
+    currency:["£","€","$"].indexOf(r.currency)>-1?r.currency:"£",
+    perKm:invNum(r.perKm,1.35,0,100),
+    perHour:invNum(r.perHour,38,0,1000),
+    waitingPerHour:invNum(r.waitingPerHour,45,0,1000),
+    minimum:invNum(r.minimum,180,0,100000),
+    fuelSurchargePct:invNum(r.fuelSurchargePct,8,0,100),
+    vatPct:invNum(r.vatPct,20,0,40)};
+}
+function sanitizeCompany(c){
+  c=c||{};
+  function s(v,max){return String(v||"").slice(0,max||300);}
+  var logo=s(c.logo,950000);
+  if(logo&&logo.indexOf("data:image/")!==0)logo="";
+  var colour=s(c.brandColour,9);
+  if(!/^#[0-9a-fA-F]{6}$/.test(colour))colour="#0e7c86";
+  return{
+    businessName:s(c.businessName,160),logoText:s(c.logoText,40),
+    logo:logo,showLogoInHeader:!!c.showLogoInHeader,
+    address:s(c.address,500),phone:s(c.phone,60),email:s(c.email,160),
+    website:s(c.website,200),vatId:s(c.vatId,80),regNumber:s(c.regNumber,80),
+    bankName:s(c.bankName,160),bankAccount:s(c.bankAccount,120),
+    iban:s(c.iban,60),sortCode:s(c.sortCode,30),
+    paymentTermsDays:Math.round(invNum(c.paymentTermsDays,30,0,365)),
+    invoicePrefix:s(c.invoicePrefix,20)||"INV-",
+    nextNumber:Math.max(1,Math.round(invNum(c.nextNumber,1,1,999999))),
+    footerNote:s(c.footerNote,1000)||"Thank you for your business.",
+    brandColour:colour,
+    updatedAt:isFinite(Number(c.updatedAt))&&Number(c.updatedAt)>0?
+      Number(c.updatedAt):0};
+}
+var INVOICE_STATUSES=["draft","sent","paid","cancelled"];
+function sanitizeInvoice(inv){
+  if(!inv||typeof inv!=="object")return null;
+  function ts(x){var n=Number(x);return isFinite(n)&&n>0?n:null;}
+  var lines=(Array.isArray(inv.lines)?inv.lines:[]).map(function(l){
+    if(!l||typeof l!=="object")return null;
+    var qty=invNum(l.qty,1,0,10000),unit=invNum(l.unitPrice,0,-1000000,1000000);
+    return{jobId:l.jobId?String(l.jobId):null,
+      ref:String(l.ref||"").slice(0,40),
+      description:String(l.description||"").slice(0,400),
+      qty:qty,unitPrice:invRound2(unit),
+      amount:invRound2(l.amount!=null?Number(l.amount):qty*unit),
+      vatPct:invNum(l.vatPct,20,0,40)};
+  }).filter(Boolean);
+  if(!lines.length)return null;
+  var cust=inv.customer||{};
+  var out={
+    id:String(inv.id||("inv-"+Math.random().toString(36).slice(2,9))),
+    number:String(inv.number||"INV-0001").slice(0,40),
+    customer:{id:cust.id?String(cust.id):null,
+      name:String(cust.name||"Customer").slice(0,160),
+      contact:String(cust.contact||"").slice(0,120),
+      email:String(cust.email||"").slice(0,160),
+      phone:String(cust.phone||"").slice(0,40),
+      whatsapp:String(cust.whatsapp||"").slice(0,40),
+      address:String(cust.address||"").slice(0,400),
+      channel:CHANNEL_META[cust.channel]?cust.channel:"email"},
+    currency:["£","€","$"].indexOf(inv.currency)>-1?inv.currency:"£",
+    lines:lines,
+    status:INVOICE_STATUSES.indexOf(inv.status)>-1?inv.status:"draft",
+    issueDate:ts(inv.issueDate)||Date.now(),
+    dueDate:ts(inv.dueDate)||Date.now()+30*86400000,
+    sentAt:ts(inv.sentAt),paidAt:ts(inv.paidAt),
+    paymentRef:String(inv.paymentRef||"").slice(0,120),
+    notes:String(inv.notes||"").slice(0,1000),
+    sample:!!inv.sample,
+    scope:typeof inv.scope==="string"?inv.scope:null,
+    profileUpdatedAt:ts(inv.profileUpdatedAt)||0,
+    createdAt:ts(inv.createdAt)||Date.now()};
+  var sub=lines.reduce(function(n,l){return n+l.amount;},0);
+  var vat=lines.reduce(function(n,l){return n+l.amount*l.vatPct/100;},0);
+  out.subtotal=invRound2(sub);out.vat=invRound2(vat);
+  out.total=invRound2(sub+vat);
+  return out;
+}
+function defaultPricingState(){
+  return{
+    ratesSaved:false,
+    defaultRate:sanitizeRate({}),
+    customerRates:{},
+    cost:{fuelPricePerLitre:1.55,consumptionL100:32,
+      driverHourRate:24,maintenancePerKm:0.22},
+    company:sanitizeCompany({}),
+    invoices:[]};
+}
+function loadPricingState(){
+  var d=defaultPricingState();
+  try{
+    var s=JSON.parse(localStorage.getItem(PRICING_STORAGE)||"null");
+    if(!s||typeof s!=="object")return d;
+    d.ratesSaved=!!s.ratesSaved;
+    d.defaultRate=sanitizeRate(s.defaultRate);
+    if(s.customerRates&&typeof s.customerRates==="object")
+      Object.keys(s.customerRates).slice(0,300).forEach(function(k){
+        d.customerRates[k]=sanitizeRate(s.customerRates[k]);});
+    if(s.cost)d.cost={
+      fuelPricePerLitre:invNum(s.cost.fuelPricePerLitre,1.55,0,20),
+      consumptionL100:invNum(s.cost.consumptionL100,32,1,150),
+      driverHourRate:invNum(s.cost.driverHourRate,24,0,500),
+      maintenancePerKm:invNum(s.cost.maintenancePerKm,0.22,0,10)};
+    d.company=sanitizeCompany(s.company);
+    d.invoices=(Array.isArray(s.invoices)?s.invoices:[])
+      .map(sanitizeInvoice).filter(Boolean)
+      .map(function(i){i.sample=false;i.scope=null;return i;});
+  }catch(e){}
+  return d;
+}
+var pricingState=loadPricingState();
+function savePricingState(){
+  try{localStorage.setItem(PRICING_STORAGE,JSON.stringify(pricingState));
+    return true;}catch(e){return false;}
+}
+/* Sample invoices: one per operation, labelled, in-memory only. */
+function seedSampleInvoices(){
+  var now=Date.now(),out=[];
+  [["europe","£",20,850],["usaFleet","$",0,1200]].forEach(function(cfg){
+    var mode=cfg[0];
+    var cust=sampleCustomers.filter(function(c){
+      return c.scope===mode;})[0];
+    out.push(sanitizeInvoice({
+      id:"sample-invoice-"+mode,number:"SMP-INV-SAMPLE",
+      customer:{id:cust?cust.id:null,
+        name:cust?cust.company:"Sample customer",
+        contact:cust?cust.contact:"",email:cust?cust.email:"",
+        phone:cust?cust.phone:"",whatsapp:cust?cust.whatsapp:"",
+        address:cust?cust.address:"",channel:cust?cust.channel:"email"},
+      currency:cfg[1],
+      lines:[{jobId:null,ref:mode==="europe"?"SMP-EU-100":"SMP-US-100",
+        description:"Sample delivered job (sample invoice — generate your own from delivered jobs)",
+        qty:1,unitPrice:cfg[3],amount:cfg[3],vatPct:cfg[2]}],
+      status:"sent",issueDate:now-6*86400000,dueDate:now+24*86400000,
+      sentAt:now-6*86400000,sample:true,scope:mode,
+      profileUpdatedAt:0,createdAt:now-6*86400000}));
+  });
+  return out.filter(Boolean);
+}
+var sampleInvoices=seedSampleInvoices();
+function visibleInvoices(){
+  var mine=pricingState.invoices.slice();
+  if(isLive())return mine;
+  return mine.concat(sampleInvoices.filter(function(i){
+    return i.scope===state.mode;}));
+}
+function findInvoice(id){
+  return visibleInvoices().filter(function(i){return i.id===id;})[0]||null;
+}
+function invoiceEffectiveStatus(inv){
+  if(inv.status==="sent"&&inv.dueDate<Date.now())return"overdue";
+  return inv.status;
+}
+var INVOICE_STATUS_META={
+  draft:{label:"Draft",cls:"b-inv-draft"},
+  sent:{label:"Sent",cls:"b-inv-sent"},
+  paid:{label:"Paid",cls:"b-inv-paid"},
+  overdue:{label:"Overdue",cls:"b-inv-overdue"},
+  cancelled:{label:"Cancelled",cls:"b-inv-cancelled"}};
+function invoicedJobIds(){
+  var set={};
+  visibleInvoices().forEach(function(inv){
+    if(inv.status==="cancelled")return;
+    inv.lines.forEach(function(l){if(l.jobId)set[l.jobId]=inv.number;});
+  });
+  return set;
+}
+function invoiceAlertItems(){
+  if(typeof pricingState==="undefined"||!pricingState)return[];
+  return visibleInvoices()
+    .filter(function(i){return invoiceEffectiveStatus(i)==="overdue";})
+    .map(function(inv){
+      var days=Math.floor((Date.now()-inv.dueDate)/86400000);
+      return{v:null,rank:2,geo:null,
+        ops:{page:"invoices",
+          title:"Invoice "+inv.number+" · "+inv.customer.name,
+          label:"Invoice overdue",cls:"b-inv-overdue",sample:inv.sample,
+          text:fmtMoney(inv.currency,inv.total)+" was due "+
+            new Date(inv.dueDate).toLocaleDateString([],{
+              day:"numeric",month:"short",year:"numeric"})+
+            " ("+days+" day"+(days===1?"":"s")+" ago) — chase payment or mark it paid."}};
+    });
+}
+function updateInvoiceBadge(){
+  var badge=document.getElementById("invNavBadge");
+  if(!badge)return;
+  var n=invoiceAlertItems().length;
+  badge.hidden=n===0;
+  badge.textContent=n;
+}
+
+/* ---- Job pricing ---- */
+function rateKeyForJob(job){
+  if(job.customerId)return job.customerId;
+  return "name:"+String(job.customer||"").trim().toLowerCase();
+}
+function rateForJob(job){
+  var key=rateKeyForJob(job);
+  if(pricingState.customerRates[key])
+    return{rate:pricingState.customerRates[key],source:"customer rate card"};
+  return{rate:pricingState.defaultRate,
+    source:pricingState.ratesSaved?"default rate card":"sample default rates"};
+}
+function jobDistanceKm(job){
+  var p=job.pricing||{};
+  if(p.distanceKm!=null&&p.distanceKm>0)
+    return{km:p.distanceKm,basis:"manual distance"};
+  if(job.routeId){
+    var route=findUserRoute(job.routeId);
+    if(route&&route.distanceKm>0)
+      return{km:route.distanceKm,basis:"route “"+route.name+"” road distance",
+        durationSec:route.durationSec};
+  }
+  var direct=haversineKm(job.pickup,job.drop);
+  return{km:direct*1.28,basis:"direct distance ×1.28 road estimate"};
+}
+function jobDurationHours(job,km,distInfo){
+  var p=job.pricing||{};
+  if(p.hours!=null&&p.hours>0)return{hours:p.hours,basis:"manual hours"};
+  if(job.status==="delivered"){
+    var start=job.history.filter(function(h){
+      return h.status==="to_pickup"||h.status==="loaded";})[0];
+    var end=job.history.filter(function(h){
+      return h.status==="delivered";}).pop();
+    if(start&&end&&end.ts>start.ts){
+      var actual=(end.ts-start.ts)/3600000;
+      if(actual>=0.2&&actual<=72)
+        return{hours:actual,basis:"actual job timestamps"};
+    }
+  }
+  if(distInfo&&distInfo.durationSec>0)
+    return{hours:distInfo.durationSec/3600,basis:"route driving time"};
+  var avg=state.mode==="usaFleet"&&!isLive()?78:66;
+  return{hours:km/avg,basis:"distance ÷ "+avg+" km/h HGV average"};
+}
+function jobPricing(job){
+  var picked=rateForJob(job),rate=picked.rate;
+  var dist=jobDistanceKm(job);
+  var dur=jobDurationHours(job,dist.km,dist);
+  var p=job.pricing||{};
+  var waiting=invNum(p.waitingHours,0,0,200);
+  var extras=(Array.isArray(p.extras)?p.extras:[]).map(function(x){
+    return{label:String(x.label||"Extra").slice(0,80),
+      amount:invRound2(Number(x.amount)||0)};});
+  var extrasTotal=extras.reduce(function(n,x){return n+x.amount;},0);
+  var kmCharge=dist.km*rate.perKm;
+  var hourCharge=dur.hours*rate.perHour;
+  var waitingCharge=waiting*rate.waitingPerHour;
+  var transport=kmCharge+hourCharge+waitingCharge;
+  var surcharge=transport*rate.fuelSurchargePct/100;
+  var autoExVat=Math.max(rate.minimum,transport+surcharge)+extrasTotal;
+  var override=p.priceOverride!=null&&p.priceOverride>=0?
+    Number(p.priceOverride):null;
+  var exVat=override!=null?override:autoExVat;
+  var vat=exVat*rate.vatPct/100;
+  /* Cost: fuel from the vehicle's own records when the currency
+     matches, otherwise consumption x fuel price settings. */
+  var costCfg=pricingState.cost;
+  var fuelCost=null,fuelBasis="";
+  var v=vehicleForJob(job);
+  if(v&&typeof fuelForVehicle==="function"){
+    var stats=fuelForVehicle(v);
+    if(stats&&stats.avgCostPerKm!=null&&stats.currency===rate.currency){
+      fuelCost=dist.km*stats.avgCostPerKm;
+      fuelBasis="vehicle fuel records "+stats.currency+
+        stats.avgCostPerKm.toFixed(2)+"/km";
+    }else if(stats&&stats.avgL100!=null){
+      fuelCost=dist.km*stats.avgL100/100*costCfg.fuelPricePerLitre;
+      fuelBasis="vehicle consumption "+stats.avgL100.toFixed(1)+
+        " L/100 km × fuel price";
+    }
+  }
+  if(fuelCost==null){
+    fuelCost=dist.km*costCfg.consumptionL100/100*costCfg.fuelPricePerLitre;
+    fuelBasis=costCfg.consumptionL100+" L/100 km × "+
+      fmtMoney(rate.currency,costCfg.fuelPricePerLitre)+"/L";
+  }
+  var driverCost=(dur.hours+waiting)*costCfg.driverHourRate;
+  var maintCost=dist.km*costCfg.maintenancePerKm;
+  var totalCost=fuelCost+driverCost+maintCost;
+  var margin=exVat-totalCost;
+  return{rate:rate,rateSource:picked.source,currency:rate.currency,
+    km:dist.km,kmBasis:dist.basis,hours:dur.hours,hoursBasis:dur.basis,
+    waitingHours:waiting,extras:extras,extrasTotal:extrasTotal,
+    kmCharge:kmCharge,hourCharge:hourCharge,waitingCharge:waitingCharge,
+    surcharge:surcharge,minimumApplied:transport+surcharge<rate.minimum,
+    autoExVat:autoExVat,priceOverride:override,exVat:exVat,vat:vat,
+    vatPct:rate.vatPct,incVat:exVat+vat,
+    fuelCost:fuelCost,fuelBasis:fuelBasis,driverCost:driverCost,
+    maintCost:maintCost,totalCost:totalCost,margin:margin,
+    marginPct:exVat>0?margin/exVat*100:0};
+}
+function jobPricingHtml(job){
+  if(typeof pricingState==="undefined"||!pricingState)return"";
+  var pr=jobPricing(job),cur=pr.currency;
+  var invoiced=invoicedJobIds()[job.id];
+  var p=job.pricing||{};
+  var extraRows=(pr.extras.length?pr.extras:[{label:"",amount:""}])
+    .map(function(x){
+      return '<div class="extra-row" data-extra-row>'+
+        '<input type="text" class="extra-label" placeholder="Extra — tolls, ferry, parking…" aria-label="Extra charge label" value="'+esc(x.label)+'">'+
+        '<input type="number" class="extra-amount" step="0.01" placeholder="0.00" aria-label="Extra charge amount" value="'+
+        (x.amount===""?"":esc(x.amount))+'">'+
+        '<button class="btn small danger" type="button" data-pricing-act="extra-remove">Remove</button></div>';
+    }).join("");
+  return '<div class="job-price">'+
+    '<div class="jp-main">Price <strong>'+fmtMoney(cur,pr.exVat)+'</strong> ex VAT'+
+    (pr.vatPct?' · '+fmtMoney(cur,pr.incVat)+' inc '+pr.vatPct+'% VAT':'')+
+    ' · Cost est. '+fmtMoney(cur,pr.totalCost)+
+    ' · Margin <span class="'+(pr.margin>=0?"jp-margin-ok":"jp-margin-bad")+'">'+
+    fmtMoney(cur,pr.margin)+' ('+pr.marginPct.toFixed(0)+'%)</span>'+
+    (invoiced?' · <span class="badge b-inv-sent">Invoiced '+esc(invoiced)+'</span>':"")+
+    (pr.priceOverride!=null?' · <span class="badge b-job">Manual price</span>':"")+
+    '</div>'+
+    '<div class="count-note" style="margin-top:3px">'+
+    fmtKm(pr.km)+' km ('+esc(pr.kmBasis)+') × '+fmtMoney(cur,pr.rate.perKm)+
+    ' + '+pr.hours.toFixed(1)+' h ('+esc(pr.hoursBasis)+') × '+fmtMoney(cur,pr.rate.perHour)+
+    (pr.waitingHours?' + '+pr.waitingHours+' h waiting × '+fmtMoney(cur,pr.rate.waitingPerHour):"")+
+    (pr.surcharge?' + fuel surcharge '+pr.rate.fuelSurchargePct+'% ('+fmtMoney(cur,pr.surcharge)+')':"")+
+    (pr.extrasTotal?' + extras '+fmtMoney(cur,pr.extrasTotal):"")+
+    (pr.minimumApplied?' · minimum charge applied':"")+
+    ' · '+esc(pr.rateSource)+
+    '<br>Cost: fuel '+fmtMoney(cur,pr.fuelCost)+' ('+esc(pr.fuelBasis)+')'+
+    ' · driver '+fmtMoney(cur,pr.driverCost)+
+    ' · maintenance '+fmtMoney(cur,pr.maintCost)+'</div>'+
+    '<details><summary>Edit pricing for this job</summary>'+
+    '<div class="price-grid">'+
+    '<div class="field"><label>Distance km (blank = auto '+fmtKm(pr.km)+')</label>'+
+    '<input type="number" class="price-distance" min="0" step="1" value="'+
+    (p.distanceKm!=null?esc(p.distanceKm):"")+'"></div>'+
+    '<div class="field"><label>Hours (blank = auto '+pr.hours.toFixed(1)+')</label>'+
+    '<input type="number" class="price-hours" min="0" step="0.25" value="'+
+    (p.hours!=null?esc(p.hours):"")+'"></div>'+
+    '<div class="field"><label>Waiting hours</label>'+
+    '<input type="number" class="price-waiting" min="0" step="0.25" value="'+
+    esc(pr.waitingHours||0)+'"></div>'+
+    '<div class="field"><label>Price override ex VAT (blank = auto '+fmtMoney(cur,pr.autoExVat)+')</label>'+
+    '<input type="number" class="price-override" min="0" step="0.01" value="'+
+    (p.priceOverride!=null?esc(p.priceOverride):"")+'"></div>'+
+    '</div>'+
+    '<div class="price-extras">'+extraRows+'</div>'+
+    '<div class="btn-row">'+
+    '<button class="btn small" type="button" data-pricing-act="extra-add">+ Add extra line</button>'+
+    '<button class="btn small primary" type="button" data-pricing-act="save">Save pricing</button>'+
+    '<button class="btn small" type="button" data-pricing-act="reset">Reset to auto</button>'+
+    '<a class="btn small" href="#/invoices">Rate cards &amp; invoices</a>'+
+    '</div></details></div>';
+}
+function saveJobPricingFromCard(job,card){
+  function val(sel){
+    var el=card.querySelector(sel);
+    var t=el?el.value.trim():"";
+    return t===""?null:Number(t);
+  }
+  var extras=[];
+  Array.prototype.forEach.call(card.querySelectorAll("[data-extra-row]"),
+    function(row){
+      var label=row.querySelector(".extra-label").value.trim();
+      var amount=row.querySelector(".extra-amount").value.trim();
+      if(label||amount)extras.push({label:label||"Extra",
+        amount:invRound2(Number(amount)||0)});
+    });
+  job.pricing={
+    distanceKm:val(".price-distance"),
+    hours:val(".price-hours"),
+    waitingHours:invNum(val(".price-waiting"),0,0,200),
+    extras:extras,
+    priceOverride:val(".price-override")};
+  if(!job.sample)saveUserJobs();
+  var pr=jobPricing(job);
+  addAudit("Job "+job.ref+" pricing updated — "+
+    fmtMoney(pr.currency,pr.exVat)+" ex VAT, margin "+
+    fmtMoney(pr.currency,pr.margin)+
+    (job.sample?" (sample job, this session only)":"")+".");
+  adminMsg("Job "+job.ref+" priced at "+fmtMoney(pr.currency,pr.exVat)+
+    " ex VAT · margin "+fmtMoney(pr.currency,pr.margin)+".",true);
+  renderJobs(true);
+}
+document.getElementById("jobsSection").addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("[data-pricing-act]"):null;
+  if(!btn)return;
+  var card=btn.closest("[data-job]");
+  if(!card)return;
+  var job=findJob(card.getAttribute("data-job"));
+  if(!job)return;
+  var act=btn.getAttribute("data-pricing-act");
+  if(act==="save")saveJobPricingFromCard(job,card);
+  else if(act==="reset"){
+    job.pricing=null;
+    if(!job.sample)saveUserJobs();
+    addAudit("Job "+job.ref+" pricing reset to auto (rate card).");
+    adminMsg("Job "+job.ref+" pricing back to auto.",true);
+    renderJobs(true);
+  }else if(act==="extra-add"){
+    var box=card.querySelector(".price-extras");
+    var row=document.createElement("div");
+    row.className="extra-row";row.setAttribute("data-extra-row","");
+    row.innerHTML='<input type="text" class="extra-label" placeholder="Extra — tolls, ferry, parking…" aria-label="Extra charge label">'+
+      '<input type="number" class="extra-amount" step="0.01" placeholder="0.00" aria-label="Extra charge amount">'+
+      '<button class="btn small danger" type="button" data-pricing-act="extra-remove">Remove</button>';
+    box.appendChild(row);
+    row.querySelector(".extra-label").focus();
+  }else if(act==="extra-remove"){
+    var r=btn.closest("[data-extra-row]");
+    if(r)r.remove();
+  }
+});
+
+/* ---- Real .xlsx writer/reader (minimal OOXML, no library) ----
+   Writer: stored (uncompressed) zip entries with CRC32 — a valid
+   Office Open XML workbook Excel/Sheets/LibreOffice open natively.
+   Reader: central-directory parse, stored + deflate entries
+   (DecompressionStream), shared strings and inline strings. */
+var CRC_TABLE=null;
+function crc32(bytes){
+  if(!CRC_TABLE){
+    CRC_TABLE=[];
+    for(var n=0;n<256;n++){
+      var c=n;
+      for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;
+      CRC_TABLE[n]=c>>>0;
+    }
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++)
+    crc=CRC_TABLE[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function zipStoreBlob(files){
+  var enc=new TextEncoder(),chunks=[],central=[],offset=0;
+  var now=new Date();
+  var dosTime=((now.getHours()&31)<<11)|((now.getMinutes()&63)<<5)|
+    ((Math.floor(now.getSeconds()/2))&31);
+  var dosDate=(((Math.max(1980,now.getFullYear())-1980)&127)<<9)|
+    (((now.getMonth()+1)&15)<<5)|(now.getDate()&31);
+  files.forEach(function(f){
+    var nameBytes=enc.encode(f.name);
+    var data=typeof f.data==="string"?enc.encode(f.data):f.data;
+    var crc=crc32(data);
+    var local=new DataView(new ArrayBuffer(30));
+    local.setUint32(0,0x04034b50,true);
+    local.setUint16(4,20,true);local.setUint16(6,0x0800,true);
+    local.setUint16(8,0,true);
+    local.setUint16(10,dosTime,true);local.setUint16(12,dosDate,true);
+    local.setUint32(14,crc,true);
+    local.setUint32(18,data.length,true);
+    local.setUint32(22,data.length,true);
+    local.setUint16(26,nameBytes.length,true);
+    local.setUint16(28,0,true);
+    chunks.push(new Uint8Array(local.buffer),nameBytes,data);
+    var cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true);
+    cen.setUint16(4,20,true);cen.setUint16(6,20,true);
+    cen.setUint16(8,0x0800,true);cen.setUint16(10,0,true);
+    cen.setUint16(12,dosTime,true);cen.setUint16(14,dosDate,true);
+    cen.setUint32(16,crc,true);
+    cen.setUint32(20,data.length,true);
+    cen.setUint32(24,data.length,true);
+    cen.setUint16(28,nameBytes.length,true);
+    cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer),nameBytes);
+    offset+=30+nameBytes.length+data.length;
+  });
+  var centralSize=central.reduce(function(n,c){return n+c.length;},0);
+  var end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);
+  end.setUint16(8,files.length,true);
+  end.setUint16(10,files.length,true);
+  end.setUint32(12,centralSize,true);
+  end.setUint32(16,offset,true);
+  return new Blob(chunks.concat(central,[new Uint8Array(end.buffer)]),
+    {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function xmlEsc(s){
+  return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function colLetters(n){
+  var s="";
+  n+=1;
+  while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26;}
+  return s;
+}
+function sheetXml(rows){
+  var widths=[];
+  rows.forEach(function(r){
+    r.forEach(function(c,i){
+      var len=String(c==null?"":c).length;
+      widths[i]=Math.min(52,Math.max(widths[i]||10,len+2));
+    });
+  });
+  var cols=widths.map(function(w,i){
+    return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>';
+  }).join("");
+  var body=rows.map(function(r,ri){
+    var cells=r.map(function(c,ci){
+      if(c==null||c==="")return"";
+      var ref=colLetters(ci)+(ri+1);
+      var style=ri===0?' s="1"':"";
+      if(typeof c==="number"&&isFinite(c))
+        return '<c r="'+ref+'"'+style+'><v>'+c+"</v></c>";
+      if(typeof c==="boolean")
+        return '<c r="'+ref+'" t="b"'+style+'><v>'+(c?1:0)+"</v></c>";
+      return '<c r="'+ref+'" t="inlineStr"'+style+'><is><t xml:space="preserve">'+
+        xmlEsc(c)+"</t></is></c>";
+    }).join("");
+    return '<row r="'+(ri+1)+'">'+cells+"</row>";
+  }).join("");
+  var lastRef=rows.length&&rows[0].length?
+    colLetters(rows[0].length-1)+rows.length:"A1";
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    '<sheetViews><sheetView workbookViewId="0">'+
+    '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>'+
+    "</sheetView></sheetViews>"+
+    "<cols>"+cols+"</cols><sheetData>"+body+"</sheetData>"+
+    (rows.length>1?'<autoFilter ref="A1:'+lastRef+'"/>':"")+
+    "</worksheet>";
+}
+function makeWorkbookBlob(sheets){
+  sheets=sheets.filter(function(s){return s&&s.rows;}).slice(0,30);
+  if(!sheets.length)sheets=[{name:"Sheet1",rows:[[""]]}];
+  var used={};
+  sheets.forEach(function(s,i){
+    var name=String(s.name||("Sheet"+(i+1)))
+      .replace(/[\\\/\?\*\[\]:]/g," ").slice(0,31).trim()||("Sheet"+(i+1));
+    var base=name,n=2;
+    while(used[name.toLowerCase()])name=(base+" "+(n++)).slice(0,31);
+    used[name.toLowerCase()]=true;s.name=name;
+  });
+  var contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+    '<Default Extension="xml" ContentType="application/xml"/>'+
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+    sheets.map(function(s,i){
+      return '<Override PartName="/xl/worksheets/sheet'+(i+1)+
+        '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+    }).join("")+"</Types>";
+  var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  var workbook='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '+
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+
+    sheets.map(function(s,i){
+      return '<sheet name="'+xmlEsc(s.name)+'" sheetId="'+(i+1)+
+        '" r:id="rId'+(i+1)+'"/>';
+    }).join("")+"</sheets></workbook>";
+  var wbRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    sheets.map(function(s,i){
+      return '<Relationship Id="rId'+(i+1)+
+        '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+
+        (i+1)+'.xml"/>';
+    }).join("")+
+    '<Relationship Id="rId'+(sheets.length+1)+
+    '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font>'+
+    '<font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'+
+    '<fills count="2"><fill><patternFill patternType="none"/></fill>'+
+    '<fill><patternFill patternType="gray125"/></fill></fills>'+
+    '<borders count="1"><border/></borders>'+
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+    '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+    '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'+'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  var files=[
+    {name:"[Content_Types].xml",data:contentTypes},
+    {name:"_rels/.rels",data:rels},
+    {name:"xl/workbook.xml",data:workbook},
+    {name:"xl/_rels/workbook.xml.rels",data:wbRels},
+    {name:"xl/styles.xml",data:styles}];
+  sheets.forEach(function(s,i){
+    files.push({name:"xl/worksheets/sheet"+(i+1)+".xml",data:sheetXml(s.rows)});
+  });
+  return zipStoreBlob(files);
+}
+function downloadBlob(name,blob){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+function exportRowsFile(baseName,rows,format,sheetName){
+  if(format==="xlsx"){
+    downloadBlob(baseName+".xlsx",
+      makeWorkbookBlob([{name:sheetName||baseName,rows:rows}]));
+  }else{
+    download(baseName+".csv",toCsv(rows),"text/csv");
+  }
+  addAudit("Exported "+baseName+" ("+Math.max(0,rows.length-1)+
+    " rows) as "+format.toUpperCase()+".");
+  adminMsg(baseName+"."+format+" downloaded ("+
+    Math.max(0,rows.length-1)+" rows).",true);
+}
+/* XLSX reading */
+function zipEntries(buffer){
+  var bytes=new Uint8Array(buffer),view=new DataView(buffer);
+  var eocd=-1;
+  for(var i=bytes.length-22;i>=Math.max(0,bytes.length-66000);i--){
+    if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}
+  }
+  if(eocd<0)throw new Error("Not a valid .xlsx file (no zip directory).");
+  var count=view.getUint16(eocd+10,true);
+  var pos=view.getUint32(eocd+16,true),entries={};
+  for(var n=0;n<count;n++){
+    if(view.getUint32(pos,true)!==0x02014b50)break;
+    var method=view.getUint16(pos+10,true);
+    var compSize=view.getUint32(pos+20,true);
+    var nameLen=view.getUint16(pos+28,true);
+    var extraLen=view.getUint16(pos+30,true);
+    var commentLen=view.getUint16(pos+32,true);
+    var localOffset=view.getUint32(pos+42,true);
+    var name=new TextDecoder().decode(
+      bytes.subarray(pos+46,pos+46+nameLen));
+    entries[name]={method:method,compSize:compSize,localOffset:localOffset};
+    pos+=46+nameLen+extraLen+commentLen;
+  }
+  return{bytes:bytes,view:view,entries:entries};
+}
+function zipEntryBytes(zip,name){
+  var e=zip.entries[name];
+  if(!e)return Promise.resolve(null);
+  var pos=e.localOffset;
+  if(zip.view.getUint32(pos,true)!==0x04034b50)
+    return Promise.reject(new Error("Corrupt .xlsx entry: "+name));
+  var nameLen=zip.view.getUint16(pos+26,true);
+  var extraLen=zip.view.getUint16(pos+28,true);
+  var start=pos+30+nameLen+extraLen;
+  var data=zip.bytes.subarray(start,start+e.compSize);
+  if(e.method===0)return Promise.resolve(data.slice());
+  if(e.method===8){
+    if(typeof DecompressionStream==="undefined")
+      return Promise.reject(new Error(
+        "This browser cannot unpack .xlsx — export the sheet as CSV and import that instead."));
+    var stream=new Blob([data]).stream()
+      .pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Response(stream).arrayBuffer()
+      .then(function(buf){return new Uint8Array(buf);});
+  }
+  return Promise.reject(new Error("Unsupported .xlsx compression method "+e.method+"."));
+}
+function xmlTextOf(node){
+  var out="";
+  Array.prototype.forEach.call(node.getElementsByTagName("t"),function(t){
+    out+=t.textContent;});
+  return out;
+}
+function parseXlsxRows(buffer,preferSheets){
+  var zip=zipEntries(buffer);
+  var dec=new TextDecoder();
+  function entryText(name){
+    return zipEntryBytes(zip,name).then(function(b){
+      return b?dec.decode(b):null;});
+  }
+  return Promise.all([
+    entryText("xl/sharedStrings.xml"),
+    entryText("xl/workbook.xml"),
+    entryText("xl/_rels/workbook.xml.rels")
+  ]).then(function(parts){
+    var shared=[];
+    if(parts[0]){
+      var sdoc=new DOMParser().parseFromString(parts[0],"application/xml");
+      Array.prototype.forEach.call(sdoc.getElementsByTagName("si"),
+        function(si){shared.push(xmlTextOf(si));});
+    }
+    var sheetPath="xl/worksheets/sheet1.xml";
+    if(parts[1]&&parts[2]){
+      var wdoc=new DOMParser().parseFromString(parts[1],"application/xml");
+      var rdoc=new DOMParser().parseFromString(parts[2],"application/xml");
+      var rels={};
+      Array.prototype.forEach.call(rdoc.getElementsByTagName("Relationship"),
+        function(r){rels[r.getAttribute("Id")]=r.getAttribute("Target");});
+      var sheets=Array.prototype.slice.call(wdoc.getElementsByTagName("sheet"));
+      var chosen=sheets[0];
+      (preferSheets||[]).forEach(function(want){
+        var hit=sheets.filter(function(s){
+          return String(s.getAttribute("name")||"").toLowerCase()===
+            want.toLowerCase();})[0];
+        if(hit)chosen=hit;
+      });
+      if(chosen){
+        var rid=chosen.getAttribute("r:id")||
+          chosen.getAttributeNS(
+            "http://schemas.openxmlformats.org/officeDocument/2006/relationships","id");
+        var target=rels[rid];
+        if(target){
+          sheetPath=target.charAt(0)==="/"?
+            target.slice(1):"xl/"+target.replace(/^\.\//,"");
+        }
+      }
+    }
+    return entryText(sheetPath).then(function(sheetText){
+      if(!sheetText)throw new Error("No worksheet found in that .xlsx file.");
+      var doc=new DOMParser().parseFromString(sheetText,"application/xml");
+      var rows=[];
+      Array.prototype.forEach.call(doc.getElementsByTagName("row"),function(rowEl){
+        var row=[];
+        Array.prototype.forEach.call(rowEl.getElementsByTagName("c"),function(c){
+          var ref=c.getAttribute("r")||"";
+          var colMatch=/^([A-Z]+)/.exec(ref);
+          var col=0;
+          if(colMatch){
+            col=0;
+            for(var i=0;i<colMatch[1].length;i++)
+              col=col*26+(colMatch[1].charCodeAt(i)-64);
+            col-=1;
+          }else col=row.length;
+          var t=c.getAttribute("t");
+          var vEl=c.getElementsByTagName("v")[0];
+          var value="";
+          if(t==="inlineStr")value=xmlTextOf(c);
+          else if(vEl){
+            value=vEl.textContent;
+            if(t==="s")value=shared[Number(value)]||"";
+            else if(t==="b")value=value==="1"?"TRUE":"FALSE";
+          }
+          row[col]=value;
+        });
+        for(var i=0;i<row.length;i++)if(row[i]==null)row[i]="";
+        if(row.some(function(x){return String(x).trim()!=="";}))rows.push(row);
+      });
+      return rows;
+    });
+  });
+}
+function readSpreadsheetFile(file,preferSheets){
+  var name=String(file.name||"").toLowerCase();
+  if(name.slice(-5)===".xlsx"){
+    return file.arrayBuffer().then(function(buf){
+      return parseXlsxRows(buf,preferSheets);});
+  }
+  return file.text().then(function(text){return parseCsv(text);});
+}
+function sheetObjects(rows){
+  if(!rows.length)return[];
+  var headers=rows[0].map(function(h){
+    return String(h||"").trim().toLowerCase().replace(/[\s-]+/g,"_");});
+  return rows.slice(1).map(function(r){
+    var o={};
+    headers.forEach(function(h,i){o[h]=r[i]==null?"":String(r[i]).trim();});
+    return o;
+  }).filter(function(o){
+    return Object.keys(o).some(function(k){return o[k]!=="";});});
+}
+function importDateValue(v){
+  if(!v)return null;
+  var n=Number(v);
+  if(isFinite(n)&&n>20000&&n<80000&&String(v).indexOf("-")<0){
+    /* Excel serial date */
+    return Math.round((n-25569)*86400000);
+  }
+  var t=new Date(String(v).replace(" ","T")).getTime();
+  return isFinite(t)?t:null;
+}
+
+/* ---- Export datasets (CSV/XLSX, Reports/Admin workbook) ---- */
+function isoOrBlank(ts){return ts?new Date(ts).toISOString():"";}
+function dateOrBlank(ts){
+  return ts?new Date(ts).toISOString().slice(0,10):"";}
+function fleetExportRows(){
+  var rows=[["id","plate","driver","from","to","now_at","status",
+    "speed_kmh","eta_or_speed","last_update","load","sample","note"]];
+  fleet().forEach(function(v){
+    rows.push([v.id,v.plate,v.driver||"",v.live?"":v.from,v.live?"":v.to,
+      v.at,statusLabel(v),Math.round(v.speedKmh||0),
+      (typeof liveEtaText==="function"&&liveEtaText(v))||
+        (v.live?speedText(v):etaText(v)),
+      lastUpdateText(v),v.load||"",v.live?"live":"sample",v.note||""]);
+  });
+  return rows;
+}
+function jobsExportRows(){
+  var rows=[["ref","customer","status","pickup","drop","pickup_from",
+    "pickup_to","delivery_from","delivery_to","vehicle","driver","route",
+    "distance_km","hours","waiting_hours","extras","currency",
+    "price_ex_vat","vat_pct","price_inc_vat","cost_estimate","margin",
+    "margin_pct","invoiced_as","sample","notes","pod_note"]];
+  var invoiced=invoicedJobIds();
+  visibleJobs().forEach(function(job){
+    var pr=jobPricing(job);
+    var route=job.routeId?findUserRoute(job.routeId):null;
+    rows.push([job.ref,job.customer,JOB_STATUS_META[job.status].label,
+      job.pickup.name,job.drop.name,isoOrBlank(job.pickupFrom),
+      isoOrBlank(job.pickupTo),isoOrBlank(job.deliveryFrom),
+      isoOrBlank(job.deliveryTo),jobVehicleLabel(job),
+      driverNameForJob(job),route?route.name:"",
+      invRound2(pr.km),invRound2(pr.hours),pr.waitingHours,
+      invRound2(pr.extrasTotal),pr.currency,invRound2(pr.exVat),pr.vatPct,
+      invRound2(pr.incVat),invRound2(pr.totalCost),invRound2(pr.margin),
+      invRound2(pr.marginPct),invoiced[job.id]||"",
+      job.sample?"sample":"",job.notes,job.podNote]);
+  });
+  return rows;
+}
+function pricingExportRows(){
+  var rows=[["job_ref","customer","status","pickup","drop","distance_km",
+    "distance_basis","hours","hours_basis","waiting_hours","rate_source",
+    "currency","per_km","per_hour","km_charge","hour_charge",
+    "waiting_charge","fuel_surcharge","extras","price_ex_vat","vat",
+    "price_inc_vat","fuel_cost","fuel_basis","driver_cost",
+    "maintenance_cost","total_cost","margin","margin_pct","sample"]];
+  visibleJobs().forEach(function(job){
+    var pr=jobPricing(job);
+    rows.push([job.ref,job.customer,JOB_STATUS_META[job.status].label,
+      job.pickup.name,job.drop.name,invRound2(pr.km),pr.kmBasis,
+      invRound2(pr.hours),pr.hoursBasis,pr.waitingHours,pr.rateSource,
+      pr.currency,pr.rate.perKm,pr.rate.perHour,invRound2(pr.kmCharge),
+      invRound2(pr.hourCharge),invRound2(pr.waitingCharge),
+      invRound2(pr.surcharge),invRound2(pr.extrasTotal),
+      invRound2(pr.exVat),invRound2(pr.vat),invRound2(pr.incVat),
+      invRound2(pr.fuelCost),pr.fuelBasis,invRound2(pr.driverCost),
+      invRound2(pr.maintCost),invRound2(pr.totalCost),
+      invRound2(pr.margin),invRound2(pr.marginPct),
+      job.sample?"sample":""]);
+  });
+  return rows;
+}
+function customersExportRows(){
+  return [["company","contact","phone","whatsapp","email","address",
+    "preferred_channel","notes","sample"]].concat(
+    visibleCustomers().map(function(c){
+      return[c.company,c.contact,c.phone,c.whatsapp,c.email,c.address,
+        c.channel,c.notes,c.sample?"sample":""];}));
+}
+function driversExportRows(){
+  var rows=[["name","phone","licence_cat","licence_expiry","home_base",
+    "vehicle","status","shift_start","sample"]];
+  visibleDrivers().forEach(function(d){
+    rows.push([d.name,d.phone,d.licenceCat,d.licenceExpiry,d.homeBase,
+      d.vehicleKey?dmVehicleLabel(d.vehicleKey):"",d.status,
+      isoOrBlank(d.shiftStart),d.sample?"sample":""]);
+  });
+  return rows;
+}
+function fuelExportRows(){
+  var entries=visibleFuel();
+  var intervals=fuelIntervals(entries);
+  var rows=[["date","vehicle","litres","cost","currency","odometer_km",
+    "km_since_last","l_per_100km","cost_per_km","station","notes","sample"]];
+  entries.slice().sort(function(a,b){
+    return a.date<b.date?-1:1;}).forEach(function(e){
+    var iv=intervals[e.id];
+    rows.push([e.date,dmVehicleLabel(e.vehicleKey),e.litres,e.cost,
+      e.currency,e.odometerKm==null?"":e.odometerKm,
+      iv?Math.round(iv.km):"",iv?invRound2(iv.l100):"",
+      iv?invRound2(iv.costPerKm):"",e.station,e.notes,
+      e.sample?"sample":""]);
+  });
+  return rows;
+}
+function maintenanceExportRows(){
+  var list=(typeof visibleMaintenance==="function")?visibleMaintenance():[];
+  if(!list.length)return[["vehicle","sample"]];
+  var keys={};
+  list.forEach(function(m){Object.keys(m).forEach(function(k){keys[k]=true;});});
+  var cols=Object.keys(keys).filter(function(k){
+    return k!=="history";});
+  return [cols].concat(list.map(function(m){
+    return cols.map(function(k){
+      var v=m[k];
+      if(k==="vehicleKey"&&v)return dmVehicleLabel(v);
+      return v==null?"":(typeof v==="object"?JSON.stringify(v):v);
+    });}));
+}
+function invoicesExportRows(){
+  var rows=[["invoice_number","customer","contact","email","status",
+    "issue_date","due_date","sent_at","paid_at","payment_ref","currency",
+    "subtotal_ex_vat","vat","total_inc_vat","jobs","sample"]];
+  visibleInvoices().forEach(function(inv){
+    rows.push([inv.number,inv.customer.name,inv.customer.contact,
+      inv.customer.email,invoiceEffectiveStatus(inv),
+      dateOrBlank(inv.issueDate),dateOrBlank(inv.dueDate),
+      isoOrBlank(inv.sentAt),isoOrBlank(inv.paidAt),inv.paymentRef,
+      inv.currency,inv.subtotal,inv.vat,inv.total,
+      inv.lines.map(function(l){return l.ref;}).join("; "),
+      inv.sample?"sample":""]);
+  });
+  return rows;
+}
+function invoiceLinesExportRows(){
+  var rows=[["invoice_number","customer","status","job_ref","description",
+    "qty","unit_price_ex_vat","amount_ex_vat","vat_pct","vat_amount",
+    "amount_inc_vat","currency","sample"]];
+  visibleInvoices().forEach(function(inv){
+    inv.lines.forEach(function(l){
+      rows.push([inv.number,inv.customer.name,
+        invoiceEffectiveStatus(inv),l.ref,l.description,l.qty,
+        l.unitPrice,l.amount,l.vatPct,invRound2(l.amount*l.vatPct/100),
+        invRound2(l.amount*(1+l.vatPct/100)),inv.currency,
+        inv.sample?"sample":""]);
+    });
+  });
+  return rows;
+}
+function rateCardsExportRows(){
+  var rows=[["customer","currency","per_km","per_hour","waiting_per_hour",
+    "minimum_charge","fuel_surcharge_pct","vat_pct"]];
+  function row(name,r){
+    return[name,r.currency,r.perKm,r.perHour,r.waitingPerHour,r.minimum,
+      r.fuelSurchargePct,r.vatPct];}
+  rows.push(row("default",pricingState.defaultRate));
+  Object.keys(pricingState.customerRates).forEach(function(key){
+    var cust=findCustomer(key);
+    var name=cust?cust.company:
+      (key.indexOf("name:")===0?key.slice(5):key);
+    rows.push(row(name,pricingState.customerRates[key]));
+  });
+  return rows;
+}
+var EXPORT_DATASETS={
+  fleet:{label:"Fleet",sheet:"Fleet",file:"fleet",rows:fleetExportRows},
+  jobs:{label:"Jobs",sheet:"Jobs",file:"jobs",rows:jobsExportRows},
+  pricing:{label:"Job pricing & margin",sheet:"Pricing",file:"job-pricing-margin",rows:pricingExportRows},
+  customers:{label:"Customers",sheet:"Customers",file:"customers",rows:customersExportRows},
+  drivers:{label:"Drivers",sheet:"Drivers",file:"drivers",rows:driversExportRows},
+  fuel:{label:"Fuel",sheet:"Fuel",file:"fuel-entries",rows:fuelExportRows},
+  maintenance:{label:"Maintenance",sheet:"Maintenance",file:"maintenance",rows:maintenanceExportRows},
+  invoices:{label:"Invoices",sheet:"Invoices",file:"invoices",rows:invoicesExportRows},
+  invoiceLines:{label:"Invoice line items",sheet:"Invoice lines",file:"invoice-lines",rows:invoiceLinesExportRows},
+  rates:{label:"Rate cards",sheet:"Rate cards",file:"rate-cards",rows:rateCardsExportRows}
+};
+function exportDataset(key,format){
+  var ds=EXPORT_DATASETS[key];
+  if(!ds)return;
+  exportRowsFile(ds.file,ds.rows(),format,ds.sheet);
+}
+function exportAllWorkbook(){
+  var sheets=Object.keys(EXPORT_DATASETS).map(function(key){
+    var ds=EXPORT_DATASETS[key];
+    return{name:ds.sheet,rows:ds.rows()};
+  });
+  var today=new Date().toISOString().slice(0,10);
+  downloadBlob("logistics-control-tower-all-data-"+today+".xlsx",
+    makeWorkbookBlob(sheets));
+  addAudit("All-data workbook exported ("+sheets.length+
+    " sheets: "+sheets.map(function(s){return s.name;}).join(", ")+").");
+  adminMsg("All-data workbook downloaded — one sheet per dataset ("+
+    sheets.length+" sheets).",true);
+}
+function renderDataExports(){
+  var box=document.getElementById("dataExportsList");
+  if(!box)return;
+  box.innerHTML=Object.keys(EXPORT_DATASETS).map(function(key){
+    var ds=EXPORT_DATASETS[key];
+    var n=0;
+    try{n=Math.max(0,ds.rows().length-1);}catch(e){}
+    return '<div class="data-export-row"><div class="de-name"><strong>'+
+      esc(ds.label)+'</strong><span>'+n+' row'+(n===1?"":"s")+
+      ' in the current view</span></div>'+
+      '<button class="btn small" type="button" data-export-dataset="'+key+
+      '" data-export-format="csv">⬇ CSV</button>'+
+      '<button class="btn small" type="button" data-export-dataset="'+key+
+      '" data-export-format="xlsx">⬇ XLSX</button></div>';
+  }).join("");
+}
+document.addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("[data-export-dataset]"):null;
+  if(btn)exportDataset(btn.getAttribute("data-export-dataset"),
+    btn.getAttribute("data-export-format")||"csv");
+  var all=e.target.closest?e.target.closest("[data-export-all]"):null;
+  if(all)exportAllWorkbook();
+});
+
+/* ---- Invoices page UI ---- */
+var invFilter="all",invQuery="",invPrintId=null;
+function invoiceCustomerOptions(){
+  var opts=visibleCustomers().map(function(c){
+    return{value:c.id,label:c.company+(c.sample?" (sample)":""),
+      customer:c};});
+  var seen={};
+  opts.forEach(function(o){seen[o.label.toLowerCase()]=true;});
+  visibleJobs().forEach(function(job){
+    if(job.customerId)return;
+    var name=job.customer;
+    if(name&&!seen[name.toLowerCase()]){
+      seen[name.toLowerCase()]=true;
+      opts.push({value:"name:"+name,label:name+" (job name, no contact record)",
+        customer:null});
+    }
+  });
+  return opts;
+}
+function jobsForInvoicePick(value){
+  var invoiced=invoicedJobIds();
+  return visibleJobs().filter(function(job){
+    if(job.status!=="delivered"||invoiced[job.id])return false;
+    if(!value)return true;
+    if(value.indexOf("name:")===0)
+      return !job.customerId&&job.customer===value.slice(5);
+    var cust=findCustomer(value);
+    return job.customerId===value||
+      (cust&&!job.customerId&&
+        job.customer.toLowerCase()===cust.company.toLowerCase());
+  });
+}
+function renderInvoiceCreate(){
+  var sel=document.getElementById("invCustomerPick");
+  if(!sel)return;
+  var keep=sel.value;
+  var opts=invoiceCustomerOptions();
+  sel.innerHTML=opts.map(function(o){
+    return '<option value="'+esc(o.value)+'">'+esc(o.label)+"</option>";
+  }).join("")||'<option value="">No customers yet — add one on the Customers page</option>';
+  if(keep&&opts.some(function(o){return o.value===keep;}))sel.value=keep;
+  var issue=document.getElementById("invIssueDate");
+  if(issue&&!issue.value)issue.value=new Date().toISOString().slice(0,10);
+  var jobs=jobsForInvoicePick(sel.value);
+  var box=document.getElementById("invJobPick");
+  box.innerHTML=jobs.length?jobs.map(function(job){
+    var pr=jobPricing(job);
+    var done=job.history.filter(function(h){
+      return h.status==="delivered";}).pop();
+    return '<label class="inv-job-row"><input type="checkbox" class="inv-job-check" value="'+
+      esc(job.id)+'" checked><span><strong class="mono">'+esc(job.ref)+
+      "</strong> · "+esc(job.pickup.name)+" → "+esc(job.drop.name)+
+      (done?" · delivered "+esc(fmtJobTs(done.ts)):"")+
+      (job.sample?' · <span class="badge b-sample">Sample job</span>':"")+
+      "<br>Price <strong>"+fmtMoney(pr.currency,pr.exVat)+
+      "</strong> ex VAT · margin "+fmtMoney(pr.currency,pr.margin)+
+      " · "+fmtKm(pr.km)+" km</span></label>";
+  }).join(""):
+    '<p class="count-note">No delivered, uninvoiced jobs for this customer. '+
+    'Advance a job to Delivered on the Jobs page (or Driver view) and it appears here.</p>';
+}
+function generateInvoice(){
+  var sel=document.getElementById("invCustomerPick");
+  var status=document.getElementById("invCreateStatus");
+  var checked=Array.prototype.slice.call(
+    document.querySelectorAll(".inv-job-check:checked"))
+    .map(function(c){return findJob(c.value);}).filter(Boolean);
+  if(!checked.length){
+    status.textContent="Tick at least one delivered job to invoice.";
+    adminMsg("Tick at least one delivered job to invoice.",false);
+    return null;
+  }
+  var anySample=checked.some(function(j){return j.sample;});
+  var anyReal=checked.some(function(j){return !j.sample;});
+  if(anySample&&anyReal){
+    status.textContent="Sample and your own jobs cannot share an invoice — generate them separately.";
+    adminMsg(status.textContent,false);
+    return null;
+  }
+  var cust=sel.value&&sel.value.indexOf("name:")!==0?
+    findCustomer(sel.value):customerForJob(checked[0]);
+  var company=pricingState.company;
+  var issueVal=document.getElementById("invIssueDate").value;
+  var issue=issueVal?new Date(issueVal+"T12:00:00").getTime():Date.now();
+  var dueVal=document.getElementById("invDueDate").value;
+  var due=dueVal?new Date(dueVal+"T12:00:00").getTime():
+    issue+company.paymentTermsDays*86400000;
+  var number=(anySample?"SMP-":"")+company.invoicePrefix+
+    String(company.nextNumber).padStart(4,"0");
+  var lines=checked.map(function(job){
+    var pr=jobPricing(job);
+    var done=job.history.filter(function(h){
+      return h.status==="delivered";}).pop();
+    return{jobId:job.id,ref:job.ref,
+      description:job.ref+" — "+job.pickup.name+" → "+job.drop.name+
+        (done?" (delivered "+new Date(done.ts).toLocaleDateString([],{
+          day:"numeric",month:"short",year:"numeric"})+")":"")+
+        " · "+fmtKm(pr.km)+" km",
+      qty:1,unitPrice:invRound2(pr.exVat),amount:invRound2(pr.exVat),
+      vatPct:pr.vatPct,currency:pr.currency};
+  });
+  var currencies={};
+  lines.forEach(function(l){currencies[l.currency]=true;});
+  if(Object.keys(currencies).length>1){
+    status.textContent="Selected jobs price in different currencies — invoice them separately.";
+    adminMsg(status.textContent,false);
+    return null;
+  }
+  var inv=sanitizeInvoice({
+    id:"inv-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    number:number,
+    customer:{id:cust?cust.id:null,
+      name:cust?cust.company:checked[0].customer,
+      contact:cust?cust.contact:"",email:cust?cust.email:"",
+      phone:cust?cust.phone:"",whatsapp:cust?customerWhatsappNumber(cust):"",
+      address:cust?cust.address:"",
+      channel:cust?cust.channel:"email"},
+    currency:lines[0].currency,lines:lines,status:"draft",
+    issueDate:issue,dueDate:due,sample:anySample,
+    scope:anySample?state.mode:null,
+    profileUpdatedAt:company.updatedAt,createdAt:Date.now()});
+  if(anySample)sampleInvoices.unshift(inv);
+  else{
+    pricingState.invoices.unshift(inv);
+    company.nextNumber+=1;
+    savePricingState();
+  }
+  addAudit("Invoice "+inv.number+" generated for "+inv.customer.name+
+    " ("+checked.length+" job"+(checked.length===1?"":"s")+": "+
+    checked.map(function(j){return j.ref;}).join(", ")+") — "+
+    fmtMoney(inv.currency,inv.total)+" inc VAT, due "+
+    dateOrBlank(inv.dueDate)+(anySample?" (sample)":"")+".");
+  status.textContent="Invoice "+inv.number+" created as draft — "+
+    fmtMoney(inv.currency,inv.total)+" inc VAT. View or send it below.";
+  adminMsg(status.textContent,true);
+  invPrintId=inv.id;
+  renderInvoices();
+  renderJobs(true);
+  var wrap=document.getElementById("invoicePrintWrap");
+  if(wrap)wrap.scrollIntoView({behavior:"smooth",block:"start"});
+  return inv;
+}
+function invoiceMessage(inv){
+  var company=pricingState.company;
+  var from=company.businessName||"your logistics provider";
+  return "Hello "+(inv.customer.contact||inv.customer.name)+
+    ", invoice "+inv.number+" from "+from+" for "+
+    fmtMoney(inv.currency,inv.total)+" (inc VAT) is ready. "+
+    "Jobs: "+inv.lines.map(function(l){return l.ref;}).join(", ")+
+    ". Due "+new Date(inv.dueDate).toLocaleDateString([],{
+      day:"numeric",month:"long",year:"numeric"})+
+    (company.bankName||company.iban||company.bankAccount?
+      ". Payment: "+[company.bankName,
+        company.sortCode?"sort code "+company.sortCode:"",
+        company.bankAccount?"account "+company.bankAccount:"",
+        company.iban?"IBAN "+company.iban:""]
+        .filter(Boolean).join(", ")+
+        " — please quote "+inv.number+".":".")+
+    " Reply to this message if anything looks wrong.";
+}
+function invoiceDeepLinksHtml(inv){
+  var msg=invoiceMessage(inv),links=[];
+  var wa=phoneDigits(inv.customer.whatsapp||inv.customer.phone);
+  if(wa)links.push('<a class="btn small" target="_blank" rel="noopener" data-inv-link="whatsapp" href="https://wa.me/'+
+    wa+"?text="+encodeURIComponent(msg)+'">WhatsApp</a>');
+  if(inv.customer.phone||inv.customer.whatsapp)
+    links.push('<a class="btn small" data-inv-link="sms" href="sms:'+
+      esc(phoneE164(inv.customer.phone||inv.customer.whatsapp))+
+      "?&body="+encodeURIComponent(msg)+'">SMS</a>');
+  if(inv.customer.email)
+    links.push('<a class="btn small" data-inv-link="email" href="mailto:'+
+      esc(inv.customer.email)+"?subject="+
+      encodeURIComponent("Invoice "+inv.number+" — "+
+        fmtMoney(inv.currency,inv.total))+
+      "&body="+encodeURIComponent(msg)+'">Email</a>');
+  return links.join("");
+}
+function invoiceProviderKind(inv){
+  if(inv.sample)return"deeplink";
+  var channel=inv.customer.channel;
+  if(channel==="none")channel=inv.customer.email?"email":"whatsapp";
+  return routedProvider(channel);
+}
+function setInvoiceStatus(inv,status,via){
+  var from=invoiceEffectiveStatus(inv);
+  inv.status=status;
+  if(status==="sent"&&!inv.sentAt)inv.sentAt=Date.now();
+  if(status==="paid"&&!inv.paidAt)inv.paidAt=Date.now();
+  if(status!=="paid")inv.paidAt=null;
+  if(!inv.sample)savePricingState();
+  addAudit("Invoice "+inv.number+" "+from+" → "+status+
+    (via?" via "+via:"")+" ("+inv.customer.name+", "+
+    fmtMoney(inv.currency,inv.total)+")"+
+    (inv.sample?" (sample)":"")+".");
+  adminMsg("Invoice "+inv.number+" is now "+status+".",true);
+  renderInvoices();renderAlerts();updateInvoiceBadge();
+}
+function sendInvoiceViaProvider(inv,btn){
+  var channel=inv.customer.channel;
+  if(channel==="none")channel=inv.customer.email?"email":"whatsapp";
+  var kind=routedProvider(channel);
+  if(kind==="deeplink"||kind==="webhook"){
+    adminMsg("No direct provider routed for "+CHANNEL_META[channel].label+
+      " — use the WhatsApp/SMS/email link, or add a provider in Settings → Integrations.",false);
+    return;
+  }
+  var item={whatsapp:inv.customer.whatsapp,phone:inv.customer.phone,
+    email:inv.customer.email};
+  var to=destinationForChannel(item,channel);
+  if(!to){
+    adminMsg("No "+CHANNEL_META[channel].label+" destination for "+
+      inv.customer.name+" — add it on the Customers page.",false);
+    return;
+  }
+  if(btn){btn.disabled=true;btn.textContent="Sending…";}
+  sendProviderMessage(kind,channel,to,
+    "Invoice "+inv.number+" — "+fmtMoney(inv.currency,inv.total),
+    invoiceMessage(inv),
+    {phone:inv.customer.phone,whatsapp:inv.customer.whatsapp,
+     email:inv.customer.email,customer:inv.customer.name,
+     contact:inv.customer.contact,job:inv.number,event:"invoice",eta:""})
+  .then(function(result){
+    addDeliveryLog({kind:kind,channel:channel,event:"invoice",
+      jobRef:inv.number,customer:inv.customer.name,ok:result.ok,
+      status:result.status,detail:result.detail,auto:false,retry:null});
+    if(result.ok){
+      setInvoiceStatus(inv,"sent",PROVIDER_LABELS[kind]+" "+
+        CHANNEL_META[channel].label);
+    }else{
+      adminMsg("Invoice "+inv.number+" send failed: "+result.detail+
+        " The deep links still work.",false);
+      renderInvoices();
+    }
+  });
+}
+function invoiceSheetHtml(inv){
+  var co=pricingState.company;
+  var changed=co.updatedAt>inv.profileUpdatedAt&&inv.profileUpdatedAt>0;
+  var logoHtml=co.logo?
+    '<img class="inv-logo" src="'+co.logo+'" alt="'+
+      esc(co.businessName||"Company")+' logo">':
+    '<div class="inv-logo-text">'+
+      esc(co.logoText||co.businessName||"Your company")+"</div>";
+  var coLines=[co.businessName,co.address,
+    [co.phone,co.email,co.website].filter(Boolean).join(" · "),
+    co.vatId?"VAT/tax ID: "+co.vatId:"",
+    co.regNumber?"Company no: "+co.regNumber:""].filter(Boolean).join("\n");
+  var billLines=[inv.customer.name,inv.customer.contact,
+    inv.customer.address,inv.customer.email,
+    inv.customer.phone].filter(Boolean).join("\n");
+  var payLines=[
+    co.bankName?"Bank: "+co.bankName:"",
+    co.sortCode?"Sort code: "+co.sortCode:"",
+    co.bankAccount?"Account: "+co.bankAccount:"",
+    co.iban?"IBAN: "+co.iban:"",
+    "Please quote "+inv.number+" as the payment reference."].filter(Boolean).join("\n");
+  var eff=invoiceEffectiveStatus(inv);
+  return (changed?
+    '<div class="inv-changed-note no-print">Company profile changed since this invoice was issued — shown with the current profile. '+
+    '<button class="btn small" type="button" data-inv-act="regenerate" data-inv-id="'+
+    esc(inv.id)+'">Regenerate with current profile</button></div>':"")+
+    '<div class="invoice-sheet" style="--inv-brand:'+esc(co.brandColour)+'">'+
+    '<div class="inv-head"><div>'+logoHtml+
+    '<div class="inv-co">'+esc(coLines)+"</div></div>"+
+    '<div class="inv-title"><h2>INVOICE</h2><div><strong>'+
+    esc(inv.number)+"</strong>"+(inv.sample?" (sample)":"")+"</div>"+
+    "<div>Issued "+esc(new Date(inv.issueDate).toLocaleDateString([],{
+      day:"numeric",month:"long",year:"numeric"}))+"</div>"+
+    "<div>Due "+esc(new Date(inv.dueDate).toLocaleDateString([],{
+      day:"numeric",month:"long",year:"numeric"}))+"</div>"+
+    "<div>Status: "+esc(INVOICE_STATUS_META[eff].label)+"</div></div></div>"+
+    '<div class="inv-cols"><div><h3>Bill to</h3><div class="inv-party">'+
+    esc(billLines)+"</div></div>"+
+    "<div><h3>Payment terms</h3><div>"+co.paymentTermsDays+
+    " days from issue date</div></div></div>"+
+    "<table><thead><tr><th>Description</th><th class=\"num\">Qty</th>"+
+    "<th class=\"num\">Unit ex VAT</th><th class=\"num\">Amount ex VAT</th>"+
+    "<th class=\"num\">VAT %</th></tr></thead><tbody>"+
+    inv.lines.map(function(l){
+      return "<tr><td>"+esc(l.description)+'</td><td class="num">'+l.qty+
+        '</td><td class="num">'+fmtMoney(inv.currency,l.unitPrice)+
+        '</td><td class="num">'+fmtMoney(inv.currency,l.amount)+
+        '</td><td class="num">'+l.vatPct+"%</td></tr>";
+    }).join("")+"</tbody></table>"+
+    '<div class="inv-totals">'+
+    "<div><span>Subtotal ex VAT</span><span>"+
+    fmtMoney(inv.currency,inv.subtotal)+"</span></div>"+
+    "<div><span>VAT</span><span>"+fmtMoney(inv.currency,inv.vat)+
+    "</span></div>"+
+    '<div class="grand"><span>Total due</span><span>'+
+    fmtMoney(inv.currency,inv.total)+"</span></div></div>"+
+    '<div class="inv-pay"><h3>Payment details</h3>'+esc(payLines)+"</div>"+
+    (co.footerNote?'<div class="inv-foot">'+esc(co.footerNote)+"</div>":"")+
+    "</div>"+
+    '<div class="btn-row no-print" style="justify-content:center">'+
+    '<span class="count-note">Print / PDF: use your browser Print (Ctrl/Cmd+P) — only this invoice sheet prints; choose “Save as PDF” there.</span>'+
+    '<button class="btn small" type="button" data-inv-act="regenerate" data-inv-id="'+
+    esc(inv.id)+'">Regenerate</button>'+
+    '<button class="btn small" type="button" data-inv-act="close-print">Close invoice view</button></div>';
+}
+function renderInvoicePrint(){
+  var wrap=document.getElementById("invoicePrintWrap");
+  if(!wrap)return;
+  var inv=invPrintId?findInvoice(invPrintId):null;
+  wrap.innerHTML=inv?invoiceSheetHtml(inv):"";
+}
+function renderInvoices(){
+  var list=document.getElementById("invoiceList");
+  if(!list)return;
+  renderInvoiceCreate();
+  fillRateForm(false);
+  fillCostForm(false);
+  fillCompanyForms(false);
+  var all=visibleInvoices();
+  var outstanding=all.filter(function(i){
+    var s=invoiceEffectiveStatus(i);return s==="sent"||s==="overdue";});
+  var overdue=all.filter(function(i){
+    return invoiceEffectiveStatus(i)==="overdue";});
+  function sumByCurrency(list2){
+    var by={};
+    list2.forEach(function(i){by[i.currency]=(by[i.currency]||0)+i.total;});
+    var parts=Object.keys(by).map(function(c){return fmtMoney(c,by[c]);});
+    return parts.length?parts.join(" + "):fmtMoney("£",0);
+  }
+  var uninvoiced=jobsForInvoicePick("");
+  document.getElementById("invoiceCount").textContent=
+    "— "+all.length+" invoice"+(all.length===1?"":"s")+
+    (isLive()?"":" incl. sample");
+  document.getElementById("invoicesSummary").innerHTML=
+    '<span class="crm-sum"><strong>'+sumByCurrency(outstanding)+
+    "</strong>Outstanding (sent)</span>"+
+    '<span class="crm-sum"><strong>'+overdue.length+
+    "</strong>Overdue</span>"+
+    '<span class="crm-sum"><strong>'+
+    all.filter(function(i){return i.status==="draft";}).length+
+    "</strong>Drafts</span>"+
+    '<span class="crm-sum"><strong>'+
+    all.filter(function(i){return i.status==="paid";}).length+
+    "</strong>Paid</span>"+
+    '<span class="crm-sum"><strong>'+uninvoiced.length+
+    "</strong>Delivered uninvoiced jobs</span>";
+  var filters=[["all","All"],["draft","Draft"],["sent","Sent"],
+    ["overdue","Overdue"],["paid","Paid"],["cancelled","Cancelled"]];
+  document.getElementById("invChips").innerHTML=filters.map(function(f){
+    return '<button class="chip" type="button" data-inv-filter="'+f[0]+
+      '" aria-pressed="'+(invFilter===f[0])+'">'+f[1]+"</button>";
+  }).join("");
+  var q=invQuery.toLowerCase();
+  var shown=all.filter(function(inv){
+    if(invFilter!=="all"&&invoiceEffectiveStatus(inv)!==invFilter)
+      return false;
+    if(!q)return true;
+    return (inv.number+" "+inv.customer.name+" "+
+      inv.lines.map(function(l){return l.ref;}).join(" "))
+      .toLowerCase().indexOf(q)>-1;
+  }).sort(function(a,b){return b.issueDate-a.issueDate;});
+  list.innerHTML=shown.map(function(inv){
+    var eff=invoiceEffectiveStatus(inv);
+    var meta=INVOICE_STATUS_META[eff];
+    var kind=invoiceProviderKind(inv);
+    return '<div class="inv-card'+(eff==="overdue"?" inv-overdue":"")+
+      (eff==="paid"?" inv-paid":"")+'" data-invoice="'+esc(inv.id)+'">'+
+      '<div class="inv-top"><span class="inv-num mono">'+esc(inv.number)+
+      '</span><span class="badge '+meta.cls+'">'+meta.label+"</span>"+
+      (inv.sample?'<span class="badge b-sample">Sample invoice</span>':"")+
+      '<span class="inv-total">'+fmtMoney(inv.currency,inv.total)+
+      "</span></div>"+
+      '<div class="inv-meta"><strong>'+esc(inv.customer.name)+"</strong> · "+
+      inv.lines.length+" line"+(inv.lines.length===1?"":"s")+" ("+
+      esc(inv.lines.map(function(l){return l.ref;}).join(", "))+")<br>"+
+      "Issued "+esc(dateOrBlank(inv.issueDate))+" · Due "+
+      esc(dateOrBlank(inv.dueDate))+
+      (inv.sentAt?" · Sent "+esc(dateOrBlank(inv.sentAt)):"")+
+      (inv.paidAt?" · Paid "+esc(dateOrBlank(inv.paidAt)):"")+
+      (inv.paymentRef?" · Ref "+esc(inv.paymentRef):"")+
+      " · ex VAT "+fmtMoney(inv.currency,inv.subtotal)+
+      " + VAT "+fmtMoney(inv.currency,inv.vat)+"</div>"+
+      '<div class="btn-row">'+
+      '<button class="btn small primary" type="button" data-inv-act="view">View invoice</button>'+
+      (inv.status==="draft"?
+        '<button class="btn small" type="button" data-inv-act="sent">Mark sent</button>':"")+
+      (inv.status==="sent"?
+        '<button class="btn small" type="button" data-inv-act="paid">Mark paid</button>':"")+
+      (inv.status==="paid"?
+        '<button class="btn small" type="button" data-inv-act="unpaid">Mark unpaid</button>':"")+
+      (inv.status!=="paid"&&inv.status!=="cancelled"?
+        '<button class="btn small danger" type="button" data-inv-act="cancel">Cancel</button>':"")+
+      (inv.status==="cancelled"?
+        '<button class="btn small" type="button" data-inv-act="reopen">Reopen as draft</button>'+
+        '<button class="btn small danger" type="button" data-inv-act="delete">Delete</button>':"")+
+      (inv.status==="draft"?
+        '<button class="btn small danger" type="button" data-inv-act="delete">Delete</button>':"")+
+      (kind!=="deeplink"&&kind!=="webhook"&&inv.status!=="paid"&&inv.status!=="cancelled"?
+        '<button class="btn small" type="button" data-inv-act="provider-send">Send via '+
+        esc(PROVIDER_LABELS[kind])+"</button>":"")+
+      invoiceDeepLinksHtml(inv)+
+      '<button class="btn small" type="button" data-inv-act="copy">Copy summary</button>'+
+      "</div></div>";
+  }).join("")||'<p class="count-note">No invoices match. Generate one from delivered jobs above.</p>';
+  renderInvoicePrint();
+  updateInvoiceBadge();
+}
+document.getElementById("invoicesCard").addEventListener("click",function(e){
+  var chip=e.target.closest?e.target.closest("[data-inv-filter]"):null;
+  if(chip){invFilter=chip.getAttribute("data-inv-filter");renderInvoices();return;}
+  var link=e.target.closest?e.target.closest("[data-inv-link]"):null;
+  var card=e.target.closest?e.target.closest("[data-invoice]"):null;
+  if(link&&card){
+    var linv=findInvoice(card.getAttribute("data-invoice"));
+    if(linv&&linv.status==="draft")
+      setInvoiceStatus(linv,"sent",link.getAttribute("data-inv-link")+" link");
+    else if(linv)
+      addAudit("Invoice "+linv.number+" opened via "+
+        link.getAttribute("data-inv-link")+" link.");
+    return;
+  }
+  var btn=e.target.closest?e.target.closest("[data-inv-act]"):null;
+  if(!btn)return;
+  var act=btn.getAttribute("data-inv-act");
+  if(act==="close-print"){invPrintId=null;renderInvoicePrint();return;}
+  var inv=btn.getAttribute("data-inv-id")?
+    findInvoice(btn.getAttribute("data-inv-id")):
+    (card?findInvoice(card.getAttribute("data-invoice")):null);
+  if(!inv)return;
+  if(act==="view"){
+    invPrintId=inv.id;renderInvoicePrint();
+    document.getElementById("invoicePrintWrap")
+      .scrollIntoView({behavior:"smooth",block:"start"});
+  }else if(act==="regenerate"){
+    inv.profileUpdatedAt=pricingState.company.updatedAt;
+    if(!inv.sample)savePricingState();
+    invPrintId=inv.id;
+    addAudit("Invoice "+inv.number+
+      " regenerated with the current company profile.");
+    adminMsg("Invoice "+inv.number+
+      " regenerated with the current company profile.",true);
+    renderInvoices();
+  }else if(act==="sent")setInvoiceStatus(inv,"sent","manual");
+  else if(act==="paid")setInvoiceStatus(inv,"paid","manual");
+  else if(act==="unpaid")setInvoiceStatus(inv,"sent","marked unpaid");
+  else if(act==="reopen")setInvoiceStatus(inv,"draft","reopened");
+  else if(act==="cancel"){
+    armOrRun(btn,"Confirm cancel?",function(){
+      setInvoiceStatus(inv,"cancelled","manual");
+      renderJobs(true);
+    });
+  }else if(act==="delete"){
+    armOrRun(btn,"Confirm delete?",function(){
+      if(inv.sample)
+        sampleInvoices=sampleInvoices.filter(function(i){return i.id!==inv.id;});
+      else{
+        pricingState.invoices=pricingState.invoices.filter(function(i){
+          return i.id!==inv.id;});
+        savePricingState();
+      }
+      if(invPrintId===inv.id)invPrintId=null;
+      addAudit("Invoice "+inv.number+" deleted"+
+        (inv.sample?" (sample)":"")+".");
+      adminMsg("Invoice "+inv.number+" deleted.",true);
+      renderInvoices();renderJobs(true);
+    });
+  }else if(act==="provider-send")sendInvoiceViaProvider(inv,btn);
+  else if(act==="copy"){
+    var text=invoiceMessage(inv);
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        adminMsg("Invoice "+inv.number+" summary copied.",true);
+      },function(){adminMsg("Copy was blocked by the browser.",false);});
+    }else adminMsg("Copy is not available in this browser.",false);
+  }
+});
+document.getElementById("invCustomerPick").addEventListener("change",renderInvoiceCreate);
+document.getElementById("invGenerateBtn").addEventListener("click",generateInvoice);
+document.getElementById("invSearch").addEventListener("input",function(){
+  invQuery=this.value;renderInvoices();
+});
+
+/* ---- Rate cards & cost settings UI ---- */
+function rateScopeOptions(){
+  var opts=[{value:"default",label:"Default rate card"}];
+  visibleCustomers().forEach(function(c){
+    opts.push({value:c.id,label:c.company+(c.sample?" (sample)":"")+
+      (pricingState.customerRates[c.id]?" — own rate card":"")});
+  });
+  visibleJobs().forEach(function(job){
+    if(job.customerId)return;
+    var key="name:"+job.customer.trim().toLowerCase();
+    if(!opts.some(function(o){return o.value===key;}))
+      opts.push({value:key,label:job.customer+" (job name)"});
+  });
+  return opts;
+}
+function fillRateForm(force){
+  var sel=document.getElementById("rateScope");
+  if(!sel)return;
+  var active=document.activeElement;
+  var card=document.getElementById("ratesCard");
+  if(!force&&active&&card&&card.contains(active)&&
+     (active.tagName==="INPUT"||active.tagName==="SELECT"))return;
+  var keep=sel.value||"default";
+  var opts=rateScopeOptions();
+  sel.innerHTML=opts.map(function(o){
+    return '<option value="'+esc(o.value)+'">'+esc(o.label)+"</option>";
+  }).join("");
+  sel.value=opts.some(function(o){return o.value===keep;})?keep:"default";
+  var rate=sel.value==="default"?pricingState.defaultRate:
+    (pricingState.customerRates[sel.value]||pricingState.defaultRate);
+  document.getElementById("rateCurrency").value=rate.currency;
+  document.getElementById("ratePerKm").value=rate.perKm;
+  document.getElementById("ratePerHour").value=rate.perHour;
+  document.getElementById("rateWaiting").value=rate.waitingPerHour;
+  document.getElementById("rateMinimum").value=rate.minimum;
+  document.getElementById("rateFuelSurcharge").value=rate.fuelSurchargePct;
+  document.getElementById("rateVat").value=rate.vatPct;
+  var tag=document.getElementById("rateSampleTag");
+  if(tag){
+    tag.textContent=pricingState.ratesSaved?"Your rates":"Sample rates — save your own";
+    tag.className="tag"+(pricingState.ratesSaved?" live":"");
+  }
+  var del=document.getElementById("rateDeleteBtn");
+  if(del)del.disabled=sel.value==="default"||
+    !pricingState.customerRates[sel.value];
+}
+function fillCostForm(force){
+  var el=document.getElementById("costFuelPrice");
+  if(!el)return;
+  var active=document.activeElement;
+  var card=document.getElementById("ratesCard");
+  if(!force&&active&&card&&card.contains(active)&&
+     active.tagName==="INPUT")return;
+  el.value=pricingState.cost.fuelPricePerLitre;
+  document.getElementById("costConsumption").value=
+    pricingState.cost.consumptionL100;
+  document.getElementById("costDriverHour").value=
+    pricingState.cost.driverHourRate;
+  document.getElementById("costMaintKm").value=
+    pricingState.cost.maintenancePerKm;
+}
+document.getElementById("rateScope").addEventListener("change",function(){
+  fillRateForm(true);
+});
+document.getElementById("rateSaveBtn").addEventListener("click",function(){
+  var scope=document.getElementById("rateScope").value;
+  var rate=sanitizeRate({
+    currency:document.getElementById("rateCurrency").value,
+    perKm:document.getElementById("ratePerKm").value,
+    perHour:document.getElementById("ratePerHour").value,
+    waitingPerHour:document.getElementById("rateWaiting").value,
+    minimum:document.getElementById("rateMinimum").value,
+    fuelSurchargePct:document.getElementById("rateFuelSurcharge").value,
+    vatPct:document.getElementById("rateVat").value});
+  if(scope==="default")pricingState.defaultRate=rate;
+  else pricingState.customerRates[scope]=rate;
+  pricingState.ratesSaved=true;
+  savePricingState();
+  var label=scope==="default"?"Default rate card":
+    "Rate card for "+(findCustomer(scope)?
+      findCustomer(scope).company:scope.replace(/^name:/,""));
+  addAudit(label+" saved: "+rate.currency+rate.perKm+"/km, "+
+    rate.currency+rate.perHour+"/h, waiting "+rate.currency+
+    rate.waitingPerHour+"/h, minimum "+rate.currency+rate.minimum+
+    ", fuel surcharge "+rate.fuelSurchargePct+"%, VAT "+rate.vatPct+"%.");
+  document.getElementById("rateStatus").textContent=
+    label+" saved — job prices and margins updated.";
+  adminMsg(label+" saved.",true);
+  fillRateForm(true);renderInvoices();renderJobs(true);
+});
+document.getElementById("rateDeleteBtn").addEventListener("click",function(){
+  var scope=document.getElementById("rateScope").value;
+  if(scope==="default"||!pricingState.customerRates[scope])return;
+  delete pricingState.customerRates[scope];
+  savePricingState();
+  addAudit("Customer rate card override deleted ("+scope+
+    ") — default card applies again.");
+  document.getElementById("rateStatus").textContent=
+    "Override deleted — this customer prices on the default card.";
+  fillRateForm(true);renderInvoices();renderJobs(true);
+});
+document.getElementById("costSaveBtn").addEventListener("click",function(){
+  pricingState.cost={
+    fuelPricePerLitre:invNum(document.getElementById("costFuelPrice").value,1.55,0,20),
+    consumptionL100:invNum(document.getElementById("costConsumption").value,32,1,150),
+    driverHourRate:invNum(document.getElementById("costDriverHour").value,24,0,500),
+    maintenancePerKm:invNum(document.getElementById("costMaintKm").value,0.22,0,10)};
+  savePricingState();
+  addAudit("Cost settings saved: fuel "+
+    pricingState.cost.fuelPricePerLitre+"/L, "+
+    pricingState.cost.consumptionL100+" L/100 km, driver "+
+    pricingState.cost.driverHourRate+"/h, maintenance "+
+    pricingState.cost.maintenancePerKm+"/km.");
+  document.getElementById("costStatus").textContent=
+    "Cost settings saved — margins updated.";
+  adminMsg("Cost settings saved.",true);
+  renderInvoices();renderJobs(true);
+});
+
+/* ---- Spreadsheet imports: rate cards + invoice payments ---- */
+function importRateRows(rows){
+  var objs=sheetObjects(rows),applied=0,skipped=[];
+  objs.forEach(function(o){
+    var customer=String(o.customer||o.company||"").trim();
+    var curMap={GBP:"£",EUR:"€",USD:"$"};
+    var rate=sanitizeRate({
+      currency:curMap[String(o.currency||"").toUpperCase()]||o.currency||"£",
+      perKm:o.per_km!=null&&o.per_km!==""?o.per_km:o.perkm,
+      perHour:o.per_hour,waitingPerHour:o.waiting_per_hour,
+      minimum:o.minimum_charge!=null&&o.minimum_charge!==""?
+        o.minimum_charge:o.minimum,
+      fuelSurchargePct:o.fuel_surcharge_pct,vatPct:o.vat_pct});
+    if(!customer||customer.toLowerCase()==="default"){
+      pricingState.defaultRate=rate;applied++;return;
+    }
+    var cust=findCustomerByName(customer)||findCustomer(customer);
+    var key=cust?cust.id:"name:"+customer.toLowerCase();
+    pricingState.customerRates[key]=rate;applied++;
+  });
+  if(applied){
+    pricingState.ratesSaved=true;
+    savePricingState();
+    addAudit("Rate cards imported from spreadsheet ("+applied+" card"+
+      (applied===1?"":"s")+")"+(skipped.length?
+        ", skipped: "+skipped.join(", "):"")+".");
+  }
+  return{applied:applied,skipped:skipped};
+}
+function importPaymentRows(rows){
+  var objs=sheetObjects(rows),applied=0,missing=[];
+  objs.forEach(function(o){
+    var number=String(o.invoice_number||o.number||o.invoice||"").trim();
+    if(!number)return;
+    var inv=pricingState.invoices.filter(function(i){
+      return i.number.toLowerCase()===number.toLowerCase();})[0];
+    if(!inv){missing.push(number);return;}
+    var status=String(o.status||"").trim().toLowerCase();
+    if(status==="overdue")status="sent";
+    if(INVOICE_STATUSES.indexOf(status)>-1)inv.status=status;
+    var paidTs=importDateValue(o.paid_date||o.payment_date||o.paid_at);
+    if(paidTs){inv.paidAt=paidTs;if(!status)inv.status="paid";}
+    if(inv.status==="paid"&&!inv.paidAt)inv.paidAt=Date.now();
+    if(inv.status!=="paid")inv.paidAt=null;
+    if(o.payment_ref||o.reference)
+      inv.paymentRef=String(o.payment_ref||o.reference).slice(0,120);
+    if(inv.status==="sent"&&!inv.sentAt)inv.sentAt=Date.now();
+    applied++;
+  });
+  if(applied){
+    savePricingState();
+    addAudit("Invoice payments/status imported from spreadsheet ("+
+      applied+" invoice"+(applied===1?"":"s")+" updated"+
+      (missing.length?", not found: "+missing.join(", "):"")+").");
+  }
+  return{applied:applied,missing:missing};
+}
+function wireSpreadsheetImport(inputId,preferSheets,handler,doneText){
+  var input=document.getElementById(inputId);
+  if(!input)return;
+  input.addEventListener("change",function(){
+    var file=this.files&&this.files[0];
+    this.value="";
+    if(!file)return;
+    var status=document.getElementById("invImportStatus");
+    status.textContent="Reading "+file.name+"…";
+    readSpreadsheetFile(file,preferSheets).then(function(rows){
+      var result=handler(rows);
+      status.textContent=doneText(result,file.name);
+      adminMsg(status.textContent,result.applied>0);
+      renderInvoices();renderJobs(true);renderAlerts();
+    }).catch(function(err){
+      status.textContent="Import failed: "+err.message;
+      adminMsg(status.textContent,false);
+    });
+  });
+}
+wireSpreadsheetImport("rateImportFile",["Rate cards","Rates"],
+  importRateRows,function(r,name){
+    return "Rate cards imported from "+name+": "+r.applied+
+      " card"+(r.applied===1?"":"s")+" applied.";
+  });
+wireSpreadsheetImport("payImportFile",["Invoices","Payments"],
+  importPaymentRows,function(r,name){
+    return "Payments imported from "+name+": "+r.applied+
+      " invoice"+(r.applied===1?"":"s")+" updated"+
+      (r.missing.length?"; not found: "+r.missing.join(", "):"")+".";
+  });
+document.getElementById("rateTemplateBtn").addEventListener("click",function(){
+  download("rate-cards-template.csv",toCsv([
+    ["customer","currency","per_km","per_hour","waiting_per_hour",
+     "minimum_charge","fuel_surcharge_pct","vat_pct"],
+    ["default","£",1.35,38,45,180,8,20],
+    ["Acme Retail Ltd","£",1.2,35,40,150,8,20]]),"text/csv");
+  adminMsg("Rate card template downloaded (CSV) — XLSX with the same columns imports too.",true);
+});
+document.getElementById("payTemplateBtn").addEventListener("click",function(){
+  download("invoice-payments-template.csv",toCsv([
+    ["invoice_number","status","paid_date","payment_ref"],
+    ["INV-0001","paid","2026-12-20","BANK-REF-123"]]),"text/csv");
+  adminMsg("Payment import template downloaded (CSV) — XLSX with the same columns imports too.",true);
+});
+
+/* ---- Company profile (Settings -> Company + Invoices page) ---- */
+var COMPANY_FIELDS=[
+  ["businessName","Business name","text","e.g. Acme Logistics Ltd"],
+  ["logoText","Logo text (if no logo image)","text","e.g. ACME"],
+  ["address","Address","textarea","Street, city, postcode, country"],
+  ["phone","Phone","tel","+44 …"],
+  ["email","Email","email","accounts@example.com"],
+  ["website","Website","text","example.com"],
+  ["vatId","VAT / tax ID","text","GB123456789"],
+  ["regNumber","Company registration number","text","01234567"],
+  ["bankName","Bank name","text","e.g. Barclays"],
+  ["sortCode","Sort code","text","20-00-00"],
+  ["bankAccount","Account number","text","12345678"],
+  ["iban","IBAN","text","GB29 NWBK …"],
+  ["paymentTermsDays","Payment terms (days)","number","30"],
+  ["invoicePrefix","Invoice prefix","text","INV-"],
+  ["nextNumber","Next invoice number","number","1"],
+  ["brandColour","Brand colour","color",""],
+  ["footerNote","Invoice footer note","textarea","Thank you for your business."]
+];
+function companyFormHtml(prefix){
+  return '<div class="inv-form" data-company-form="'+prefix+'">'+
+    COMPANY_FIELDS.map(function(f){
+      var id=prefix+"-co-"+f[0];
+      var input=f[2]==="textarea"?
+        '<textarea id="'+id+'" data-co-field="'+f[0]+'" placeholder="'+
+          esc(f[3])+'"></textarea>':
+        '<input id="'+id+'" data-co-field="'+f[0]+'" type="'+f[2]+
+          '" placeholder="'+esc(f[3])+'"'+
+          (f[2]==="number"?' min="0" step="1"':"")+">";
+      return '<div class="field"'+
+        (f[2]==="textarea"?' style="grid-column:1/-1"':"")+
+        '><label for="'+id+'">'+esc(f[1])+"</label>"+input+"</div>";
+    }).join("")+
+    '<div class="field"><label for="'+prefix+'-co-logoFile">Logo image</label>'+
+    '<input id="'+prefix+'-co-logoFile" type="file" accept="image/*" data-co-logo>'+
+    '<div class="hint" style="font-size:12.5px;color:var(--muted)">Stored in this browser only, resized to fit. Shown on invoices.</div>'+
+    '<div data-co-logo-preview></div></div>'+
+    '<div class="field"><label>Header</label>'+
+    '<label style="display:flex;gap:8px;align-items:center;font-weight:600;min-height:38px;cursor:pointer">'+
+    '<input type="checkbox" data-co-field="showLogoInHeader" style="width:19px;height:19px;accent-color:var(--accent)"> Show logo in app header</label></div>'+
+    "</div>"+
+    '<div class="btn-row">'+
+    '<button class="btn primary" type="button" data-co-save>Save company profile</button>'+
+    '<button class="btn danger" type="button" data-co-logo-remove>Remove logo</button>'+
+    "</div>"+
+    '<p class="count-note" data-co-status role="status" aria-live="polite"></p>';
+}
+function buildCompanyForms(){
+  var a=document.getElementById("companyFormInvoices");
+  if(a&&!a.innerHTML)a.innerHTML=companyFormHtml("inv");
+  var b=document.getElementById("companyFormSettings");
+  if(b&&!b.innerHTML)b.innerHTML=companyFormHtml("set");
+}
+function fillCompanyForms(force){
+  buildCompanyForms();
+  var co=pricingState.company;
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-company-form]"),function(form){
+      var active=document.activeElement;
+      if(!force&&active&&form.contains(active)&&
+         (active.tagName==="INPUT"||active.tagName==="TEXTAREA"||
+          active.tagName==="SELECT"))return;
+      Array.prototype.forEach.call(
+        form.querySelectorAll("[data-co-field]"),function(el){
+          var key=el.getAttribute("data-co-field");
+          if(el.type==="checkbox")el.checked=!!co[key];
+          else el.value=co[key]==null?"":co[key];
+        });
+      var preview=form.parentNode.querySelector("[data-co-logo-preview]");
+      if(preview)preview.innerHTML=co.logo?
+        '<img class="logo-preview" src="'+co.logo+'" alt="Company logo preview">':
+        '<span class="count-note">No logo image — logo text is used on invoices.</span>';
+    });
+  applyHeaderLogo();
+}
+function applyHeaderLogo(){
+  var mark=document.querySelector(".brand-mark");
+  if(!mark)return;
+  var co=pricingState.company;
+  if(co.showLogoInHeader&&co.logo){
+    mark.innerHTML='<img src="'+co.logo+'" alt="">';
+    mark.style.background="#fff";
+  }else{
+    mark.textContent="CT";
+    mark.style.background="";
+  }
+}
+function readCompanyForm(container){
+  var co=Object.assign({},pricingState.company);
+  Array.prototype.forEach.call(
+    container.querySelectorAll("[data-co-field]"),function(el){
+      var key=el.getAttribute("data-co-field");
+      co[key]=el.type==="checkbox"?el.checked:el.value.trim();
+    });
+  co.paymentTermsDays=Number(co.paymentTermsDays);
+  co.nextNumber=Number(co.nextNumber);
+  return sanitizeCompany(co);
+}
+function saveCompanyProfile(container,note){
+  var before=pricingState.company;
+  var next=readCompanyForm(container);
+  next.logo=before.logo;
+  next.updatedAt=Date.now();
+  pricingState.company=next;
+  var ok=savePricingState();
+  addAudit("Company profile saved ("+
+    (next.businessName||"no business name")+
+    ", invoice prefix "+next.invoicePrefix+
+    ", terms "+next.paymentTermsDays+" days"+
+    (note?", "+note:"")+"). Bank details stay in this browser.");
+  fillCompanyForms(true);
+  renderInvoicePrint();
+  var status=container.parentNode.querySelector("[data-co-status]");
+  if(status)status.textContent=ok?
+    "Company profile saved — invoice previews regenerated with it.":
+    "Saved for this session, but this browser refused storage (logo too large?) — remove the logo or clear site data.";
+  adminMsg("Company profile saved — invoices now use it.",ok);
+}
+function handleLogoFile(file,container){
+  if(!file)return;
+  if(file.type.indexOf("image/")!==0){
+    adminMsg("That file is not an image — pick a PNG/JPG logo.",false);
+    return;
+  }
+  var reader=new FileReader();
+  reader.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var maxW=600,maxH=300;
+      var scale=Math.min(1,maxW/img.width,maxH/img.height);
+      var canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(img.width*scale));
+      canvas.height=Math.max(1,Math.round(img.height*scale));
+      var ctx=canvas.getContext("2d");
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      var dataUrl;
+      try{dataUrl=canvas.toDataURL("image/png");}
+      catch(e){dataUrl=String(reader.result||"");}
+      if(dataUrl.length>950000){
+        adminMsg("Logo is still too large after resizing — use a smaller/simpler image.",false);
+        return;
+      }
+      pricingState.company.logo=dataUrl;
+      pricingState.company.updatedAt=Date.now();
+      var ok=savePricingState();
+      addAudit("Company logo uploaded ("+canvas.width+"×"+canvas.height+
+        ", stored in this browser only).");
+      fillCompanyForms(true);
+      renderInvoicePrint();
+      adminMsg(ok?"Logo saved — invoices and previews use it now.":
+        "Logo set for this session; browser storage refused it.",ok);
+    };
+    img.onerror=function(){
+      adminMsg("That image could not be read — try a PNG or JPG.",false);};
+    img.src=String(reader.result||"");
+  };
+  reader.onerror=function(){
+    adminMsg("Logo file could not be read.",false);};
+  reader.readAsDataURL(file);
+}
+document.addEventListener("click",function(e){
+  var save=e.target.closest?e.target.closest("[data-co-save]"):null;
+  if(save){
+    var wrap=save.closest("#companyFormInvoices,#companyFormSettings");
+    if(wrap)saveCompanyProfile(wrap);
+    return;
+  }
+  var remove=e.target.closest?e.target.closest("[data-co-logo-remove]"):null;
+  if(remove){
+    pricingState.company.logo="";
+    pricingState.company.updatedAt=Date.now();
+    savePricingState();
+    addAudit("Company logo removed.");
+    fillCompanyForms(true);renderInvoicePrint();
+    adminMsg("Logo removed — logo text is used on invoices.",true);
+  }
+});
+document.addEventListener("change",function(e){
+  if(e.target.hasAttribute&&e.target.hasAttribute("data-co-logo")){
+    var wrap=e.target.closest("#companyFormInvoices,#companyFormSettings");
+    handleLogoFile(e.target.files&&e.target.files[0],wrap);
+    e.target.value="";
+  }
+});
+
+/* ---- Config export/import (bank + logo excluded by default) ---- */
+function plainPricingExport(includeBank){
+  if(typeof pricingState==="undefined"||!pricingState)return null;
+  var co=Object.assign({},pricingState.company);
+  delete co.logo;
+  if(!includeBank){
+    co.bankName="";co.bankAccount="";co.iban="";co.sortCode="";
+  }
+  return{
+    ratesSaved:pricingState.ratesSaved,
+    defaultRate:Object.assign({},pricingState.defaultRate),
+    customerRates:JSON.parse(JSON.stringify(pricingState.customerRates)),
+    cost:Object.assign({},pricingState.cost),
+    company:co,
+    invoices:pricingState.invoices.map(function(i){
+      var c=JSON.parse(JSON.stringify(i));c.sample=false;c.scope=null;
+      return c;})};
+}
+function importPricing(s){
+  if(!s||typeof s!=="object")return;
+  var keepBank={
+    bankName:pricingState.company.bankName,
+    bankAccount:pricingState.company.bankAccount,
+    iban:pricingState.company.iban,
+    sortCode:pricingState.company.sortCode,
+    logo:pricingState.company.logo};
+  pricingState.ratesSaved=!!s.ratesSaved;
+  pricingState.defaultRate=sanitizeRate(s.defaultRate);
+  pricingState.customerRates={};
+  if(s.customerRates&&typeof s.customerRates==="object")
+    Object.keys(s.customerRates).slice(0,300).forEach(function(k){
+      pricingState.customerRates[k]=sanitizeRate(s.customerRates[k]);});
+  if(s.cost)pricingState.cost={
+    fuelPricePerLitre:invNum(s.cost.fuelPricePerLitre,1.55,0,20),
+    consumptionL100:invNum(s.cost.consumptionL100,32,1,150),
+    driverHourRate:invNum(s.cost.driverHourRate,24,0,500),
+    maintenancePerKm:invNum(s.cost.maintenancePerKm,0.22,0,10)};
+  pricingState.company=sanitizeCompany(s.company);
+  ["bankName","bankAccount","iban","sortCode"].forEach(function(k){
+    if(!pricingState.company[k])pricingState.company[k]=keepBank[k];});
+  pricingState.company.logo=keepBank.logo;
+  if(Array.isArray(s.invoices))
+    pricingState.invoices=s.invoices.map(sanitizeInvoice).filter(Boolean)
+      .map(function(i){i.sample=false;i.scope=null;return i;});
+  savePricingState();
+  fillRateForm(true);fillCostForm(true);fillCompanyForms(true);
+  renderInvoices();renderJobs(true);
+}
+
+/* Inline XLSX buttons next to existing CSV exports */
+(function(){
+  var custBtn=document.getElementById("custExportBtn");
+  if(custBtn&&!document.getElementById("custExportXlsxBtn")){
+    var b=document.createElement("button");
+    b.className="btn";b.type="button";b.id="custExportXlsxBtn";
+    b.textContent="⬇ Export customers (XLSX)";
+    b.setAttribute("data-export-dataset","customers");
+    b.setAttribute("data-export-format","xlsx");
+    custBtn.parentNode.appendChild(b);
+  }
+  var fuelBtn=document.getElementById("fuelCsvBtn");
+  if(fuelBtn&&!document.getElementById("fuelXlsxBtn")){
+    var f=document.createElement("button");
+    f.className="btn";f.type="button";f.id="fuelXlsxBtn";
+    f.textContent="⬇ Fuel entries (XLSX)";
+    f.setAttribute("data-export-dataset","fuel");
+    f.setAttribute("data-export-format","xlsx");
+    fuelBtn.parentNode.appendChild(f);
+  }
+})();
+buildCompanyForms();
+fillCompanyForms(true);
+fillRateForm(true);
+fillCostForm(true);
+renderInvoices();
+renderDataExports();
+updateInvoiceBadge();
+
 /* Verification hook: lets automated checks assert realistic speed,
    monotonic on-route progress and zero lateral offset. */
 window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
@@ -15956,19 +18117,26 @@ window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
   plannerParseAiReply:plannerParseAiReply,
   plannerRunOptimise:plannerRunOptimise,
   plannerApplyPlan:plannerApplyPlan,renderPlanner:renderPlanner,
+  jobPricing:jobPricing,invoices:function(){return visibleInvoices().map(function(i){return JSON.parse(JSON.stringify(i));});},
+  invoiceAlertItems:invoiceAlertItems,renderInvoices:renderInvoices,
+  generateInvoice:generateInvoice,
+  pricingExport:function(){return plainPricingExport(false);},
+  importRateRows:importRateRows,importPaymentRows:importPaymentRows,
+  exportDatasetRows:function(key){return EXPORT_DATASETS[key].rows();},
+  makeWorkbookBlob:makeWorkbookBlob,parseXlsxRows:parseXlsxRows,
   lockIsSet:lockIsSet,pageNeedsUnlock:pageNeedsUnlock,
   lockUnlocked:function(){return lockUnlocked;}};
 
 
 /* ============ Multi-page navigation (hash routing) ============ */
-var PAGES=["dashboard","map","fleet","jobs","planner","customers","notifications","drivers","driver","history","routes","geofences","maintenance","fuel","devices","reports","admin","settings","lock"];
-var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",jobs:"Jobs",planner:"Planner",customers:"Customers",notifications:"Notifications",drivers:"Drivers",driver:"Driver",history:"History",routes:"Routes",geofences:"Geofences",maintenance:"Maintenance",fuel:"Fuel",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings",lock:"Admin login"};
+var PAGES=["dashboard","map","fleet","jobs","planner","customers","notifications","invoices","drivers","driver","history","routes","geofences","maintenance","fuel","devices","reports","admin","settings","lock"];
+var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",jobs:"Jobs",planner:"Planner",customers:"Customers",notifications:"Notifications",invoices:"Invoices",drivers:"Drivers",driver:"Driver",history:"History",routes:"Routes",geofences:"Geofences",maintenance:"Maintenance",fuel:"Fuel",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings",lock:"Admin login"};
 var LEGACY_ANCHORS={admin:"admin",deviceLink:"devices",routesHeading:"routes",routesCard:"routes",
   geofencesHeading:"geofences",geofencesCard:"geofences",auditCard:"reports",mapCard:"map",
   detailCard:"map",followCard:"dashboard",settingsBack:"settings",settings:"settings",
   dashboard:"dashboard",map:"map",fleet:"fleet",jobs:"jobs",drivers:"drivers",driver:"driver",history:"history",routes:"routes",geofences:"geofences",maintenance:"maintenance",fuel:"fuel",
   devices:"devices",reports:"reports",jobsCard:"jobs",jobsHeading:"jobs",
-  customers:"customers",notifications:"notifications",planner:"planner",
+  customers:"customers",notifications:"notifications",planner:"planner",invoices:"invoices",invoicesCard:"invoices",invoicesHeading:"invoices",
   plannerCard:"planner",plannerHeading:"planner",
   customersCard:"customers",customersHeading:"customers",
   notificationsCard:"notifications",notificationsHeading:"notifications",
@@ -16016,6 +18184,8 @@ function showPage(name,scrollTop){
   if(name==="jobs"&&typeof renderJobs==="function")renderJobs(true);
   if(name==="planner"&&typeof renderPlanner==="function")renderPlanner();
   if(name==="customers"&&typeof renderCustomers==="function")renderCustomers();
+  if(name==="invoices"&&typeof renderInvoices==="function")renderInvoices();
+  if(name==="reports"&&typeof renderDataExports==="function")renderDataExports();
   if(name==="notifications"&&typeof renderOutbox==="function"){
     renderOutbox();renderDeliveryLog();}
   if(name==="settings"&&typeof renderIntegrationsForm==="function")

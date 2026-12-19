@@ -51,6 +51,7 @@ validated exceptions out, report written automatically.
 - **Driver view** — phone-first page: today's jobs, big status buttons, shift controls, send phone GPS to move the assigned vehicle.
 - **Customers + notifications + CRM** — customer records linked to jobs, message templates and outbox (WhatsApp/SMS/email), businesses add their own providers (Twilio, Meta WhatsApp, SendGrid, Mailgun, generic HTTP) and CRM webhook/REST integrations.
 - **Route planner / optimiser** — assign jobs to vehicles and order stops on real road distances (OSRM); "Optimise with AI" uses your own AI key to improve the plan, validated and scored against the deterministic plan, best one kept.
+- **Cost & invoices** — rate cards auto-price jobs with cost/margin; Invoices page generates branded invoices (company logo/profile, VAT, numbering, print/PDF, send via providers), paid/overdue tracking, CSV + real XLSX export/import and all-data workbook.
 - **Audit log** — every correction the automation makes, listed.
 
 

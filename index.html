@@ -571,6 +571,37 @@ table.imp-preview{min-width:560px}
 .main-nav a{padding:11px 10px}
 @media (max-width:620px){.main-nav a{padding:9px 7px;font-size:13px}}
 
+/* Driver phone view */
+.drv-view{max-width:760px;margin:0 auto;padding-bottom:max(18px,env(safe-area-inset-bottom,0px))}
+.drv-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.drv-pick .field{margin-top:0}
+.drv-pick select{width:100%;min-height:56px;font-size:17px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);color:var(--ink)}
+.drv-shift{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel2)}
+.drv-shift-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
+.drv-shift-top strong{font-size:17px}
+.drv-shift-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.drv-big-btn{min-height:60px;font-size:17px;font-weight:700;border-radius:14px;width:100%}
+.drv-shift-btns .btn{min-height:60px;font-size:16px;font-weight:700;border-radius:14px}
+.drv-jobs{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.drv-job{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel2);min-width:0}
+.drv-job.current{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.drv-job-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.drv-job-ref{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:19px}
+.drv-customer{font-size:18px;font-weight:700;margin-top:8px;word-break:break-word}
+.drv-leg{margin-top:12px;font-size:16px;word-break:break-word}
+.drv-leg .drv-leg-label{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.drv-leg .drv-window{color:var(--muted);font-size:14.5px}
+.drv-notes{margin-top:12px;font-size:15px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 12px;word-break:break-word}
+.drv-eta{margin-top:12px;font-size:15.5px;font-weight:600}
+.drv-job .btn-row{margin-top:14px}
+.drv-job .btn-row .btn{min-height:56px;font-size:16px;font-weight:700;border-radius:13px;flex:1 1 160px}
+.drv-pod{width:100%;min-height:56px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);color:var(--ink);margin-top:14px}
+.drv-gps{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel2)}
+.drv-gps .btn{min-height:60px;font-size:17px;font-weight:700;border-radius:14px;width:100%}
+.drv-gps-status{font-size:15px;margin-top:10px;word-break:break-word}
+.drv-gps-note{font-size:14px;color:var(--muted);margin-top:10px}
+@media (max-width:620px){.drv-pick{grid-template-columns:minmax(0,1fr)}.drv-shift-btns{gap:8px}.drv-shift-btns .btn{font-size:15px;padding:10px 6px}}
+
 /* Device Link */
 .device-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
 .device-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
@@ -715,6 +746,7 @@ table.imp-preview{min-width:560px}
       <a href="#/fleet" data-nav="fleet">Fleet</a>
       <a href="#/jobs" data-nav="jobs">Jobs</a>
       <a href="#/drivers" data-nav="drivers">Drivers</a>
+      <a href="#/driver" data-nav="driver">Driver</a>
       <a href="#/history" data-nav="history">History</a>
       <a href="#/routes" data-nav="routes">Routes</a>
       <a href="#/geofences" data-nav="geofences">Geofences</a>
@@ -1021,6 +1053,28 @@ table.imp-preview{min-width:560px}
       <div class="dm-list" id="driverList"></div>
     </div>
   </section>
+  </div>
+  <div class="page" data-page="driver" hidden>
+  <div class="drv-view">
+  <section class="card" id="driverViewCard" aria-label="Driver view">
+    <div class="card-head"><div><h2 id="driverViewHeading">Driver</h2><p class="sub">Today's jobs, shift and phone GPS.</p></div></div>
+    <div class="ok-box adm-msg-box" role="status" aria-live="polite"></div>
+    <div class="drv-pick">
+      <div class="field"><label for="driverViewDriver">Driver</label><select id="driverViewDriver"></select></div>
+      <div class="field"><label for="driverViewVehicle">Vehicle</label><select id="driverViewVehicle"></select></div>
+    </div>
+    <div id="driverViewShift"></div>
+    <h3 class="admin-h" style="margin-top:20px;font-size:18px">Today's jobs</h3>
+    <div class="drv-jobs" id="driverViewJobs"></div>
+    <div class="drv-gps">
+      <h3 class="admin-h" style="font-size:18px">Phone GPS</h3>
+      <button class="btn primary" id="phoneGpsBtn" type="button" aria-pressed="false">📍 Send my GPS</button>
+      <p class="drv-gps-status" id="phoneGpsStatus" role="status" aria-live="polite">GPS off. Tap Send my GPS and allow location to move your vehicle on the map in this browser.</p>
+      <ul class="ping-log" id="phoneGpsLog"></ul>
+      <p class="drv-gps-note">This updates <strong>this browser only</strong>. For the office to see this phone live on another device, connect your own server and use Traccar Client on the phone — tracker endpoints are on the <a href="#/devices">Devices page</a>.</p>
+    </div>
+  </section>
+  </div>
   </div>
   <div class="page" data-page="maintenance" hidden>
   <section class="card" id="maintenanceCard" aria-label="Maintenance">
@@ -1744,11 +1798,11 @@ table.imp-preview{min-width:560px}
     <div class="guide-note"><strong>Sample data, honestly labelled — until you connect your server.</strong> The sample operations are fictional. Connect your own GPS server in Settings (Traccar or any JSON API) and the same tower runs on your live fleet; the banner and tags switch from SAMPLE to LIVE SERVER.</div>
     <h3 style="font-size:16px">Try it in 2 minutes</h3>
     <ol class="guide-steps">
-      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Jobs, Drivers, History, Routes, Geofences, Maintenance, Fuel, Devices, Reports, Admin, Settings.</li>
+      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Jobs, Drivers, Driver (phone view: today's jobs, shift, GPS), History, Routes, Geofences, Maintenance, Fuel, Devices, Reports, Admin, Settings.</li>
       <li><strong>Connect your server (optional)</strong> — Settings → Server: enter your Traccar address or JSON positions API, test, connect. Your own trackers, no subscription here. Tracker endpoints are listed on the Devices page.</li>
       <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key in Settings → Map for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
       <li><strong>Check Devices</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed — or connect your own server in Settings for live positions — and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× time by default; 1× real time and fast-forward options are on the map toolbar; cruise 78–85 km/h in Europe, 95–102 km/h in the USA) while pings land.</li>
-      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Jobs page: delivery jobs pickup → delivery with live ETA and late/at-risk alerts. Drivers page: licence, shift/rest warnings, vehicle and job assignment. History page: recorded trip trails with playback, stops and CSV export. Maintenance page: service, MOT/inspection and insurance due warnings. Fuel page: fills, consumption, cost per km, abnormal-use alerts. Admin: bulk CSV import (vehicles/drivers/jobs) and an optional admin login (header 🔐 Admin login, or Settings → Admin login). Settings → Alerts: browser notifications for new exceptions. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
+      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Jobs page: delivery jobs pickup → delivery with live ETA and late/at-risk alerts. Drivers page: licence, shift/rest warnings, vehicle and job assignment. Driver page: phone view with today's jobs, big status buttons, shift start/break/end and opt-in phone GPS for this browser. History page: recorded trip trails with playback, stops and CSV export. Maintenance page: service, MOT/inspection and insurance due warnings. Fuel page: fills, consumption, cost per km, abnormal-use alerts. Admin: bulk CSV import (vehicles/drivers/jobs) and an optional admin login (header 🔐 Admin login, or Settings → Admin login). Settings → Alerts: browser notifications for new exceptions. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
       <li><strong>Run the Daily Report Builder</strong> on the Reports page — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
       <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Follow &amp; Analyse the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
     </ol>
@@ -1981,6 +2035,7 @@ function vehicleStopped(v){
   return false;
 }
 function advanceVehicle(v,dtSimSec,simSec){
+  if(v._phoneGps)return; /* phone GPS owns this vehicle's position */
   /* Deterministic: position is purely distance-along-route advancing
      at the vehicle's modelled speed. Sub-stepped so frame rate does
      not change the outcome. */
@@ -4774,6 +4829,7 @@ function applyDataChrome(){
 }
 function applyLiveResult(result){
   liveState.fleet=result.vehicles;
+  if(typeof reapplyPhoneGps==="function")reapplyPhoneGps();
   liveState.lastOkTs=Date.now();
   liveState.lastError="";
   if(typeof recordTrailPoints==="function")
@@ -6190,6 +6246,7 @@ function refreshFleetViews(){
   if(typeof renderDrivers==="function")renderDrivers();
   if(typeof renderMaintenance==="function")renderMaintenance();
   if(typeof renderFuel==="function")renderFuel();
+  if(typeof renderDriverView==="function")renderDriverView();
 }
 function renderAdminStatus(){
   if(!adminReady)return;
@@ -8319,6 +8376,7 @@ function saveJob(){
 }
 function refreshJobViews(){
   renderJobs(true);renderAlerts();renderTable();
+  if(typeof renderDriverView==="function")renderDriverView();
   if(state.selected)renderDetail();
   renderOfflineBriefing();
 }
@@ -9389,7 +9447,17 @@ function seedSampleDrivers(){
              usaFleet:["Dallas yard","Houston yard","Kansas City yard","Memphis yard"]};
   ["europe","usaFleet"].forEach(function(mode){
     var f=FLEETS[mode];
-    var picks=[0,6,12,20].map(function(i){return f[i%f.length];});
+    /* Sample drivers sit on the sample-job vehicles first, so the
+       Driver page opens on a driver with today's job. */
+    var jobVeh=(typeof sampleJobs!=="undefined"?sampleJobs:[])
+      .filter(function(j){return j.scope===mode&&j.vehicleKey;})
+      .map(function(j){return j.vehicleKey.slice(mode.length+1);});
+    var picks=[];
+    jobVeh.concat([0,6,12,20].map(function(i){return f[i%f.length].id;}))
+      .forEach(function(id){
+        var v=f.filter(function(x){return x.id===id;})[0];
+        if(v&&picks.indexOf(v)<0&&picks.length<4)picks.push(v);
+      });
     var cfg=[
       {status:"driving",shiftStart:now-5.2*H,shiftEnd:null,lic:dmDateStr(420),cat:mode==="europe"?"C+E":"CDL A"},
       {status:"driving",shiftStart:now-2*H,shiftEnd:null,lic:dmDateStr(12),cat:mode==="europe"?"C+E":"CDL A"},
@@ -9726,6 +9794,7 @@ function opsContextText(){
 }
 function refreshOpsViews(){
   renderDrivers(true);renderMaintenance(true);renderAlerts();renderTable();
+  if(typeof renderDriverView==="function")renderDriverView();
   if(state.selected)renderDetail();
   renderOfflineBriefing();
   if(typeof renderJobs==="function")renderJobs();
@@ -11315,6 +11384,415 @@ document.getElementById("impTemplateBtn").addEventListener("click",function(){
 });
 
 
+/* ============ Driver phone view ============
+   Mobile-first: pick driver (or vehicle), today's assigned jobs as
+   big cards with one-tap status advance, shift start/break/end
+   wired to the Drivers hours, current job on the map, and opt-in
+   phone GPS (watchPosition) that moves the assigned vehicle on
+   map/fleet/history in this browser. Cross-device live tracking
+   needs the operator's own server / Traccar Client (Devices). */
+var driverViewDriverId=null,driverViewVehicleKey=null,driverViewScope=null;
+var phoneGps={watchId:null,vehicleKey:null,last:null,pings:[]};
+var DRIVER_NEXT_LABEL={assigned:"▶ Start to pickup",to_pickup:"📦 Loaded",
+  loaded:"▶ Start delivery",to_delivery:"✓ Delivered"};
+function driverViewDriver(){
+  if(driverViewDriverId){
+    var d=findDriver(driverViewDriverId);
+    if(d)return d;
+  }
+  if(driverViewVehicleKey)
+    return visibleDrivers().filter(function(x){
+      return x.vehicleKey===driverViewVehicleKey;})[0]||null;
+  return null;
+}
+function driverViewVehicle(){
+  var d=driverViewDriver();
+  var key=driverViewVehicleKey||(d?d.vehicleKey:null);
+  return key?dmVehicleForKey(key):null;
+}
+function driverViewKey(){
+  var d=driverViewDriver();
+  return driverViewVehicleKey||(d?d.vehicleKey:null);
+}
+function ensureDriverViewSelection(){
+  var scope=dmScope();
+  if(driverViewScope!==scope){
+    driverViewScope=scope;
+    driverViewDriverId=null;driverViewVehicleKey=null;
+  }
+  if(driverViewDriverId&&!findDriver(driverViewDriverId))
+    driverViewDriverId=null;
+  if(driverViewVehicleKey&&!dmVehicleForKey(driverViewVehicleKey))
+    driverViewVehicleKey=null;
+  if(!driverViewDriverId&&!driverViewVehicleKey){
+    /* Default to a driver whose vehicle has a job today, so the
+       page opens on real work; otherwise the first driver. */
+    var drivers=visibleDrivers();
+    var withJob=drivers.filter(function(d){
+      return d.vehicleKey&&visibleJobs().some(function(j){
+        return jobIsActive(j)&&(j.driverId===d.id||
+          j.vehicleKey===d.vehicleKey);});})[0];
+    var pick=withJob||drivers[0]||null;
+    if(pick){driverViewDriverId=pick.id;
+      driverViewVehicleKey=pick.vehicleKey||null;}
+    else if(fleet().length)
+      driverViewVehicleKey=currentVehicleKey(fleet()[0].id);
+  }
+}
+function jobIsToday(job){
+  var start=new Date();start.setHours(0,0,0,0);
+  var end=start.getTime()+86400000;
+  function overlaps(from,to){
+    if(!from&&!to)return false;
+    return (from||to)<end&&(to||from)>=start.getTime();
+  }
+  if(overlaps(job.pickupFrom,job.pickupTo)||
+     overlaps(job.deliveryFrom,job.deliveryTo))return true;
+  if(!job.pickupFrom&&!job.pickupTo&&!job.deliveryFrom&&!job.deliveryTo)
+    return true;
+  if(jobIsActive(job)&&((job.pickupTo&&job.pickupTo<start.getTime())||
+     (job.deliveryTo&&job.deliveryTo<start.getTime())))return true;
+  var done=job.history.filter(function(h){
+    return h.status==="delivered"&&h.ts>=start.getTime()&&h.ts<end;});
+  return done.length>0;
+}
+function driverViewJobs(){
+  ensureDriverViewSelection();
+  var d=driverViewDriver(),key=driverViewKey();
+  if(!d&&!key)return[];
+  return visibleJobs().filter(function(job){
+    var mine=(d&&job.driverId===d.id)||(key&&job.vehicleKey===key);
+    return mine&&jobIsToday(job);
+  }).sort(function(a,b){
+    var rank=function(j){return jobIsActive(j)?0:1;};
+    return rank(a)-rank(b)||
+      (a.pickupFrom||a.deliveryFrom||Infinity)-
+      (b.pickupFrom||b.deliveryFrom||Infinity)||
+      (a.deliveryTo||Infinity)-(b.deliveryTo||Infinity);
+  });
+}
+function driverJobCardHtml(job,isCurrent){
+  var meta=JOB_STATUS_META[job.status],eta=jobEta(job),h=jobHealth(job);
+  var next=JOB_NEXT[job.status];
+  var dest=job.status==="assigned"||job.status==="to_pickup"||
+    job.status==="unassigned"?job.pickup:job.drop;
+  var etaHtml="";
+  if(job.status==="delivered"){
+    var doneAt=job.history.filter(function(x){
+      return x.status==="delivered";}).pop();
+    etaHtml='<div class="drv-eta">✓ Delivered'+
+      (doneAt?" "+esc(fmtJobTs(doneAt.ts)):"")+
+      (job.podNote?" · Proof: "+esc(job.podNote):"")+"</div>";
+  }else if(eta){
+    etaHtml='<div class="drv-eta">ETA to '+(eta.toPickup?"pickup":"delivery")+
+      ": "+esc(fmtJobTs(eta.leg.etaTs))+" · "+fmtKm(eta.leg.km)+
+      " km to go"+(h.text?' · <span style="color:var(--'+
+      (h.level==="late"?"bad":"warn")+')">'+esc(h.label)+"</span>":"")+"</div>";
+  }else if(h.text){
+    etaHtml='<div class="drv-eta" style="color:var(--'+
+      (h.level==="late"?"bad":"warn")+')">'+esc(h.label)+": "+
+      esc(h.text)+"</div>";
+  }
+  return '<div class="drv-job'+(isCurrent?" current":"")+
+    '" data-drv-job="'+esc(job.id)+'">'+
+    '<div class="drv-job-top"><span class="drv-job-ref mono">'+
+    esc(job.ref)+'</span><span class="badge '+meta.cls+'">'+
+    esc(meta.label)+"</span>"+
+    (job.sample?'<span class="badge b-sample">Sample job</span>':"")+
+    (isCurrent?'<span class="badge b-job">Current job</span>':"")+"</div>"+
+    '<div class="drv-customer">'+esc(job.customer||"Customer")+"</div>"+
+    '<div class="drv-leg"><span class="drv-leg-label">Pickup</span>'+
+    esc(job.pickup.name)+'<br><span class="drv-window">Window: '+
+    esc(fmtWindow(job.pickupFrom,job.pickupTo))+"</span></div>"+
+    '<div class="drv-leg"><span class="drv-leg-label">Drop</span>'+
+    esc(job.drop.name)+'<br><span class="drv-window">Window: '+
+    esc(fmtWindow(job.deliveryFrom,job.deliveryTo))+"</span></div>"+
+    (job.notes?'<div class="drv-notes">'+esc(job.notes)+"</div>":"")+
+    etaHtml+
+    (job.status==="to_delivery"?
+      '<input type="text" class="drv-pod" placeholder="Proof of delivery — signed by / note" aria-label="Proof of delivery note for job '+
+      esc(job.ref)+'" value="'+esc(job.podNote)+'">':"")+
+    '<div class="btn-row">'+
+    (next?'<button class="btn primary drv-big-btn" type="button" data-drvview-act="advance">'+
+      esc(DRIVER_NEXT_LABEL[job.status])+"</button>":
+      job.status==="unassigned"?
+      '<span class="count-note">Assign a vehicle on the Jobs page to start this job.</span>':"")+
+    "</div>"+
+    (jobIsActive(job)?
+      '<div class="btn-row">'+
+      '<button class="btn" type="button" data-drvview-act="map">🗺 Show on map</button>'+
+      '<a class="btn" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+
+      dest.lat+","+dest.lng+'">🧭 Navigate to '+
+      (dest===job.pickup?"pickup":"drop")+"</a></div>":"")+
+    "</div>";
+}
+function renderDriverView(force){
+  var jobsEl=document.getElementById("driverViewJobs");
+  if(!jobsEl)return;
+  var page=document.querySelector('[data-page="driver"]');
+  if(!force&&page&&page.contains(document.activeElement)&&
+     /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+  ensureDriverViewSelection();
+  var d=driverViewDriver(),v=driverViewVehicle(),key=driverViewKey();
+  var dSel=document.getElementById("driverViewDriver");
+  dSel.innerHTML='<option value="">Pick a driver…</option>'+
+    visibleDrivers().map(function(x){
+      return '<option value="'+esc(x.id)+'"'+
+        (d&&d.id===x.id?" selected":"")+">"+
+        esc(x.name+" · "+DRIVER_STATUS[x.status].label+
+          (x.sample?" (sample)":""))+"</option>";
+    }).join("");
+  var vSel=document.getElementById("driverViewVehicle");
+  vSel.innerHTML='<option value="">Pick a vehicle…</option>'+
+    fleet().map(function(x){
+      var k=currentVehicleKey(x.id);
+      return '<option value="'+esc(k)+'"'+(k===key?" selected":"")+">"+
+        esc(x.id+" · "+x.plate+" · "+x.at)+"</option>";
+    }).join("");
+  var shiftEl=document.getElementById("driverViewShift");
+  if(d){
+    var hrs=driverHours(d),warn=driverWarnings(d);
+    shiftEl.innerHTML='<div class="drv-shift">'+
+      '<div class="drv-shift-top"><strong>'+esc(d.name)+"</strong>"+
+      '<span class="badge '+DRIVER_STATUS[d.status].cls+'">'+
+      esc(DRIVER_STATUS[d.status].label)+"</span>"+
+      "<span>Driven today: <strong>"+dmFmtHours(hrs.drivingMs)+
+      "</strong></span>"+
+      (d.shiftStart?"<span>Shift from "+esc(fmtJobTs(d.shiftStart))+"</span>":"")+
+      (v?"<span>Vehicle: <strong>"+esc(v.id+" · "+v.plate)+"</strong></span>":
+        "<span>No vehicle assigned</span>")+
+      "</div>"+
+      (warn.length?'<div class="drv-notes">'+warn.map(function(w){
+        return '<span style="color:var(--'+(w.level==="late"?"bad":"warn")+
+          ');font-weight:700">'+esc(w.label)+":</span> "+esc(w.text);
+      }).join("<br>")+"</div>":"")+
+      '<div class="drv-shift-btns">'+
+      '<button class="btn primary" type="button" data-drvview-shift="start"'+
+      (d.status!=="off"?" disabled":"")+">▶ Start shift</button>"+
+      '<button class="btn" type="button" data-drvview-shift="break"'+
+      (d.status==="off"?" disabled":"")+">"+
+      (d.status==="rest"?"▶ Resume":"☕ Break")+"</button>"+
+      '<button class="btn danger" type="button" data-drvview-shift="end"'+
+      (d.status==="off"?" disabled":"")+">■ End shift</button>"+
+      "</div></div>";
+  }else{
+    shiftEl.innerHTML='<div class="drv-shift"><div class="drv-shift-top">'+
+      (v?"<span>Vehicle <strong>"+esc(v.id+" · "+v.plate)+
+        "</strong> — no driver assigned. Pick a driver above for shift buttons.</span>":
+        "<span>Pick a driver or vehicle above.</span>")+
+      "</div></div>";
+  }
+  var jobs=driverViewJobs();
+  var current=jobs.filter(jobIsActive)[0]||null;
+  jobsEl.innerHTML=jobs.map(function(job){
+    return driverJobCardHtml(job,current&&job.id===current.id);
+  }).join("")||'<p class="count-note" style="font-size:15px">No jobs for today for '+
+    esc(d?d.name:(v?v.id+" · "+v.plate:"this selection"))+
+    ". Assign a job on the Jobs page and it appears here.</p>";
+  renderPhoneGpsUI();
+}
+function driverShiftAction(act){
+  var d=driverViewDriver();
+  if(!d)return;
+  if(act==="start"&&d.status==="rest"){
+    /* From a break, Start shift resumes — original shift start
+       (and today's hours) are preserved, never reset. */
+    d.status="driving";d.lastBreakTs=Date.now();
+    persistDriver(d,"Driver "+d.name+" ended break (driver view).");
+    adminMsg(d.name+" — back driving.",true);
+  }else if(act==="start"){
+    d.status="driving";d.shiftStart=Date.now();d.shiftEnd=null;
+    persistDriver(d,"Driver "+d.name+" started shift (driver view).");
+    adminMsg(d.name+" — shift started.",true);
+  }else if(act==="break"&&d.status==="rest"){
+    d.status="driving";d.lastBreakTs=Date.now();
+    persistDriver(d,"Driver "+d.name+" ended break (driver view).");
+    adminMsg(d.name+" — back driving.",true);
+  }else if(act==="break"){
+    d.status="rest";d.lastBreakTs=Date.now();
+    persistDriver(d,"Driver "+d.name+" started a break (driver view).");
+    adminMsg(d.name+" — on break.",true);
+  }else if(act==="end"){
+    d.status="off";d.shiftEnd=Date.now();
+    persistDriver(d,"Driver "+d.name+" ended shift ("+
+      dmFmtHours(driverHours(d).drivingMs)+" driven today, driver view).");
+    adminMsg(d.name+" — shift ended.",true);
+  }
+  renderDriverView(true);
+}
+document.getElementById("driverViewDriver").addEventListener("change",function(){
+  stopPhoneGps(false);
+  driverViewDriverId=this.value||null;
+  var d=driverViewDriver();
+  driverViewVehicleKey=d?(d.vehicleKey||null):null;
+  renderDriverView(true);
+});
+document.getElementById("driverViewVehicle").addEventListener("change",function(){
+  stopPhoneGps(false);
+  driverViewVehicleKey=this.value||null;
+  var d=driverViewVehicleKey?visibleDrivers().filter(function(x){
+    return x.vehicleKey===driverViewVehicleKey;})[0]:null;
+  driverViewDriverId=d?d.id:null;
+  renderDriverView(true);
+});
+document.getElementById("driverViewCard").addEventListener("click",function(e){
+  var shiftBtn=e.target.closest?e.target.closest("[data-drvview-shift]"):null;
+  if(shiftBtn){driverShiftAction(shiftBtn.getAttribute("data-drvview-shift"));return;}
+  var card=e.target.closest?e.target.closest("[data-drv-job]"):null;
+  if(!card)return;
+  var job=findJob(card.getAttribute("data-drv-job"));
+  if(!job)return;
+  var act=e.target.getAttribute("data-drvview-act");
+  if(act==="advance"){
+    var next=JOB_NEXT[job.status];
+    if(!next)return;
+    if(next==="delivered"){
+      var pod=card.querySelector(".drv-pod");
+      if(pod)job.podNote=pod.value.trim().slice(0,500);
+    }
+    setJobStatus(job,next);
+    renderDriverView(true);
+  }else if(act==="map"){
+    var v=vehicleForJob(job)||driverViewVehicle();
+    if(typeof navigateToPage==="function")navigateToPage("map");
+    if(v)setTimeout(function(){selectVehicle(v.id,true);},90);
+  }
+});
+
+/* ---- Phone GPS (this browser only) ---- */
+function renderPhoneGpsUI(){
+  var btn=document.getElementById("phoneGpsBtn");
+  if(!btn)return;
+  var on=phoneGps.watchId!=null;
+  btn.setAttribute("aria-pressed",on?"true":"false");
+  btn.textContent=on?"■ Stop GPS":"📍 Send my GPS";
+  var log=document.getElementById("phoneGpsLog");
+  if(log)log.innerHTML=phoneGps.pings.slice(0,8).map(function(p){
+    return "<li>"+esc(p.time)+" · "+esc(p.vehicleId)+" · "+
+      p.lat.toFixed(5)+", "+p.lng.toFixed(5)+" · "+
+      Math.round(p.speedKmh)+" km/h"+
+      (p.accuracy!=null?" · ±"+Math.round(p.accuracy)+" m":"")+"</li>";
+  }).join("");
+}
+function phoneGpsStatus(text){
+  var el=document.getElementById("phoneGpsStatus");
+  if(el)el.textContent=text;
+}
+function applyPhoneGpsPing(lat,lng,speedKmh,heading,accuracy,ts){
+  var key=phoneGps.vehicleKey||driverViewKey();
+  if(!key||!isFinite(lat)||!isFinite(lng))return false;
+  var v=dmVehicleForKey(key);
+  if(!v)return false;
+  ts=ts||Date.now();
+  var prev=phoneGps.last;
+  v.lat=lat;v.lng=lng;v._phoneGps=true;
+  if(isFinite(speedKmh)&&speedKmh>=0)v.speedKmh=speedKmh;
+  else if(prev&&ts>prev.ts)
+    v.speedKmh=haversineKm(prev,{lat:lat,lng:lng})/
+      ((ts-prev.ts)/3600000);
+  if(isFinite(heading)&&heading!=null)v.heading=heading;
+  v.displayHeading=v.heading;
+  v.lastPingTs=ts;v.silentH=0;
+  v.at="Phone GPS · "+lat.toFixed(4)+", "+lng.toFixed(4);
+  if(v.baseStatus==="silent")v.baseStatus="ok";
+  phoneGps.last={lat:lat,lng:lng,ts:ts};
+  phoneGps.pings.unshift({time:new Date(ts).toLocaleTimeString([],
+    {hour:"2-digit",minute:"2-digit",second:"2-digit"}),
+    vehicleId:v.id,lat:lat,lng:lng,speedKmh:v.speedKmh||0,
+    accuracy:accuracy});
+  phoneGps.pings=phoneGps.pings.slice(0,20);
+  /* History trail: append directly so every phone ping lands. */
+  if(typeof trailStore!=="undefined"){
+    var entry=trailStore[key];
+    if(!entry){entry={label:v.id+" · "+v.plate,
+      sample:key.split(":")[0]!=="live",points:[]};trailStore[key]=entry;}
+    var pts=entry.points,last=pts[pts.length-1];
+    if(!last||ts-last[0]>=4000||
+       haversineKm({lat:last[1],lng:last[2]},{lat:lat,lng:lng})>=0.02){
+      pts.push([Math.round(ts),Math.round(lat*1e5)/1e5,
+        Math.round(lng*1e5)/1e5,Math.round((v.speedKmh||0)*10)/10,
+        Math.round(((Number(v.heading)||0)%360+360)%360)]);
+      if(typeof pruneTrailEntry==="function")pruneTrailEntry(entry);
+      if(typeof saveTrails==="function")saveTrails(false);
+    }
+  }
+  if(typeof markers!=="undefined"&&markers[v.id])
+    markers[v.id].setLatLng([lat,lng]);
+  if(typeof evaluateGeoAlerts==="function")evaluateGeoAlerts();
+  renderTable();renderAlerts();
+  if(state.selected===v.id)renderDetail();
+  if(typeof refreshSpecialMap==="function")refreshSpecialMap(true);
+  if(typeof noteVehicleSpeeds==="function")noteVehicleSpeeds();
+  phoneGpsStatus("GPS live — "+v.id+" · "+v.plate+" at "+
+    lat.toFixed(5)+", "+lng.toFixed(5)+
+    (accuracy!=null?" (±"+Math.round(accuracy)+" m)":"")+
+    ", "+Math.round(v.speedKmh||0)+" km/h. Map, Fleet and History updated in this browser.");
+  renderPhoneGpsUI();
+  return true;
+}
+function reapplyPhoneGps(){
+  if(phoneGps.watchId==null||!phoneGps.last||!phoneGps.vehicleKey)return;
+  var v=dmVehicleForKey(phoneGps.vehicleKey);
+  if(!v)return;
+  v.lat=phoneGps.last.lat;v.lng=phoneGps.last.lng;v._phoneGps=true;
+  v.lastPingTs=phoneGps.last.ts;v.silentH=0;
+  v.at="Phone GPS · "+v.lat.toFixed(4)+", "+v.lng.toFixed(4);
+}
+function stopPhoneGps(announce){
+  if(phoneGps.watchId!=null&&navigator.geolocation)
+    navigator.geolocation.clearWatch(phoneGps.watchId);
+  var wasOn=phoneGps.watchId!=null;
+  phoneGps.watchId=null;
+  var v=phoneGps.vehicleKey?dmVehicleForKey(phoneGps.vehicleKey):null;
+  if(v&&v._phoneGps){
+    v._phoneGps=false;
+    if(!v.live&&typeof syncVehiclePosition==="function")
+      syncVehiclePosition(v);
+    if(typeof markers!=="undefined"&&markers[v.id])
+      markers[v.id].setLatLng([v.lat,v.lng]);
+    renderTable();
+  }
+  phoneGps.vehicleKey=null;phoneGps.last=null;
+  if(wasOn&&announce!==false)
+    phoneGpsStatus("GPS stopped. The vehicle is back to its "+
+      (isLive()?"server position.":"sample route position."));
+  renderPhoneGpsUI();
+}
+document.getElementById("phoneGpsBtn").addEventListener("click",function(){
+  if(phoneGps.watchId!=null){stopPhoneGps(true);return;}
+  ensureDriverViewSelection();
+  var key=driverViewKey(),v=driverViewVehicle();
+  if(!key||!v){
+    phoneGpsStatus("Pick a vehicle first — GPS needs a vehicle to move.");
+    return;
+  }
+  if(!navigator.geolocation){
+    phoneGpsStatus("This browser has no geolocation. Use Traccar Client with your own server instead — endpoints on the Devices page.");
+    return;
+  }
+  phoneGps.vehicleKey=key;
+  phoneGpsStatus("Waiting for location permission / first fix…");
+  phoneGps.watchId=navigator.geolocation.watchPosition(function(pos){
+    var c=pos.coords;
+    applyPhoneGpsPing(c.latitude,c.longitude,
+      c.speed!=null&&isFinite(c.speed)?c.speed*3.6:null,
+      c.heading!=null&&isFinite(c.heading)?c.heading:null,
+      c.accuracy!=null?c.accuracy:null,pos.timestamp||Date.now());
+  },function(err){
+    var msg=err&&err.code===1?
+      "Location permission denied — allow location for this site, then tap Send my GPS again.":
+      err&&err.code===2?"Position unavailable — check GPS signal and try again.":
+      "Location timed out — try again outdoors or near a window.";
+    stopPhoneGps(false);
+    phoneGpsStatus(msg);
+  },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+  addAudit("Phone GPS started for "+v.id+" · "+v.plate+
+    " (driver view, this browser only).");
+  renderPhoneGpsUI();
+});
+renderDriverView(true);
+
+
 /* ============ Admin password lock (this browser only) ============
    Optional username + password. Stored only as a salted PBKDF2
    (WebCrypto, SHA-256) hash in localStorage — never plaintext,
@@ -11328,6 +11806,7 @@ var LOCK_PAGES=["admin","settings","routes","geofences","drivers",
   "maintenance","fuel"];
 var lockUnlocked=false,lockIntendedPage="admin",lockLastActivity=Date.now();
 var lockLastActivityPerf=performance.now(),lockCountdownTimer=null;
+var lockWaitPerfUntil=0; /* monotonic wait deadline (see below) */
 function loadAdminLock(){
   try{
     var s=JSON.parse(localStorage.getItem(LOCK_STORAGE)||"null");
@@ -11388,24 +11867,40 @@ function saveLockAttempts(a){
   try{localStorage.setItem(LOCK_ATTEMPTS_STORAGE,JSON.stringify(
     {fails:a.fails||0,unlockAt:a.unlockAt||0,until:a.unlockAt||0}));}catch(e){}
 }
-/* Rate-limit state is one persisted unlock-at timestamp. It is
-   never extended by reloading or by clicking during the wait:
-   once now >= unlockAt the lockout is cleared and the next
-   attempt is allowed. A deadline further out than the maximum
-   possible delay (30s) is corrupt/clock-skewed and is clamped. */
+/* Rate-limit state is one persisted unlock-at timestamp, mirrored
+   by a monotonic performance-clock deadline for this session. The
+   wait is never extended by reloading or by clicking during it,
+   and it can never stick: whichever clock says the wait is over
+   (wall clock reached unlock-at, or the monotonic deadline
+   passed — e.g. the system clock is skewed/stuck or timers were
+   throttled in a hidden tab) clears the lockout and the next
+   attempt is allowed. A wall deadline further out than the
+   maximum possible delay (30s) is corrupt and is clamped. */
 function lockoutRemainingMs(){
   var a=lockAttempts();
-  if(!a.unlockAt)return 0;
-  var remain=a.unlockAt-Date.now();
-  if(remain<=0){
-    a.unlockAt=0;saveLockAttempts(a);
+  var wall=a.unlockAt?a.unlockAt-Date.now():0;
+  if(wall>30000){
+    a.unlockAt=Date.now()+30000;saveLockAttempts(a);wall=30000;
+  }
+  if(lockWaitPerfUntil){
+    var perf=lockWaitPerfUntil-performance.now();
+    if(perf<=0){
+      lockWaitPerfUntil=0;
+      if(a.unlockAt){a.unlockAt=0;saveLockAttempts(a);}
+      return 0;
+    }
+    if(wall<=0)return perf; /* wall clock jumped; monotonic wait stands */
+    return Math.min(wall,perf);
+  }
+  if(wall<=0){
+    if(a.unlockAt){a.unlockAt=0;saveLockAttempts(a);}
     return 0;
   }
-  if(remain>30000){
-    a.unlockAt=Date.now()+30000;saveLockAttempts(a);
-    return 30000;
-  }
-  return remain;
+  /* First sight of a persisted wait this session (reload during
+     the wait): arm the monotonic mirror so it still ends on time
+     even if the wall clock misbehaves from here. */
+  lockWaitPerfUntil=performance.now()+wall;
+  return wall;
 }
 function stopLockCountdown(){
   if(lockCountdownTimer){clearInterval(lockCountdownTimer);
@@ -11495,7 +11990,7 @@ function lockNow(reason){
 function unlockSucceeded(){
   lockUnlocked=true;
   lockLastActivity=Date.now();lockLastActivityPerf=performance.now();
-  saveLockAttempts({fails:0,unlockAt:0});
+  saveLockAttempts({fails:0,unlockAt:0});lockWaitPerfUntil=0;
   stopLockCountdown();
   addAudit("Admin unlocked"+(adminLock.username?
     " (user “"+adminLock.username+"”)":"")+".");
@@ -11551,14 +12046,26 @@ function attemptUnlock(){
   function registerLockFailure(msg){
     var a=lockAttempts();
     a.fails++;
-    var delay=Math.min(30000,1000*Math.pow(2,Math.min(5,a.fails-1)));
-    a.unlockAt=Date.now()+delay;
+    /* First two typos never lock you out — the correct password
+       works straight away. From the third failure the wait grows
+       2s, 4s, 8s… capped at 30s. */
+    var delay=a.fails<=2?0:
+      Math.min(30000,2000*Math.pow(2,Math.min(4,a.fails-3)));
+    a.unlockAt=delay?Date.now()+delay:0;
+    lockWaitPerfUntil=delay?performance.now()+delay:0;
     saveLockAttempts(a);
     addAudit("Failed admin login attempt ("+a.fails+" in a row).");
     document.getElementById("lockLoginPass").value="";
-    startLockCountdown();
-    if(errEl)errEl.textContent=msg+" Wait "+Math.ceil(delay/1000)+
-      "s before the next try.";
+    if(delay){
+      startLockCountdown();
+      if(errEl)errEl.textContent=msg+" Wait "+Math.ceil(delay/1000)+
+        "s before the next try.";
+    }else if(errEl){
+      errEl.textContent=msg+" Try again.";
+      errEl.className="error-box show";
+      var btn=document.getElementById("lockLoginBtn");
+      if(btn){btn.disabled=false;btn.textContent="Unlock";}
+    }
   }
 }
 document.getElementById("lockLoginBtn").addEventListener("click",attemptUnlock);
@@ -11626,7 +12133,7 @@ document.getElementById("lockSaveBtn").addEventListener("click",function(){
       document.getElementById("lockNew").value="";
       document.getElementById("lockConfirm").value="";
       lockUnlocked=true;lockLastActivity=Date.now();lockLastActivityPerf=performance.now();
-      saveLockAttempts({fails:0,unlockAt:0});stopLockCountdown();
+      saveLockAttempts({fails:0,unlockAt:0});lockWaitPerfUntil=0;stopLockCountdown();
       renderLockUI();
     };
     if(next){
@@ -11673,7 +12180,7 @@ document.getElementById("lockRemoveBtn").addEventListener("click",function(){
       }
       adminLock=null;lockUnlocked=false;
       try{localStorage.removeItem(LOCK_STORAGE);}catch(e){}
-      saveLockAttempts({fails:0,unlockAt:0});
+      saveLockAttempts({fails:0,unlockAt:0});lockWaitPerfUntil=0;
       stopLockCountdown();
       document.getElementById("lockCurrent").value="";
       addAudit("Admin password removed — management pages are open in this browser.");
@@ -11697,7 +12204,17 @@ if(admLockBtn)admLockBtn.addEventListener("click",function(){
 ["pointerdown","keydown","touchstart"].forEach(function(evt){
   document.addEventListener(evt,function(){
     lockLastActivity=Date.now();lockLastActivityPerf=performance.now();
+    /* A throttled hidden-tab timer must never leave Unlock stuck
+       disabled: any interaction re-checks the wait immediately. */
+    var lockPage=document.querySelector('[data-page="lock"]');
+    if(lockPage&&!lockPage.hidden)renderLockCountdown();
   },{passive:true});
+});
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden){
+    var lockPage=document.querySelector('[data-page="lock"]');
+    if(lockPage&&!lockPage.hidden)startLockCountdown();
+  }
 });
 setInterval(function(){
   if(lockIsSet()&&lockUnlocked&&
@@ -11764,17 +12281,19 @@ window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
   notifyPrefs:function(){return JSON.parse(JSON.stringify(notifyPrefs));},
   collectNotifyAlerts:collectNotifyAlerts,checkNotifications:checkNotifications,
   parseCsv:parseCsv,impValidate:function(){return impState?impValidate():null;},
+  renderDriverView:renderDriverView,driverViewJobs:driverViewJobs,
+  applyPhoneGpsPing:applyPhoneGpsPing,phoneGpsState:function(){return{watching:phoneGps.watchId!=null,vehicleKey:phoneGps.vehicleKey,pings:phoneGps.pings.slice()};},
   lockIsSet:lockIsSet,pageNeedsUnlock:pageNeedsUnlock,
   lockUnlocked:function(){return lockUnlocked;}};
 
 
 /* ============ Multi-page navigation (hash routing) ============ */
-var PAGES=["dashboard","map","fleet","jobs","drivers","history","routes","geofences","maintenance","fuel","devices","reports","admin","settings","lock"];
-var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",jobs:"Jobs",drivers:"Drivers",history:"History",routes:"Routes",geofences:"Geofences",maintenance:"Maintenance",fuel:"Fuel",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings",lock:"Admin login"};
+var PAGES=["dashboard","map","fleet","jobs","drivers","driver","history","routes","geofences","maintenance","fuel","devices","reports","admin","settings","lock"];
+var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",jobs:"Jobs",drivers:"Drivers",driver:"Driver",history:"History",routes:"Routes",geofences:"Geofences",maintenance:"Maintenance",fuel:"Fuel",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings",lock:"Admin login"};
 var LEGACY_ANCHORS={admin:"admin",deviceLink:"devices",routesHeading:"routes",routesCard:"routes",
   geofencesHeading:"geofences",geofencesCard:"geofences",auditCard:"reports",mapCard:"map",
   detailCard:"map",followCard:"dashboard",settingsBack:"settings",settings:"settings",
-  dashboard:"dashboard",map:"map",fleet:"fleet",jobs:"jobs",drivers:"drivers",history:"history",routes:"routes",geofences:"geofences",maintenance:"maintenance",fuel:"fuel",
+  dashboard:"dashboard",map:"map",fleet:"fleet",jobs:"jobs",drivers:"drivers",driver:"driver",history:"history",routes:"routes",geofences:"geofences",maintenance:"maintenance",fuel:"fuel",
   devices:"devices",reports:"reports",jobsCard:"jobs",jobsHeading:"jobs",
   historyCard:"history",historyHeading:"history",driversCard:"drivers",driversHeading:"drivers",maintenanceCard:"maintenance",maintenanceHeading:"maintenance",fuelCard:"fuel",fuelHeading:"fuel"};
 var currentPage="dashboard",lastNonSettingsPage="dashboard",mapNeedsFit=true;
@@ -11820,6 +12339,7 @@ function showPage(name,scrollTop){
   if(name==="jobs"&&typeof renderJobs==="function")renderJobs(true);
   if(name==="history"&&typeof renderHistory==="function")renderHistory(true);
   if(name==="drivers"&&typeof renderDrivers==="function")renderDrivers(true);
+  if(name==="driver"&&typeof renderDriverView==="function")renderDriverView();
   if(name==="maintenance"&&typeof renderMaintenance==="function")renderMaintenance(true);
   if(name==="fuel"&&typeof renderFuel==="function")renderFuel(true);
   if(name!=="history"&&typeof leaveHistoryPage==="function")leaveHistoryPage();

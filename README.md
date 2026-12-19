@@ -48,6 +48,7 @@ validated exceptions out, report written automatically.
 - **Trip history & playback** — trails recorded per vehicle (simulation and live polls); History page replays a trip on the map with scrub/speed controls, stops, distance and speed stats, CSV export.
 - **Drivers + Maintenance** — driver assignment to vehicles/jobs, hours and rest warnings, licence expiry; per-vehicle service/MOT/insurance due warnings. All in the exception queue.
 - **Fuel, notifications, import, admin login** — fuel fills with L/100 km and cost/km, abnormal-consumption alerts; opt-in browser notifications; bulk CSV import for vehicles/drivers/jobs; optional admin password lock (hashed, browser-only).
+- **Driver view** — phone-first page: today's jobs, big status buttons, shift controls, send phone GPS to move the assigned vehicle.
 - **Audit log** — every correction the automation makes, listed.
 
 

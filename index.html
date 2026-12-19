@@ -466,6 +466,44 @@ body.map-fullscreen-open{overflow:hidden}
 @media (prefers-color-scheme:dark){.badge.b-geo-depot{background:#0d2f33;color:#5fd4de}.badge.b-geo-border{background:#2a1b4d;color:#c4b5fd}}
 @media (max-width:980px){.geo-form{grid-template-columns:minmax(0,1fr)}}
 
+/* Delivery jobs + live ETA */
+.jobs-summary{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.jobs-summary .job-sum{border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:9px 13px;font-size:13px;color:var(--muted)}
+.jobs-summary .job-sum strong{display:block;font-family:Archivo,system-ui,sans-serif;font-size:19px;color:var(--ink)}
+.jobs-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.jobs-form .field{margin-top:0}
+.jobs-form textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);min-height:64px;resize:vertical}
+.job-windows{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.job-window{border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--panel2);min-width:0}
+.job-window h4{margin:0;font-size:14px;font-family:Archivo,system-ui,sans-serif}
+.job-window .field{margin-top:9px}
+.job-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.job-card{border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:11px;padding:12px;background:var(--panel2);min-width:0}
+.job-card.sample-job{border-left-color:var(--warn)}
+.job-card.job-late{border-left-color:var(--bad)}
+.job-card.job-risk{border-left-color:var(--warn)}
+.job-card.job-done{opacity:.72}
+.job-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.job-top .job-ref{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:16px}
+.job-meta{font-size:13.5px;color:var(--muted);margin-top:7px;word-break:break-word}
+.job-meta strong{color:var(--ink)}
+.job-eta{margin-top:8px;font-size:13.5px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
+.job-eta .eta-late{color:var(--bad);font-weight:700}
+.job-eta .eta-risk{color:var(--warn);font-weight:700}
+.job-eta .eta-ok{color:var(--ok);font-weight:700}
+.job-assign{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:9px;font-size:13.5px}
+.job-assign select{flex:1 1 200px;min-width:0;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--panel)}
+.job-assign input[type="text"]{flex:1 1 200px;min-width:0;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--panel)}
+.job-history{font-size:12.5px;color:var(--muted);margin-top:8px}
+.badge.b-job{background:var(--info-bg);color:var(--info)}
+.badge.b-sample{background:var(--warn-bg);color:var(--warn)}
+.badge.b-joblate{background:var(--bad-bg);color:var(--bad)}
+.badge.b-jobrisk{background:var(--warn-bg);color:var(--warn)}
+.eta-cell{white-space:nowrap}
+.eta-cell .eta-sub{display:block;font-size:11.5px;color:var(--muted);white-space:normal}
+.eta-cell .eta-late{color:var(--bad);font-weight:700}
+@media (max-width:980px){.jobs-form,.job-windows{grid-template-columns:minmax(0,1fr)}}
+
 /* Device Link */
 .device-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
 .device-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
@@ -557,9 +595,10 @@ body.map-fullscreen-open{overflow:hidden}
 .map-slot{min-width:0}
 [data-page="map"] #map,[data-page="map"] #googleMap,[data-page="map"] #appleMap{height:560px}
 [data-page="routes"] #map,[data-page="routes"] #googleMap,[data-page="routes"] #appleMap,
-[data-page="geofences"] #map,[data-page="geofences"] #googleMap,[data-page="geofences"] #appleMap{height:400px}
+[data-page="geofences"] #map,[data-page="geofences"] #googleMap,[data-page="geofences"] #appleMap,
+[data-page="jobs"] #map,[data-page="jobs"] #googleMap,[data-page="jobs"] #appleMap{height:400px}
 [data-page="fleet"] .table-wrap.shipments-scroll{max-height:min(68vh,720px)}
-[data-page="routes"] #mapCard .explain,[data-page="geofences"] #mapCard .explain{display:none}
+[data-page="routes"] #mapCard .explain,[data-page="geofences"] #mapCard .explain,[data-page="jobs"] #mapCard .explain{display:none}
 .settings-card{max-width:820px;margin:14px auto}
 .settings-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
 .settings-tab{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:700;font-size:14px;min-height:40px}
@@ -572,7 +611,8 @@ body.map-fullscreen-open{overflow:hidden}
   .main-nav a{padding:10px 9px;font-size:13.5px}
   [data-page="map"] #map,[data-page="map"] #googleMap,[data-page="map"] #appleMap{height:420px}
   [data-page="routes"] #map,[data-page="routes"] #googleMap,[data-page="routes"] #appleMap,
-  [data-page="geofences"] #map,[data-page="geofences"] #googleMap,[data-page="geofences"] #appleMap{height:320px}
+  [data-page="geofences"] #map,[data-page="geofences"] #googleMap,[data-page="geofences"] #appleMap,
+  [data-page="jobs"] #map,[data-page="jobs"] #googleMap,[data-page="jobs"] #appleMap{height:320px}
   [data-page="fleet"] .table-wrap.shipments-scroll{max-height:58vh}
 }
 </style>
@@ -602,6 +642,7 @@ body.map-fullscreen-open{overflow:hidden}
       <a href="#/dashboard" data-nav="dashboard" aria-current="page">Dashboard</a>
       <a href="#/map" data-nav="map">Map</a>
       <a href="#/fleet" data-nav="fleet">Fleet</a>
+      <a href="#/jobs" data-nav="jobs">Jobs</a>
       <a href="#/routes" data-nav="routes">Routes</a>
       <a href="#/geofences" data-nav="geofences">Geofences</a>
       <a href="#/devices" data-nav="devices">Devices</a>
@@ -789,6 +830,51 @@ body.map-fullscreen-open{overflow:hidden}
       </div>
     </div>
     <p class="count-note" id="countNote"></p>
+  </section>
+  </div>
+  <div class="page" data-page="jobs" hidden>
+  <div class="map-slot" id="mapSlotJobs"></div>
+  <section class="card" id="jobsCard" aria-label="Delivery jobs">
+    <div class="card-head"><div><h2 id="jobsHeading">Delivery jobs</h2><p class="sub">Create a job, assign a vehicle, advance it pickup → delivery. Live ETA counts down from the vehicle's position along its route; late and at-risk jobs join the exception queue. <span class="count-note" id="jobCount"></span></p></div>
+    <span class="tag data-tag" data-sample="Sample jobs labelled" data-live="Live server">Sample jobs labelled</span></div>
+    <div class="ok-box adm-msg-box" role="status" aria-live="polite"></div>
+    <div class="jobs-summary" id="jobsSummary"></div>
+    <div id="jobsSection">
+      <h3 class="admin-h">New job</h3>
+      <div class="jobs-form">
+        <div class="field"><label for="jobRef">Reference</label><input id="jobRef" type="text" autocomplete="off" placeholder="e.g. JOB-1042 (blank = auto)"></div>
+        <div class="field"><label for="jobCustomer">Customer</label><input id="jobCustomer" type="text" autocomplete="off" placeholder="Customer name"></div>
+      </div>
+      <div class="routes-form">
+        <div id="jobPickupPoint"></div>
+        <div id="jobDropPoint"></div>
+      </div>
+      <div class="job-windows">
+        <div class="job-window"><h4>Pickup window</h4>
+          <div class="field"><label for="jobPickupFrom">From</label><input id="jobPickupFrom" type="datetime-local" aria-label="Pickup window from"></div>
+          <div class="field"><label for="jobPickupTo">To</label><input id="jobPickupTo" type="datetime-local" aria-label="Pickup window to"></div>
+        </div>
+        <div class="job-window"><h4>Delivery window</h4>
+          <div class="field"><label for="jobDeliveryFrom">From</label><input id="jobDeliveryFrom" type="datetime-local" aria-label="Delivery window from"></div>
+          <div class="field"><label for="jobDeliveryTo">To</label><input id="jobDeliveryTo" type="datetime-local" aria-label="Delivery window to"></div>
+        </div>
+      </div>
+      <div class="jobs-form">
+        <div class="field"><label for="jobVehicle">Assign vehicle</label><select id="jobVehicle"></select></div>
+        <div class="field"><label for="jobRoute">Route (optional, from Routes page)</label><select id="jobRoute"></select></div>
+        <div class="field" style="grid-column:1/-1"><label for="jobNotes">Notes</label><textarea id="jobNotes" placeholder="Load, access, contact, proof-of-delivery requirements…"></textarea></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="jobSaveBtn" type="button">Create job</button>
+        <button class="btn" id="jobClearBtn" type="button">Clear form</button>
+      </div>
+      <p class="count-note" id="jobFormStatus" role="status" aria-live="polite"></p>
+      <div class="filters" style="margin-top:16px">
+        <input type="search" id="jobSearch" placeholder="Search reference, customer, place, vehicle…" aria-label="Search jobs">
+      </div>
+      <div class="filters" id="jobChips" role="group" aria-label="Job status filters"></div>
+      <div class="job-list" id="jobList"></div>
+    </div>
   </section>
   </div>
   <div class="page" data-page="routes" hidden>
@@ -1354,11 +1440,11 @@ body.map-fullscreen-open{overflow:hidden}
     <div class="guide-note"><strong>Sample data, honestly labelled — until you connect your server.</strong> The sample operations are fictional. Connect your own GPS server in Settings (Traccar or any JSON API) and the same tower runs on your live fleet; the banner and tags switch from SAMPLE to LIVE SERVER.</div>
     <h3 style="font-size:16px">Try it in 2 minutes</h3>
     <ol class="guide-steps">
-      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Routes, Geofences, Devices, Reports, Admin, Settings.</li>
+      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Jobs, Routes, Geofences, Devices, Reports, Admin, Settings.</li>
       <li><strong>Connect your server (optional)</strong> — Settings → Server: enter your Traccar address or JSON positions API, test, connect. Your own trackers, no subscription here. Tracker endpoints are listed on the Devices page.</li>
       <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key in Settings → Map for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
       <li><strong>Check Devices</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed — or connect your own server in Settings for live positions — and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× time by default; 1× real time and fast-forward options are on the map toolbar; cruise 78–85 km/h in Europe, 95–102 km/h in the USA) while pings land.</li>
-      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
+      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Jobs page: delivery jobs pickup → delivery with live ETA and late/at-risk alerts. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
       <li><strong>Run the Daily Report Builder</strong> on the Reports page — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
       <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Follow &amp; Analyse the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
     </ol>
@@ -2068,7 +2154,8 @@ function fleetContext(){
       "\nStatus counts (by last-update age: ok = fix within 15 min, risk = 15-60 min, late = 1-6 hours, silent = over 6 hours or no fix): "+
       JSON.stringify(counts)+
       "\nException vehicles (live server data):\n"+liveExceptions+
-      (typeof geoContextText==="function"?geoContextText():"");
+      (typeof geoContextText==="function"?geoContextText():"")+
+      (typeof jobsContextText==="function"?jobsContextText():"");
   }
   f.forEach(function(v){counts[v.status]=(counts[v.status]||0)+1;});
   var exceptions=f.filter(function(v){return v.status!=="ok";}).slice(0,25).map(function(v){
@@ -2080,7 +2167,8 @@ function fleetContext(){
     devices[state.mode].filter(function(d){return d.status==="online";}).length+" online, "+
     devices[state.mode].filter(function(d){return d.status!=="online";}).length+" silent"+
     "\nException vehicles (sample data):\n"+exceptions+
-    (typeof geoContextText==="function"?geoContextText():"");
+    (typeof geoContextText==="function"?geoContextText():"")+
+      (typeof jobsContextText==="function"?jobsContextText():"");
 }
 function aiChatOpenAI(system,user){
   var url=settings.baseUrl.replace(/\/+$/,"")+"/chat/completions";
@@ -2337,6 +2425,8 @@ function initMap(){
   map.on("click",function(e){
     if(typeof handleGeofenceMapPick==="function"&&
        handleGeofenceMapPick(e.latlng.lat,e.latlng.lng))return;
+    if(typeof handleJobMapPick==="function"&&
+       handleJobMapPick(e.latlng.lat,e.latlng.lng))return;
     if(typeof handleRouteMapPick==="function")
       handleRouteMapPick(e.latlng.lat,e.latlng.lng);
   });
@@ -2509,6 +2599,8 @@ function initGoogleMap(){
         if(!e.latLng)return;
         if(typeof handleGeofenceMapPick==="function"&&
            handleGeofenceMapPick(e.latLng.lat(),e.latLng.lng()))return;
+        if(typeof handleJobMapPick==="function"&&
+           handleJobMapPick(e.latLng.lat(),e.latLng.lng()))return;
         if(typeof handleRouteMapPick==="function")
           handleRouteMapPick(e.latLng.lat(),e.latLng.lng());
       });
@@ -2618,6 +2710,8 @@ function initAppleMap(){
           if(!e.coordinate)return;
           if(typeof handleGeofenceMapPick==="function"&&
              handleGeofenceMapPick(e.coordinate.latitude,e.coordinate.longitude))return;
+          if(typeof handleJobMapPick==="function"&&
+             handleJobMapPick(e.coordinate.latitude,e.coordinate.longitude))return;
           if(typeof handleRouteMapPick==="function")
             handleRouteMapPick(e.coordinate.latitude,e.coordinate.longitude);
         });
@@ -3120,6 +3214,7 @@ function filtered(){
     var assignedRoute=(typeof routeForVehicle==="function")?routeForVehicle(v):null;
     return (v.id+" "+v.plate+" "+v.at+" "+v.from+" "+v.to+" "+v.driver+" "+v.load+" "+statusLabel(v)+
       (assignedRoute?" "+assignedRoute.name:"")+
+      (typeof jobSearchText==="function"?" "+jobSearchText(v):"")+
       (typeof geoSearchText==="function"?" "+geoSearchText(v):"")).toLowerCase().indexOf(q)>-1;
   });
 }
@@ -3164,10 +3259,11 @@ function renderTable(resetScroll){
       '<td>'+(v.live?"Live position":esc(v.from)+' → '+esc(v.to))+
       (function(){var ar=(typeof routeForVehicle==="function")?routeForVehicle(v):null;
         return ar?'<br><span class="badge user-route-badge">Route: '+esc(ar.name)+'</span>':'';})()+
+      (typeof jobBadgeHtml==="function"?jobBadgeHtml(v):'')+
       '</td><td>'+esc(v.at)+'</td>'+
       '<td><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span>'+(v.overspeed?' <span class="badge b-risk">Speeding</span>':'')+
       (typeof geoBadgesHtml==="function"?geoBadgesHtml(v):'')+'</td>'+
-      '<td>'+(v.live?speedText(v):etaText(v))+'</td><td>'+lastUpdateText(v)+'</td></tr>';
+      '<td class="eta-cell">'+((typeof liveEtaCellHtml==="function"&&liveEtaCellHtml(v))||(v.live?speedText(v):etaText(v)))+'</td><td>'+lastUpdateText(v)+'</td></tr>';
   }).join("")||'<tr><td colspan="7">No '+(isLive()?"live devices":"sample vehicles")+' match this filter.</td></tr>';
   var hint=document.getElementById("tableScrollHint");
   if(!rows.length)hint.textContent="No vehicles match — clear the search or choose “All”.";
@@ -3196,11 +3292,19 @@ function renderAlerts(){
     return{v:v,rank:order[v.status],geo:null};
   });
   if(typeof geoAlertItems==="function")items=items.concat(geoAlertItems());
+  if(typeof jobAlertItems==="function")items=items.concat(jobAlertItems());
   var alerts=items.sort(function(a,b){
-    return a.rank-b.rank||(isLive()?b.v.silentH-a.v.silentH:a.v.etaH-b.v.etaH);
+    return a.rank-b.rank||((b.v?b.v.silentH:0)-(a.v?a.v.silentH:0))||((a.v?a.v.etaH:0)-(b.v?b.v.etaH:0));
   }).slice(0,20);
   document.getElementById("alertList").innerHTML=alerts.map(function(item){
     var v=item.v,geo=item.geo;
+    if(item.job){
+      var ja=item.job;
+      return '<div class="alert" data-job-alert="'+esc(ja.jobId)+'" role="button" tabindex="0" title="Open on the Jobs page">'+
+        '<div class="a-top"><span class="a-title mono">Job '+esc(ja.ref)+(ja.vehicleLabel?' · '+esc(ja.vehicleLabel):'')+'</span>'+
+        '<span class="badge '+ja.cls+'">'+esc(ja.label)+'</span></div>'+
+        '<div class="a-meta">'+esc(ja.text)+(ja.sample?' (sample job)':'')+'</div></div>';
+    }
     return '<div class="alert '+(state.selected===v.id?"selected":"")+'" data-id="'+esc(v.id)+'" role="button" tabindex="0">'+
       '<div class="a-top"><span class="a-title mono">'+esc(v.id)+' · '+esc(v.plate)+'</span>'+
       (geo?'<span class="badge '+geo.cls+'">'+esc(geo.label)+'</span>'
@@ -3211,10 +3315,14 @@ function renderAlerts(){
         :esc(v.at)+' → '+esc(v.to)+' · ETA '+etaText(v)+' · last update '+lastUpdateText(v)+'<br>'+esc(v.note)+' (sample)'))+'</div>'+
       '<div style="margin-top:8px"><button class="btn small" type="button" data-explain="'+esc(v.id)+'">✦ AI: explain + action</button></div>'+
       '<div class="ai-slot"></div></div>';
-  }).join("")||'<p class="detail-empty">No exceptions — every vehicle is on time, on route and outside restricted zones.</p>';
+  }).join("")||'<p class="detail-empty">No exceptions — every vehicle is on time, on route, outside restricted zones, and no job is late or at risk.</p>';
   Array.prototype.forEach.call(document.querySelectorAll("#alertList .alert"),function(el){
     el.addEventListener("click",function(e){
       if(e.target.hasAttribute("data-explain"))return;
+      if(el.hasAttribute("data-job-alert")){
+        if(typeof navigateToPage==="function")navigateToPage("jobs");
+        return;
+      }
       selectVehicle(el.getAttribute("data-id"),true);
     });
   });
@@ -3262,6 +3370,7 @@ function renderDetail(){
       '<div><span>Source</span>Your server · '+esc(serverHost(serverCfg))+'</div>'+
       (function(){var ar=(typeof routeForVehicle==="function")?routeForVehicle(v):null;
         return ar?'<div><span>Assigned route</span>'+esc(ar.name)+' · '+esc(routeDistanceText(ar))+'</div>':'';})()+
+      (typeof jobDetailHtml==="function"?jobDetailHtml(v):'')+
       (typeof geoDetailHtml==="function"?geoDetailHtml(v):'')+
       '<div><span>Note</span>'+esc(v.note)+'</div>'+
       '</div>'+
@@ -3295,6 +3404,7 @@ function renderDetail(){
     '<div><span>Speed</span>'+speedText(v)+(vehicleStopped(v)?' (stopped)':'')+' · '+Math.round(v.remainingKm)+' km to '+esc(v.to)+'</div>'+
     '<div><span>Live position</span><span class="mono">'+v.lat.toFixed(4)+', '+v.lng.toFixed(4)+'</span> · '+Math.round(v.progress*100)+'% of route · last update '+lastUpdateText(v)+'</div>'+
     '<div><span>Note</span>'+esc(v.note)+'</div>'+
+    (typeof jobDetailHtml==="function"?jobDetailHtml(v):'')+
     (typeof geoDetailHtml==="function"?geoDetailHtml(v):'')+
     (function(){var d=deviceForVehicle(v.id);return '<div><span>Device link</span>'+(d?esc(d.deviceId)+' · '+esc(d.protocol)+' · '+d.status+' · battery '+d.battery+'% · last ping '+relTime(d.lastPingTs)+(d.sample?' (sample device)':''):'No device linked — link one in Device Link below')+'</div>';})()+
     '</div>'+
@@ -3322,7 +3432,7 @@ function offlineBriefing(){
       f.length+" devices tracked; "+(f.length?Math.round(c.ok/f.length*100):0)+"% reporting within 15 minutes. "+
       c.risk+" stale over 15 minutes, "+c.late+" late (no update for over "+lateMinutesRule()+" minutes), "+c.silent+" silent over "+silentHoursRule()+" hours or without a fix.\n\n"+
       "Needs attention first: "+(liveWorst||"nothing critical")+"."+
-      (typeof geoBriefingText==="function"?geoBriefingText():"")+"\n\n"+
+      (typeof geoBriefingText==="function"?geoBriefingText():"")+(typeof jobsBriefingText==="function"?jobsBriefingText():"")+"\n\n"+
       "Add your API key in Settings to replace this with a live AI briefing from your own provider.";
   }
   f.forEach(function(v){c[v.status]++;});
@@ -3334,7 +3444,7 @@ function offlineBriefing(){
     f.length+" vehicles tracked; "+Math.round(c.ok/f.length*100)+"% on time. "+
     c.late+" late, "+c.hold+(state.mode==="europe"?" on border hold":" held")+", "+c.risk+" at risk, "+c.silent+" with no update for over "+silentHoursRule()+" hours.\n\n"+
     "Needs attention first: "+(worst||"nothing critical")+"."+
-    (typeof geoBriefingText==="function"?geoBriefingText():"")+"\n\n"+
+    (typeof geoBriefingText==="function"?geoBriefingText():"")+(typeof jobsBriefingText==="function"?jobsBriefingText():"")+"\n\n"+
     "Add your API key in Settings to replace this with a live AI briefing from your own provider.";
 }
 function renderOfflineBriefing(){
@@ -3677,9 +3787,14 @@ function simFrame(ts){
   }
   if(ts-(simFrame._geoTs||0)>500){
     simFrame._geoTs=ts;
-    if(typeof evaluateGeoAlerts==="function"&&evaluateGeoAlerts()){
+    var geoChanged=typeof evaluateGeoAlerts==="function"&&evaluateGeoAlerts();
+    var jobSig=typeof jobAlertSig==="function"?jobAlertSig():"";
+    var jobChanged=jobSig!==simFrame._jobSig;
+    if(jobChanged)simFrame._jobSig=jobSig;
+    if(geoChanged||jobChanged){
       renderAlerts();renderTable();
       if(state.selected)renderDetail();
+      if(typeof currentPage!=="undefined"&&currentPage==="jobs"&&typeof renderJobs==="function")renderJobs();
     }
   }
   var clockTxt=simClockText();
@@ -3692,7 +3807,8 @@ function simFrame(ts){
 function simTick(){
   var now=Date.now(),statusChanged=false,pinged=0;
   var sigBefore=fleet().map(function(v){return v.id+":"+v.status;}).join("|")+
-    (typeof geoAlertSig==="function"?geoAlertSig():"");
+    (typeof geoAlertSig==="function"?geoAlertSig():"")+
+    (typeof jobAlertSig==="function"?jobAlertSig():"");
   /* Self-heal: if the marker/route layer is missing (basemap swap,
      hidden container, style switch), rebuild it before pinging. */
   if(map&&window.L&&(!markerLayer||!map.hasLayer(markerLayer)||!Object.keys(markers).length))renderMap(true);
@@ -3743,8 +3859,11 @@ function simTick(){
   simLastPingTs=now;simLastPinged=pinged;
   saveDevices();
   renderDevices();renderPingLog();renderTable();
+  if(typeof noteVehicleSpeeds==="function")noteVehicleSpeeds();
+  if(typeof currentPage!=="undefined"&&currentPage==="jobs"&&typeof renderJobs==="function")renderJobs();
   var sigAfter=fleet().map(function(v){return v.id+":"+v.status;}).join("|")+
-    (typeof geoAlertSig==="function"?geoAlertSig():"");
+    (typeof geoAlertSig==="function"?geoAlertSig():"")+
+    (typeof jobAlertSig==="function"?jobAlertSig():"");
   if(statusChanged||sigAfter!==sigBefore){renderKpis();renderAlerts();renderMap(true);
     if(typeof renderAdminStatus==="function")renderAdminStatus();}
   if(state.selected)renderDetail();
@@ -4292,7 +4411,7 @@ function applyDataChrome(){
       "Disconnect in Settings to return to the sample operations."
     :SAMPLE_EXPLAIN_HTML;
   var etaHead=document.getElementById("etaHead");
-  if(etaHead)etaHead.textContent=live?"Speed":"ETA";
+  if(etaHead)etaHead.textContent=live?"ETA / Speed":"ETA";
   var chipHold=document.getElementById("chipHold");
   if(chipHold)chipHold.style.display=(live||state.mode!=="europe")?"none":"";
   var simBtn=document.getElementById("simToggle");
@@ -4394,7 +4513,8 @@ function refreshLiveViews(){
   renderKpis();renderTable();renderDetail();renderDevices();renderPingLog();
   var sig=fleet().filter(function(v){return v.status!=="ok";})
     .map(function(v){return v.id+":"+v.status;}).join("|")+
-    (typeof geoAlertSig==="function"?geoAlertSig():"");
+    (typeof geoAlertSig==="function"?geoAlertSig():"")+
+    (typeof jobAlertSig==="function"?jobAlertSig():"");
   if(sig!==liveState.alertSig){liveState.alertSig=sig;renderAlerts();}
   updateLiveMarkers();
   refreshSpecialMap(true);
@@ -4403,6 +4523,8 @@ function refreshLiveViews(){
   updateSimStatus();
   if(typeof renderAdminVehicles==="function")renderAdminVehicles();
   if(typeof renderGeofences==="function")renderGeofences();
+  if(typeof noteVehicleSpeeds==="function")noteVehicleSpeeds();
+  if(typeof currentPage!=="undefined"&&currentPage==="jobs"&&typeof renderJobs==="function")renderJobs();
 }
 function updateLiveMarkers(){
   if(!map||!window.L){renderMap(true);return;}
@@ -5714,6 +5836,7 @@ function refreshFleetViews(){
   renderAdminVehicles();renderAdminStatus();
   if(typeof renderUserRoutes==="function")renderUserRoutes();
   if(typeof renderGeofences==="function")renderGeofences();
+  if(typeof renderJobs==="function")renderJobs();
 }
 function renderAdminStatus(){
   if(!adminReady)return;
@@ -5850,7 +5973,7 @@ function renderAdminVehicles(){
   if(prevVeh)vehSel.value=prevVeh;
   document.getElementById("admAddGrid").style.display=live?"none":"";
 }
-function renderAdmin(){renderAdminStatus();renderAdminVehicles();if(typeof renderUserRoutes==="function")renderUserRoutes();if(typeof renderGeofences==="function")renderGeofences();}
+function renderAdmin(){renderAdminStatus();renderAdminVehicles();if(typeof renderUserRoutes==="function")renderUserRoutes();if(typeof renderGeofences==="function")renderGeofences();if(typeof renderJobs==="function")renderJobs();}
 
 /* ---- Two-step in-page confirmation for destructive actions ---- */
 function armOrRun(btn,label,fn){
@@ -6115,7 +6238,8 @@ function buildConfig(includeSecrets){
       overlay:JSON.parse(JSON.stringify(adminOverlay)),
       devices:JSON.parse(JSON.stringify(devices)),
       routes:(typeof plainUserRoutes==="function")?plainUserRoutes():[],
-      geofences:(typeof plainGeofences==="function")?plainGeofences():[]}
+      geofences:(typeof plainGeofences==="function")?plainGeofences():[],
+      jobs:(typeof plainJobs==="function")?plainJobs():[]}
   };
   if(includeSecrets){
     cfg.server.token=serverCfg.token;
@@ -6186,6 +6310,8 @@ function importConfig(cfg){
     }
     if(Array.isArray(cfg.admin.geofences)&&typeof importGeofences==="function")
       importGeofences(cfg.admin.geofences);
+    if(Array.isArray(cfg.admin.jobs)&&typeof importJobs==="function")
+      importJobs(cfg.admin.jobs);
   }
   fillRuleInputs();
   syncAddedVehicles();
@@ -6241,8 +6367,10 @@ document.getElementById("admReportBtn").addEventListener("click",function(){
     var d=live?null:deviceForVehicle(v.id);
     rows.push([v.id,v.plate,live?(v.uniqueId||v.id):(d?d.deviceId:""),
       live?"Live position":v.from+" → "+v.to,v.at,statusLabel(v)+(v.overspeed?" (speeding)":""),
-      live?speedText(v):etaText(v),lastUpdateText(v),Math.round(v.speedKmh||0),
-      v.note+((typeof geoAlertText==="function"&&geoAlertText(v))?" · "+geoAlertText(v):"")]);
+      (typeof liveEtaText==="function"&&liveEtaText(v))||(live?speedText(v):etaText(v)),
+      lastUpdateText(v),Math.round(v.speedKmh||0),
+      v.note+((typeof geoAlertText==="function"&&geoAlertText(v))?" · "+geoAlertText(v):"")+
+      ((typeof jobReportText==="function"&&jobReportText(v))?" · "+jobReportText(v):"")]);
   });
   var today=new Date().toISOString().slice(0,10);
   download("daily_report_"+today+(live?"_live":"_sample")+".csv",toCsv(rows),"text/csv");
@@ -7154,6 +7282,950 @@ updateGeoDraftStatus();
 renderGeoEvents();
 
 
+
+/* ============ Delivery jobs + live ETA ============
+   Dispatch layer: jobs (reference, customer, pickup/drop by place
+   search, map click or lat,lng, pickup + delivery windows, notes)
+   assigned to a vehicle and optionally a manual route, advancing
+   Unassigned -> Assigned -> En route to pickup -> Loaded ->
+   En route to delivery -> Delivered (Cancelled / Failed aside).
+   Every status change is timestamped and audited. User jobs persist
+   in this browser and ride config export/import; sample jobs are
+   seeded per operation, clearly labelled, and never exported.
+   Live ETA = remaining distance along the assigned route geometry
+   (projected from the vehicle's current position) divided by its
+   current/recent speed, with HGV cruise as fallback when stopped
+   or crawling. It refreshes on simulation ticks and live polls,
+   shows on Jobs, the Fleet table and shipment detail, and a job
+   whose ETA slips past its delivery window (or whose window has
+   passed) joins the exception queue. */
+var JOBS_STORAGE="lct_jobs_v1";
+var JOB_STATUS_META={
+  unassigned:{label:"Unassigned",cls:"b-silent"},
+  assigned:{label:"Assigned",cls:"b-job"},
+  to_pickup:{label:"En route to pickup",cls:"b-transit"},
+  loaded:{label:"Loaded",cls:"b-job"},
+  to_delivery:{label:"En route to delivery",cls:"b-transit"},
+  delivered:{label:"Delivered",cls:"b-ok"},
+  cancelled:{label:"Cancelled",cls:"b-silent"},
+  failed:{label:"Failed",cls:"b-late"}
+};
+var JOB_NEXT={assigned:"to_pickup",to_pickup:"loaded",loaded:"to_delivery",to_delivery:"delivered"};
+var JOB_NEXT_LABEL={assigned:"Start to pickup",to_pickup:"Mark loaded",
+  loaded:"Start delivery",to_delivery:"Mark delivered"};
+var JOB_ACTIVE=["unassigned","assigned","to_pickup","loaded","to_delivery"];
+function jobIsActive(job){return JOB_ACTIVE.indexOf(job.status)>-1;}
+function sanitizeJobPoint(pt){
+  if(!pt||!isFinite(Number(pt.lat))||!isFinite(Number(pt.lng)))return null;
+  var lat=Number(pt.lat),lng=Number(pt.lng);
+  if(Math.abs(lat)>90||Math.abs(lng)>180)return null;
+  return{name:String(pt.name||(lat.toFixed(4)+", "+lng.toFixed(4))).slice(0,160),lat:lat,lng:lng};
+}
+function sanitizeJob(j){
+  if(!j||typeof j!=="object")return null;
+  var pickup=sanitizeJobPoint(j.pickup),drop=sanitizeJobPoint(j.drop);
+  if(!pickup||!drop)return null;
+  function ts(x){var n=Number(x);return isFinite(n)&&n>0?n:null;}
+  return{
+    id:String(j.id||("job-"+Math.random().toString(36).slice(2,9))),
+    ref:String(j.ref||"JOB").slice(0,40),
+    customer:String(j.customer||"").slice(0,120),
+    pickup:pickup,drop:drop,
+    pickupFrom:ts(j.pickupFrom),pickupTo:ts(j.pickupTo),
+    deliveryFrom:ts(j.deliveryFrom),deliveryTo:ts(j.deliveryTo),
+    notes:String(j.notes||"").slice(0,1000),
+    podNote:String(j.podNote||"").slice(0,500),
+    vehicleKey:typeof j.vehicleKey==="string"&&j.vehicleKey?j.vehicleKey:null,
+    routeId:typeof j.routeId==="string"&&j.routeId?j.routeId:null,
+    status:JOB_STATUS_META[j.status]?j.status:"unassigned",
+    sample:!!j.sample,
+    scope:typeof j.scope==="string"?j.scope:null,
+    createdAt:ts(j.createdAt)||Date.now(),
+    history:Array.isArray(j.history)?j.history.filter(function(h){
+      return h&&JOB_STATUS_META[h.status]&&isFinite(Number(h.ts));
+    }).map(function(h){return{status:h.status,ts:Number(h.ts)};}):[]
+  };
+}
+function loadUserJobs(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(JOBS_STORAGE)||"[]");
+    if(!Array.isArray(raw))return[];
+    return raw.map(sanitizeJob).filter(Boolean).map(function(j){j.sample=false;return j;});
+  }catch(e){return[];}
+}
+var userJobs=loadUserJobs();
+function saveUserJobs(){
+  try{localStorage.setItem(JOBS_STORAGE,JSON.stringify(plainJobs()));return true;}
+  catch(e){return false;}
+}
+function plainJobs(){
+  return userJobs.map(function(j){
+    return{id:j.id,ref:j.ref,customer:j.customer,pickup:j.pickup,drop:j.drop,
+      pickupFrom:j.pickupFrom,pickupTo:j.pickupTo,
+      deliveryFrom:j.deliveryFrom,deliveryTo:j.deliveryTo,
+      notes:j.notes,podNote:j.podNote,vehicleKey:j.vehicleKey,routeId:j.routeId,
+      status:j.status,sample:false,scope:j.scope,createdAt:j.createdAt,
+      history:j.history.slice()};
+  });
+}
+function importJobs(arr){
+  userJobs=(arr||[]).map(sanitizeJob).filter(Boolean)
+    .map(function(j){j.sample=false;return j;});
+  saveUserJobs();
+  if(typeof renderJobs==="function")renderJobs(true);
+}
+/* Sample jobs: seeded fresh each visit with windows relative to now,
+   tied to sample vehicles on their real lanes, labelled sample and
+   kept apart from the operator's own jobs. */
+function seedSampleJobs(){
+  var now=Date.now(),H=3600000,out=[];
+  ["europe","usaFleet"].forEach(function(mode){
+    var cities=mode==="europe"?EUROPE_CITIES:USA_FLEET_CITIES;
+    var f=FLEETS[mode].filter(function(v){
+      return v.status==="ok"||v.status==="risk";});
+    var far=f.filter(function(v){return v.remainingKm>250;})[0]||f[0];
+    var second=f.filter(function(v){return far&&v.id!==far.id;})[1]||f[1];
+    function city(name){var c=cityByName(cities,name);return{name:c.name,lat:c.lat,lng:c.lng};}
+    function mk(n,ref,customer,v,status,pickupName,dropName,puFrom,puTo,deFrom,deTo,notes){
+      return sanitizeJob({id:"sample-job-"+mode+"-"+n,ref:ref,customer:customer,
+        pickup:city(pickupName),drop:city(dropName),
+        pickupFrom:now+puFrom*H,pickupTo:now+puTo*H,
+        deliveryFrom:now+deFrom*H,deliveryTo:now+deTo*H,notes:notes,
+        vehicleKey:v?mode+":"+v.id:null,routeId:null,status:status,
+        sample:true,scope:mode,createdAt:now-3*H,
+        history:[{status:"unassigned",ts:now-3*H}]
+          .concat(v?[{status:"assigned",ts:now-2.5*H}]:[])
+          .concat(status==="to_delivery"
+            ?[{status:"to_pickup",ts:now-2*H},{status:"loaded",ts:now-1.2*H},
+              {status:"to_delivery",ts:now-1*H}]:[])});
+    }
+    if(far)out.push(mk(1,mode==="europe"?"SMP-EU-101":"SMP-US-101",
+      mode==="europe"?"Sample customer — retail DC":"Sample customer — store replenishment",
+      far,"to_delivery",far.from,far.to,-3,-1,-1,0.5,
+      "Sample job: tight delivery window, watch the live ETA against it."));
+    if(second)out.push(mk(2,mode==="europe"?"SMP-EU-102":"SMP-US-102",
+      mode==="europe"?"Sample customer — machinery":"Sample customer — packaged food",
+      second,"assigned",second.from,second.to,2,4,10,14,
+      "Sample job: assigned, pickup window later today."));
+    out.push(mk(3,mode==="europe"?"SMP-EU-103":"SMP-US-103",
+      mode==="europe"?"Sample customer — textiles":"Sample customer — electronics",
+      null,"unassigned",
+      mode==="europe"?"Rotterdam, NL":"Dallas, TX",
+      mode==="europe"?"Hamburg, DE":"Houston, TX",
+      6,8,16,20,"Sample job: waiting for a vehicle — assign one to start it."));
+  });
+  return out.filter(Boolean);
+}
+var sampleJobs=seedSampleJobs();
+function visibleJobs(){
+  var mine=userJobs.slice();
+  if(isLive())return mine;
+  return mine.concat(sampleJobs.filter(function(j){return j.scope===state.mode;}));
+}
+function findJob(id){
+  return visibleJobs().filter(function(j){return j.id===id;})[0]||null;
+}
+function jobScope(){return isLive()?"live":state.mode;}
+function vehicleForJob(job){
+  if(!job.vehicleKey)return null;
+  var scope=job.vehicleKey.split(":")[0];
+  if(scope!==jobScope())return null;
+  var id=job.vehicleKey.slice(scope.length+1);
+  return fleet().filter(function(v){return v.id===id;})[0]||null;
+}
+function jobVehicleLabel(job){
+  if(!job.vehicleKey)return"No vehicle";
+  var v=vehicleForJob(job);
+  if(v)return v.id+" · "+v.plate;
+  return assignedVehicleLabel(job.vehicleKey);
+}
+function jobForVehicle(v){
+  var key=currentVehicleKey(v.id);
+  var mine=visibleJobs().filter(function(j){
+    return j.vehicleKey===key&&jobIsActive(j)&&j.status!=="unassigned";});
+  mine.sort(function(a,b){
+    return (a.sample?1:0)-(b.sample?1:0)||
+      (a.deliveryTo||Infinity)-(b.deliveryTo||Infinity);});
+  return mine[0]||null;
+}
+function jobRoute(job,v){
+  if(job&&job.routeId){
+    var r=findUserRoute(job.routeId);
+    if(r)return r;
+  }
+  return v?routeForVehicle(v):null;
+}
+
+/* ---- Live ETA engine ---- */
+var routeGeomCache={};
+function routeCum(route){
+  var pts=routeGeometryPoints(route);
+  var key=route.id+"|"+pts.length+"|"+(route.geometry||"").length;
+  if(routeGeomCache[key])return routeGeomCache[key];
+  var cum=[0];
+  for(var i=1;i<pts.length;i++)cum.push(cum[i-1]+haversineKm(pts[i-1],pts[i]));
+  routeGeomCache={};
+  routeGeomCache[key]={pts:pts,cum:cum,totalKm:cum[cum.length-1]||0};
+  return routeGeomCache[key];
+}
+function projectOnRoute(pt,route){
+  var g=routeCum(route),best=null;
+  var kx=111.32*Math.cos(pt.lat*Math.PI/180),ky=110.57;
+  for(var i=1;i<g.pts.length;i++){
+    var a=g.pts[i-1],b=g.pts[i];
+    var ax=(a.lng-pt.lng)*kx,ay=(a.lat-pt.lat)*ky;
+    var bx=(b.lng-pt.lng)*kx,by=(b.lat-pt.lat)*ky;
+    var dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy;
+    var t=len2>0?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/len2)):0;
+    var px=ax+dx*t,py=ay+dy*t,off=Math.sqrt(px*px+py*py);
+    if(!best||off<best.offKm)
+      best={offKm:off,alongKm:g.cum[i-1]+t*(g.cum[i]-g.cum[i-1])};
+  }
+  best.totalKm=g.totalKm;
+  return best;
+}
+function noteVehicleSpeeds(){
+  fleet().forEach(function(v){
+    var sp=v.speedKmh||0;
+    if(sp>=5)v._recentKmh=v._recentKmh==null?sp:v._recentKmh*0.6+sp*0.4;
+  });
+}
+function effectiveSpeedKmh(v){
+  var cruise=v.cruiseKmh||(state.mode==="usaFleet"&&!v.live?98:82);
+  var recent=v._recentKmh,current=v.speedKmh||0;
+  if(recent!=null&&recent>=20)
+    return{kmh:Math.min(recent,cruise+15),basis:"recent speed"};
+  if(current>=20)return{kmh:current,basis:"current speed"};
+  return{kmh:cruise,basis:"HGV cruise (vehicle stopped/slow)"};
+}
+function etaLeg(v,dest,route){
+  if(!v||v.lat==null||!dest)return null;
+  var km,basis;
+  if(route){
+    var pv=projectOnRoute(v,route),pd=projectOnRoute(dest,route);
+    if(pv.offKm<=25&&pv.alongKm<=pd.alongKm+1){
+      km=Math.max(0,pd.alongKm-pv.alongKm);
+      basis="along route “"+route.name+"”";
+    }else{
+      km=haversineKm(v,dest);
+      basis="direct distance (vehicle off its route)";
+    }
+  }else if(!v.live&&v.remainingKm!=null&&v.route&&v.route.length&&
+      haversineKm(dest,v.route[v.route.length-1])<1){
+    km=v.remainingKm;basis="along its road lane";
+  }else{
+    km=haversineKm(v,dest);
+    basis="direct distance (no route assigned)";
+  }
+  var sp=effectiveSpeedKmh(v);
+  var hours=km/Math.max(1,sp.kmh);
+  return{km:km,hours:hours,etaTs:Date.now()+hours*3600000,
+    speedKmh:sp.kmh,basis:basis+" · "+sp.basis,destName:dest.name};
+}
+function jobEta(job){
+  var v=vehicleForJob(job);
+  if(!v||!jobIsActive(job)||job.status==="unassigned")return null;
+  var route=jobRoute(job,v);
+  var toPickup=job.status==="assigned"||job.status==="to_pickup";
+  var leg=etaLeg(v,toPickup?job.pickup:job.drop,route);
+  if(!leg)return null;
+  var deliveryTs=leg.etaTs,deliveryKm=leg.km;
+  if(toPickup){
+    var legKm;
+    if(route){
+      var pp=projectOnRoute(job.pickup,route),pd=projectOnRoute(job.drop,route);
+      legKm=Math.max(0,pd.alongKm-pp.alongKm)||haversineKm(job.pickup,job.drop);
+    }else legKm=haversineKm(job.pickup,job.drop);
+    deliveryKm=leg.km+legKm;
+    deliveryTs=leg.etaTs+legKm/Math.max(1,leg.speedKmh)*3600000;
+  }
+  return{vehicle:v,route:route,toPickup:toPickup,leg:leg,
+    deliveryTs:deliveryTs,deliveryKm:deliveryKm};
+}
+function jobHealth(job){
+  if(!jobIsActive(job))return{level:"done",label:JOB_STATUS_META[job.status].label,text:""};
+  var now=Date.now(),eta=jobEta(job);
+  var toPickup=job.status==="assigned"||job.status==="to_pickup"||job.status==="unassigned";
+  if(job.deliveryTo&&now>job.deliveryTo&&job.status!=="unassigned")
+    return{level:"late",label:"Job late",
+      text:"Delivery window ended "+fmtJobTs(job.deliveryTo)+" — still "+JOB_STATUS_META[job.status].label.toLowerCase()+"."};
+  if(toPickup&&job.pickupTo&&now>job.pickupTo)
+    return{level:"late",label:"Pickup missed",
+      text:"Pickup window ended "+fmtJobTs(job.pickupTo)+
+        (job.status==="unassigned"?" and no vehicle is assigned.":".")};
+  if(eta&&job.deliveryTo&&eta.deliveryTs>job.deliveryTo)
+    return{level:"risk",label:"ETA slipping",
+      text:"Live ETA "+fmtJobTs(eta.deliveryTs)+" is after the delivery window ("+
+        fmtJobTs(job.deliveryTo)+") — "+fmtKm(eta.deliveryKm)+" km to go at "+
+        Math.round(eta.leg.speedKmh)+" km/h."};
+  if(eta&&eta.toPickup&&job.pickupTo&&eta.leg.etaTs>job.pickupTo)
+    return{level:"risk",label:"Pickup at risk",
+      text:"Live ETA to pickup "+fmtJobTs(eta.leg.etaTs)+" is after the pickup window ("+
+        fmtJobTs(job.pickupTo)+")."};
+  if(job.status==="unassigned"&&job.pickupFrom&&job.pickupFrom-now<2*3600000)
+    return{level:"risk",label:"Unassigned",
+      text:"Pickup window opens "+fmtJobTs(job.pickupFrom)+" and no vehicle is assigned."};
+  return{level:"ok",label:"On plan",text:""};
+}
+function jobAlertItems(){
+  return visibleJobs().filter(jobIsActive).map(function(job){
+    var h=jobHealth(job);
+    if(h.level!=="late"&&h.level!=="risk")return null;
+    var v=vehicleForJob(job);
+    return{v:v,rank:h.level==="late"?2:3,geo:null,
+      job:{jobId:job.id,ref:job.ref,sample:job.sample,
+        vehicleLabel:job.vehicleKey?jobVehicleLabel(job):"",
+        label:h.label,cls:h.level==="late"?"b-joblate":"b-jobrisk",
+        text:job.customer+" · "+job.pickup.name+" → "+job.drop.name+" · "+h.text}};
+  }).filter(Boolean);
+}
+function jobAlertSig(){
+  if(typeof userJobs==="undefined")return"";
+  return jobAlertItems().map(function(i){
+    return i.job.jobId+":"+i.job.label;}).sort().join("|");
+}
+function liveEtaForVehicle(v){
+  var job=jobForVehicle(v);
+  if(job){
+    var eta=jobEta(job);
+    if(eta)return{job:job,eta:eta,leg:eta.leg,
+      destName:eta.toPickup?job.pickup.name:job.drop.name,
+      stage:eta.toPickup?"pickup":"delivery"};
+  }
+  var route=routeForVehicle(v);
+  if(route){
+    var dest=route.points[route.points.length-1];
+    var leg=etaLeg(v,dest,route);
+    if(leg)return{job:null,eta:null,leg:leg,destName:dest.name,stage:"route end"};
+  }
+  return null;
+}
+function fmtJobTs(ts){
+  if(!ts)return"—";
+  var d=new Date(ts),now=new Date();
+  var time=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  var sameDay=d.toDateString()===now.toDateString();
+  var tomorrow=new Date(now.getTime()+86400000).toDateString()===d.toDateString();
+  if(sameDay)return time+" today";
+  if(tomorrow)return time+" tomorrow";
+  return d.toLocaleDateString([],{day:"numeric",month:"short"})+" "+time;
+}
+function fmtDurHours(h){
+  var mins=Math.max(0,Math.round(h*60));
+  if(mins<60)return mins+"m";
+  return Math.floor(mins/60)+"h"+(mins%60?" "+("0"+(mins%60)).slice(-2)+"m":"");
+}
+function liveEtaText(v){
+  var e=liveEtaForVehicle(v);
+  if(!e)return null;
+  return fmtJobTs(e.leg.etaTs)+" (in "+fmtDurHours(e.leg.hours)+", "+
+    fmtKm(e.leg.km)+" km to "+e.destName+")";
+}
+function liveEtaCellHtml(v){
+  var e=liveEtaForVehicle(v);
+  if(!e)return null;
+  var cls="";
+  if(e.job){
+    var h=jobHealth(e.job);
+    if(h.level==="late"||h.level==="risk")cls=' class="eta-late"';
+  }
+  return '<span'+cls+'>'+esc(fmtJobTs(e.leg.etaTs))+'</span>'+
+    '<span class="eta-sub">in '+fmtDurHours(e.leg.hours)+' · '+fmtKm(e.leg.km)+
+    ' km to '+esc(e.destName)+'</span>';
+}
+function jobBadgeHtml(v){
+  var job=jobForVehicle(v);
+  if(!job)return"";
+  var h=jobHealth(job);
+  var cls=h.level==="late"?"b-joblate":h.level==="risk"?"b-jobrisk":"b-job";
+  return '<br><span class="badge '+cls+'">Job '+esc(job.ref)+' · '+
+    esc(JOB_STATUS_META[job.status].label)+'</span>';
+}
+function jobSearchText(v){
+  var job=jobForVehicle(v);
+  return job?("job "+job.ref+" "+job.customer+" "+job.pickup.name+" "+job.drop.name):"";
+}
+function jobReportText(v){
+  var job=jobForVehicle(v);
+  return job?("Job "+job.ref+" ("+JOB_STATUS_META[job.status].label+")"):"";
+}
+function jobDetailHtml(v){
+  var e=liveEtaForVehicle(v),html="";
+  if(e&&e.job){
+    var job=e.job,h=jobHealth(job);
+    html+='<div><span>Delivery job</span>'+esc(job.ref)+' · '+esc(job.customer)+
+      (job.sample?' (sample job)':'')+' · '+esc(JOB_STATUS_META[job.status].label)+
+      '<br>'+esc(job.pickup.name)+' → '+esc(job.drop.name)+
+      (job.deliveryTo?'<br>Delivery window to '+esc(fmtJobTs(job.deliveryTo)):'')+
+      (h.level==="late"||h.level==="risk"?'<br><strong>'+esc(h.label)+':</strong> '+esc(h.text):'')+
+      '</div>';
+  }
+  if(e){
+    html+='<div><span>Live ETA</span>'+esc(fmtJobTs(e.leg.etaTs))+' · in '+
+      fmtDurHours(e.leg.hours)+' · '+fmtKm(e.leg.km)+' km to '+esc(e.destName)+
+      ' at '+Math.round(e.leg.speedKmh)+' km/h ('+esc(e.leg.basis)+')'+
+      (e.eta&&e.eta.toPickup?'<br>Projected delivery '+esc(fmtJobTs(e.eta.deliveryTs))+
+        ' · '+fmtKm(e.eta.deliveryKm)+' km total':'')+'</div>';
+  }
+  return html;
+}
+function jobsContextText(){
+  var jobs=visibleJobs().filter(jobIsActive);
+  if(!jobs.length)return"";
+  return "\nDelivery jobs ("+(isLive()?"live":"sample + operator")+"):\n"+
+    jobs.slice(0,25).map(function(job){
+      var eta=jobEta(job),h=jobHealth(job);
+      return job.ref+" | "+job.customer+" | "+job.pickup.name+" -> "+job.drop.name+
+        " | "+JOB_STATUS_META[job.status].label+" | vehicle "+jobVehicleLabel(job)+
+        (eta?" | live ETA "+fmtJobTs(eta.leg.etaTs)+" to "+eta.leg.destName+
+          ", projected delivery "+fmtJobTs(eta.deliveryTs):"")+
+        (job.deliveryTo?" | delivery window to "+fmtJobTs(job.deliveryTo):"")+
+        " | "+h.label+(job.sample?" (sample job)":"");
+    }).join("\n");
+}
+function jobsBriefingText(){
+  var jobs=visibleJobs().filter(jobIsActive);
+  if(!jobs.length)return"";
+  var bad=jobs.map(function(job){return{job:job,h:jobHealth(job)};})
+    .filter(function(x){return x.h.level==="late"||x.h.level==="risk";});
+  return " Jobs: "+jobs.length+" active"+
+    (bad.length?", "+bad.length+" late/at risk ("+
+      bad.slice(0,3).map(function(x){return x.job.ref+" "+x.h.label.toLowerCase();}).join("; ")+")"
+      :", none late or at risk")+".";
+}
+
+/* ---- Jobs page UI ---- */
+var jobFilter="all",jobQuery="";
+var jobPickTarget=null,draftJobPoints={},jobSearchResults={},jobSaving=false;
+function jobPointBlockHtml(key,label){
+  return '<div class="route-point" data-job-point="'+key+'">'+
+    "<h4>"+esc(label)+"</h4>"+
+    '<div class="field" style="margin-top:0"><label>Place search</label>'+
+    '<div class="route-search-row"><input type="text" class="job-search" autocomplete="off" '+
+    'placeholder="e.g. London, or Rotterdam port" aria-label="'+esc(label)+' place search">'+
+    '<button class="btn job-search-btn" type="button">Search</button></div>'+
+    '<div class="route-results"></div></div>'+
+    '<div class="field"><label>Or lat,lng</label>'+
+    '<input type="text" class="job-coords mono" autocomplete="off" spellcheck="false" '+
+    'placeholder="51.5074, -0.1278" aria-label="'+esc(label)+' latitude and longitude"></div>'+
+    '<div class="btn-row"><button class="btn small job-pick" type="button" aria-pressed="false">◎ Pick on map</button></div>'+
+    '<div class="route-point-status">Not set — search a place, pick on the map, or enter lat,lng.</div>'+
+    "</div>";
+}
+function buildJobPointForms(){
+  document.getElementById("jobPickupPoint").innerHTML=jobPointBlockHtml("pickup","Pickup");
+  document.getElementById("jobDropPoint").innerHTML=jobPointBlockHtml("drop","Drop / delivery");
+}
+function jobPointBlock(key){
+  return document.querySelector('#jobsSection [data-job-point="'+key+'"]');
+}
+function setDraftJobPoint(key,point){
+  draftJobPoints[key]=point;
+  var block=jobPointBlock(key);
+  if(!block)return;
+  var coords=block.querySelector(".job-coords");
+  if(coords&&document.activeElement!==coords)
+    coords.value=point.lat.toFixed(5)+", "+point.lng.toFixed(5);
+  var status=block.querySelector(".route-point-status");
+  if(status){
+    status.textContent="✓ "+point.name+" — "+point.lat.toFixed(5)+", "+point.lng.toFixed(5);
+    status.className="route-point-status set";
+  }
+  var results=block.querySelector(".route-results");
+  if(results)results.innerHTML="";
+}
+function updateJobPickButtons(){
+  Array.prototype.forEach.call(document.querySelectorAll("#jobsSection .job-pick"),function(btn){
+    var block=btn.closest("[data-job-point]");
+    var active=block&&jobPickTarget===block.getAttribute("data-job-point");
+    btn.setAttribute("aria-pressed",active?"true":"false");
+    btn.textContent=active?"Click the map… (click again to cancel)":"◎ Pick on map";
+  });
+}
+function handleJobMapPick(lat,lng){
+  if(!jobPickTarget)return false;
+  var key=jobPickTarget;
+  var block=jobPointBlock(key);
+  var query=block?block.querySelector(".job-search").value.trim():"";
+  jobPickTarget=null;
+  updateJobPickButtons();
+  setDraftJobPoint(key,{name:query||("Pinned point "+lat.toFixed(4)+", "+lng.toFixed(4)),
+    lat:lat,lng:lng,query:query});
+  adminMsg((key==="pickup"?"Pickup":"Drop")+" set from the map: "+
+    lat.toFixed(5)+", "+lng.toFixed(5)+".",true);
+  var heading=document.getElementById("jobsHeading");
+  if(heading)heading.scrollIntoView({behavior:"smooth",block:"start"});
+  return true;
+}
+function resolveJobPoint(key){
+  var block=jobPointBlock(key);
+  var label=key==="pickup"?"Pickup":"Drop";
+  var query=block?block.querySelector(".job-search").value.trim():"";
+  var coordsText=block?block.querySelector(".job-coords").value.trim():"";
+  var existing=draftJobPoints[key];
+  if(coordsText){
+    var parsed=parseCoordsText(coordsText);
+    if(!parsed)return Promise.reject(new Error(label+
+      ": enter lat,lng like 51.5074, -0.1278 (latitude −90 to 90, longitude −180 to 180)."));
+    if(existing&&Math.abs(existing.lat-parsed.lat)<0.00001&&
+       Math.abs(existing.lng-parsed.lng)<0.00001&&
+       (!query||query===existing.query||query===existing.name))
+      return Promise.resolve(existing);
+    var manual={name:query||("Coordinates "+parsed.lat.toFixed(4)+", "+parsed.lng.toFixed(4)),
+      lat:parsed.lat,lng:parsed.lng,query:query};
+    setDraftJobPoint(key,manual);
+    return Promise.resolve(manual);
+  }
+  if(existing&&(!query||query===existing.query||query===existing.name))
+    return Promise.resolve(existing);
+  if(query){
+    return geocodePlace(query).then(function(results){
+      if(!results.length)throw new Error(label+": no place found for “"+query+
+        "”. Try a fuller name, pick on the map, or enter lat,lng.");
+      var pt={name:results[0].name,lat:results[0].lat,lng:results[0].lng,query:query};
+      setDraftJobPoint(key,pt);
+      return pt;
+    },function(){
+      throw new Error(label+": place search is unreachable right now. Pick the point on the map or enter lat,lng instead.");
+    });
+  }
+  return Promise.reject(new Error(label+" is not set — search a place, pick on the map, or enter lat,lng."));
+}
+function jobWindowInput(id){
+  var v=document.getElementById(id).value;
+  if(!v)return null;
+  var t=new Date(v).getTime();
+  return isFinite(t)?t:null;
+}
+function setJobWindowDefaults(){
+  function local(ts){
+    var d=new Date(ts),pad=function(n){return("0"+n).slice(-2);};
+    return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+
+      "T"+pad(d.getHours())+":"+pad(d.getMinutes());
+  }
+  var now=Date.now(),H=3600000;
+  var vals={jobPickupFrom:now+H,jobPickupTo:now+3*H,
+    jobDeliveryFrom:now+6*H,jobDeliveryTo:now+10*H};
+  Object.keys(vals).forEach(function(id){
+    var el=document.getElementById(id);
+    if(el&&!el.value)el.value=local(vals[id]);
+  });
+}
+function clearJobForm(){
+  draftJobPoints={};jobPickTarget=null;
+  ["jobRef","jobCustomer","jobNotes","jobPickupFrom","jobPickupTo",
+   "jobDeliveryFrom","jobDeliveryTo"].forEach(function(id){
+    document.getElementById(id).value="";});
+  buildJobPointForms();
+  updateJobPickButtons();
+  setJobWindowDefaults();
+  renderJobFormOptions();
+}
+function renderJobFormOptions(){
+  var veh=document.getElementById("jobVehicle");
+  if(veh){
+    var keep=veh.value;
+    veh.innerHTML='<option value="">No vehicle yet (unassigned)</option>'+
+      fleet().map(function(v){
+        var busy=jobForVehicle(v);
+        return '<option value="'+esc(v.id)+'">'+esc(v.id+" · "+v.plate+
+          " · "+v.at)+(busy?" (on job "+esc(busy.ref)+")":"")+"</option>";
+      }).join("");
+    veh.value=keep;
+  }
+  var route=document.getElementById("jobRoute");
+  if(route){
+    var keepR=route.value;
+    route.innerHTML='<option value="">No route (direct-distance ETA)</option>'+
+      userRoutes.map(function(r){
+        return '<option value="'+esc(r.id)+'">'+esc(r.name+" · "+routeDistanceText(r))+"</option>";
+      }).join("");
+    route.value=keepR;
+  }
+}
+function nextJobRef(){
+  var max=1000;
+  userJobs.forEach(function(j){
+    var m=/(\d+)\s*$/.exec(j.ref);
+    if(m)max=Math.max(max,Number(m[1]));
+  });
+  return "JOB-"+(max+1);
+}
+function saveJob(){
+  if(jobSaving)return;
+  var btn=document.getElementById("jobSaveBtn");
+  var status=document.getElementById("jobFormStatus");
+  jobSaving=true;btn.disabled=true;btn.textContent="Creating…";
+  status.textContent="Resolving pickup and drop places…";
+  Promise.all([resolveJobPoint("pickup"),resolveJobPoint("drop")])
+  .then(function(points){
+    var pickup={name:points[0].name,lat:points[0].lat,lng:points[0].lng};
+    var drop={name:points[1].name,lat:points[1].lat,lng:points[1].lng};
+    if(haversineKm(pickup,drop)<0.05)
+      throw new Error("Pickup and drop are effectively the same point — pick two different places.");
+    var puFrom=jobWindowInput("jobPickupFrom"),puTo=jobWindowInput("jobPickupTo");
+    var deFrom=jobWindowInput("jobDeliveryFrom"),deTo=jobWindowInput("jobDeliveryTo");
+    if(puFrom&&puTo&&puTo<puFrom)throw new Error("Pickup window ends before it starts.");
+    if(deFrom&&deTo&&deTo<deFrom)throw new Error("Delivery window ends before it starts.");
+    if(puTo&&deTo&&deTo<puTo)throw new Error("Delivery window ends before the pickup window ends.");
+    var vehicleId=document.getElementById("jobVehicle").value;
+    var routeId=document.getElementById("jobRoute").value||null;
+    var now=Date.now();
+    var job=sanitizeJob({
+      id:"job-"+now.toString(36)+Math.random().toString(36).slice(2,7),
+      ref:document.getElementById("jobRef").value.trim()||nextJobRef(),
+      customer:document.getElementById("jobCustomer").value.trim()||"Customer not named",
+      pickup:pickup,drop:drop,pickupFrom:puFrom,pickupTo:puTo,
+      deliveryFrom:deFrom,deliveryTo:deTo,
+      notes:document.getElementById("jobNotes").value.trim(),
+      vehicleKey:vehicleId?currentVehicleKey(vehicleId):null,
+      routeId:routeId,
+      status:vehicleId?"assigned":"unassigned",
+      sample:false,scope:jobScope(),createdAt:now,
+      history:[{status:"unassigned",ts:now}]
+        .concat(vehicleId?[{status:"assigned",ts:now}]:[])});
+    if(visibleJobs().some(function(j){return j.ref.toLowerCase()===job.ref.toLowerCase();}))
+      throw new Error("Reference "+job.ref+" is already in use — pick another.");
+    userJobs.unshift(job);
+    var persisted=saveUserJobs();
+    if(routeId&&vehicleId){
+      var route=findUserRoute(routeId),key=currentVehicleKey(vehicleId);
+      if(route&&route.vehicleKeys.indexOf(key)<0){
+        userRoutes.forEach(function(r){
+          r.vehicleKeys=r.vehicleKeys.filter(function(k){return k!==key;});});
+        route.vehicleKeys.push(key);
+        saveUserRoutes();
+      }
+    }
+    addAudit("Job "+job.ref+" created ("+job.customer+", "+pickup.name+" → "+drop.name+
+      (vehicleId?", assigned to "+vehicleId:", unassigned")+
+      (routeId?", route “"+(findUserRoute(routeId)||{}).name+"”":"")+").");
+    clearJobForm();
+    refreshJobViews();
+    var msg="Job "+job.ref+" created — "+JOB_STATUS_META[job.status].label.toLowerCase()+
+      (vehicleId?" to "+vehicleId:"")+". Live ETA is on the job card, Fleet table and shipment detail.";
+    if(!persisted)msg+=" Warning: this browser refused to store it (storage full), so it will not survive a reload.";
+    adminMsg(msg,true);status.textContent=msg;
+  }).catch(function(err){
+    adminMsg(err.message,false);status.textContent=err.message;
+  }).then(function(){
+    jobSaving=false;btn.disabled=false;btn.textContent="Create job";
+  });
+}
+function refreshJobViews(){
+  renderJobs(true);renderAlerts();renderTable();
+  if(state.selected)renderDetail();
+  renderOfflineBriefing();
+}
+function setJobStatus(job,status,btn){
+  var from=job.status;
+  job.status=status;
+  job.history.push({status:status,ts:Date.now()});
+  if(!job.sample)saveUserJobs();
+  addAudit("Job "+job.ref+" "+JOB_STATUS_META[from].label+" → "+
+    JOB_STATUS_META[status].label+
+    (job.vehicleKey?" ("+jobVehicleLabel(job)+")":"")+
+    (status==="delivered"&&job.podNote?" · proof: "+job.podNote:"")+
+    (job.sample?" (sample job)":"")+".");
+  adminMsg("Job "+job.ref+" is now "+JOB_STATUS_META[status].label.toLowerCase()+".",true);
+  refreshJobViews();
+}
+function fmtWindow(from,to){
+  if(!from&&!to)return"not set";
+  if(from&&to)return fmtJobTs(from)+" – "+fmtJobTs(to);
+  return (from?"from ":"to ")+fmtJobTs(from||to);
+}
+function jobCardHtml(job){
+  var h=jobHealth(job),eta=jobEta(job);
+  var meta=JOB_STATUS_META[job.status];
+  var route=job.routeId?findUserRoute(job.routeId):null;
+  var etaHtml;
+  if(job.status==="delivered"){
+    var doneAt=job.history.filter(function(x){return x.status==="delivered";}).pop();
+    etaHtml='<div class="job-eta"><span class="eta-ok">Delivered'+
+      (doneAt?" "+esc(fmtJobTs(doneAt.ts)):"")+"</span>"+
+      (job.podNote?" · Proof: "+esc(job.podNote):"")+"</div>";
+  }else if(!jobIsActive(job)){
+    etaHtml='<div class="job-eta">'+esc(meta.label)+
+      (job.history.length?" "+esc(fmtJobTs(job.history[job.history.length-1].ts)):"")+"</div>";
+  }else if(eta){
+    var etaCls=h.level==="late"?"eta-late":h.level==="risk"?"eta-risk":"eta-ok";
+    etaHtml='<div class="job-eta">Live ETA to '+(eta.toPickup?"pickup":"delivery")+
+      ': <span class="'+etaCls+'">'+esc(fmtJobTs(eta.leg.etaTs))+"</span> · in "+
+      fmtDurHours(eta.leg.hours)+" · "+fmtKm(eta.leg.km)+" km to "+
+      esc(eta.leg.destName)+" at "+Math.round(eta.leg.speedKmh)+" km/h ("+
+      esc(eta.leg.basis)+")"+
+      (eta.toPickup?'<br>Projected delivery <span class="'+etaCls+'">'+
+        esc(fmtJobTs(eta.deliveryTs))+"</span> · "+fmtKm(eta.deliveryKm)+" km total":"")+
+      (h.text?'<br><span class="'+etaCls+'">'+esc(h.label)+":</span> "+esc(h.text):"")+
+      "</div>";
+  }else{
+    etaHtml='<div class="job-eta">'+
+      (job.status==="unassigned"
+        ?"No live ETA yet — assign a vehicle and it counts down from its position."
+        :"No live ETA — the assigned vehicle is not in the current fleet view.")+
+      (h.text?'<br><span class="'+(h.level==="late"?"eta-late":"eta-risk")+'">'+
+        esc(h.label)+":</span> "+esc(h.text):"")+"</div>";
+  }
+  var vehicleOptions='<option value="">Assign a vehicle…</option>'+fleet().map(function(v){
+    var key=currentVehicleKey(v.id);
+    return '<option value="'+esc(v.id)+'"'+(job.vehicleKey===key?" selected":"")+">"+
+      esc(v.id+" · "+v.plate+" · "+v.at)+"</option>";
+  }).join("");
+  var routeOptions='<option value="">No route</option>'+userRoutes.map(function(r){
+    return '<option value="'+esc(r.id)+'"'+(job.routeId===r.id?" selected":"")+">"+
+      esc(r.name+" · "+routeDistanceText(r))+"</option>";
+  }).join("");
+  var history=job.history.map(function(x){
+    return JOB_STATUS_META[x.status].label+" "+fmtJobTs(x.ts);}).join(" · ");
+  var next=JOB_NEXT[job.status];
+  return '<div class="job-card'+(job.sample?" sample-job":"")+
+    (h.level==="late"?" job-late":h.level==="risk"?" job-risk":"")+
+    (!jobIsActive(job)?" job-done":"")+'" data-job="'+esc(job.id)+'">'+
+    '<div class="job-top"><span class="job-ref mono">'+esc(job.ref)+"</span>"+
+    '<span class="badge '+meta.cls+'">'+esc(meta.label)+"</span>"+
+    (job.sample?'<span class="badge b-sample">Sample job</span>':
+      '<span class="badge b-job">Your job</span>')+
+    (h.level==="late"?'<span class="badge b-joblate">'+esc(h.label)+"</span>":
+     h.level==="risk"?'<span class="badge b-jobrisk">'+esc(h.label)+"</span>":"")+
+    "</div>"+
+    '<div class="job-meta"><strong>'+esc(job.customer)+"</strong><br>"+
+    esc(job.pickup.name)+" → "+esc(job.drop.name)+"<br>"+
+    "Pickup window: "+esc(fmtWindow(job.pickupFrom,job.pickupTo))+
+    " · Delivery window: "+esc(fmtWindow(job.deliveryFrom,job.deliveryTo))+"<br>"+
+    "Vehicle: <strong>"+esc(jobVehicleLabel(job))+"</strong>"+
+    (route?" · Route: <strong>"+esc(route.name)+"</strong> ("+esc(routeDistanceText(route))+")":"")+
+    (job.notes?"<br>Notes: "+esc(job.notes):"")+"</div>"+
+    etaHtml+
+    (jobIsActive(job)?
+      '<div class="job-assign"><select class="job-vehicle-select" aria-label="Assign vehicle to job '+
+      esc(job.ref)+'">'+vehicleOptions+"</select>"+
+      '<button class="btn small" type="button" data-job-act="assign">Assign vehicle</button>'+
+      '<select class="job-route-select" aria-label="Route for job '+esc(job.ref)+'">'+
+      routeOptions+"</select></div>":"")+
+    (job.status==="to_delivery"?
+      '<div class="job-assign"><input type="text" class="job-pod" placeholder="Proof of delivery — signed by, photo ref, note…" aria-label="Proof of delivery note for job '+
+      esc(job.ref)+'" value="'+esc(job.podNote)+'"></div>':"")+
+    '<div class="btn-row">'+
+    (next?'<button class="btn small primary" type="button" data-job-act="advance">'+
+      esc(JOB_NEXT_LABEL[job.status])+"</button>":"")+
+    (job.status==="unassigned"?'<span class="count-note">Assign a vehicle to start this job.</span>':"")+
+    (jobIsActive(job)&&job.status!=="unassigned"?
+      '<button class="btn small danger" type="button" data-job-act="fail">Mark failed</button>':"")+
+    (jobIsActive(job)?
+      '<button class="btn small danger" type="button" data-job-act="cancel">Cancel job</button>':"")+
+    (!jobIsActive(job)&&job.status!=="delivered"?
+      '<button class="btn small" type="button" data-job-act="reopen">Reopen</button>':"")+
+    '<button class="btn small danger" type="button" data-job-act="delete">Delete</button>'+
+    "</div>"+
+    (history?'<div class="job-history">'+esc(history)+"</div>":"")+
+    "</div>";
+}
+function renderJobs(force){
+  var list=document.getElementById("jobList");
+  if(!list)return;
+  setJobWindowDefaults();
+  renderJobFormOptions();
+  var jobs=visibleJobs();
+  var active=jobs.filter(jobIsActive);
+  var bad=active.filter(function(j){
+    var l=jobHealth(j).level;return l==="late"||l==="risk";});
+  document.getElementById("jobCount").textContent=
+    "— "+active.length+" active, "+userJobs.length+" yours"+
+    (isLive()?"":" + sample jobs");
+  document.getElementById("jobsSummary").innerHTML=
+    '<span class="job-sum"><strong>'+active.length+"</strong>Active jobs</span>"+
+    '<span class="job-sum"><strong>'+
+      active.filter(function(j){return j.status==="unassigned";}).length+
+      "</strong>Unassigned</span>"+
+    '<span class="job-sum"><strong>'+bad.length+"</strong>Late / at risk</span>"+
+    '<span class="job-sum"><strong>'+
+      jobs.filter(function(j){return j.status==="delivered";}).length+
+      "</strong>Delivered</span>";
+  var chips=document.getElementById("jobChips");
+  var filters=[["all","All"],["active","Active"],["unassigned","Unassigned"],
+    ["to_pickup","To pickup"],["to_delivery","To delivery"],
+    ["delivered","Delivered"],["cancelled","Cancelled"],["failed","Failed"]];
+  chips.innerHTML=filters.map(function(f){
+    return '<button class="chip" type="button" data-job-filter="'+f[0]+
+      '" aria-pressed="'+(jobFilter===f[0])+'">'+f[1]+"</button>";
+  }).join("");
+  var activeEl=document.activeElement;
+  if(!force&&activeEl&&list.contains(activeEl)&&
+     (activeEl.tagName==="INPUT"||activeEl.tagName==="SELECT"))return;
+  var q=jobQuery.toLowerCase();
+  var shown=jobs.filter(function(job){
+    if(jobFilter==="active"&&!jobIsActive(job))return false;
+    if(jobFilter!=="all"&&jobFilter!=="active"&&job.status!==jobFilter)return false;
+    if(!q)return true;
+    return (job.ref+" "+job.customer+" "+job.pickup.name+" "+job.drop.name+" "+
+      jobVehicleLabel(job)+" "+JOB_STATUS_META[job.status].label)
+      .toLowerCase().indexOf(q)>-1;
+  }).sort(function(a,b){
+    var rank=function(j){var l=jobHealth(j).level;
+      return l==="late"?0:l==="risk"?1:jobIsActive(j)?2:3;};
+    return rank(a)-rank(b)||
+      (a.deliveryTo||Infinity)-(b.deliveryTo||Infinity)||
+      b.createdAt-a.createdAt;
+  });
+  list.innerHTML=shown.map(jobCardHtml).join("")||
+    '<p class="count-note">No jobs match. Create one above — pickup and drop by place search, map click or lat,lng.</p>';
+}
+document.getElementById("jobsSection").addEventListener("click",function(e){
+  var block=e.target.closest?e.target.closest("[data-job-point]"):null;
+  if(e.target.classList.contains("job-search-btn")&&block){
+    var key=block.getAttribute("data-job-point");
+    var query=block.querySelector(".job-search").value.trim();
+    var resultsBox=block.querySelector(".route-results");
+    if(!query){resultsBox.innerHTML='<span class="count-note">Type a place name first.</span>';return;}
+    resultsBox.innerHTML='<span class="count-note">Searching places…</span>';
+    geocodePlace(query).then(function(results){
+      jobSearchResults[key]=results;
+      if(!results.length){
+        resultsBox.innerHTML='<span class="count-note">No places found for “'+esc(query)+
+          '”. Try a fuller name, pick on the map, or enter lat,lng.</span>';
+        return;
+      }
+      resultsBox.innerHTML=results.map(function(r,i){
+        return '<button type="button" class="job-result" data-idx="'+i+'">'+esc(r.display)+"</button>";
+      }).join("");
+    }).catch(function(){
+      resultsBox.innerHTML='<span class="count-note">Place search is unreachable right now — pick on the map or enter lat,lng instead.</span>';
+    });
+    return;
+  }
+  if(e.target.classList.contains("job-result")&&block){
+    var rKey=block.getAttribute("data-job-point");
+    var result=(jobSearchResults[rKey]||[])[Number(e.target.getAttribute("data-idx"))];
+    if(result)setDraftJobPoint(rKey,{name:result.name,lat:result.lat,lng:result.lng,
+      query:block.querySelector(".job-search").value.trim()});
+    return;
+  }
+  if(e.target.classList.contains("job-pick")&&block){
+    var pKey=block.getAttribute("data-job-point");
+    if(jobPickTarget===pKey){jobPickTarget=null;updateJobPickButtons();return;}
+    jobPickTarget=pKey;
+    updateJobPickButtons();
+    adminMsg("Click the map to set the "+(pKey==="pickup"?"pickup":"drop")+" point.",true);
+    var mapCard=document.getElementById("mapCard");
+    if(mapCard)mapCard.scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  var chip=e.target.closest?e.target.closest("[data-job-filter]"):null;
+  if(chip){jobFilter=chip.getAttribute("data-job-filter");renderJobs(true);return;}
+  var card=e.target.closest?e.target.closest("[data-job]"):null;
+  if(!card)return;
+  var job=findJob(card.getAttribute("data-job"));
+  if(!job)return;
+  var act=e.target.getAttribute("data-job-act");
+  if(act==="advance"){
+    var next=JOB_NEXT[job.status];
+    if(!next)return;
+    if(next==="delivered"){
+      var pod=card.querySelector(".job-pod");
+      if(pod)job.podNote=pod.value.trim();
+    }
+    setJobStatus(job,next,e.target);
+  }else if(act==="cancel"){
+    armOrRun(e.target,"Confirm cancel?",function(){setJobStatus(job,"cancelled");});
+  }else if(act==="fail"){
+    armOrRun(e.target,"Confirm failed?",function(){setJobStatus(job,"failed");});
+  }else if(act==="reopen"){
+    setJobStatus(job,job.vehicleKey?"assigned":"unassigned");
+  }else if(act==="delete"){
+    armOrRun(e.target,"Confirm delete?",function(){
+      if(job.sample)sampleJobs=sampleJobs.filter(function(j){return j.id!==job.id;});
+      else{userJobs=userJobs.filter(function(j){return j.id!==job.id;});saveUserJobs();}
+      addAudit("Job "+job.ref+" deleted"+(job.sample?" (sample job)":"")+".");
+      adminMsg("Job "+job.ref+" deleted.",true);
+      refreshJobViews();
+    });
+  }else if(act==="assign"){
+    var select=card.querySelector(".job-vehicle-select");
+    var vehicleId=select?select.value:"";
+    if(!vehicleId){
+      if(job.vehicleKey&&(job.status==="assigned"||job.status==="unassigned")){
+        job.vehicleKey=null;
+        if(!job.sample)saveUserJobs();
+        addAudit("Job "+job.ref+" unassigned from its vehicle.");
+        setJobStatus(job,"unassigned");
+      }else adminMsg("Pick a vehicle for job "+job.ref+" first.",false);
+      return;
+    }
+    job.vehicleKey=currentVehicleKey(vehicleId);
+    if(job.routeId){
+      var route=findUserRoute(job.routeId);
+      if(route&&route.vehicleKeys.indexOf(job.vehicleKey)<0){
+        userRoutes.forEach(function(r){
+          r.vehicleKeys=r.vehicleKeys.filter(function(k){return k!==job.vehicleKey;});});
+        route.vehicleKeys.push(job.vehicleKey);
+        saveUserRoutes();
+      }
+    }
+    if(!job.sample)saveUserJobs();
+    addAudit("Job "+job.ref+" assigned to "+vehicleId+".");
+    if(job.status==="unassigned")setJobStatus(job,"assigned");
+    else{adminMsg("Job "+job.ref+" reassigned to "+vehicleId+" — live ETA updated.",true);
+      refreshJobViews();}
+  }
+});
+document.getElementById("jobsSection").addEventListener("change",function(e){
+  var card=e.target.closest?e.target.closest("[data-job]"):null;
+  if(card&&e.target.classList.contains("job-route-select")){
+    var job=findJob(card.getAttribute("data-job"));
+    if(!job)return;
+    job.routeId=e.target.value||null;
+    if(job.routeId&&job.vehicleKey){
+      var route=findUserRoute(job.routeId);
+      if(route&&route.vehicleKeys.indexOf(job.vehicleKey)<0){
+        userRoutes.forEach(function(r){
+          r.vehicleKeys=r.vehicleKeys.filter(function(k){return k!==job.vehicleKey;});});
+        route.vehicleKeys.push(job.vehicleKey);
+        saveUserRoutes();
+      }
+    }
+    if(!job.sample)saveUserJobs();
+    addAudit("Job "+job.ref+(job.routeId?
+      " put on route “"+(findUserRoute(job.routeId)||{}).name+"”":
+      " taken off its route")+" — live ETA now "+
+      (job.routeId?"follows the route geometry.":"uses direct distance."));
+    adminMsg("Job "+job.ref+" route updated — live ETA recalculated.",true);
+    refreshJobViews();
+  }
+});
+document.getElementById("jobsSection").addEventListener("input",function(e){
+  var block=e.target.closest?e.target.closest("[data-job-point]"):null;
+  if(block&&e.target.classList.contains("job-coords")){
+    var parsed=parseCoordsText(e.target.value);
+    if(parsed){
+      var query=block.querySelector(".job-search").value.trim();
+      setDraftJobPoint(block.getAttribute("data-job-point"),
+        {name:query||("Coordinates "+parsed.lat.toFixed(4)+", "+parsed.lng.toFixed(4)),
+         lat:parsed.lat,lng:parsed.lng,query:query});
+    }
+  }
+});
+document.getElementById("jobsSection").addEventListener("keydown",function(e){
+  if(e.key!=="Enter")return;
+  var block=e.target.closest?e.target.closest("[data-job-point]"):null;
+  if(block&&e.target.classList.contains("job-search")){
+    e.preventDefault();
+    block.querySelector(".job-search-btn").click();
+  }
+});
+document.getElementById("jobSearch").addEventListener("input",function(){
+  jobQuery=this.value;renderJobs(true);
+});
+document.getElementById("jobSaveBtn").addEventListener("click",saveJob);
+document.getElementById("jobClearBtn").addEventListener("click",function(){
+  clearJobForm();
+  document.getElementById("jobFormStatus").textContent="";
+});
+buildJobPointForms();
+setJobWindowDefaults();
+renderJobs(true);
+
+
 /* ---- Admin init (before boot renders) ---- */
 syncAddedVehicles();
 adminReady=true;
@@ -7186,17 +8258,22 @@ window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
   evaluateGeoAlerts:evaluateGeoAlerts,deviationFor:deviationFor,
   pointInGeofence:pointInGeofence,distToPolylineKm:distToPolylineKm,
   geoAlertItems:geoAlertItems,importGeofences:importGeofences,
-  sanitizeGeofence:sanitizeGeofence};
+  sanitizeGeofence:sanitizeGeofence,
+  jobs:function(){return visibleJobs().map(function(j){
+    return JSON.parse(JSON.stringify(j));});},
+  userJobs:function(){return plainJobs();},
+  jobEta:jobEta,jobHealth:jobHealth,liveEtaForVehicle:liveEtaForVehicle,
+  jobAlertItems:jobAlertItems,importJobs:importJobs,renderJobs:renderJobs};
 
 
 /* ============ Multi-page navigation (hash routing) ============ */
-var PAGES=["dashboard","map","fleet","routes","geofences","devices","reports","admin","settings"];
-var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",routes:"Routes",geofences:"Geofences",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings"};
+var PAGES=["dashboard","map","fleet","jobs","routes","geofences","devices","reports","admin","settings"];
+var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",jobs:"Jobs",routes:"Routes",geofences:"Geofences",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings"};
 var LEGACY_ANCHORS={admin:"admin",deviceLink:"devices",routesHeading:"routes",routesCard:"routes",
   geofencesHeading:"geofences",geofencesCard:"geofences",auditCard:"reports",mapCard:"map",
   detailCard:"map",followCard:"dashboard",settingsBack:"settings",settings:"settings",
-  dashboard:"dashboard",map:"map",fleet:"fleet",routes:"routes",geofences:"geofences",
-  devices:"devices",reports:"reports"};
+  dashboard:"dashboard",map:"map",fleet:"fleet",jobs:"jobs",routes:"routes",geofences:"geofences",
+  devices:"devices",reports:"reports",jobsCard:"jobs",jobsHeading:"jobs"};
 var currentPage="dashboard",lastNonSettingsPage="dashboard",mapNeedsFit=true;
 function pageFromHash(){
   var hash=(window.location.hash||"").replace(/^#/,"");
@@ -7222,7 +8299,7 @@ function showPage(name,scrollTop){
   document.title=PAGE_TITLES[name]+" · Logistics Control Tower — fleet tracking";
   /* The one map card moves to the page that needs it (Map, Routes,
      Geofences) so picking and previews use the live map in place. */
-  var slotId={map:"mapSlotMap",routes:"mapSlotRoutes",geofences:"mapSlotGeofences"}[name];
+  var slotId={map:"mapSlotMap",routes:"mapSlotRoutes",geofences:"mapSlotGeofences",jobs:"mapSlotJobs"}[name];
   var card=document.getElementById("mapCard");
   if(slotId&&card){
     var slot=document.getElementById(slotId);
@@ -7233,6 +8310,7 @@ function showPage(name,scrollTop){
       if(typeof refreshMapSize==="function")refreshMapSize();},60);
   }
   if(name==="settings"&&typeof fillSettingsForm==="function")fillSettingsForm();
+  if(name==="jobs"&&typeof renderJobs==="function")renderJobs(true);
   if(scrollTop!==false&&changed)window.scrollTo(0,0);
 }
 function navigateToPage(name){

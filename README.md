@@ -44,6 +44,7 @@ validated exceptions out, report written automatically.
 - **Admin panel** — connection status, vehicles & devices management (add/rename/assign/remove), alert rules (silent-after, late threshold, speed limit) applied live, configuration export/import, report download, audit log and key management.
 - **Manual routes** — add routes in Admin by place search, clicking the map, or coordinates, with optional stops. Real road geometry (OSRM) is drawn on the map immediately with distance and driving time; assign vehicles to routes. Saved in your browser.
 - **Geofences + route-deviation alerts** — circle/polygon zones (depot/customer/border/restricted) drawn on the map with enter/exit/dwell events; vehicles off their assigned route beyond your threshold raise exception alerts.
+- **Delivery jobs + live ETA** — Jobs page: pickup/drop, windows, vehicle/route assignment, status flow to Delivered with proof-of-delivery note; live ETA from remaining route distance and current speed, slipping jobs raise exceptions.
 - **Audit log** — every correction the automation makes, listed.
 
 

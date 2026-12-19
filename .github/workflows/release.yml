@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Sync web app into desktop dist
         shell: bash
-        run: cp index.html desktop/dist/index.html
+        run: mkdir -p desktop/dist && cp index.html desktop/dist/index.html
       - name: Generate app icons
         shell: bash
         run: |
@@ -67,7 +67,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Sync web app into desktop dist
-        run: cp index.html desktop/dist/index.html
+        run: mkdir -p desktop/dist && cp index.html desktop/dist/index.html
       - name: Generate app icons
         shell: bash
         run: |

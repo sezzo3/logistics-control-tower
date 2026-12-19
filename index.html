@@ -602,6 +602,49 @@ table.imp-preview{min-width:560px}
 .drv-gps-note{font-size:14px;color:var(--muted);margin-top:10px}
 @media (max-width:620px){.drv-pick{grid-template-columns:minmax(0,1fr)}.drv-shift-btns{gap:8px}.drv-shift-btns .btn{font-size:15px;padding:10px 6px}}
 
+/* Customers, notifications & CRM integrations */
+.crm-summary{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.crm-summary .crm-sum{border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:9px 13px;font-size:13px;color:var(--muted)}
+.crm-summary .crm-sum strong{display:block;font-family:Archivo,system-ui,sans-serif;font-size:19px;color:var(--ink)}
+.crm-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.crm-form .field{margin-top:0}
+.crm-form textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);min-height:56px;resize:vertical}
+.crm-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.crm-card{border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--panel2);min-width:0}
+.crm-card.sample{border-style:dashed}
+.crm-card.pending{border-left:5px solid var(--warn)}
+.crm-card.sent{opacity:.78}
+.crm-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.crm-name{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:16px;word-break:break-word}
+.crm-meta{font-size:13.5px;color:var(--muted);margin-top:7px;word-break:break-word}
+.crm-meta strong{color:var(--ink)}
+.crm-msg{white-space:pre-wrap;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-top:9px;word-break:break-word}
+.crm-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.crm-actions .btn{text-decoration:none}
+.crm-actions .btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
+.badge.b-wa{background:#d9f2e2;color:#146c3c}
+.badge.b-sms{background:var(--info-bg);color:var(--info)}
+.badge.b-email{background:#ece4fb;color:#5b21b6}
+.badge.b-pending{background:var(--warn-bg);color:var(--warn)}
+.badge.b-sent{background:var(--ok-bg);color:var(--ok)}
+.badge.b-crm{background:var(--info-bg);color:var(--info)}
+@media (prefers-color-scheme:dark){.badge.b-wa{background:#123324;color:#3ecf7f}.badge.b-email{background:#2a1b4d;color:#c4b5fd}}
+.tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.tpl-box{border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--panel2);min-width:0}
+.tpl-box h4{margin:0;font-size:14px;font-family:Archivo,system-ui,sans-serif}
+.tpl-box .field{margin-top:9px}
+.tpl-box textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);min-height:92px;resize:vertical}
+.int-toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.int-toggle[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.int-log{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.int-log li{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:13.5px;word-break:break-word}
+.int-log .a-time{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted)}
+.nav-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#e8a020;color:#14202b;font-size:11.5px;font-weight:800}
+.nav-badge[hidden]{display:none}
+.payload-pre{max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+@media (max-width:980px){.crm-form{grid-template-columns:1fr 1fr}.tpl-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.crm-form{grid-template-columns:minmax(0,1fr)}}
+
 /* Device Link */
 .device-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
 .device-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
@@ -745,6 +788,8 @@ table.imp-preview{min-width:560px}
       <a href="#/map" data-nav="map">Map</a>
       <a href="#/fleet" data-nav="fleet">Fleet</a>
       <a href="#/jobs" data-nav="jobs">Jobs</a>
+      <a href="#/customers" data-nav="customers">Customers</a>
+      <a href="#/notifications" data-nav="notifications">Notifications<span class="nav-badge" id="notifyNavBadge" hidden>0</span></a>
       <a href="#/drivers" data-nav="drivers">Drivers</a>
       <a href="#/driver" data-nav="driver">Driver</a>
       <a href="#/history" data-nav="history">History</a>
@@ -950,7 +995,8 @@ table.imp-preview{min-width:560px}
       <h3 class="admin-h">New job</h3>
       <div class="jobs-form">
         <div class="field"><label for="jobRef">Reference</label><input id="jobRef" type="text" autocomplete="off" placeholder="e.g. JOB-1042 (blank = auto)"></div>
-        <div class="field"><label for="jobCustomer">Customer</label><input id="jobCustomer" type="text" autocomplete="off" placeholder="Customer name"></div>
+        <div class="field"><label for="jobCustomerPick">Customer (from Customers page)</label><select id="jobCustomerPick"><option value="">No linked customer — type a name below</option></select></div>
+        <div class="field" style="grid-column:1/-1"><label for="jobCustomer">Customer name</label><input id="jobCustomer" type="text" autocomplete="off" placeholder="Pick a customer above, or type a name (free text, no contact details)"></div>
       </div>
       <div class="routes-form">
         <div id="jobPickupPoint"></div>
@@ -982,6 +1028,98 @@ table.imp-preview{min-width:560px}
       </div>
       <div class="filters" id="jobChips" role="group" aria-label="Job status filters"></div>
       <div class="job-list" id="jobList"></div>
+    </div>
+  </section>
+  </div>
+  <div class="page" data-page="customers" hidden>
+  <section class="card" id="customersCard" aria-label="Customers">
+    <div class="card-head"><div><h2 id="customersHeading">Customers</h2><p class="sub">Contact records for job notifications — WhatsApp, SMS and email. Link a customer when you create a job and status messages are generated for them automatically. <span class="count-note" id="customerCount"></span></p></div>
+    <span class="tag data-tag" data-sample="Sample customers labelled" data-live="Live server">Sample customers labelled</span></div>
+    <div class="ok-box adm-msg-box" role="status" aria-live="polite"></div>
+    <div class="crm-summary" id="customersSummary"></div>
+    <div id="customersSection">
+      <h3 class="admin-h" id="customerFormHeading">New customer</h3>
+      <div class="crm-form">
+        <div class="field"><label for="custCompany">Company *</label><input id="custCompany" type="text" autocomplete="organization" placeholder="e.g. Acme Retail Ltd"></div>
+        <div class="field"><label for="custContact">Contact name</label><input id="custContact" type="text" autocomplete="name" placeholder="e.g. Jane Smith"></div>
+        <div class="field"><label for="custChannel">Preferred channel</label>
+          <select id="custChannel">
+            <option value="whatsapp">WhatsApp</option>
+            <option value="sms">SMS</option>
+            <option value="email">Email</option>
+            <option value="none">No notifications</option>
+          </select></div>
+        <div class="field"><label for="custPhone">Phone (SMS, with country code)</label><input id="custPhone" type="tel" autocomplete="tel" placeholder="+44 7700 900123"></div>
+        <div class="field"><label for="custWhatsapp">WhatsApp number (blank = same as phone)</label><input id="custWhatsapp" type="tel" autocomplete="off" placeholder="+44 7700 900123"></div>
+        <div class="field"><label for="custEmail">Email</label><input id="custEmail" type="email" autocomplete="email" placeholder="ops@example.com"></div>
+        <div class="field" style="grid-column:1/-1"><label for="custAddress">Address</label><input id="custAddress" type="text" autocomplete="street-address" placeholder="Delivery / office address"></div>
+        <div class="field" style="grid-column:1/-1"><label for="custNotes">Notes</label><textarea id="custNotes" placeholder="Opening hours, gate code, who to ask for…"></textarea></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="custSaveBtn" type="button">Add customer</button>
+        <button class="btn" id="custClearBtn" type="button">Clear form</button>
+      </div>
+      <p class="count-note" id="custFormStatus" role="status" aria-live="polite"></p>
+      <h3 class="admin-h" style="margin-top:18px">Import / export</h3>
+      <div class="crm-form">
+        <div class="field"><label for="custImportFile">Import customers (CSV)</label><input id="custImportFile" type="file" accept=".csv,text/csv,text/plain"></div>
+        <div class="field"><label>Template &amp; export</label><div class="btn-row" style="margin-top:0">
+          <button class="btn" id="custTemplateBtn" type="button">⬇ CSV template</button>
+          <button class="btn" id="custExportBtn" type="button">⬇ Export customers (CSV)</button>
+        </div></div>
+      </div>
+      <p class="count-note">Columns: company, contact, phone, whatsapp, email, address, preferred_channel, notes. Nothing is imported until you confirm.</p>
+      <div id="custImportPreview"></div>
+      <div class="filters" style="margin-top:16px">
+        <input type="search" id="custSearch" placeholder="Search company, contact, phone, email…" aria-label="Search customers">
+      </div>
+      <div class="crm-list" id="customerList"></div>
+    </div>
+  </section>
+  </div>
+  <div class="page" data-page="notifications" hidden>
+  <section class="card" id="notificationsCard" aria-label="Customer notifications">
+    <div class="card-head"><div><h2 id="notificationsHeading">Customer notifications</h2><p class="sub">Ready-to-send messages generated from job events and ETA slips. Send free via WhatsApp / SMS / email links, or connect your CRM in Settings → Integrations. <span class="count-note" id="outboxCount"></span></p></div>
+    <span class="tag data-tag" data-sample="Sample jobs labelled" data-live="Live server">Sample jobs labelled</span></div>
+    <div class="ok-box adm-msg-box" role="status" aria-live="polite"></div>
+    <div class="crm-summary" id="outboxSummary"></div>
+    <div class="btn-row" style="margin-top:0">
+      <a class="btn" href="#/customers">Customers</a>
+      <a class="btn" href="#/jobs">Jobs</a>
+      <button class="btn" id="outboxIntegrationsBtn" type="button">CRM integrations (Settings)</button>
+    </div>
+    <h3 class="admin-h" style="margin-top:16px">Create a notification manually</h3>
+    <div class="crm-form">
+      <div class="field"><label for="manualNotifyJob">Job</label><select id="manualNotifyJob"></select></div>
+      <div class="field"><label for="manualNotifyEvent">Event</label><select id="manualNotifyEvent"></select></div>
+      <div class="field"><label>&nbsp;</label><div><button class="btn primary" id="manualNotifyBtn" type="button">Create in outbox</button></div></div>
+    </div>
+    <p class="count-note" id="manualNotifyStatus" role="status" aria-live="polite"></p>
+    <h3 class="admin-h" style="margin-top:16px">Outbox</h3>
+    <div class="filters">
+      <input type="search" id="outboxSearch" placeholder="Search job, customer, message…" aria-label="Search notifications">
+    </div>
+    <div class="filters" id="outboxChips" role="group" aria-label="Notification filters"></div>
+    <div class="crm-list" id="outboxList"></div>
+    <div class="btn-row">
+      <button class="btn danger" id="outboxClearSentBtn" type="button">Clear sent &amp; dismissed</button>
+    </div>
+  </section>
+  <section class="card" id="templatesCard" aria-label="Message templates">
+    <div class="card-head"><div><h2>Message templates</h2><p class="sub">One template per job event. Placeholders: <span class="mono">{customer} {contact} {job} {vehicle} {driver} {eta} {pickup} {drop} {window} {status} {proof}</span></p></div></div>
+    <div class="tpl-grid" id="templateList"></div>
+    <div class="btn-row">
+      <button class="btn primary" id="tplSaveBtn" type="button">Save templates</button>
+      <button class="btn" id="tplResetBtn" type="button">Reset to defaults</button>
+    </div>
+    <p class="count-note" id="tplStatus" role="status" aria-live="polite"></p>
+  </section>
+  <section class="card" id="deliveryLogCard" aria-label="CRM delivery log">
+    <div class="card-head"><div><h2>CRM delivery log</h2><p class="sub">Webhook and REST API deliveries to your CRM / automation tools, with retry.</p></div></div>
+    <ul class="int-log" id="deliveryLogList"></ul>
+    <div class="btn-row">
+      <button class="btn" id="deliveryLogSettingsBtn" type="button">Integration settings</button>
+      <button class="btn danger" id="deliveryLogClearBtn" type="button">Clear delivery log</button>
     </div>
   </section>
   </div>
@@ -1432,6 +1570,7 @@ table.imp-preview{min-width:560px}
         <div class="adm-key-row"><div><span class="k-name">AI</span><span class="k-val" id="admAiKey">—</span></div><button class="btn small" id="admAiBtn" type="button">Manage AI</button></div>
         <div class="adm-key-row"><div><span class="k-name">Map</span><span class="k-val" id="admMapKey">—</span></div><button class="btn small" id="admMapBtn" type="button">Manage map</button></div>
         <div class="adm-key-row"><div><span class="k-name">Server token</span><span class="k-val" id="admServerKey">—</span></div><button class="btn small" id="admServerKeyBtn" type="button">Manage server</button></div>
+        <div class="adm-key-row"><div><span class="k-name">CRM / providers</span><span class="k-val" id="admCrmKey">—</span></div><button class="btn small" id="admCrmBtn" type="button">Manage integrations</button></div>
         <p class="count-note">Key values are never shown here — only whether each is set.</p>
       </div>
       <div class="admin-box">
@@ -1468,7 +1607,7 @@ table.imp-preview{min-width:560px}
         <div class="btn-row">
           <button class="btn" id="admSecretsToggle" type="button" aria-pressed="false">Include secret keys/tokens in export: Off</button>
         </div>
-        <p class="count-note" id="admSecretsNote">Export excludes API keys and tokens by default. Turn this on only for a private backup you control.</p>
+        <p class="count-note" id="admSecretsNote">Export excludes API keys and tokens by default. CRM/provider credentials are never exported. Turn this on only for a private backup you control.</p>
       </div>
       <div class="admin-box">
         <h3>Alert notifications</h3>
@@ -1476,6 +1615,19 @@ table.imp-preview{min-width:560px}
         <div class="btn-row">
           <button class="btn" id="admNotifyBtn" type="button">Notification settings</button>
           <button class="btn" id="admNotifyMute" type="button" aria-pressed="false">Mute: Off</button>
+        </div>
+      </div>
+      <div class="admin-box">
+        <h3>Customers &amp; notifications</h3>
+        <dl class="adm-kv">
+          <dt>Customers</dt><dd id="admCustomerCount">—</dd>
+          <dt>Outbox pending</dt><dd id="admOutboxPending">—</dd>
+          <dt>Providers</dt><dd id="admProviderStatus">—</dd>
+        </dl>
+        <div class="btn-row">
+          <a class="btn" href="#/customers" style="text-decoration:none">Customers</a>
+          <a class="btn" href="#/notifications" style="text-decoration:none">Notifications</a>
+          <button class="btn" id="admIntegrationsBtn" type="button">CRM integrations</button>
         </div>
       </div>
       <div class="admin-box">
@@ -1553,6 +1705,7 @@ table.imp-preview{min-width:560px}
       <button class="settings-tab" type="button" role="tab" data-settings-tab="map" aria-selected="false">Map</button>
       <button class="settings-tab" type="button" role="tab" data-settings-tab="ai" aria-selected="false">AI</button>
       <button class="settings-tab" type="button" role="tab" data-settings-tab="alerts" aria-selected="false">Alerts</button>
+      <button class="settings-tab" type="button" role="tab" data-settings-tab="integrations" aria-selected="false">Integrations (CRM)</button>
       <button class="settings-tab" type="button" role="tab" data-settings-tab="security" aria-selected="false">🔐 Admin login</button>
     </div>
     <div class="settings-section" id="serverSettingsSection" data-settings-panel="server">
@@ -1742,9 +1895,193 @@ table.imp-preview{min-width:560px}
     <div class="notify-cats" id="notifyCats"></div>
     </div>
 
+    <div class="settings-section" id="integrationsSettingsSection" data-settings-panel="integrations" hidden>
+    <h3 class="settings-h">Integrations — customer notifications &amp; CRM</h3>
+    <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Add your own providers and tools. Free route: WhatsApp / SMS / email deep links from the <a href="#/notifications">Notifications outbox</a> — you press send in your own app. Direct sending needs your own provider account (Twilio, Meta WhatsApp, SendGrid, Mailgun…) or your CRM/automation (Zapier, Make, n8n, HubSpot…) receiving the webhook below and sending for you. Credentials are stored only in this browser, shown masked, and <strong>never</strong> included in configuration exports. Nothing is sent automatically unless you turn on a provider <em>and</em> auto-send.</p>
+    <p class="map-status" id="integrationsStatus" role="status" aria-live="polite">No providers connected — outbox deep links work free.</p>
+    <div class="error-box" id="integrationsError"></div>
+    <div class="ok-box" id="integrationsOk"></div>
+
+    <h4 class="admin-h" style="margin-top:16px">Automatic notifications</h4>
+    <div class="int-toggles">
+      <button class="btn small int-toggle" id="intAutoNotifyToggle" type="button" aria-pressed="true">Create outbox messages on job events: On</button>
+      <button class="btn small int-toggle" id="intAutoSendToggle" type="button" aria-pressed="false">Auto-send via routed provider: Off</button>
+    </div>
+    <p class="count-note">Auto-send only applies to your own (non-sample) jobs, only through the provider you route each channel to below, and every attempt is logged. It needs auto-create on. Leave it off to review each message in the outbox first.</p>
+    <h4 class="admin-h" style="margin-top:14px">Events</h4>
+    <div class="int-toggles" id="intEventToggles"></div>
+
+    <h4 class="admin-h" style="margin-top:18px">Channel routing — which provider sends each channel</h4>
+    <div class="crm-form">
+      <div class="field"><label for="routeWhatsapp">WhatsApp via</label>
+        <select id="routeWhatsapp">
+          <option value="deeplink">Deep link (manual, free)</option>
+          <option value="twilio">Twilio WhatsApp</option>
+          <option value="meta">Meta WhatsApp Cloud API</option>
+          <option value="generic">Generic HTTP provider</option>
+          <option value="webhook">Webhook / CRM (they send)</option>
+        </select></div>
+      <div class="field"><label for="routeSms">SMS via</label>
+        <select id="routeSms">
+          <option value="deeplink">Deep link (manual, free)</option>
+          <option value="twilio">Twilio SMS</option>
+          <option value="generic">Generic HTTP provider</option>
+          <option value="webhook">Webhook / CRM (they send)</option>
+        </select></div>
+      <div class="field"><label for="routeEmail">Email via</label>
+        <select id="routeEmail">
+          <option value="deeplink">Deep link (manual, free)</option>
+          <option value="sendgrid">SendGrid</option>
+          <option value="mailgun">Mailgun</option>
+          <option value="generic">Generic HTTP provider</option>
+          <option value="webhook">Webhook / CRM (they send)</option>
+        </select></div>
+    </div>
+    <div class="crm-form">
+      <div class="field"><label for="intTestPhone">Test phone / WhatsApp (your own number)</label><input id="intTestPhone" type="tel" autocomplete="tel" placeholder="+44 7700 900123"></div>
+      <div class="field"><label for="intTestEmail">Test email (your own inbox)</label><input id="intTestEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+    </div>
+    <p class="count-note">Each provider's “Test send” sends one short test message to the number/inbox above using the settings currently in the form. Save after testing.</p>
+
+    <div class="admin-box" style="margin-top:16px">
+      <h3>Twilio — SMS &amp; WhatsApp</h3>
+      <p class="count-note" id="twilioStatus">Not set.</p>
+      <div class="int-toggles">
+        <button class="btn small int-toggle" type="button" data-int-toggle="twilio.enabled" aria-pressed="false">Twilio: Off</button>
+        <button class="btn small int-toggle" type="button" data-int-toggle="twilio.sms" aria-pressed="true">SMS channel: On</button>
+        <button class="btn small int-toggle" type="button" data-int-toggle="twilio.whatsapp" aria-pressed="true">WhatsApp channel: On</button>
+      </div>
+      <div class="crm-form">
+        <div class="field"><label for="twilioSid">Account SID</label><input id="twilioSid" type="text" autocomplete="off" spellcheck="false" placeholder="AC…"></div>
+        <div class="field"><label for="twilioToken">Auth Token</label><input id="twilioToken" type="password" autocomplete="off" spellcheck="false" placeholder="Twilio auth token"></div>
+        <div class="field"><label for="twilioFrom">From number (SMS)</label><input id="twilioFrom" type="tel" autocomplete="off" placeholder="+44…"></div>
+        <div class="field"><label for="twilioWhatsappFrom">WhatsApp From (blank = From number)</label><input id="twilioWhatsappFrom" type="tel" autocomplete="off" placeholder="+44… (Twilio WhatsApp sender)"></div>
+        <div class="field"><label for="twilioMessagingSid">Messaging Service SID (optional, SMS)</label><input id="twilioMessagingSid" type="text" autocomplete="off" spellcheck="false" placeholder="MG…"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" type="button" data-provider-test="twilio-sms">Test SMS</button>
+        <button class="btn" type="button" data-provider-test="twilio-whatsapp">Test WhatsApp</button>
+      </div>
+    </div>
+
+    <div class="admin-box" style="margin-top:12px">
+      <h3>Meta WhatsApp Cloud API</h3>
+      <p class="count-note" id="metaStatus">Not set. Outside the 24-hour customer window Meta requires an approved template — set one below; the message text is passed as template parameter {{1}}.</p>
+      <div class="int-toggles">
+        <button class="btn small int-toggle" type="button" data-int-toggle="meta.enabled" aria-pressed="false">Meta WhatsApp: Off</button>
+      </div>
+      <div class="crm-form">
+        <div class="field"><label for="metaPhoneId">Phone number ID</label><input id="metaPhoneId" type="text" autocomplete="off" spellcheck="false" placeholder="123456789012345"></div>
+        <div class="field"><label for="metaToken">Access token</label><input id="metaToken" type="password" autocomplete="off" spellcheck="false" placeholder="Meta access token"></div>
+        <div class="field"><label for="metaTemplate">Template name (optional)</label><input id="metaTemplate" type="text" autocomplete="off" spellcheck="false" placeholder="delivery_update"></div>
+        <div class="field"><label for="metaTemplateLang">Template language</label><input id="metaTemplateLang" type="text" autocomplete="off" spellcheck="false" placeholder="en_GB"></div>
+        <div class="field"><label for="metaApiVersion">Graph API version</label><input id="metaApiVersion" type="text" autocomplete="off" spellcheck="false" placeholder="v21.0"></div>
+      </div>
+      <div class="btn-row"><button class="btn" type="button" data-provider-test="meta">Test WhatsApp</button></div>
+    </div>
+
+    <div class="admin-box" style="margin-top:12px">
+      <h3>SendGrid — email</h3>
+      <p class="count-note" id="sendgridStatus">Not set.</p>
+      <div class="int-toggles">
+        <button class="btn small int-toggle" type="button" data-int-toggle="sendgrid.enabled" aria-pressed="false">SendGrid: Off</button>
+      </div>
+      <div class="crm-form">
+        <div class="field"><label for="sendgridKey">API key</label><input id="sendgridKey" type="password" autocomplete="off" spellcheck="false" placeholder="SG.…"></div>
+        <div class="field"><label for="sendgridFromEmail">From email (verified sender)</label><input id="sendgridFromEmail" type="email" autocomplete="off" placeholder="ops@yourcompany.com"></div>
+        <div class="field"><label for="sendgridFromName">From name</label><input id="sendgridFromName" type="text" autocomplete="off" placeholder="Your Company Logistics"></div>
+      </div>
+      <div class="btn-row"><button class="btn" type="button" data-provider-test="sendgrid">Test email</button></div>
+    </div>
+
+    <div class="admin-box" style="margin-top:12px">
+      <h3>Mailgun — email</h3>
+      <p class="count-note" id="mailgunStatus">Not set.</p>
+      <div class="int-toggles">
+        <button class="btn small int-toggle" type="button" data-int-toggle="mailgun.enabled" aria-pressed="false">Mailgun: Off</button>
+      </div>
+      <div class="crm-form">
+        <div class="field"><label for="mailgunKey">API key</label><input id="mailgunKey" type="password" autocomplete="off" spellcheck="false" placeholder="key-…"></div>
+        <div class="field"><label for="mailgunDomain">Domain</label><input id="mailgunDomain" type="text" autocomplete="off" spellcheck="false" placeholder="mg.yourcompany.com"></div>
+        <div class="field"><label for="mailgunFrom">From (name &lt;email&gt; or email)</label><input id="mailgunFrom" type="text" autocomplete="off" placeholder="Your Company &lt;ops@mg.yourcompany.com&gt;"></div>
+        <div class="field"><label for="mailgunRegion">Region</label>
+          <select id="mailgunRegion"><option value="us">US (api.mailgun.net)</option><option value="eu">EU (api.eu.mailgun.net)</option></select></div>
+      </div>
+      <div class="btn-row"><button class="btn" type="button" data-provider-test="mailgun">Test email</button></div>
+    </div>
+
+    <div class="admin-box" style="margin-top:12px">
+      <h3>Generic HTTP API provider</h3>
+      <p class="count-note" id="genericStatus">Not set. For any other SMS / WhatsApp / email API, or your own relay server. Placeholders in URL and body: <span class="mono">{to} {phone} {whatsapp} {email} {subject} {message} {customer} {contact} {job} {event} {eta}</span>. Headers may contain your API key — they are stored only in this browser and never exported.</p>
+      <div class="int-toggles">
+        <button class="btn small int-toggle" type="button" data-int-toggle="generic.enabled" aria-pressed="false">Generic provider: Off</button>
+      </div>
+      <div class="crm-form">
+        <div class="field"><label for="genericName">Provider name</label><input id="genericName" type="text" autocomplete="off" placeholder="e.g. My SMS gateway"></div>
+        <div class="field"><label for="genericChannel">Channel</label>
+          <select id="genericChannel"><option value="any">Any channel</option><option value="whatsapp">WhatsApp</option><option value="sms">SMS</option><option value="email">Email</option></select></div>
+        <div class="field"><label for="genericMethod">Method</label>
+          <select id="genericMethod"><option value="POST">POST</option><option value="PUT">PUT</option><option value="GET">GET</option></select></div>
+        <div class="field" style="grid-column:1/-1"><label for="genericUrl">URL</label><input id="genericUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.example.com/send"></div>
+        <div class="field" style="grid-column:1/-1"><label for="genericHeaders">Headers (JSON object)</label>
+          <textarea id="genericHeaders" rows="3" spellcheck="false" placeholder="{&quot;Authorization&quot;:&quot;Bearer YOUR_KEY&quot;,&quot;Content-Type&quot;:&quot;application/json&quot;}" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);font-family:'IBM Plex Mono',monospace;font-size:12.5px"></textarea></div>
+        <div class="field" style="grid-column:1/-1"><label for="genericBody">Body template</label>
+          <textarea id="genericBody" rows="4" spellcheck="false" placeholder="{&quot;to&quot;:&quot;{to}&quot;,&quot;text&quot;:&quot;{message}&quot;}" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);font-family:'IBM Plex Mono',monospace;font-size:12.5px"></textarea></div>
+      </div>
+      <div class="btn-row"><button class="btn" type="button" data-provider-test="generic">Test send</button></div>
+    </div>
+
+    <div class="admin-box" style="margin-top:12px">
+      <h3>Webhook — CRM / automation (Zapier, Make, n8n, HubSpot…)</h3>
+      <p class="count-note" id="webhookStatus">Not set. Every enabled job event is POSTed as JSON to your webhook; your CRM or automation then notifies the customer and updates their record.</p>
+      <div class="int-toggles">
+        <button class="btn small int-toggle" type="button" data-int-toggle="webhook.enabled" aria-pressed="false">Webhook: Off</button>
+      </div>
+      <div class="crm-form">
+        <div class="field" style="grid-column:1/-1"><label for="webhookUrl">Webhook URL</label><input id="webhookUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://hooks.zapier.com/hooks/catch/…"></div>
+        <div class="field"><label for="webhookHeaderName">Secret header name (optional)</label><input id="webhookHeaderName" type="text" autocomplete="off" spellcheck="false" placeholder="X-Webhook-Secret"></div>
+        <div class="field"><label for="webhookSecret">Secret value (optional)</label><input id="webhookSecret" type="password" autocomplete="off" spellcheck="false" placeholder="Shared secret"></div>
+      </div>
+      <div class="btn-row"><button class="btn" type="button" data-provider-test="webhook">Send test webhook</button></div>
+    </div>
+
+    <div class="admin-box" style="margin-top:12px">
+      <h3>CRM REST API — direct</h3>
+      <p class="count-note" id="restStatus">Not set. Job events are POSTed as JSON to base URL + endpoint path with your API key header.</p>
+      <div class="int-toggles">
+        <button class="btn small int-toggle" type="button" data-int-toggle="rest.enabled" aria-pressed="false">REST API: Off</button>
+      </div>
+      <div class="crm-form">
+        <div class="field"><label for="restBaseUrl">Base URL</label><input id="restBaseUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.yourcrm.com"></div>
+        <div class="field"><label for="restEndpoint">Endpoint path</label><input id="restEndpoint" type="text" autocomplete="off" spellcheck="false" placeholder="/v1/logistics/events"></div>
+        <div class="field"><label for="restHeaderName">API key header name</label><input id="restHeaderName" type="text" autocomplete="off" spellcheck="false" placeholder="Authorization or X-Api-Key"></div>
+        <div class="field"><label for="restApiKey">API key</label><input id="restApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="API key (Authorization values are sent as Bearer unless they already include a scheme)"></div>
+      </div>
+      <div class="btn-row"><button class="btn" type="button" data-provider-test="rest">Send test event</button></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn primary" id="intSaveBtn" type="button">Save integrations</button>
+      <button class="btn danger" id="intClearSecretsBtn" type="button">Clear all provider credentials</button>
+    </div>
+    <p class="count-note">Some providers block direct calls from a browser (CORS). If a send fails for that reason, the outbox keeps the message and offers the deep link, or route that channel to your webhook/CRM or generic relay instead — the delivery log shows exactly what happened.</p>
+
+    <h4 class="admin-h" style="margin-top:18px">Webhook / REST payload preview</h4>
+    <pre class="payload-pre" id="intPayloadPreview">…</pre>
+    <div class="btn-row">
+      <button class="btn" id="intPayloadRefreshBtn" type="button">Refresh preview</button>
+      <button class="btn" id="intPayloadCopyBtn" type="button">Copy payload</button>
+    </div>
+    <h4 class="admin-h" style="margin-top:18px">Delivery log</h4>
+    <ul class="int-log" id="intDeliveryLogList"></ul>
+    <div class="btn-row">
+      <button class="btn danger" id="intDeliveryLogClearBtn" type="button">Clear delivery log</button>
+    </div>
+    </div>
+
     <div class="settings-section" id="securitySettingsSection" data-settings-panel="security" hidden>
     <h3 class="settings-h">Admin login — optional password lock</h3>
-    <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Set up an admin login here. Optional — when set, Admin, Settings, Routes, Geofences, Drivers, Maintenance and Fuel need this password to open; Dashboard, Map, Fleet, Jobs, History and Reports stay viewable. This locks <strong>this browser only</strong> — it is not multi-user security, which needs your own server. The password is stored only as a salted PBKDF2 hash, never in plain text and never in configuration exports. <strong>Forgotten password?</strong> There is no reset — clear this site's browser data to remove the lock (your saved settings in this browser go with it).</p>
+    <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Set up an admin login here. Optional — when set, Admin, Settings, Customers, Notifications, Routes, Geofences, Drivers, Maintenance and Fuel need this password to open; Dashboard, Map, Fleet, Jobs, History and Reports stay viewable. This locks <strong>this browser only</strong> — it is not multi-user security, which needs your own server. The password is stored only as a salted PBKDF2 hash, never in plain text and never in configuration exports. <strong>Forgotten password?</strong> There is no reset — clear this site's browser data to remove the lock (your saved settings in this browser go with it).</p>
     <p class="map-status" id="lockStatus" role="status" aria-live="polite">No admin password set.</p>
     <div class="field"><label for="lockUsername">Username (optional)</label>
       <input id="lockUsername" type="text" autocomplete="username" placeholder="e.g. admin"></div>
@@ -1798,11 +2135,11 @@ table.imp-preview{min-width:560px}
     <div class="guide-note"><strong>Sample data, honestly labelled — until you connect your server.</strong> The sample operations are fictional. Connect your own GPS server in Settings (Traccar or any JSON API) and the same tower runs on your live fleet; the banner and tags switch from SAMPLE to LIVE SERVER.</div>
     <h3 style="font-size:16px">Try it in 2 minutes</h3>
     <ol class="guide-steps">
-      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Jobs, Drivers, Driver (phone view: today's jobs, shift, GPS), History, Routes, Geofences, Maintenance, Fuel, Devices, Reports, Admin, Settings.</li>
+      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Jobs, Customers, Notifications, Drivers, Driver (phone view: today's jobs, shift, GPS), History, Routes, Geofences, Maintenance, Fuel, Devices, Reports, Admin, Settings.</li>
       <li><strong>Connect your server (optional)</strong> — Settings → Server: enter your Traccar address or JSON positions API, test, connect. Your own trackers, no subscription here. Tracker endpoints are listed on the Devices page.</li>
       <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key in Settings → Map for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
       <li><strong>Check Devices</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed — or connect your own server in Settings for live positions — and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× time by default; 1× real time and fast-forward options are on the map toolbar; cruise 78–85 km/h in Europe, 95–102 km/h in the USA) while pings land.</li>
-      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Jobs page: delivery jobs pickup → delivery with live ETA and late/at-risk alerts. Drivers page: licence, shift/rest warnings, vehicle and job assignment. Driver page: phone view with today's jobs, big status buttons, shift start/break/end and opt-in phone GPS for this browser. History page: recorded trip trails with playback, stops and CSV export. Maintenance page: service, MOT/inspection and insurance due warnings. Fuel page: fills, consumption, cost per km, abnormal-use alerts. Admin: bulk CSV import (vehicles/drivers/jobs) and an optional admin login (header 🔐 Admin login, or Settings → Admin login). Settings → Alerts: browser notifications for new exceptions. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
+      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Jobs page: delivery jobs pickup → delivery with live ETA and late/at-risk alerts. Customers page: contact records linked to jobs. Notifications page: ready-to-send WhatsApp/SMS/email messages from job events, editable templates and a CRM delivery log. Settings → Integrations: add your own Twilio, Meta WhatsApp, SendGrid, Mailgun, generic HTTP, webhook/CRM (Zapier/Make/n8n/HubSpot) or REST API providers, route each channel, and test-send to yourself. Drivers page: licence, shift/rest warnings, vehicle and job assignment. Driver page: phone view with today's jobs, big status buttons, shift start/break/end and opt-in phone GPS for this browser. History page: recorded trip trails with playback, stops and CSV export. Maintenance page: service, MOT/inspection and insurance due warnings. Fuel page: fills, consumption, cost per km, abnormal-use alerts. Admin: bulk CSV import (vehicles/drivers/jobs) and an optional admin login (header 🔐 Admin login, or Settings → Admin login). Settings → Alerts: browser notifications for new exceptions. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
       <li><strong>Run the Daily Report Builder</strong> on the Reports page — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
       <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Follow &amp; Analyse the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
     </ol>
@@ -4252,6 +4589,7 @@ function simTick(){
   saveDevices();
   renderDevices();renderPingLog();renderTable();
   if(typeof noteVehicleSpeeds==="function")noteVehicleSpeeds();
+  if(typeof checkEtaSlipNotifications==="function")checkEtaSlipNotifications();
   if(typeof currentPage!=="undefined"&&currentPage==="jobs"&&typeof renderJobs==="function")renderJobs();
   var sigAfter=fleet().map(function(v){return v.id+":"+v.status;}).join("|")+
     (typeof geoAlertSig==="function"?geoAlertSig():"")+
@@ -4919,6 +5257,7 @@ function refreshLiveViews(){
   if(typeof renderAdminVehicles==="function")renderAdminVehicles();
   if(typeof renderGeofences==="function")renderGeofences();
   if(typeof noteVehicleSpeeds==="function")noteVehicleSpeeds();
+  if(typeof checkEtaSlipNotifications==="function")checkEtaSlipNotifications();
   if(typeof currentPage!=="undefined"&&currentPage==="jobs"&&typeof renderJobs==="function")renderJobs();
 }
 function updateLiveMarkers(){
@@ -6386,7 +6725,7 @@ function renderAdminVehicles(){
   if(prevVeh)vehSel.value=prevVeh;
   document.getElementById("admAddGrid").style.display=live?"none":"";
 }
-function renderAdmin(){renderAdminStatus();renderAdminVehicles();if(typeof renderNotifyUI==="function")renderNotifyUI();if(typeof renderLockUI==="function")renderLockUI();if(typeof renderUserRoutes==="function")renderUserRoutes();if(typeof renderGeofences==="function")renderGeofences();if(typeof renderJobs==="function")renderJobs();if(typeof renderDrivers==="function")renderDrivers();if(typeof renderMaintenance==="function")renderMaintenance();}
+function renderAdmin(){renderAdminStatus();renderAdminVehicles();if(typeof renderNotifyUI==="function")renderNotifyUI();if(typeof renderLockUI==="function")renderLockUI();if(typeof renderUserRoutes==="function")renderUserRoutes();if(typeof renderGeofences==="function")renderGeofences();if(typeof renderJobs==="function")renderJobs();if(typeof renderDrivers==="function")renderDrivers();if(typeof renderMaintenance==="function")renderMaintenance();if(typeof renderCrmAdminStatus==="function")renderCrmAdminStatus();}
 
 /* ---- Two-step in-page confirmation for destructive actions ---- */
 function armOrRun(btn,label,fn){
@@ -6669,7 +7008,10 @@ function buildConfig(includeSecrets){
       maintenance:(typeof plainMaintenance==="function")?plainMaintenance():[],
       fuel:(typeof plainFuel==="function")?plainFuel():[],
       fuelDismissed:(typeof fuelDismissed!=="undefined")?fuelDismissed.slice():[],
-      notify:(typeof notifyPrefs!=="undefined")?JSON.parse(JSON.stringify(notifyPrefs)):null}
+      notify:(typeof notifyPrefs!=="undefined")?JSON.parse(JSON.stringify(notifyPrefs)):null,
+      customers:(typeof plainCustomers==="function")?plainCustomers():[],
+      templates:(typeof plainTemplates==="function")?plainTemplates():null,
+      integrations:(typeof plainIntegrations==="function")?plainIntegrations():null}
   };
   if(includeSecrets){
     cfg.server.token=serverCfg.token;
@@ -6758,6 +7100,12 @@ function importConfig(cfg){
       saveNotifyPrefs();renderNotifyUI();
       notifyPrimed=false;
     }
+    if(Array.isArray(cfg.admin.customers)&&typeof importCustomers==="function")
+      importCustomers(cfg.admin.customers);
+    if(cfg.admin.templates&&typeof importTemplates==="function")
+      importTemplates(cfg.admin.templates);
+    if(cfg.admin.integrations&&typeof importIntegrations==="function")
+      importIntegrations(cfg.admin.integrations);
   }
   fillRuleInputs();
   syncAddedVehicles();
@@ -6777,8 +7125,8 @@ document.getElementById("admSecretsToggle").addEventListener("click",function(){
   this.classList.toggle("toggle-on",adminSecretsOn);
   this.textContent="Include secret keys/tokens in export: "+(adminSecretsOn?"On":"Off");
   document.getElementById("admSecretsNote").textContent=adminSecretsOn?
-    "Warning: the exported file will contain your API keys and server token in plain text. Keep it private — anyone with the file can use your keys."
-    :"Export excludes API keys and tokens by default. Turn this on only for a private backup you control.";
+    "Warning: the exported file will contain your AI/map API keys and server token in plain text (CRM/provider credentials are still never exported). Keep it private — anyone with the file can use your keys."
+    :"Export excludes API keys and tokens by default. CRM/provider credentials are never exported. Turn this on only for a private backup you control.";
 });
 document.getElementById("admExportBtn").addEventListener("click",function(){
   var cfg=buildConfig(adminSecretsOn);
@@ -7778,6 +8126,7 @@ function sanitizeJob(j){
     id:String(j.id||("job-"+Math.random().toString(36).slice(2,9))),
     ref:String(j.ref||"JOB").slice(0,40),
     customer:String(j.customer||"").slice(0,120),
+    customerId:typeof j.customerId==="string"&&j.customerId?j.customerId:null,
     pickup:pickup,drop:drop,
     pickupFrom:ts(j.pickupFrom),pickupTo:ts(j.pickupTo),
     deliveryFrom:ts(j.deliveryFrom),deliveryTo:ts(j.deliveryTo),
@@ -7809,7 +8158,7 @@ function saveUserJobs(){
 }
 function plainJobs(){
   return userJobs.map(function(j){
-    return{id:j.id,ref:j.ref,customer:j.customer,pickup:j.pickup,drop:j.drop,
+    return{id:j.id,ref:j.ref,customer:j.customer,customerId:j.customerId||null,pickup:j.pickup,drop:j.drop,
       pickupFrom:j.pickupFrom,pickupTo:j.pickupTo,
       deliveryFrom:j.deliveryFrom,deliveryTo:j.deliveryTo,
       notes:j.notes,podNote:j.podNote,vehicleKey:j.vehicleKey,driverId:j.driverId||null,routeId:j.routeId,
@@ -7837,6 +8186,7 @@ function seedSampleJobs(){
     function city(name){var c=cityByName(cities,name);return{name:c.name,lat:c.lat,lng:c.lng};}
     function mk(n,ref,customer,v,status,pickupName,dropName,puFrom,puTo,deFrom,deTo,notes){
       return sanitizeJob({id:"sample-job-"+mode+"-"+n,ref:ref,customer:customer,
+        customerId:"sample-customer-"+mode+"-"+n,
         pickup:city(pickupName),drop:city(dropName),
         pickupFrom:now+puFrom*H,pickupTo:now+puTo*H,
         deliveryFrom:now+deFrom*H,deliveryTo:now+deTo*H,notes:notes,
@@ -8263,6 +8613,7 @@ function setJobWindowDefaults(){
 function clearJobForm(){
   draftJobPoints={};jobPickTarget=null;
   var jd=document.getElementById("jobDriver");if(jd)jd.value="";
+  var jc=document.getElementById("jobCustomerPick");if(jc)jc.value="";
   ["jobRef","jobCustomer","jobNotes","jobPickupFrom","jobPickupTo",
    "jobDeliveryFrom","jobDeliveryTo"].forEach(function(id){
     document.getElementById(id).value="";});
@@ -8272,6 +8623,7 @@ function clearJobForm(){
   renderJobFormOptions();
 }
 function renderJobFormOptions(){
+  if(typeof renderJobCustomerOptions==="function")renderJobCustomerOptions();
   var veh=document.getElementById("jobVehicle");
   if(veh){
     var keep=veh.value;
@@ -8329,13 +8681,23 @@ function saveJob(){
     if(deFrom&&deTo&&deTo<deFrom)throw new Error("Delivery window ends before it starts.");
     if(puTo&&deTo&&deTo<puTo)throw new Error("Delivery window ends before the pickup window ends.");
     var vehicleId=document.getElementById("jobVehicle").value;
+    var custPick=document.getElementById("jobCustomerPick");
+    var custName=document.getElementById("jobCustomer").value.trim();
+    var linkedCustomer=null;
+    if(typeof findCustomer==="function"&&custPick&&custPick.value){
+      var picked=findCustomer(custPick.value);
+      if(picked&&(!custName||custName===picked.company))linkedCustomer=picked;
+    }
+    if(!linkedCustomer&&custName&&typeof findCustomerByName==="function")
+      linkedCustomer=findCustomerByName(custName);
     var driverId=document.getElementById("jobDriver").value||null;
     var routeId=document.getElementById("jobRoute").value||null;
     var now=Date.now();
     var job=sanitizeJob({
       id:"job-"+now.toString(36)+Math.random().toString(36).slice(2,7),
       ref:document.getElementById("jobRef").value.trim()||nextJobRef(),
-      customer:document.getElementById("jobCustomer").value.trim()||"Customer not named",
+      customer:(linkedCustomer?linkedCustomer.company:custName)||"Customer not named",
+      customerId:linkedCustomer?linkedCustomer.id:null,
       pickup:pickup,drop:drop,pickupFrom:puFrom,pickupTo:puTo,
       deliveryFrom:deFrom,deliveryTo:deTo,
       notes:document.getElementById("jobNotes").value.trim(),
@@ -8362,6 +8724,8 @@ function saveJob(){
     addAudit("Job "+job.ref+" created ("+job.customer+", "+pickup.name+" → "+drop.name+
       (vehicleId?", assigned to "+vehicleId:", unassigned")+
       (routeId?", route “"+(findUserRoute(routeId)||{}).name+"”":"")+").");
+    if(job.status==="assigned"&&typeof onJobEvent==="function")
+      onJobEvent(job,"assigned","created");
     clearJobForm();
     refreshJobViews();
     var msg="Job "+job.ref+" created — "+JOB_STATUS_META[job.status].label.toLowerCase()+
@@ -8390,6 +8754,8 @@ function setJobStatus(job,status,btn){
     (job.vehicleKey?" ("+jobVehicleLabel(job)+")":"")+
     (status==="delivered"&&job.podNote?" · proof: "+job.podNote:"")+
     (job.sample?" (sample job)":"")+".");
+  if(typeof onJobEvent==="function"&&from!==status)
+    onJobEvent(job,status,"status");
   adminMsg("Job "+job.ref+" is now "+JOB_STATUS_META[status].label.toLowerCase()+".",true);
   refreshJobViews();
 }
@@ -8456,6 +8822,7 @@ function jobCardHtml(job){
     esc(job.pickup.name)+" → "+esc(job.drop.name)+"<br>"+
     "Pickup window: "+esc(fmtWindow(job.pickupFrom,job.pickupTo))+
     " · Delivery window: "+esc(fmtWindow(job.deliveryFrom,job.deliveryTo))+"<br>"+
+    ((typeof jobCustomerMetaHtml==="function")?jobCustomerMetaHtml(job):"")+
     "Vehicle: <strong>"+esc(jobVehicleLabel(job))+"</strong>"+
     " · Driver: <strong>"+esc((typeof driverNameForJob==="function")?driverNameForJob(job):"No driver")+"</strong>"+
     (route?" · Route: <strong>"+esc(route.name)+"</strong> ("+esc(routeDistanceText(route))+")":"")+
@@ -8483,6 +8850,7 @@ function jobCardHtml(job){
       '<button class="btn small danger" type="button" data-job-act="cancel">Cancel job</button>':"")+
     (!jobIsActive(job)&&job.status!=="delivered"?
       '<button class="btn small" type="button" data-job-act="reopen">Reopen</button>':"")+
+    '<button class="btn small" type="button" data-job-act="notify">Notify customer</button>'+
     '<button class="btn small danger" type="button" data-job-act="delete">Delete</button>'+
     "</div>"+
     (history?'<div class="job-history">'+esc(history)+"</div>":"")+
@@ -8599,6 +8967,8 @@ document.getElementById("jobsSection").addEventListener("click",function(e){
     armOrRun(e.target,"Confirm failed?",function(){setJobStatus(job,"failed");});
   }else if(act==="reopen"){
     setJobStatus(job,job.vehicleKey?"assigned":"unassigned");
+  }else if(act==="notify"){
+    if(typeof manualNotifyForJob==="function")manualNotifyForJob(job);
   }else if(act==="delete"){
     armOrRun(e.target,"Confirm delete?",function(){
       if(job.sample)sampleJobs=sampleJobs.filter(function(j){return j.id!==job.id;});
@@ -8632,7 +9002,9 @@ document.getElementById("jobsSection").addEventListener("click",function(e){
     if(!job.sample)saveUserJobs();
     addAudit("Job "+job.ref+" assigned to "+vehicleId+".");
     if(job.status==="unassigned")setJobStatus(job,"assigned");
-    else{adminMsg("Job "+job.ref+" reassigned to "+vehicleId+" — live ETA updated.",true);
+    else{
+      if(typeof onJobEvent==="function")onJobEvent(job,"assigned","reassigned");
+      adminMsg("Job "+job.ref+" reassigned to "+vehicleId+" — live ETA updated.",true);
       refreshJobViews();}
   }
 });
@@ -11332,7 +11704,10 @@ function impApply(){
     valid.forEach(function(r){
       var job=sanitizeJob({
         id:"job-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
-        ref:r.ref,customer:r.customer,pickup:r.pickup,drop:r.drop,
+        ref:r.ref,customer:r.customer,
+        customerId:(typeof findCustomerByName==="function"&&findCustomerByName(r.customer))?
+          findCustomerByName(r.customer).id:null,
+        pickup:r.pickup,drop:r.drop,
         pickupFrom:r.pickupFrom,pickupTo:r.pickupTo,
         deliveryFrom:r.deliveryFrom,deliveryTo:r.deliveryTo,
         vehicleKey:r.vehicleKey,driverId:r.driverId,routeId:null,
@@ -11793,17 +12168,1836 @@ document.getElementById("phoneGpsBtn").addEventListener("click",function(){
 renderDriverView(true);
 
 
+
+/* ============ Customers, notifications & CRM integrations ============
+   Customer records linked to jobs; message templates per job event;
+   an outbox of ready-to-send WhatsApp / SMS / email messages (free
+   deep links); bring-your-own providers (Twilio, Meta WhatsApp
+   Cloud API, SendGrid, Mailgun, generic HTTP) with per-channel
+   routing; webhook + REST CRM delivery (Zapier/Make/n8n/HubSpot
+   style) with payload preview, delivery log and retry.
+   Credentials live only in this browser, are shown masked, and are
+   never included in configuration exports. Nothing sends
+   automatically unless a provider is enabled, routed, and the
+   explicit auto-send toggle is on (non-sample jobs only). */
+var CUSTOMERS_STORAGE="lct_customers_v1";
+var TEMPLATES_STORAGE="lct_notify_templates_v1";
+var OUTBOX_STORAGE="lct_notify_outbox_v1";
+var INTEGRATIONS_STORAGE="lct_integrations_v1";
+var DELIVERY_LOG_STORAGE="lct_delivery_log_v1";
+var SLIP_NOTIFIED_STORAGE="lct_eta_slip_notified_v1";
+var CHANNEL_META={
+  whatsapp:{label:"WhatsApp",cls:"b-wa"},
+  sms:{label:"SMS",cls:"b-sms"},
+  email:{label:"Email",cls:"b-email"},
+  none:{label:"No notifications",cls:"b-silent"}
+};
+var NOTIFY_EVENTS=[
+  {id:"assigned",label:"Job assigned"},
+  {id:"to_pickup",label:"En route to pickup"},
+  {id:"loaded",label:"Loaded"},
+  {id:"to_delivery",label:"Out for delivery"},
+  {id:"delivered",label:"Delivered"},
+  {id:"delayed",label:"Delayed / ETA slip"},
+  {id:"cancelled",label:"Cancelled"},
+  {id:"failed",label:"Failed"}
+];
+function notifyEventLabel(id){
+  var e=NOTIFY_EVENTS.filter(function(x){return x.id===id;})[0];
+  return e?e.label:id;
+}
+function defaultTemplates(){
+  return{
+    assigned:{subject:"Your delivery {job} is booked in",
+      body:"Hello {contact}, this is an update from your logistics provider. Job {job} for {customer} is assigned to vehicle {vehicle} (driver {driver}). Pickup: {pickup}. Delivery: {drop}. Delivery window: {window}. We will update you as it moves."},
+    to_pickup:{subject:"Job {job}: vehicle on its way to pickup",
+      body:"Hello {contact}, vehicle {vehicle} (driver {driver}) is on its way to collect job {job} from {pickup}. Estimated arrival at pickup: {eta}. Delivery to {drop} is planned for {window}."},
+    loaded:{subject:"Job {job} loaded",
+      body:"Hello {contact}, job {job} for {customer} has been loaded at {pickup} on vehicle {vehicle}. Next update when it is out for delivery to {drop}. Delivery window: {window}."},
+    to_delivery:{subject:"Job {job} out for delivery — ETA {eta}",
+      body:"Hello {contact}, job {job} is out for delivery to {drop}. Vehicle {vehicle}, driver {driver}. Current ETA: {eta} (delivery window {window}). Please make sure someone is available to receive it."},
+    delivered:{subject:"Job {job} delivered",
+      body:"Hello {contact}, job {job} for {customer} has been delivered to {drop}. Proof of delivery: {proof}. Thank you — reply to this message if anything is not as expected."},
+    delayed:{subject:"Job {job} delayed — new ETA {eta}",
+      body:"Hello {contact}, we are sorry — job {job} to {drop} is running late. Current ETA is {eta}, after the planned window ({window}). Vehicle {vehicle} is on its way and we will update you again on delivery."},
+    cancelled:{subject:"Job {job} cancelled",
+      body:"Hello {contact}, job {job} ({pickup} to {drop}) has been cancelled. Please contact us if you need to rebook."},
+    failed:{subject:"Job {job}: delivery problem",
+      body:"Hello {contact}, we could not complete job {job} to {drop} as planned. Vehicle {vehicle} (driver {driver}) will be in touch — please reply to this message so we can rearrange."}
+  };
+}
+function sanitizeTemplates(t){
+  var d=defaultTemplates(),out={};
+  NOTIFY_EVENTS.forEach(function(e){
+    var src=(t&&t[e.id])||{};
+    out[e.id]={
+      subject:String(src.subject||d[e.id].subject).slice(0,300),
+      body:String(src.body||d[e.id].body).slice(0,2000)};
+  });
+  return out;
+}
+function loadTemplates(){
+  try{return sanitizeTemplates(JSON.parse(localStorage.getItem(TEMPLATES_STORAGE)||"null"));}
+  catch(e){return defaultTemplates();}
+}
+var notifyTemplates=loadTemplates();
+function saveTemplates(){
+  try{localStorage.setItem(TEMPLATES_STORAGE,JSON.stringify(notifyTemplates));return true;}
+  catch(e){return false;}
+}
+function plainTemplates(){
+  return typeof notifyTemplates==="undefined"?null:
+    JSON.parse(JSON.stringify(notifyTemplates));}
+function importTemplates(t){
+  notifyTemplates=sanitizeTemplates(t);saveTemplates();renderTemplates();
+}
+
+/* ---- Customers ---- */
+function sanitizeCustomer(c){
+  if(!c||typeof c!=="object")return null;
+  var company=String(c.company||"").trim().slice(0,160);
+  if(!company)return null;
+  function ts(x){var n=Number(x);return isFinite(n)&&n>0?n:null;}
+  return{
+    id:String(c.id||("cust-"+Math.random().toString(36).slice(2,9))),
+    company:company,
+    contact:String(c.contact||"").trim().slice(0,120),
+    phone:String(c.phone||"").trim().slice(0,40),
+    whatsapp:String(c.whatsapp||"").trim().slice(0,40),
+    email:String(c.email||"").trim().slice(0,160),
+    address:String(c.address||"").trim().slice(0,300),
+    channel:CHANNEL_META[c.channel]?c.channel:"whatsapp",
+    notes:String(c.notes||"").slice(0,1000),
+    sample:!!c.sample,
+    scope:typeof c.scope==="string"?c.scope:null,
+    createdAt:ts(c.createdAt)||Date.now()
+  };
+}
+function loadUserCustomers(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(CUSTOMERS_STORAGE)||"[]");
+    if(!Array.isArray(raw))return[];
+    return raw.map(sanitizeCustomer).filter(Boolean)
+      .map(function(c){c.sample=false;c.scope=null;return c;});
+  }catch(e){return[];}
+}
+var userCustomers=loadUserCustomers();
+function saveUserCustomers(){
+  try{localStorage.setItem(CUSTOMERS_STORAGE,JSON.stringify(plainCustomers()));return true;}
+  catch(e){return false;}
+}
+function plainCustomers(){
+  if(typeof userCustomers==="undefined")return[];
+  return userCustomers.map(function(c){
+    return{id:c.id,company:c.company,contact:c.contact,phone:c.phone,
+      whatsapp:c.whatsapp,email:c.email,address:c.address,
+      channel:c.channel,notes:c.notes,sample:false,scope:null,
+      createdAt:c.createdAt};
+  });
+}
+function importCustomers(arr){
+  userCustomers=(arr||[]).map(sanitizeCustomer).filter(Boolean)
+    .map(function(c){c.sample=false;c.scope=null;return c;});
+  saveUserCustomers();renderCustomers();renderJobFormOptions();
+}
+/* Sample customers match the sample jobs (same numbering), with
+   fictional contact details: Ofcom-reserved 07700 900xxx numbers
+   and example.com addresses. */
+function seedSampleCustomers(){
+  var now=Date.now(),out=[];
+  var data={
+    europe:[
+      {company:"Sample customer — retail DC",contact:"Sample contact (goods-in)",
+       phone:"+44 7700 900101",email:"goods-in@example.com",channel:"whatsapp",
+       address:"Sample retail distribution centre",notes:"Sample customer — replace with your own on the Customers page."},
+      {company:"Sample customer — machinery",contact:"Sample contact (operations)",
+       phone:"+44 7700 900102",email:"operations@example.com",channel:"email",
+       address:"Sample machinery works",notes:"Sample customer — prefers email updates."},
+      {company:"Sample customer — textiles",contact:"Sample contact (warehouse)",
+       phone:"+44 7700 900103",email:"warehouse@example.com",channel:"sms",
+       address:"Sample textile warehouse",notes:"Sample customer — prefers SMS."}
+    ],
+    usaFleet:[
+      {company:"Sample customer — store replenishment",contact:"Sample contact (store manager)",
+       phone:"+1 555 010 0101",email:"store@example.com",channel:"whatsapp",
+       address:"Sample store",notes:"Sample customer — replace with your own on the Customers page."},
+      {company:"Sample customer — packaged food",contact:"Sample contact (receiving)",
+       phone:"+1 555 010 0102",email:"receiving@example.com",channel:"email",
+       address:"Sample food plant",notes:"Sample customer — prefers email updates."},
+      {company:"Sample customer — electronics",contact:"Sample contact (logistics)",
+       phone:"+1 555 010 0103",email:"logistics@example.com",channel:"sms",
+       address:"Sample electronics depot",notes:"Sample customer — prefers SMS."}
+    ]
+  };
+  ["europe","usaFleet"].forEach(function(mode){
+    data[mode].forEach(function(c,i){
+      out.push(sanitizeCustomer(Object.assign({},c,{
+        id:"sample-customer-"+mode+"-"+(i+1),whatsapp:c.phone,
+        sample:true,scope:mode,createdAt:now-86400000})));
+    });
+  });
+  return out.filter(Boolean);
+}
+var sampleCustomers=seedSampleCustomers();
+function visibleCustomers(){
+  if(typeof userCustomers==="undefined"||typeof sampleCustomers==="undefined")
+    return[];
+  var mine=userCustomers.slice();
+  if(isLive())return mine;
+  return mine.concat(sampleCustomers.filter(function(c){return c.scope===state.mode;}));
+}
+function findCustomer(id){
+  if(!id)return null;
+  return visibleCustomers().filter(function(c){return c.id===id;})[0]||
+    (typeof userCustomers!=="undefined"?
+      userCustomers.filter(function(c){return c.id===id;})[0]:null)||null;
+}
+function findCustomerByName(name){
+  var t=String(name||"").trim().toLowerCase();
+  if(!t)return null;
+  return visibleCustomers().filter(function(c){
+    return c.company.toLowerCase()===t;})[0]||null;
+}
+function customerForJob(job){
+  if(!job)return null;
+  if(job.customerId){
+    var c=findCustomer(job.customerId);
+    if(c)return c;
+  }
+  return findCustomerByName(job.customer);
+}
+function customerWhatsappNumber(c){return c?(c.whatsapp||c.phone||""):"";}
+function phoneDigits(s){return String(s||"").replace(/[^0-9]/g,"");}
+function phoneE164(s){
+  var t=String(s||"").trim();
+  var d=phoneDigits(t);
+  if(!d)return"";
+  if(t.indexOf("+")===0)return"+"+d;
+  if(d.indexOf("00")===0)return"+"+d.slice(2);
+  return"+"+d;
+}
+function jobsForCustomer(c){
+  return visibleJobs().filter(function(j){
+    return j.customerId===c.id||
+      (!j.customerId&&j.customer.toLowerCase()===c.company.toLowerCase());
+  });
+}
+function jobCustomerMetaHtml(job){
+  var c=customerForJob(job);
+  if(!c)return"Customer contact: <strong>not linked</strong> — add them on the Customers page to notify them.<br>";
+  var bits=[CHANNEL_META[c.channel].label];
+  if(customerWhatsappNumber(c))bits.push(customerWhatsappNumber(c));
+  if(c.email)bits.push(c.email);
+  return "Notify: <strong>"+esc(c.contact||c.company)+"</strong> · "+esc(bits.join(" · "))+
+    (c.sample?" (sample customer)":"")+"<br>";
+}
+function renderJobCustomerOptions(){
+  var sel=document.getElementById("jobCustomerPick");
+  if(!sel)return;
+  var keep=sel.value;
+  sel.innerHTML='<option value="">No linked customer — type a name below</option>'+
+    visibleCustomers().map(function(c){
+      return '<option value="'+esc(c.id)+'">'+esc(c.company+
+        (c.contact?" — "+c.contact:"")+" · "+CHANNEL_META[c.channel].label+
+        (c.sample?" (sample)":""))+"</option>";
+    }).join("");
+  sel.value=keep;
+}
+
+/* ---- Integrations settings (providers + CRM) ---- */
+function defaultIntegrations(){
+  var events={};
+  NOTIFY_EVENTS.forEach(function(e){events[e.id]=true;});
+  return{
+    autoNotify:true,autoSend:false,events:events,
+    routing:{whatsapp:"deeplink",sms:"deeplink",email:"deeplink"},
+    testPhone:"",testEmail:"",
+    twilio:{enabled:false,sms:true,whatsapp:true,sid:"",token:"",from:"",whatsappFrom:"",messagingSid:""},
+    meta:{enabled:false,phoneId:"",token:"",template:"",templateLang:"en_GB",apiVersion:"v21.0"},
+    sendgrid:{enabled:false,apiKey:"",fromEmail:"",fromName:""},
+    mailgun:{enabled:false,apiKey:"",domain:"",from:"",region:"us"},
+    generic:{enabled:false,name:"",channel:"any",method:"POST",url:"",headers:"",body:""},
+    webhook:{enabled:false,url:"",headerName:"X-Webhook-Secret",secret:""},
+    rest:{enabled:false,baseUrl:"",endpoint:"",headerName:"Authorization",apiKey:""}
+  };
+}
+function sanitizeIntegrations(s){
+  var d=defaultIntegrations();
+  if(!s||typeof s!=="object")return d;
+  d.autoNotify=s.autoNotify!==false;
+  d.autoSend=!!s.autoSend;
+  if(s.events)NOTIFY_EVENTS.forEach(function(e){
+    if(s.events[e.id]!=null)d.events[e.id]=!!s.events[e.id];});
+  if(s.routing)["whatsapp","sms","email"].forEach(function(ch){
+    if(["deeplink","twilio","meta","sendgrid","mailgun","generic","webhook"]
+        .indexOf(s.routing[ch])>-1)d.routing[ch]=s.routing[ch];});
+  d.testPhone=String(s.testPhone||"").slice(0,40);
+  d.testEmail=String(s.testEmail||"").slice(0,160);
+  ["twilio","meta","sendgrid","mailgun","generic","webhook","rest"].forEach(function(k){
+    if(s[k]&&typeof s[k]==="object")
+      Object.keys(d[k]).forEach(function(f){
+        if(s[k][f]!=null)
+          d[k][f]=(typeof d[k][f]==="boolean")?!!s[k][f]:String(s[k][f]).slice(0,4000);
+      });
+  });
+  return d;
+}
+function loadIntegrations(){
+  try{return sanitizeIntegrations(JSON.parse(localStorage.getItem(INTEGRATIONS_STORAGE)||"null"));}
+  catch(e){return defaultIntegrations();}
+}
+var integrations=loadIntegrations();
+function saveIntegrations(){
+  try{localStorage.setItem(INTEGRATIONS_STORAGE,JSON.stringify(integrations));return true;}
+  catch(e){return false;}
+}
+/* Export shape: settings and routing, NEVER credentials. Generic
+   headers (may hold an API key) are excluded too. */
+function plainIntegrations(){
+  if(typeof integrations==="undefined")return null;
+  var c=JSON.parse(JSON.stringify(integrations));
+  c.twilio.token="";c.meta.token="";c.sendgrid.apiKey="";
+  c.mailgun.apiKey="";c.generic.headers="";c.webhook.secret="";
+  c.rest.apiKey="";c.autoSend=false;c.testPhone="";c.testEmail="";
+  return c;
+}
+function importIntegrations(s){
+  var keep=integrations;
+  var next=sanitizeIntegrations(s);
+  /* Credentials absent from the file keep this browser's values. */
+  next.twilio.token=keep.twilio.token;next.meta.token=keep.meta.token;
+  next.sendgrid.apiKey=keep.sendgrid.apiKey;
+  next.mailgun.apiKey=keep.mailgun.apiKey;
+  next.generic.headers=keep.generic.headers;
+  next.webhook.secret=keep.webhook.secret;
+  next.rest.apiKey=keep.rest.apiKey;
+  integrations=next;saveIntegrations();
+  renderIntegrationsForm();renderOutbox();renderCrmAdminStatus();
+}
+function maskSecret(v){
+  v=String(v||"");
+  if(!v)return"not set";
+  return"••••"+v.slice(-4);
+}
+function providerConfigured(kind,cfg){
+  cfg=cfg||integrations;
+  if(kind==="twilio")return !!(cfg.twilio.sid&&cfg.twilio.token&&
+    (cfg.twilio.from||cfg.twilio.messagingSid));
+  if(kind==="meta")return !!(cfg.meta.phoneId&&cfg.meta.token);
+  if(kind==="sendgrid")return !!(cfg.sendgrid.apiKey&&cfg.sendgrid.fromEmail);
+  if(kind==="mailgun")return !!(cfg.mailgun.apiKey&&cfg.mailgun.domain&&cfg.mailgun.from);
+  if(kind==="generic")return !!cfg.generic.url;
+  if(kind==="webhook")return !!cfg.webhook.url;
+  if(kind==="rest")return !!(cfg.rest.baseUrl&&cfg.rest.endpoint);
+  return false;
+}
+function providerEnabled(kind,cfg){
+  cfg=cfg||integrations;
+  return !!(cfg[kind]&&cfg[kind].enabled&&providerConfigured(kind,cfg));
+}
+var PROVIDER_LABELS={twilio:"Twilio",meta:"Meta WhatsApp",sendgrid:"SendGrid",
+  mailgun:"Mailgun",generic:"Generic HTTP",webhook:"Webhook / CRM",
+  rest:"CRM REST API",deeplink:"Deep link (manual)"};
+function routedProvider(channel,cfg){
+  cfg=cfg||integrations;
+  var kind=cfg.routing[channel]||"deeplink";
+  if(kind==="deeplink")return"deeplink";
+  if(kind==="twilio"&&channel==="sms"&&!cfg.twilio.sms)return"deeplink";
+  if(kind==="twilio"&&channel==="whatsapp"&&!cfg.twilio.whatsapp)return"deeplink";
+  if(kind==="generic"&&cfg.generic.channel!=="any"&&
+     cfg.generic.channel!==channel)return"deeplink";
+  return providerEnabled(kind,cfg)?kind:"deeplink";
+}
+function integrationsSummaryText(){
+  var on=[];
+  ["twilio","meta","sendgrid","mailgun","generic","webhook","rest"].forEach(function(k){
+    if(providerEnabled(k))on.push(PROVIDER_LABELS[k]);
+    else if(integrations[k].enabled)on.push(PROVIDER_LABELS[k]+" (incomplete)");
+  });
+  return on.length?on.join(", ")+" connected":"No providers — deep links only";
+}
+
+/* ---- Outbox ---- */
+function sanitizeOutboxItem(o){
+  if(!o||typeof o!=="object"||!o.message)return null;
+  function ts(x){var n=Number(x);return isFinite(n)&&n>0?n:null;}
+  return{
+    id:String(o.id||("ntf-"+Math.random().toString(36).slice(2,9))),
+    createdAt:ts(o.createdAt)||Date.now(),
+    jobId:String(o.jobId||""),jobRef:String(o.jobRef||"").slice(0,40),
+    customerId:o.customerId?String(o.customerId):null,
+    customer:String(o.customer||"").slice(0,160),
+    contact:String(o.contact||"").slice(0,120),
+    phone:String(o.phone||"").slice(0,40),
+    whatsapp:String(o.whatsapp||"").slice(0,40),
+    email:String(o.email||"").slice(0,160),
+    channel:CHANNEL_META[o.channel]?o.channel:"whatsapp",
+    event:String(o.event||"assigned").slice(0,40),
+    subject:String(o.subject||"").slice(0,300),
+    message:String(o.message||"").slice(0,4000),
+    state:["pending","sent","dismissed"].indexOf(o.state)>-1?o.state:"pending",
+    sentAt:ts(o.sentAt),sentVia:String(o.sentVia||"").slice(0,80),
+    sample:!!o.sample,source:String(o.source||"auto").slice(0,40),
+    etaTs:ts(o.etaTs)
+  };
+}
+function loadOutbox(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(OUTBOX_STORAGE)||"[]");
+    if(!Array.isArray(raw))return[];
+    return raw.map(sanitizeOutboxItem).filter(Boolean).slice(0,200);
+  }catch(e){return[];}
+}
+var notifyOutbox=loadOutbox();
+function saveOutbox(){
+  notifyOutbox=notifyOutbox.slice(0,200);
+  try{localStorage.setItem(OUTBOX_STORAGE,JSON.stringify(notifyOutbox));return true;}
+  catch(e){return false;}
+}
+function pendingOutboxCount(){
+  return notifyOutbox.filter(function(o){return o.state==="pending";}).length;
+}
+function loadDeliveryLog(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(DELIVERY_LOG_STORAGE)||"[]");
+    return Array.isArray(raw)?raw.slice(0,100):[];
+  }catch(e){return[];}
+}
+var deliveryLog=loadDeliveryLog();
+function saveDeliveryLog(){
+  deliveryLog=deliveryLog.slice(0,100);
+  try{localStorage.setItem(DELIVERY_LOG_STORAGE,JSON.stringify(deliveryLog));}catch(e){}
+}
+function addDeliveryLog(entry){
+  entry.id="dl-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  entry.ts=Date.now();
+  deliveryLog.unshift(entry);saveDeliveryLog();
+  renderDeliveryLog();renderCrmAdminStatus();
+  return entry;
+}
+function loadSlipNotified(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(SLIP_NOTIFIED_STORAGE)||"[]");
+    return Array.isArray(raw)?raw.slice(-200):[];
+  }catch(e){return[];}
+}
+var slipNotified=loadSlipNotified();
+function saveSlipNotified(){
+  try{localStorage.setItem(SLIP_NOTIFIED_STORAGE,
+    JSON.stringify(slipNotified.slice(-200)));}catch(e){}
+}
+
+/* ---- Message + payload building ---- */
+function jobEtaTextForNotify(job,event){
+  var eta=jobEta(job);
+  if(event==="delivered"){
+    var done=job.history.filter(function(h){return h.status==="delivered";}).pop();
+    return done?fmtJobTs(done.ts):fmtJobTs(Date.now());
+  }
+  if(eta)return fmtJobTs(event==="to_pickup"||event==="assigned"&&eta.toPickup?
+    eta.leg.etaTs:eta.deliveryTs);
+  if(job.deliveryTo)return fmtJobTs(job.deliveryTo);
+  return"to be confirmed";
+}
+function renderTemplateText(text,job,customer,event){
+  var v=vehicleForJob(job);
+  var eta=jobEta(job);
+  var vals={
+    customer:customer?customer.company:job.customer,
+    contact:(customer&&customer.contact)||job.customer,
+    job:job.ref,
+    vehicle:v?(v.id+" · "+v.plate):jobVehicleLabel(job),
+    driver:driverNameForJob(job),
+    eta:jobEtaTextForNotify(job,event),
+    pickup:job.pickup.name,drop:job.drop.name,
+    window:fmtWindow(job.deliveryFrom,job.deliveryTo),
+    status:JOB_STATUS_META[job.status].label,
+    proof:job.podNote||"signed on delivery"
+  };
+  return String(text||"").replace(/\{(\w+)\}/g,function(m,k){
+    return vals[k]!=null?vals[k]:m;});
+}
+function buildNotification(job,event,source){
+  var customer=customerForJob(job);
+  var tpl=notifyTemplates[event]||defaultTemplates()[event]||
+    {subject:"Job {job} update",body:"Job {job}: {status}. ETA {eta}."};
+  var channel=customer?customer.channel:"whatsapp";
+  if(channel==="none"&&source!=="manual")return null;
+  if(channel==="none")channel="whatsapp";
+  var eta=jobEta(job);
+  return sanitizeOutboxItem({
+    id:"ntf-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    createdAt:Date.now(),jobId:job.id,jobRef:job.ref,
+    customerId:customer?customer.id:null,
+    customer:customer?customer.company:job.customer,
+    contact:customer?customer.contact:"",
+    phone:customer?customer.phone:"",
+    whatsapp:customer?customerWhatsappNumber(customer):"",
+    email:customer?customer.email:"",
+    channel:channel,event:event,
+    subject:renderTemplateText(tpl.subject,job,customer,event),
+    message:renderTemplateText(tpl.body,job,customer,event),
+    state:"pending",sample:!!job.sample,source:source||"auto",
+    etaTs:eta?eta.deliveryTs:job.deliveryTo
+  });
+}
+function crmPayload(job,event,notification){
+  var customer=customerForJob(job);
+  var v=vehicleForJob(job);
+  var eta=jobEta(job);
+  var driver=job.driverId?findDriver(job.driverId):null;
+  return{
+    event:"job."+event,
+    eventLabel:notifyEventLabel(event),
+    occurredAt:new Date().toISOString(),
+    source:"logistics-control-tower",
+    sample:!!job.sample,
+    job:{id:job.id,ref:job.ref,status:job.status,
+      statusLabel:JOB_STATUS_META[job.status].label,
+      pickup:{name:job.pickup.name,lat:job.pickup.lat,lng:job.pickup.lng},
+      drop:{name:job.drop.name,lat:job.drop.lat,lng:job.drop.lng},
+      pickupWindow:{from:job.pickupFrom?new Date(job.pickupFrom).toISOString():null,
+        to:job.pickupTo?new Date(job.pickupTo).toISOString():null},
+      deliveryWindow:{from:job.deliveryFrom?new Date(job.deliveryFrom).toISOString():null,
+        to:job.deliveryTo?new Date(job.deliveryTo).toISOString():null},
+      notes:job.notes,podNote:job.podNote,
+      history:job.history.map(function(h){
+        return{status:h.status,at:new Date(h.ts).toISOString()};})},
+    customer:customer?{id:customer.id,company:customer.company,
+      contact:customer.contact,phone:customer.phone,
+      whatsapp:customerWhatsappNumber(customer),email:customer.email,
+      address:customer.address,preferredChannel:customer.channel}
+      :{id:null,company:job.customer,contact:"",phone:"",whatsapp:"",
+        email:"",address:"",preferredChannel:"whatsapp"},
+    vehicle:v?{id:v.id,plate:v.plate,lat:v.lat,lng:v.lng,
+      speedKmh:Math.round(v.speedKmh||0),at:v.at}
+      :{id:null,plate:"",label:jobVehicleLabel(job)},
+    driver:driver?{id:driver.id,name:driver.name,phone:driver.phone||""}
+      :{id:null,name:driverNameForJob(job)},
+    eta:eta?{legEta:new Date(eta.leg.etaTs).toISOString(),
+      deliveryEta:new Date(eta.deliveryTs).toISOString(),
+      kmToDestination:Math.round(eta.leg.km*10)/10,
+      destination:eta.leg.destName,
+      speedKmh:Math.round(eta.leg.speedKmh)}
+      :null,
+    message:notification?{channel:notification.channel,
+      subject:notification.subject,body:notification.message,
+      notificationId:notification.id}:null
+  };
+}
+function testPayload(){
+  var job=visibleJobs().filter(jobIsActive)[0]||visibleJobs()[0];
+  if(job){
+    var n=buildNotification(job,"to_delivery","test");
+    var p=crmPayload(job,"to_delivery",n);
+    p.event="integration.test";p.test=true;
+    return p;
+  }
+  return{event:"integration.test",test:true,
+    occurredAt:new Date().toISOString(),source:"logistics-control-tower",
+    job:{ref:"TEST-001",status:"to_delivery"},
+    customer:{company:"Test customer",email:integrations.testEmail,
+      phone:integrations.testPhone,whatsapp:integrations.testPhone},
+    message:{channel:"whatsapp",subject:"Test",
+      body:"Test message from Logistics Control Tower."}};
+}
+/* Central job-event hook: outbox + CRM dispatch + optional
+   provider auto-send. Called on create/assign/status change and
+   ETA slip. Sample jobs create labelled outbox messages but never
+   auto-dispatch or auto-send. */
+function onJobEvent(job,event,source){
+  if(!job||!integrations.events[event])return null;
+  var notification=null;
+  if(integrations.autoNotify){
+    var dupe=notifyOutbox.filter(function(o){
+      return o.jobId===job.id&&o.event===event&&o.state==="pending"&&
+        Date.now()-o.createdAt<60000;})[0];
+    if(dupe)notification=dupe;
+    if(!dupe){
+      notification=buildNotification(job,event,source||"auto");
+      if(notification){
+        notifyOutbox.unshift(notification);saveOutbox();
+        addAudit("Customer notification created for job "+job.ref+
+          " ("+notifyEventLabel(event)+", "+CHANNEL_META[notification.channel].label+
+          " to "+notification.customer+(job.sample?", sample job":"")+").");
+        renderOutbox();renderCrmAdminStatus();
+      }
+    }
+  }
+  if(!job.sample){
+    if(providerEnabled("webhook")||providerEnabled("rest")){
+      var payload=crmPayload(job,event,notification);
+      if(providerEnabled("webhook"))
+        sendWebhookPayload(payload,"webhook",job.ref,event);
+      if(providerEnabled("rest"))
+        sendWebhookPayload(payload,"rest",job.ref,event);
+    }
+    if(integrations.autoSend&&notification&&notification.state==="pending"&&
+       Date.now()-notification.createdAt<5000){
+      var kind=routedProvider(notification.channel);
+      if(kind!=="deeplink"&&kind!=="webhook")
+        sendNotificationViaProvider(notification,kind,true);
+      else if(kind==="webhook"&&providerEnabled("webhook")){
+        /* Webhook already dispatched above; mark as handed to CRM. */
+        notification.state="sent";notification.sentAt=Date.now();
+        notification.sentVia="Webhook / CRM (auto)";
+        saveOutbox();renderOutbox();renderCrmAdminStatus();
+      }
+    }
+  }
+  return notification;
+}
+function manualNotifyForJob(job,event){
+  event=event||(JOB_STATUS_META[job.status]&&job.status!=="unassigned"?
+    job.status:"assigned");
+  if(!notifyTemplates[event])event="assigned";
+  var n=buildNotification(job,event,"manual");
+  if(!n){adminMsg("Could not create a notification for job "+job.ref+".",false);return null;}
+  notifyOutbox.unshift(n);saveOutbox();
+  addAudit("Customer notification created manually for job "+job.ref+
+    " ("+notifyEventLabel(event)+").");
+  renderOutbox();renderCrmAdminStatus();
+  adminMsg("Notification for job "+job.ref+" is in the outbox — open Notifications to send it.",true);
+  if(typeof navigateToPage==="function")navigateToPage("notifications");
+  return n;
+}
+/* ETA slip: once per job + delivery window, when live ETA passes
+   the window or the window passes while still active. */
+var slipCheckLast=0;
+function checkEtaSlipNotifications(){
+  var now=Date.now();
+  if(now-slipCheckLast<10000)return;
+  slipCheckLast=now;
+  if(!integrations.events.delayed)return;
+  visibleJobs().filter(jobIsActive).forEach(function(job){
+    if(job.status==="unassigned"||!job.deliveryTo)return;
+    var h=jobHealth(job);
+    if(h.level!=="risk"&&h.level!=="late")return;
+    if(h.label!=="ETA slipping"&&h.label!=="Job late")return;
+    var key=job.id+"|"+job.deliveryTo;
+    if(slipNotified.indexOf(key)>-1)return;
+    slipNotified.push(key);saveSlipNotified();
+    onJobEvent(job,"delayed","eta-slip");
+  });
+}
+
+/* ---- Sending: providers, webhook, REST ---- */
+function fetchWithTimeout(url,opts,ms){
+  opts=opts||{};
+  if(window.AbortController){
+    var ctl=new AbortController();
+    opts.signal=ctl.signal;
+    var timer=setTimeout(function(){ctl.abort();},ms||15000);
+    return fetch(url,opts).then(function(r){clearTimeout(timer);return r;},
+      function(e){clearTimeout(timer);throw e;});
+  }
+  return fetch(url,opts);
+}
+function providerErrorText(err){
+  var msg=String((err&&err.message)||err||"Network error");
+  if(/failed to fetch|networkerror|load failed|abort/i.test(msg))
+    return "Browser could not reach the provider (network or CORS block). "+
+      "Use the deep link below, or route this channel to your webhook/CRM or a generic relay. ("+msg+")";
+  return msg;
+}
+function readResponseText(res){
+  return res.text().then(function(t){return String(t||"").slice(0,300);},
+    function(){return"";});
+}
+function formBody(obj){
+  return Object.keys(obj).filter(function(k){return obj[k]!=null&&obj[k]!=="";})
+    .map(function(k){return encodeURIComponent(k)+"="+encodeURIComponent(obj[k]);})
+    .join("&");
+}
+/* Each sender resolves {ok,status,detail} and never throws. */
+function sendViaTwilio(channel,to,subject,message,cfg){
+  cfg=cfg||integrations;
+  var t=cfg.twilio;
+  var url="https://api.twilio.com/2010-04-01/Accounts/"+
+    encodeURIComponent(t.sid)+"/Messages.json";
+  var body={Body:message};
+  if(channel==="whatsapp"){
+    body.To="whatsapp:"+phoneE164(to);
+    body.From="whatsapp:"+phoneE164(t.whatsappFrom||t.from);
+  }else{
+    body.To=phoneE164(to);
+    if(t.messagingSid)body.MessagingServiceSid=t.messagingSid;
+    else body.From=phoneE164(t.from);
+  }
+  return fetchWithTimeout(url,{method:"POST",
+    headers:{"Content-Type":"application/x-www-form-urlencoded",
+      "Authorization":"Basic "+btoa(t.sid+":"+t.token)},
+    body:formBody(body)})
+  .then(function(res){return readResponseText(res).then(function(txt){
+    return{ok:res.ok,status:res.status,
+      detail:res.ok?"Twilio accepted the message.":("Twilio HTTP "+res.status+": "+txt)};});})
+  .catch(function(e){return{ok:false,status:0,detail:providerErrorText(e)};});
+}
+function sendViaMeta(to,message,cfg){
+  cfg=cfg||integrations;
+  var m=cfg.meta;
+  var url="https://graph.facebook.com/"+encodeURIComponent(m.apiVersion||"v21.0")+
+    "/"+encodeURIComponent(m.phoneId)+"/messages";
+  var payload;
+  if(m.template){
+    payload={messaging_product:"whatsapp",to:phoneDigits(to),type:"template",
+      template:{name:m.template,language:{code:m.templateLang||"en_GB"},
+        components:[{type:"body",parameters:[{type:"text",text:message}]}]}};
+  }else{
+    payload={messaging_product:"whatsapp",to:phoneDigits(to),type:"text",
+      text:{body:message}};
+  }
+  return fetchWithTimeout(url,{method:"POST",
+    headers:{"Content-Type":"application/json",
+      "Authorization":"Bearer "+m.token},
+    body:JSON.stringify(payload)})
+  .then(function(res){return readResponseText(res).then(function(txt){
+    return{ok:res.ok,status:res.status,
+      detail:res.ok?"Meta accepted the WhatsApp message.":("Meta HTTP "+res.status+": "+txt)};});})
+  .catch(function(e){return{ok:false,status:0,detail:providerErrorText(e)};});
+}
+function sendViaSendGrid(to,subject,message,cfg){
+  cfg=cfg||integrations;
+  var g=cfg.sendgrid;
+  return fetchWithTimeout("https://api.sendgrid.com/v3/mail/send",{method:"POST",
+    headers:{"Content-Type":"application/json",
+      "Authorization":"Bearer "+g.apiKey},
+    body:JSON.stringify({
+      personalizations:[{to:[{email:to}]}],
+      from:{email:g.fromEmail,name:g.fromName||undefined},
+      subject:subject||"Delivery update",
+      content:[{type:"text/plain",value:message}]})})
+  .then(function(res){return readResponseText(res).then(function(txt){
+    return{ok:res.ok||res.status===202,status:res.status,
+      detail:(res.ok||res.status===202)?"SendGrid accepted the email.":
+        ("SendGrid HTTP "+res.status+": "+txt)};});})
+  .catch(function(e){return{ok:false,status:0,detail:providerErrorText(e)};});
+}
+function sendViaMailgun(to,subject,message,cfg){
+  cfg=cfg||integrations;
+  var g=cfg.mailgun;
+  var host=g.region==="eu"?"api.eu.mailgun.net":"api.mailgun.net";
+  var url="https://"+host+"/v3/"+encodeURIComponent(g.domain)+"/messages";
+  return fetchWithTimeout(url,{method:"POST",
+    headers:{"Content-Type":"application/x-www-form-urlencoded",
+      "Authorization":"Basic "+btoa("api:"+g.apiKey)},
+    body:formBody({from:g.from,to:to,
+      subject:subject||"Delivery update",text:message})})
+  .then(function(res){return readResponseText(res).then(function(txt){
+    return{ok:res.ok,status:res.status,
+      detail:res.ok?"Mailgun accepted the email.":("Mailgun HTTP "+res.status+": "+txt)};});})
+  .catch(function(e){return{ok:false,status:0,detail:providerErrorText(e)};});
+}
+function genericPlaceholders(vars){
+  return function(text){
+    return String(text||"").replace(/\{(\w+)\}/g,function(m,k){
+      return vars[k]!=null?vars[k]:m;});
+  };
+}
+function sendViaGeneric(channel,to,subject,message,extra,cfg){
+  cfg=cfg||integrations;
+  var g=cfg.generic;
+  extra=extra||{};
+  var vars={to:to,phone:extra.phone||to,whatsapp:extra.whatsapp||to,
+    email:extra.email||to,subject:subject||"",message:message,
+    customer:extra.customer||"",contact:extra.contact||"",
+    job:extra.job||"",event:extra.event||"",eta:extra.eta||""};
+  var fill=genericPlaceholders(vars);
+  var headers={};
+  if(g.headers&&g.headers.trim()){
+    try{headers=JSON.parse(g.headers);}
+    catch(e){return Promise.resolve({ok:false,status:0,
+      detail:"Generic provider headers are not valid JSON — fix them in Settings → Integrations."});}
+  }
+  var opts={method:g.method||"POST",headers:headers};
+  if(opts.method!=="GET"){
+    opts.body=fill(g.body||"");
+    var hasCt=Object.keys(headers).some(function(k){
+      return k.toLowerCase()==="content-type";});
+    if(!hasCt)headers["Content-Type"]="application/json";
+  }
+  return fetchWithTimeout(fill(g.url),opts)
+  .then(function(res){return readResponseText(res).then(function(txt){
+    return{ok:res.ok,status:res.status,
+      detail:res.ok?((g.name||"Generic provider")+" accepted the message."):
+        ((g.name||"Generic provider")+" HTTP "+res.status+": "+txt)};});})
+  .catch(function(e){return{ok:false,status:0,detail:providerErrorText(e)};});
+}
+function destinationForChannel(item,channel){
+  if(channel==="whatsapp")return item.whatsapp||item.phone||"";
+  if(channel==="sms")return item.phone||item.whatsapp||"";
+  if(channel==="email")return item.email||"";
+  return"";
+}
+function sendProviderMessage(kind,channel,to,subject,message,extra,cfg){
+  cfg=cfg||integrations;
+  if(kind==="twilio")return sendViaTwilio(channel,to,subject,message,cfg);
+  if(kind==="meta")return sendViaMeta(to,message,cfg);
+  if(kind==="sendgrid")return sendViaSendGrid(to,subject,message,cfg);
+  if(kind==="mailgun")return sendViaMailgun(to,subject,message,cfg);
+  if(kind==="generic")return sendViaGeneric(channel,to,subject,message,extra,cfg);
+  return Promise.resolve({ok:false,status:0,
+    detail:"No direct provider configured for this channel."});
+}
+function sendNotificationViaProvider(item,kind,auto){
+  var channel=item.channel;
+  var to=destinationForChannel(item,channel);
+  var label=PROVIDER_LABELS[kind]+" "+CHANNEL_META[channel].label;
+  if(!to){
+    adminMsg("No "+CHANNEL_META[channel].label+" destination for "+item.customer+
+      " — add it on the Customers page.",false);
+    return Promise.resolve(false);
+  }
+  adminMsg("Sending job "+item.jobRef+" via "+label+"…",true);
+  return sendProviderMessage(kind,channel,to,item.subject,item.message,{
+      phone:item.phone,whatsapp:item.whatsapp,email:item.email,
+      customer:item.customer,contact:item.contact,job:item.jobRef,
+      event:item.event,eta:item.etaTs?fmtJobTs(item.etaTs):""})
+  .then(function(result){
+    addDeliveryLog({kind:kind,channel:channel,event:item.event,
+      jobRef:item.jobRef,customer:item.customer,ok:result.ok,
+      status:result.status,detail:result.detail,auto:!!auto,
+      retry:{type:"notification",notificationId:item.id,provider:kind,
+        channel:channel,to:to,subject:item.subject,message:item.message}});
+    if(result.ok){
+      item.state="sent";item.sentAt=Date.now();
+      item.sentVia=label+(auto?" (auto)":"");
+      saveOutbox();
+      addAudit("Customer notification sent for job "+item.jobRef+
+        " via "+label+" to "+item.customer+".");
+      adminMsg("Sent via "+label+" — job "+item.jobRef+".",true);
+    }else{
+      addAudit("Customer notification FAILED for job "+item.jobRef+
+        " via "+label+": "+result.detail);
+      adminMsg("Send failed via "+label+": "+result.detail+
+        " The message stays in the outbox — use the deep link or fix the provider.",false);
+    }
+    renderOutbox();renderCrmAdminStatus();
+    return result.ok;
+  });
+}
+function restUrl(cfg){
+  cfg=cfg||integrations;
+  var base=String(cfg.rest.baseUrl||"").replace(/\/+$/,"");
+  var path=String(cfg.rest.endpoint||"");
+  if(path&&path.charAt(0)!=="/")path="/"+path;
+  return base+path;
+}
+function sendWebhookPayload(payload,kind,jobRef,event,cfg){
+  cfg=cfg||integrations;
+  var url,headers={"Content-Type":"application/json"};
+  if(kind==="webhook"){
+    url=cfg.webhook.url;
+    if(cfg.webhook.secret&&cfg.webhook.headerName)
+      headers[cfg.webhook.headerName]=cfg.webhook.secret;
+  }else{
+    url=restUrl(cfg);
+    if(cfg.rest.apiKey&&cfg.rest.headerName){
+      var val=cfg.rest.apiKey;
+      if(cfg.rest.headerName.toLowerCase()==="authorization"&&
+         val.indexOf(" ")<0)val="Bearer "+val;
+      headers[cfg.rest.headerName]=val;
+    }
+  }
+  var label=PROVIDER_LABELS[kind];
+  return fetchWithTimeout(url,{method:"POST",headers:headers,
+    body:JSON.stringify(payload)})
+  .then(function(res){return readResponseText(res).then(function(txt){
+    return{ok:res.ok,status:res.status,
+      detail:res.ok?(label+" accepted the event ("+res.status+")."):
+        (label+" HTTP "+res.status+": "+txt)};});})
+  .catch(function(e){return{ok:false,status:0,detail:providerErrorText(e)};})
+  .then(function(result){
+    addDeliveryLog({kind:kind,channel:"crm",event:event||payload.event,
+      jobRef:jobRef||"",customer:(payload.customer||{}).company||"",
+      ok:result.ok,status:result.status,detail:result.detail,
+      retry:{type:"payload",provider:kind,payload:payload,
+        jobRef:jobRef||"",event:event||payload.event}});
+    addAudit(label+" delivery "+(result.ok?"succeeded":"FAILED")+
+      " for "+(jobRef?("job "+jobRef):"test event")+
+      " ("+(event||payload.event)+")"+(result.ok?"":": "+result.detail)+".");
+    return result;
+  });
+}
+function retryDelivery(entry){
+  if(!entry||!entry.retry)return;
+  var r=entry.retry;
+  if(r.type==="payload"){
+    adminMsg("Retrying "+PROVIDER_LABELS[r.provider]+" delivery…",true);
+    sendWebhookPayload(r.payload,r.provider,r.jobRef,r.event)
+    .then(function(result){
+      adminMsg(result.ok?"Retry succeeded.":"Retry failed: "+result.detail,result.ok);
+    });
+  }else if(r.type==="notification"){
+    var item=notifyOutbox.filter(function(o){
+      return o.id===r.notificationId;})[0];
+    if(item){sendNotificationViaProvider(item,r.provider,false);return;}
+    /* Message no longer in outbox: resend the logged copy. */
+    sendProviderMessage(r.provider,r.channel,r.to,r.subject,r.message,{})
+    .then(function(result){
+      addDeliveryLog({kind:r.provider,channel:r.channel,event:entry.event,
+        jobRef:entry.jobRef,customer:entry.customer,ok:result.ok,
+        status:result.status,detail:result.detail,retry:r});
+      adminMsg(result.ok?"Retry succeeded.":"Retry failed: "+result.detail,result.ok);
+    });
+  }
+}
+
+/* ---- Customers page UI ---- */
+var customerEditId=null,customerQuery="",customerImportPending=null;
+function customerChannelLinksHtml(c,message,subject){
+  var links=[];
+  var wa=customerWhatsappNumber(c);
+  if(wa)links.push('<a class="btn small" target="_blank" rel="noopener" href="https://wa.me/'+
+    phoneDigits(phoneE164(wa))+(message?"?text="+encodeURIComponent(message):"")+
+    '">WhatsApp</a>');
+  if(c.phone)links.push('<a class="btn small" href="sms:'+esc(phoneE164(c.phone))+
+    (message?"?&body="+encodeURIComponent(message):"")+'">SMS</a>');
+  if(c.email)links.push('<a class="btn small" href="mailto:'+esc(c.email)+
+    (subject||message?"?subject="+encodeURIComponent(subject||"")+
+      "&body="+encodeURIComponent(message||""):"")+'">Email</a>');
+  return links.join("");
+}
+function customerCardHtml(c){
+  var jobs=jobsForCustomer(c);
+  var active=jobs.filter(jobIsActive);
+  return '<div class="crm-card'+(c.sample?" sample":"")+'" data-customer="'+esc(c.id)+'">'+
+    '<div class="crm-top"><span class="crm-name">'+esc(c.company)+"</span>"+
+    '<span class="badge '+CHANNEL_META[c.channel].cls+'">'+
+      esc(CHANNEL_META[c.channel].label)+"</span>"+
+    (c.sample?'<span class="badge b-sample">Sample customer</span>':
+      '<span class="badge b-crm">Your customer</span>')+
+    (active.length?'<span class="badge b-job">'+active.length+" active job"+
+      (active.length===1?"":"s")+"</span>":"")+"</div>"+
+    '<div class="crm-meta">'+
+    (c.contact?"Contact: <strong>"+esc(c.contact)+"</strong><br>":"")+
+    (c.phone?"Phone: <strong>"+esc(c.phone)+"</strong>":"")+
+    (c.whatsapp&&c.whatsapp!==c.phone?" · WhatsApp: <strong>"+esc(c.whatsapp)+"</strong>":"")+
+    (c.email?(c.phone?"<br>":"")+"Email: <strong>"+esc(c.email)+"</strong>":"")+
+    (c.address?"<br>"+esc(c.address):"")+
+    (c.notes?"<br>Notes: "+esc(c.notes):"")+
+    (jobs.length?"<br>Jobs: "+jobs.slice(0,6).map(function(j){
+      return esc(j.ref)+" ("+esc(JOB_STATUS_META[j.status].label)+")";}).join(" · "):"")+
+    "</div>"+
+    '<div class="crm-actions">'+customerChannelLinksHtml(c)+
+    (c.sample?"":'<button class="btn small" type="button" data-cust-act="edit">Edit</button>'+
+      '<button class="btn small danger" type="button" data-cust-act="delete">Delete</button>')+
+    "</div></div>";
+}
+function renderCustomers(){
+  var list=document.getElementById("customerList");
+  if(!list)return;
+  var all=visibleCustomers();
+  document.getElementById("customerCount").textContent=
+    "— "+userCustomers.length+" yours"+
+    (isLive()?"":" + "+all.filter(function(c){return c.sample;}).length+" sample");
+  document.getElementById("customersSummary").innerHTML=
+    '<span class="crm-sum"><strong>'+all.length+"</strong>Customers</span>"+
+    '<span class="crm-sum"><strong>'+
+      all.filter(function(c){return customerWhatsappNumber(c);}).length+
+      "</strong>WhatsApp-ready</span>"+
+    '<span class="crm-sum"><strong>'+
+      all.filter(function(c){return c.email;}).length+"</strong>Email-ready</span>"+
+    '<span class="crm-sum"><strong>'+pendingOutboxCount()+
+      "</strong>Notifications pending</span>";
+  var q=customerQuery.toLowerCase();
+  var shown=all.filter(function(c){
+    if(!q)return true;
+    return (c.company+" "+c.contact+" "+c.phone+" "+c.whatsapp+" "+
+      c.email+" "+c.address).toLowerCase().indexOf(q)>-1;
+  }).sort(function(a,b){
+    return (a.sample?1:0)-(b.sample?1:0)||a.company.localeCompare(b.company);});
+  list.innerHTML=shown.map(customerCardHtml).join("")||
+    '<p class="count-note">No customers match. Add one above, or import a CSV.</p>';
+  renderJobCustomerOptions();
+  renderManualNotifyOptions();
+}
+function clearCustomerForm(){
+  customerEditId=null;
+  ["custCompany","custContact","custPhone","custWhatsapp","custEmail",
+   "custAddress","custNotes"].forEach(function(id){
+    document.getElementById(id).value="";});
+  document.getElementById("custChannel").value="whatsapp";
+  document.getElementById("customerFormHeading").textContent="New customer";
+  document.getElementById("custSaveBtn").textContent="Add customer";
+}
+function fillCustomerForm(c){
+  customerEditId=c.id;
+  document.getElementById("custCompany").value=c.company;
+  document.getElementById("custContact").value=c.contact;
+  document.getElementById("custPhone").value=c.phone;
+  document.getElementById("custWhatsapp").value=c.whatsapp;
+  document.getElementById("custEmail").value=c.email;
+  document.getElementById("custAddress").value=c.address;
+  document.getElementById("custNotes").value=c.notes;
+  document.getElementById("custChannel").value=c.channel;
+  document.getElementById("customerFormHeading").textContent="Edit customer — "+c.company;
+  document.getElementById("custSaveBtn").textContent="Save customer";
+  document.getElementById("custCompany").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function saveCustomerFromForm(){
+  var status=document.getElementById("custFormStatus");
+  var company=document.getElementById("custCompany").value.trim();
+  var email=document.getElementById("custEmail").value.trim();
+  var channel=document.getElementById("custChannel").value;
+  var phone=document.getElementById("custPhone").value.trim();
+  var whatsapp=document.getElementById("custWhatsapp").value.trim();
+  if(!company){status.textContent="Company is required.";adminMsg("Company is required.",false);return;}
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    status.textContent="That email address does not look valid.";return;}
+  if(channel==="whatsapp"&&!(whatsapp||phone)){
+    status.textContent="Preferred channel is WhatsApp — add a WhatsApp or phone number.";return;}
+  if(channel==="sms"&&!phone){
+    status.textContent="Preferred channel is SMS — add a phone number.";return;}
+  if(channel==="email"&&!email){
+    status.textContent="Preferred channel is Email — add an email address.";return;}
+  var dupe=userCustomers.filter(function(c){
+    return c.id!==customerEditId&&
+      c.company.toLowerCase()===company.toLowerCase()&&
+      ((email&&c.email.toLowerCase()===email.toLowerCase())||
+       (phone&&phoneDigits(c.phone)===phoneDigits(phone)));})[0];
+  if(dupe){status.textContent="A customer with that company and contact detail already exists.";return;}
+  var existing=customerEditId?
+    userCustomers.filter(function(c){return c.id===customerEditId;})[0]:null;
+  var c=sanitizeCustomer({
+    id:existing?existing.id:"cust-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    company:company,
+    contact:document.getElementById("custContact").value.trim(),
+    phone:phone,whatsapp:whatsapp,email:email,
+    address:document.getElementById("custAddress").value.trim(),
+    channel:channel,
+    notes:document.getElementById("custNotes").value.trim(),
+    sample:false,scope:null,
+    createdAt:existing?existing.createdAt:Date.now()});
+  if(existing)userCustomers[userCustomers.indexOf(existing)]=c;
+  else userCustomers.unshift(c);
+  var persisted=saveUserCustomers();
+  addAudit("Customer "+(existing?"updated":"added")+": "+c.company+
+    " ("+CHANNEL_META[c.channel].label+")"+(persisted?"":" (browser storage refused)")+".");
+  var msg="Customer "+c.company+" "+(existing?"updated":"added")+
+    " — pick them in the Jobs form to link notifications.";
+  status.textContent=msg;adminMsg(msg,true);
+  clearCustomerForm();renderCustomers();renderJobs();
+}
+var CUSTOMER_CSV_HEADER=["company","contact","phone","whatsapp","email","address","preferred_channel","notes"];
+function exportCustomersCsv(){
+  var rows=[CUSTOMER_CSV_HEADER].concat(userCustomers.map(function(c){
+    return[c.company,c.contact,c.phone,c.whatsapp,c.email,c.address,c.channel,c.notes];}));
+  download("customers.csv",toCsv(rows),"text/csv");
+  addAudit("Customers exported to CSV ("+(rows.length-1)+" customers).");
+  adminMsg("Customers downloaded as CSV ("+(rows.length-1)+").",true);
+}
+function parseCustomerCsv(text){
+  var rows=parseCsv(text);
+  if(rows.length<2)return{valid:[],errors:["Need a header row plus at least one data row."]};
+  var headers=rows[0].map(function(h){
+    return String(h).trim().toLowerCase().replace(/[\s-]+/g,"_");});
+  function idx(names){
+    for(var i=0;i<names.length;i++){
+      var j=headers.indexOf(names[i]);
+      if(j>-1)return j;
+    }
+    return -1;
+  }
+  var map={company:idx(["company","customer","name"]),
+    contact:idx(["contact","contact_name","person"]),
+    phone:idx(["phone","mobile","tel","sms"]),
+    whatsapp:idx(["whatsapp","whats_app","wa"]),
+    email:idx(["email","e_mail","mail"]),
+    address:idx(["address","location"]),
+    channel:idx(["preferred_channel","channel","preference"]),
+    notes:idx(["notes","note","comment"])};
+  var valid=[],errors=[],seen={};
+  userCustomers.forEach(function(c){
+    seen[(c.company+"|"+(c.email||c.phone)).toLowerCase()]=1;});
+  rows.slice(1).forEach(function(row,i){
+    var n=i+2;
+    function cell(k){return map[k]>-1?String(row[map[k]]||"").trim():"";}
+    var company=cell("company");
+    if(!company){errors.push("Row "+n+": company is empty");return;}
+    var email=cell("email");
+    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      errors.push("Row "+n+": email “"+email+"” is not valid");return;}
+    var channel=cell("channel").toLowerCase();
+    if(channel&&!CHANNEL_META[channel]){
+      errors.push("Row "+n+": preferred_channel “"+channel+"” is not whatsapp/sms/email/none");return;}
+    var key=(company+"|"+(email||cell("phone"))).toLowerCase();
+    if(seen[key]){errors.push("Row "+n+": “"+company+"” already exists");return;}
+    seen[key]=1;
+    valid.push({company:company,contact:cell("contact"),phone:cell("phone"),
+      whatsapp:cell("whatsapp"),email:email,address:cell("address"),
+      channel:channel||"whatsapp",notes:cell("notes")});
+  });
+  return{valid:valid,errors:errors};
+}
+function renderCustomerImportPreview(){
+  var box=document.getElementById("custImportPreview");
+  if(!customerImportPending){box.innerHTML="";return;}
+  var p=customerImportPending;
+  box.innerHTML=(p.errors.length?
+    '<div class="error-box show">'+p.errors.length+" row"+
+    (p.errors.length===1?"":"s")+" will be skipped:\n"+
+    esc(p.errors.slice(0,20).join("\n"))+"</div>":"")+
+    '<p class="count-note" style="margin-top:10px">'+p.valid.length+
+    " valid customer"+(p.valid.length===1?"":"s")+
+    " ready to import. Nothing has been applied yet.</p>"+
+    '<div class="btn-row"><button class="btn primary" id="custImportConfirmBtn" type="button"'+
+    (p.valid.length?"":" disabled")+">Confirm import ("+p.valid.length+")</button>"+
+    '<button class="btn" id="custImportCancelBtn" type="button">Cancel</button></div>';
+  var confirm=document.getElementById("custImportConfirmBtn");
+  if(confirm)confirm.addEventListener("click",function(){
+    var n=customerImportPending.valid.length;
+    customerImportPending.valid.forEach(function(r){
+      var c=sanitizeCustomer(Object.assign({},r,{
+        id:"cust-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+        sample:false,scope:null,createdAt:Date.now()}));
+      if(c)userCustomers.unshift(c);
+    });
+    saveUserCustomers();
+    addAudit("Customers imported from CSV ("+n+" customers).");
+    customerImportPending=null;renderCustomerImportPreview();
+    document.getElementById("custImportFile").value="";
+    renderCustomers();
+    adminMsg(n+" customer"+(n===1?"":"s")+" imported.",true);
+  });
+  var cancel=document.getElementById("custImportCancelBtn");
+  if(cancel)cancel.addEventListener("click",function(){
+    customerImportPending=null;renderCustomerImportPreview();
+    document.getElementById("custImportFile").value="";
+  });
+}
+
+/* ---- Notifications page UI ---- */
+var outboxFilter="pending",outboxQuery="";
+function outboxDeepLinksHtml(o){
+  var links=[];
+  var wa=o.whatsapp||o.phone;
+  if(wa)links.push('<a class="btn small" target="_blank" rel="noopener" data-outbox-link="whatsapp" href="https://wa.me/'+
+    phoneDigits(phoneE164(wa))+"?text="+encodeURIComponent(o.message)+
+    '">Open WhatsApp</a>');
+  if(o.phone||o.whatsapp)links.push('<a class="btn small" data-outbox-link="sms" href="sms:'+
+    esc(phoneE164(o.phone||o.whatsapp))+"?&body="+encodeURIComponent(o.message)+'">Open SMS</a>');
+  if(o.email)links.push('<a class="btn small" data-outbox-link="email" href="mailto:'+esc(o.email)+
+    "?subject="+encodeURIComponent(o.subject)+"&body="+encodeURIComponent(o.message)+'">Open email</a>');
+  return links.join("");
+}
+function outboxCardHtml(o){
+  var kind=routedProvider(o.channel);
+  var dest=destinationForChannel(o,o.channel);
+  var missing=!dest;
+  var providerBtn="";
+  if(o.state==="pending"&&kind!=="deeplink"&&kind!=="webhook"&&!missing)
+    providerBtn='<button class="btn small primary" type="button" data-outbox-act="provider-send" data-provider="'+kind+'">Send via '+
+      esc(PROVIDER_LABELS[kind])+" "+esc(CHANNEL_META[o.channel].label)+"</button>";
+  if(o.state==="pending"&&kind==="webhook"&&providerEnabled("webhook"))
+    providerBtn='<button class="btn small primary" type="button" data-outbox-act="crm-send">Send to CRM / webhook</button>';
+  var crmBtn=(o.state==="pending"&&kind!=="webhook"&&
+    (providerEnabled("webhook")||providerEnabled("rest")))?
+    '<button class="btn small" type="button" data-outbox-act="crm-send">Send to CRM</button>':"";
+  return '<div class="crm-card '+o.state+'" data-outbox="'+esc(o.id)+'">'+
+    '<div class="crm-top"><span class="crm-name">Job '+esc(o.jobRef)+"</span>"+
+    '<span class="badge b-crm">'+esc(notifyEventLabel(o.event))+"</span>"+
+    '<span class="badge '+CHANNEL_META[o.channel].cls+'">'+
+      esc(CHANNEL_META[o.channel].label)+"</span>"+
+    (o.state==="pending"?'<span class="badge b-pending">Pending</span>':
+     o.state==="sent"?'<span class="badge b-sent">Sent</span>':
+     '<span class="badge b-silent">Dismissed</span>')+
+    (o.sample?'<span class="badge b-sample">Sample job</span>':"")+"</div>"+
+    '<div class="crm-meta">To: <strong>'+esc(o.contact?o.contact+" · ":"")+esc(o.customer)+
+    "</strong>"+(dest?" · "+esc(dest):"")+
+    " · created "+esc(fmtJobTs(o.createdAt))+
+    (o.etaTs?" · ETA "+esc(fmtJobTs(o.etaTs)):"")+
+    (o.state==="sent"&&o.sentAt?"<br>Sent "+esc(fmtJobTs(o.sentAt))+
+      (o.sentVia?" via "+esc(o.sentVia):""):"")+
+    (missing?'<br><strong>No '+esc(CHANNEL_META[o.channel].label)+
+      ' destination on file</strong> — add it on the Customers page, or copy the message.':"")+
+    (o.channel!=="email"&&o.subject?"<br>Subject (email): "+esc(o.subject):"")+
+    "</div>"+
+    (o.channel==="email"&&o.subject?
+      '<div class="crm-meta">Subject: <strong>'+esc(o.subject)+"</strong></div>":"")+
+    '<div class="crm-msg">'+esc(o.message)+"</div>"+
+    '<div class="crm-actions">'+providerBtn+crmBtn+outboxDeepLinksHtml(o)+
+    '<button class="btn small" type="button" data-outbox-act="copy">Copy message</button>'+
+    (o.state==="pending"?
+      '<button class="btn small" type="button" data-outbox-act="mark-sent">Mark sent</button>'+
+      '<button class="btn small" type="button" data-outbox-act="dismiss">Dismiss</button>':
+      '<button class="btn small" type="button" data-outbox-act="reopen">Reopen</button>')+
+    '<button class="btn small danger" type="button" data-outbox-act="delete">Delete</button>'+
+    "</div></div>";
+}
+function renderOutbox(){
+  var badge=document.getElementById("notifyNavBadge");
+  if(badge){
+    var pending=pendingOutboxCount();
+    badge.hidden=!pending;badge.textContent=pending;
+  }
+  var list=document.getElementById("outboxList");
+  if(!list)return;
+  document.getElementById("outboxCount").textContent=
+    "— "+pendingOutboxCount()+" pending, "+
+    notifyOutbox.filter(function(o){return o.state==="sent";}).length+" sent";
+  document.getElementById("outboxSummary").innerHTML=
+    '<span class="crm-sum"><strong>'+pendingOutboxCount()+"</strong>Pending</span>"+
+    '<span class="crm-sum"><strong>'+
+      notifyOutbox.filter(function(o){return o.state==="sent";}).length+
+      "</strong>Sent</span>"+
+    '<span class="crm-sum"><strong>'+(integrations.autoNotify?"On":"Off")+
+      "</strong>Auto-create on job events</span>"+
+    '<span class="crm-sum"><strong>'+(integrations.autoSend?"On":"Off")+
+      "</strong>Auto-send via provider</span>"+
+    '<span class="crm-sum"><strong style="font-size:15px;padding-top:4px">'+
+      esc(integrationsSummaryText())+"</strong>Providers / CRM</span>";
+  var chips=document.getElementById("outboxChips");
+  chips.innerHTML=[["pending","Pending"],["all","All"],["sent","Sent"],
+    ["dismissed","Dismissed"]].map(function(f){
+    return '<button class="chip" type="button" data-outbox-filter="'+f[0]+
+      '" aria-pressed="'+(outboxFilter===f[0])+'">'+f[1]+"</button>";
+  }).join("");
+  var q=outboxQuery.toLowerCase();
+  var shown=notifyOutbox.filter(function(o){
+    if(outboxFilter!=="all"&&o.state!==outboxFilter)return false;
+    if(!q)return true;
+    return (o.jobRef+" "+o.customer+" "+o.contact+" "+o.message+" "+
+      notifyEventLabel(o.event)).toLowerCase().indexOf(q)>-1;
+  });
+  list.innerHTML=shown.map(outboxCardHtml).join("")||
+    '<p class="count-note">Nothing here. Advance a job with a linked customer and a ready-to-send message appears in the outbox.</p>';
+  renderManualNotifyOptions();
+}
+function renderManualNotifyOptions(){
+  var jobSel=document.getElementById("manualNotifyJob");
+  var evSel=document.getElementById("manualNotifyEvent");
+  if(!jobSel||!evSel)return;
+  var keepJ=jobSel.value,keepE=evSel.value;
+  jobSel.innerHTML=visibleJobs().map(function(j){
+    return '<option value="'+esc(j.id)+'">'+esc(j.ref+" · "+j.customer+" · "+
+      JOB_STATUS_META[j.status].label+(j.sample?" (sample)":""))+"</option>";
+  }).join("")||'<option value="">No jobs yet</option>';
+  if(keepJ)jobSel.value=keepJ;
+  evSel.innerHTML=NOTIFY_EVENTS.map(function(e){
+    return '<option value="'+e.id+'">'+esc(e.label)+"</option>";}).join("");
+  if(keepE)evSel.value=keepE;
+}
+function renderTemplates(){
+  var box=document.getElementById("templateList");
+  if(!box)return;
+  box.innerHTML=NOTIFY_EVENTS.map(function(e){
+    var t=notifyTemplates[e.id];
+    return '<div class="tpl-box" data-template="'+e.id+'"><h4>'+esc(e.label)+"</h4>"+
+      '<div class="field"><label>Subject (email)</label>'+
+      '<input type="text" class="tpl-subject" value="'+esc(t.subject)+
+      '" aria-label="'+esc(e.label)+' subject"></div>'+
+      '<div class="field"><label>Message</label>'+
+      '<textarea class="tpl-body" aria-label="'+esc(e.label)+' message">'+
+      esc(t.body)+"</textarea></div></div>";
+  }).join("");
+}
+function deliveryLogHtml(){
+  if(!deliveryLog.length)
+    return '<li>No deliveries yet. Test a provider or webhook in Settings → Integrations, or send from the outbox.</li>';
+  return deliveryLog.slice(0,30).map(function(d){
+    return "<li><span class=\"a-time\">"+esc(fmtJobTs(d.ts))+"</span> "+
+      '<span class="badge '+(d.ok?"b-sent":"b-joblate")+'">'+
+      (d.ok?"Delivered":"Failed")+"</span> <strong>"+
+      esc(PROVIDER_LABELS[d.kind]||d.kind)+"</strong>"+
+      (d.channel&&d.channel!=="crm"?" "+esc(CHANNEL_META[d.channel]?CHANNEL_META[d.channel].label:d.channel):"")+
+      (d.jobRef?" · job "+esc(d.jobRef):" · test")+
+      (d.customer?" · "+esc(d.customer):"")+
+      (d.auto?" · auto":"")+
+      "<br>"+esc(d.detail||"")+
+      (d.retry?' <button class="btn small" type="button" data-delivery-retry="'+
+        esc(d.id)+'">Retry</button>':"")+"</li>";
+  }).join("");
+}
+function renderDeliveryLog(){
+  var a=document.getElementById("deliveryLogList");
+  if(a)a.innerHTML=deliveryLogHtml();
+  var b=document.getElementById("intDeliveryLogList");
+  if(b)b.innerHTML=deliveryLogHtml();
+}
+function copyTextWithFeedback(text,okMsg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(
+      function(){adminMsg(okMsg,true);},
+      function(){adminMsg("Copy was blocked by the browser — select the text and copy it manually.",false);});
+  }else adminMsg("Copy is not available here — select the text and copy it manually.",false);
+}
+
+/* ---- Integrations form ---- */
+function intEl(id){return document.getElementById(id);}
+function intToggleState(path){
+  var parts=path.split(".");
+  return !!(integrations[parts[0]]&&integrations[parts[0]][parts[1]]);
+}
+function setIntToggle(path,on){
+  var parts=path.split(".");
+  if(integrations[parts[0]])integrations[parts[0]][parts[1]]=!!on;
+}
+var INT_TOGGLE_LABELS={
+  "twilio.enabled":"Twilio","twilio.sms":"SMS channel",
+  "twilio.whatsapp":"WhatsApp channel","meta.enabled":"Meta WhatsApp",
+  "sendgrid.enabled":"SendGrid","mailgun.enabled":"Mailgun",
+  "generic.enabled":"Generic provider","webhook.enabled":"Webhook",
+  "rest.enabled":"REST API"
+};
+function renderIntToggles(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-int-toggle]"),function(btn){
+    var path=btn.getAttribute("data-int-toggle");
+    var on=intToggleState(path);
+    btn.setAttribute("aria-pressed",on?"true":"false");
+    btn.textContent=(INT_TOGGLE_LABELS[path]||path)+": "+(on?"On":"Off");
+  });
+  var auto=intEl("intAutoNotifyToggle");
+  if(auto){
+    auto.setAttribute("aria-pressed",integrations.autoNotify?"true":"false");
+    auto.textContent="Create outbox messages on job events: "+
+      (integrations.autoNotify?"On":"Off");
+  }
+  var send=intEl("intAutoSendToggle");
+  if(send){
+    send.setAttribute("aria-pressed",integrations.autoSend?"true":"false");
+    send.textContent="Auto-send via routed provider: "+
+      (integrations.autoSend?"On":"Off");
+  }
+  var ev=intEl("intEventToggles");
+  if(ev)ev.innerHTML=NOTIFY_EVENTS.map(function(e){
+    var on=integrations.events[e.id];
+    return '<button class="btn small int-toggle" type="button" data-int-event="'+
+      e.id+'" aria-pressed="'+(on?"true":"false")+'">'+
+      (on?"✓ ":"")+esc(e.label)+"</button>";
+  }).join("");
+}
+function renderIntegrationsForm(){
+  if(!intEl("integrationsStatus"))return;
+  var c=integrations;
+  intEl("routeWhatsapp").value=c.routing.whatsapp;
+  intEl("routeSms").value=c.routing.sms;
+  intEl("routeEmail").value=c.routing.email;
+  intEl("intTestPhone").value=c.testPhone;
+  intEl("intTestEmail").value=c.testEmail;
+  intEl("twilioSid").value=c.twilio.sid;
+  intEl("twilioToken").value=c.twilio.token;
+  intEl("twilioFrom").value=c.twilio.from;
+  intEl("twilioWhatsappFrom").value=c.twilio.whatsappFrom;
+  intEl("twilioMessagingSid").value=c.twilio.messagingSid;
+  intEl("metaPhoneId").value=c.meta.phoneId;
+  intEl("metaToken").value=c.meta.token;
+  intEl("metaTemplate").value=c.meta.template;
+  intEl("metaTemplateLang").value=c.meta.templateLang;
+  intEl("metaApiVersion").value=c.meta.apiVersion;
+  intEl("sendgridKey").value=c.sendgrid.apiKey;
+  intEl("sendgridFromEmail").value=c.sendgrid.fromEmail;
+  intEl("sendgridFromName").value=c.sendgrid.fromName;
+  intEl("mailgunKey").value=c.mailgun.apiKey;
+  intEl("mailgunDomain").value=c.mailgun.domain;
+  intEl("mailgunFrom").value=c.mailgun.from;
+  intEl("mailgunRegion").value=c.mailgun.region;
+  intEl("genericName").value=c.generic.name;
+  intEl("genericChannel").value=c.generic.channel;
+  intEl("genericMethod").value=c.generic.method;
+  intEl("genericUrl").value=c.generic.url;
+  intEl("genericHeaders").value=c.generic.headers;
+  intEl("genericBody").value=c.generic.body;
+  intEl("webhookUrl").value=c.webhook.url;
+  intEl("webhookHeaderName").value=c.webhook.headerName;
+  intEl("webhookSecret").value=c.webhook.secret;
+  intEl("restBaseUrl").value=c.rest.baseUrl;
+  intEl("restEndpoint").value=c.rest.endpoint;
+  intEl("restHeaderName").value=c.rest.headerName;
+  intEl("restApiKey").value=c.rest.apiKey;
+  renderIntToggles();
+  renderIntegrationStatuses();
+  renderPayloadPreview();
+  renderDeliveryLog();
+}
+function renderIntegrationStatuses(){
+  var c=integrations;
+  function line(id,text){var el=intEl(id);if(el)el.textContent=text;}
+  line("integrationsStatus",
+    integrationsSummaryText()+". WhatsApp → "+PROVIDER_LABELS[routedProvider("whatsapp")]+
+    ", SMS → "+PROVIDER_LABELS[routedProvider("sms")]+
+    ", Email → "+PROVIDER_LABELS[routedProvider("email")]+
+    ". Auto-create "+(c.autoNotify?"on":"off")+", auto-send "+
+    (c.autoSend?"ON":"off")+". Credentials stay in this browser and are never exported.");
+  line("twilioStatus","Account SID "+(c.twilio.sid?maskSecret(c.twilio.sid):"not set")+
+    " · Auth Token "+maskSecret(c.twilio.token)+
+    " · From "+(c.twilio.from||"not set")+
+    (c.twilio.messagingSid?" · Messaging Service "+maskSecret(c.twilio.messagingSid):"")+
+    " · "+(providerEnabled("twilio")?"enabled and ready":
+      c.twilio.enabled?"enabled but incomplete":"off")+".");
+  line("metaStatus","Phone number ID "+(c.meta.phoneId?maskSecret(c.meta.phoneId):"not set")+
+    " · Access token "+maskSecret(c.meta.token)+
+    " · Template "+(c.meta.template||"none (free-text, 24-hour window only)")+
+    " · "+(providerEnabled("meta")?"enabled and ready":
+      c.meta.enabled?"enabled but incomplete":"off")+".");
+  line("sendgridStatus","API key "+maskSecret(c.sendgrid.apiKey)+
+    " · From "+(c.sendgrid.fromEmail||"not set")+
+    " · "+(providerEnabled("sendgrid")?"enabled and ready":
+      c.sendgrid.enabled?"enabled but incomplete":"off")+".");
+  line("mailgunStatus","API key "+maskSecret(c.mailgun.apiKey)+
+    " · Domain "+(c.mailgun.domain||"not set")+
+    " · "+(providerEnabled("mailgun")?"enabled and ready":
+      c.mailgun.enabled?"enabled but incomplete":"off")+".");
+  line("genericStatus",(c.generic.name||"Generic provider")+" · "+
+    (c.generic.url||"URL not set")+" · headers "+
+    (c.generic.headers?"set (hidden)":"not set")+
+    " · "+(providerEnabled("generic")?"enabled and ready":
+      c.generic.enabled?"enabled but incomplete":"off")+
+    ". Placeholders: {to} {phone} {whatsapp} {email} {subject} {message} {customer} {contact} {job} {event} {eta}.");
+  line("webhookStatus","URL "+(c.webhook.url||"not set")+
+    " · Secret "+maskSecret(c.webhook.secret)+
+    " · "+(providerEnabled("webhook")?"enabled — job events POST as JSON":
+      c.webhook.enabled?"enabled but incomplete":"off")+".");
+  line("restStatus","Endpoint "+(providerConfigured("rest")?restUrl():"not set")+
+    " · API key "+maskSecret(c.rest.apiKey)+
+    " · "+(providerEnabled("rest")?"enabled — job events POST as JSON":
+      c.rest.enabled?"enabled but incomplete":"off")+".");
+}
+function readIntegrationsForm(){
+  var c=integrations;
+  c.routing.whatsapp=intEl("routeWhatsapp").value;
+  c.routing.sms=intEl("routeSms").value;
+  c.routing.email=intEl("routeEmail").value;
+  c.testPhone=intEl("intTestPhone").value.trim();
+  c.testEmail=intEl("intTestEmail").value.trim();
+  c.twilio.sid=intEl("twilioSid").value.trim();
+  c.twilio.token=intEl("twilioToken").value.trim();
+  c.twilio.from=intEl("twilioFrom").value.trim();
+  c.twilio.whatsappFrom=intEl("twilioWhatsappFrom").value.trim();
+  c.twilio.messagingSid=intEl("twilioMessagingSid").value.trim();
+  c.meta.phoneId=intEl("metaPhoneId").value.trim();
+  c.meta.token=intEl("metaToken").value.trim();
+  c.meta.template=intEl("metaTemplate").value.trim();
+  c.meta.templateLang=intEl("metaTemplateLang").value.trim()||"en_GB";
+  c.meta.apiVersion=intEl("metaApiVersion").value.trim()||"v21.0";
+  c.sendgrid.apiKey=intEl("sendgridKey").value.trim();
+  c.sendgrid.fromEmail=intEl("sendgridFromEmail").value.trim();
+  c.sendgrid.fromName=intEl("sendgridFromName").value.trim();
+  c.mailgun.apiKey=intEl("mailgunKey").value.trim();
+  c.mailgun.domain=intEl("mailgunDomain").value.trim();
+  c.mailgun.from=intEl("mailgunFrom").value.trim();
+  c.mailgun.region=intEl("mailgunRegion").value;
+  c.generic.name=intEl("genericName").value.trim();
+  c.generic.channel=intEl("genericChannel").value;
+  c.generic.method=intEl("genericMethod").value;
+  c.generic.url=intEl("genericUrl").value.trim();
+  c.generic.headers=intEl("genericHeaders").value.trim();
+  c.generic.body=intEl("genericBody").value;
+  c.webhook.url=intEl("webhookUrl").value.trim();
+  c.webhook.headerName=intEl("webhookHeaderName").value.trim();
+  c.webhook.secret=intEl("webhookSecret").value.trim();
+  c.rest.baseUrl=intEl("restBaseUrl").value.trim();
+  c.rest.endpoint=intEl("restEndpoint").value.trim();
+  c.rest.headerName=intEl("restHeaderName").value.trim()||"Authorization";
+  c.rest.apiKey=intEl("restApiKey").value.trim();
+  return c;
+}
+function integrationsMsg(text,ok){
+  var err=intEl("integrationsError"),okBox=intEl("integrationsOk");
+  if(ok===false){err.textContent=text;err.className="error-box show";okBox.className="ok-box";}
+  else{okBox.textContent=text;okBox.className="ok-box show";err.className="error-box";}
+  adminMsg(text,ok);
+}
+function validateIntegrationsForm(c){
+  var urls=[["Webhook URL",c.webhook.url],["REST base URL",c.rest.baseUrl],
+    ["Generic provider URL",c.generic.url]];
+  for(var i=0;i<urls.length;i++){
+    if(urls[i][1]&&!/^https?:\/\//i.test(urls[i][1]))
+      return urls[i][0]+" must start with https:// (or http:// for a local relay).";
+  }
+  if(c.generic.headers){
+    try{JSON.parse(c.generic.headers);}
+    catch(e){return"Generic provider headers must be a JSON object, e.g. {\"Authorization\":\"Bearer KEY\"}.";}
+  }
+  if(c.sendgrid.fromEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.sendgrid.fromEmail))
+    return"SendGrid from email does not look valid.";
+  return null;
+}
+function saveIntegrationsFromForm(){
+  var c=readIntegrationsForm();
+  var problem=validateIntegrationsForm(c);
+  if(problem){integrationsMsg(problem,false);return false;}
+  var persisted=saveIntegrations();
+  renderIntegrationStatuses();renderOutbox();renderCrmAdminStatus();
+  addAudit("Integrations saved ("+integrationsSummaryText()+
+    "; auto-create "+(c.autoNotify?"on":"off")+", auto-send "+
+    (c.autoSend?"ON":"off")+"). Credentials stored in this browser only.");
+  integrationsMsg(persisted?
+    "Integrations saved. "+integrationsSummaryText()+".":
+    "Browser storage refused — integrations will not survive a reload.",persisted);
+  return persisted;
+}
+function renderPayloadPreview(){
+  var el=intEl("intPayloadPreview");
+  if(el)el.textContent=JSON.stringify(testPayload(),null,2);
+}
+function testProvider(kind,btn){
+  readIntegrationsForm();
+  var c=integrations;
+  var problem=validateIntegrationsForm(c);
+  if(problem){integrationsMsg(problem,false);return;}
+  var testMsg="Test message from Logistics Control Tower. If you received this, your provider connection works.";
+  var subject="Logistics Control Tower — provider test";
+  function needPhone(){
+    if(!c.testPhone){
+      integrationsMsg("Enter your own test phone / WhatsApp number first.",false);
+      return false;
+    }
+    return true;
+  }
+  function needEmail(){
+    if(!c.testEmail){
+      integrationsMsg("Enter your own test email first.",false);
+      return false;
+    }
+    return true;
+  }
+  function run(label,promise,logKind,channel,to){
+    if(btn){btn.disabled=true;}
+    integrationsMsg("Sending test via "+label+"…",true);
+    promise.then(function(result){
+      if(btn)btn.disabled=false;
+      addDeliveryLog({kind:logKind,channel:channel,event:"test",jobRef:"",
+        customer:"Test",ok:result.ok,status:result.status,
+        detail:result.detail,retry:null});
+      addAudit("Provider test via "+label+" "+(result.ok?"succeeded":"FAILED")+
+        (to?" to "+maskSecret(to):"")+(result.ok?"":": "+result.detail)+".");
+      integrationsMsg(result.ok?
+        "Test succeeded via "+label+". "+result.detail:
+        "Test failed via "+label+": "+result.detail,result.ok);
+      renderIntegrationStatuses();
+    });
+  }
+  if(kind==="twilio-sms"||kind==="twilio-whatsapp"){
+    if(!providerConfigured("twilio",c)){
+      integrationsMsg("Twilio needs Account SID, Auth Token and a From number (or Messaging Service SID).",false);return;}
+    if(!needPhone())return;
+    var ch=kind==="twilio-sms"?"sms":"whatsapp";
+    run("Twilio "+CHANNEL_META[ch].label,
+      sendViaTwilio(ch,c.testPhone,subject,testMsg,c),"twilio",ch,c.testPhone);
+  }else if(kind==="meta"){
+    if(!providerConfigured("meta",c)){
+      integrationsMsg("Meta WhatsApp needs a phone number ID and access token.",false);return;}
+    if(!needPhone())return;
+    run("Meta WhatsApp",sendViaMeta(c.testPhone,testMsg,c),"meta","whatsapp",c.testPhone);
+  }else if(kind==="sendgrid"){
+    if(!providerConfigured("sendgrid",c)){
+      integrationsMsg("SendGrid needs an API key and a verified from email.",false);return;}
+    if(!needEmail())return;
+    run("SendGrid",sendViaSendGrid(c.testEmail,subject,testMsg,c),"sendgrid","email",c.testEmail);
+  }else if(kind==="mailgun"){
+    if(!providerConfigured("mailgun",c)){
+      integrationsMsg("Mailgun needs an API key, domain and from address.",false);return;}
+    if(!needEmail())return;
+    run("Mailgun",sendViaMailgun(c.testEmail,subject,testMsg,c),"mailgun","email",c.testEmail);
+  }else if(kind==="generic"){
+    if(!providerConfigured("generic",c)){
+      integrationsMsg("Generic provider needs a URL.",false);return;}
+    var gch=c.generic.channel==="any"?"whatsapp":c.generic.channel;
+    var to=gch==="email"?c.testEmail:c.testPhone;
+    if(gch==="email"?!needEmail():!needPhone())return;
+    run(c.generic.name||"Generic provider",
+      sendViaGeneric(gch,to,subject,testMsg,{
+        phone:c.testPhone,whatsapp:c.testPhone,email:c.testEmail,
+        customer:"Test customer",contact:"Test",job:"TEST-001",
+        event:"test",eta:""},c),"generic",gch,to);
+  }else if(kind==="webhook"||kind==="rest"){
+    if(!providerConfigured(kind,c)){
+      integrationsMsg(kind==="webhook"?"Enter a webhook URL first.":
+        "Enter a REST base URL and endpoint path first.",false);return;}
+    if(btn)btn.disabled=true;
+    integrationsMsg("Sending test event via "+PROVIDER_LABELS[kind]+"…",true);
+    sendWebhookPayload(testPayload(),kind,"","integration.test",c)
+    .then(function(result){
+      if(btn)btn.disabled=false;
+      integrationsMsg(result.ok?
+        "Test succeeded via "+PROVIDER_LABELS[kind]+". "+result.detail:
+        "Test failed via "+PROVIDER_LABELS[kind]+": "+result.detail,result.ok);
+      renderIntegrationStatuses();
+    });
+  }
+}
+function renderCrmAdminStatus(){
+  var cc=document.getElementById("admCustomerCount");
+  if(cc)cc.textContent=userCustomers.length+" yours"+
+    (isLive()?"":" + sample");
+  var op=document.getElementById("admOutboxPending");
+  if(op)op.textContent=pendingOutboxCount()+" pending";
+  var ps=document.getElementById("admProviderStatus");
+  if(ps)ps.textContent=integrationsSummaryText();
+  var ck=document.getElementById("admCrmKey");
+  if(ck)ck.textContent=integrationsSummaryText()+
+    " — credentials set/not set only, never shown";
+  var badge=document.getElementById("notifyNavBadge");
+  if(badge){
+    var pending=pendingOutboxCount();
+    badge.hidden=!pending;badge.textContent=pending;
+  }
+}
+function openIntegrationsSettings(){
+  if(typeof navigateToPage==="function")navigateToPage("settings");
+  if(typeof showSettingsTab==="function")showSettingsTab("integrations");
+  renderIntegrationsForm();
+}
+
+/* ---- Customers / notifications / integrations wiring ---- */
+document.getElementById("jobCustomerPick").addEventListener("change",function(){
+  var c=findCustomer(this.value);
+  if(c)document.getElementById("jobCustomer").value=c.company;
+});
+document.getElementById("custSaveBtn").addEventListener("click",saveCustomerFromForm);
+document.getElementById("custClearBtn").addEventListener("click",function(){
+  clearCustomerForm();
+  document.getElementById("custFormStatus").textContent="";
+});
+document.getElementById("custSearch").addEventListener("input",function(){
+  customerQuery=this.value;renderCustomers();
+});
+document.getElementById("customerList").addEventListener("click",function(e){
+  var card=e.target.closest?e.target.closest("[data-customer]"):null;
+  if(!card)return;
+  var c=findCustomer(card.getAttribute("data-customer"));
+  if(!c)return;
+  var act=e.target.getAttribute("data-cust-act");
+  if(act==="edit"&&!c.sample)fillCustomerForm(c);
+  else if(act==="delete"&&!c.sample){
+    armOrRun(e.target,"Confirm delete?",function(){
+      userCustomers=userCustomers.filter(function(x){return x.id!==c.id;});
+      saveUserCustomers();
+      /* Jobs keep the customer name; only the link is removed. */
+      userJobs.forEach(function(j){if(j.customerId===c.id)j.customerId=null;});
+      saveUserJobs();
+      if(customerEditId===c.id)clearCustomerForm();
+      addAudit("Customer deleted: "+c.company+" (jobs keep the name, link removed).");
+      adminMsg("Customer "+c.company+" deleted.",true);
+      renderCustomers();renderJobs();
+    });
+  }
+});
+document.getElementById("custTemplateBtn").addEventListener("click",function(){
+  download("customers-template.csv",toCsv([CUSTOMER_CSV_HEADER,
+    ["Acme Retail Ltd","Jane Smith","+44 7700 900123","","ops@example.com",
+     "1 Example Street, London","whatsapp","Goods-in 06:00-14:00"]]),"text/csv");
+  adminMsg("Customer CSV template downloaded.",true);
+});
+document.getElementById("custExportBtn").addEventListener("click",exportCustomersCsv);
+document.getElementById("custImportFile").addEventListener("change",function(){
+  var file=this.files&&this.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    customerImportPending=parseCustomerCsv(String(reader.result||""));
+    renderCustomerImportPreview();
+  };
+  reader.onerror=function(){
+    adminMsg("That CSV file could not be read.",false);};
+  reader.readAsText(file);
+});
+document.getElementById("outboxSearch").addEventListener("input",function(){
+  outboxQuery=this.value;renderOutbox();
+});
+document.getElementById("outboxChips").addEventListener("click",function(e){
+  var chip=e.target.closest?e.target.closest("[data-outbox-filter]"):null;
+  if(chip){outboxFilter=chip.getAttribute("data-outbox-filter");renderOutbox();}
+});
+document.getElementById("notificationsCard").addEventListener("click",function(e){
+  if(e.target.id==="outboxIntegrationsBtn"){openIntegrationsSettings();return;}
+  if(e.target.id==="manualNotifyBtn"){
+    var job=findJob(document.getElementById("manualNotifyJob").value);
+    var status=document.getElementById("manualNotifyStatus");
+    if(!job){status.textContent="Pick a job first.";return;}
+    var n=manualNotifyForJob(job,document.getElementById("manualNotifyEvent").value);
+    if(n)status.textContent="Created for job "+job.ref+" — it is at the top of the outbox.";
+    return;
+  }
+  if(e.target.id==="outboxClearSentBtn"){
+    armOrRun(e.target,"Confirm clear?",function(){
+      var before=notifyOutbox.length;
+      notifyOutbox=notifyOutbox.filter(function(o){return o.state==="pending";});
+      saveOutbox();renderOutbox();renderCrmAdminStatus();
+      addAudit("Outbox cleared of sent/dismissed messages ("+
+        (before-notifyOutbox.length)+" removed).");
+      adminMsg("Sent and dismissed messages cleared.",true);
+    });
+    return;
+  }
+  var card=e.target.closest?e.target.closest("[data-outbox]"):null;
+  if(!card)return;
+  var item=notifyOutbox.filter(function(o){
+    return o.id===card.getAttribute("data-outbox");})[0];
+  if(!item)return;
+  var act=e.target.getAttribute("data-outbox-act");
+  if(act==="copy")copyTextWithFeedback(item.message,
+    "Message for job "+item.jobRef+" copied.");
+  else if(act==="mark-sent"){
+    item.state="sent";item.sentAt=Date.now();item.sentVia="Marked sent manually";
+    saveOutbox();renderOutbox();renderCrmAdminStatus();
+    addAudit("Customer notification marked sent for job "+item.jobRef+".");
+    adminMsg("Job "+item.jobRef+" notification marked sent.",true);
+  }else if(act==="dismiss"){
+    item.state="dismissed";saveOutbox();renderOutbox();renderCrmAdminStatus();
+    adminMsg("Notification for job "+item.jobRef+" dismissed.",true);
+  }else if(act==="reopen"){
+    item.state="pending";item.sentAt=null;item.sentVia="";
+    saveOutbox();renderOutbox();renderCrmAdminStatus();
+  }else if(act==="delete"){
+    armOrRun(e.target,"Confirm delete?",function(){
+      notifyOutbox=notifyOutbox.filter(function(o){return o.id!==item.id;});
+      saveOutbox();renderOutbox();renderCrmAdminStatus();
+      addAudit("Customer notification deleted for job "+item.jobRef+".");
+      adminMsg("Notification deleted.",true);
+    });
+  }else if(act==="provider-send"){
+    sendNotificationViaProvider(item,e.target.getAttribute("data-provider"),false);
+  }else if(act==="crm-send"){
+    var job=findJob(item.jobId);
+    var payload=job?crmPayload(job,item.event,item):{
+      event:"job."+item.event,occurredAt:new Date().toISOString(),
+      source:"logistics-control-tower",sample:item.sample,
+      job:{ref:item.jobRef},customer:{company:item.customer,
+        contact:item.contact,phone:item.phone,whatsapp:item.whatsapp,
+        email:item.email,preferredChannel:item.channel},
+      message:{channel:item.channel,subject:item.subject,
+        body:item.message,notificationId:item.id}};
+    var sends=[];
+    if(providerEnabled("webhook"))
+      sends.push(sendWebhookPayload(payload,"webhook",item.jobRef,item.event));
+    if(providerEnabled("rest"))
+      sends.push(sendWebhookPayload(payload,"rest",item.jobRef,item.event));
+    if(!sends.length){
+      adminMsg("No webhook or REST CRM is enabled — set one up in Settings → Integrations.",false);
+      return;
+    }
+    adminMsg("Sending job "+item.jobRef+" to your CRM…",true);
+    Promise.all(sends).then(function(results){
+      var ok=results.some(function(r){return r.ok;});
+      if(ok&&routedProvider(item.channel)==="webhook"){
+        item.state="sent";item.sentAt=Date.now();
+        item.sentVia="Webhook / CRM";
+        saveOutbox();renderOutbox();renderCrmAdminStatus();
+      }
+      adminMsg(ok?"CRM accepted job "+item.jobRef+".":
+        "CRM delivery failed — see the delivery log below for the reason and retry.",ok);
+    });
+  }
+});
+document.getElementById("tplSaveBtn").addEventListener("click",function(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-template]"),function(box){
+    var id=box.getAttribute("data-template");
+    notifyTemplates[id]={
+      subject:box.querySelector(".tpl-subject").value.trim()||
+        defaultTemplates()[id].subject,
+      body:box.querySelector(".tpl-body").value.trim()||
+        defaultTemplates()[id].body};
+  });
+  var persisted=saveTemplates();
+  addAudit("Customer notification templates updated.");
+  document.getElementById("tplStatus").textContent=persisted?
+    "Templates saved — new notifications use them straight away.":
+    "Browser storage refused — templates will not survive a reload.";
+  adminMsg("Message templates saved.",true);
+});
+document.getElementById("tplResetBtn").addEventListener("click",function(){
+  armOrRun(this,"Confirm reset?",function(){
+    notifyTemplates=defaultTemplates();saveTemplates();renderTemplates();
+    addAudit("Customer notification templates reset to defaults.");
+    document.getElementById("tplStatus").textContent="Templates reset to defaults.";
+    adminMsg("Templates reset to defaults.",true);
+  });
+});
+function deliveryRetryClick(e){
+  var btn=e.target.closest?e.target.closest("[data-delivery-retry]"):null;
+  if(!btn)return;
+  var entry=deliveryLog.filter(function(d){
+    return d.id===btn.getAttribute("data-delivery-retry");})[0];
+  if(entry)retryDelivery(entry);
+}
+document.getElementById("deliveryLogList").addEventListener("click",deliveryRetryClick);
+document.getElementById("intDeliveryLogList").addEventListener("click",deliveryRetryClick);
+function clearDeliveryLog(btn){
+  armOrRun(btn,"Confirm clear?",function(){
+    deliveryLog=[];saveDeliveryLog();renderDeliveryLog();
+    addAudit("CRM delivery log cleared.");
+    adminMsg("Delivery log cleared.",true);
+  });
+}
+document.getElementById("deliveryLogClearBtn").addEventListener("click",function(){
+  clearDeliveryLog(this);});
+document.getElementById("intDeliveryLogClearBtn").addEventListener("click",function(){
+  clearDeliveryLog(this);});
+document.getElementById("deliveryLogSettingsBtn").addEventListener("click",openIntegrationsSettings);
+document.getElementById("integrationsSettingsSection").addEventListener("click",function(e){
+  var toggle=e.target.closest?e.target.closest("[data-int-toggle]"):null;
+  if(toggle){
+    var path=toggle.getAttribute("data-int-toggle");
+    setIntToggle(path,!intToggleState(path));
+    renderIntToggles();
+    return;
+  }
+  var ev=e.target.closest?e.target.closest("[data-int-event]"):null;
+  if(ev){
+    var id=ev.getAttribute("data-int-event");
+    integrations.events[id]=!integrations.events[id];
+    renderIntToggles();
+    return;
+  }
+  if(e.target.id==="intAutoNotifyToggle"){
+    integrations.autoNotify=!integrations.autoNotify;renderIntToggles();return;
+  }
+  if(e.target.id==="intAutoSendToggle"){
+    integrations.autoSend=!integrations.autoSend;renderIntToggles();
+    if(integrations.autoSend)
+      integrationsMsg("Auto-send is ON — new notifications for your own jobs will send immediately via the routed provider. Press Save integrations to keep this after a reload.",true);
+    return;
+  }
+  var test=e.target.closest?e.target.closest("[data-provider-test]"):null;
+  if(test){testProvider(test.getAttribute("data-provider-test"),test);return;}
+  if(e.target.id==="intSaveBtn"){saveIntegrationsFromForm();return;}
+  if(e.target.id==="intClearSecretsBtn"){
+    armOrRun(e.target,"Confirm clear credentials?",function(){
+      integrations.twilio.token="";integrations.meta.token="";
+      integrations.sendgrid.apiKey="";integrations.mailgun.apiKey="";
+      integrations.generic.headers="";integrations.webhook.secret="";
+      integrations.rest.apiKey="";integrations.autoSend=false;
+      saveIntegrations();renderIntegrationsForm();renderOutbox();
+      renderCrmAdminStatus();
+      addAudit("All provider credentials cleared from this browser.");
+      integrationsMsg("Provider credentials cleared. Provider settings and routing are kept; auto-send is off.",true);
+    });
+    return;
+  }
+  if(e.target.id==="intPayloadRefreshBtn"){renderPayloadPreview();return;}
+  if(e.target.id==="intPayloadCopyBtn"){
+    copyTextWithFeedback(document.getElementById("intPayloadPreview").textContent,
+      "Payload copied — paste it into your CRM/automation to map the fields.");
+    return;
+  }
+});
+var admCrmBtn=document.getElementById("admCrmBtn");
+if(admCrmBtn)admCrmBtn.addEventListener("click",openIntegrationsSettings);
+var admIntegrationsBtn=document.getElementById("admIntegrationsBtn");
+if(admIntegrationsBtn)admIntegrationsBtn.addEventListener("click",openIntegrationsSettings);
+renderCustomers();
+renderOutbox();
+renderTemplates();
+renderDeliveryLog();
+renderIntegrationsForm();
+renderCrmAdminStatus();
+renderJobs(true);
+checkEtaSlipNotifications();
+
+
 /* ============ Admin password lock (this browser only) ============
    Optional username + password. Stored only as a salted PBKDF2
    (WebCrypto, SHA-256) hash in localStorage — never plaintext,
    never in config export. Unlock lasts for the session, with
-   idle auto-lock. Protected: Admin, Settings, Routes,
+   idle auto-lock. Protected: Admin, Settings, Customers, Notifications, Routes,
    Geofences, Drivers, Maintenance, Fuel. View pages stay open.
    Real multi-user security needs the operator's own server. */
 var LOCK_STORAGE="lct_admin_lock_v1";
 var LOCK_ATTEMPTS_STORAGE="lct_admin_lock_attempts_v1";
-var LOCK_PAGES=["admin","settings","routes","geofences","drivers",
-  "maintenance","fuel"];
+var LOCK_PAGES=["admin","settings","customers","notifications","routes",
+  "geofences","drivers","maintenance","fuel"];
 var lockUnlocked=false,lockIntendedPage="admin",lockLastActivity=Date.now();
 var lockLastActivityPerf=performance.now(),lockCountdownTimer=null;
 var lockWaitPerfUntil=0; /* monotonic wait deadline (see below) */
@@ -12283,18 +14477,34 @@ window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
   parseCsv:parseCsv,impValidate:function(){return impState?impValidate():null;},
   renderDriverView:renderDriverView,driverViewJobs:driverViewJobs,
   applyPhoneGpsPing:applyPhoneGpsPing,phoneGpsState:function(){return{watching:phoneGps.watchId!=null,vehicleKey:phoneGps.vehicleKey,pings:phoneGps.pings.slice()};},
+  customers:function(){return visibleCustomers().map(function(c){return JSON.parse(JSON.stringify(c));});},
+  userCustomers:function(){return plainCustomers();},importCustomers:importCustomers,
+  renderCustomers:renderCustomers,customerForJob:customerForJob,
+  outbox:function(){return JSON.parse(JSON.stringify(notifyOutbox));},
+  renderOutbox:renderOutbox,onJobEvent:onJobEvent,
+  manualNotifyForJob:manualNotifyForJob,
+  checkEtaSlipNotifications:checkEtaSlipNotifications,
+  templates:function(){return plainTemplates();},
+  integrations:function(){return plainIntegrations();},
+  importIntegrations:importIntegrations,
+  deliveryLog:function(){return JSON.parse(JSON.stringify(deliveryLog));},
+  crmPayload:crmPayload,testPayload:testPayload,
+  routedProvider:routedProvider,providerEnabled:providerEnabled,
   lockIsSet:lockIsSet,pageNeedsUnlock:pageNeedsUnlock,
   lockUnlocked:function(){return lockUnlocked;}};
 
 
 /* ============ Multi-page navigation (hash routing) ============ */
-var PAGES=["dashboard","map","fleet","jobs","drivers","driver","history","routes","geofences","maintenance","fuel","devices","reports","admin","settings","lock"];
-var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",jobs:"Jobs",drivers:"Drivers",driver:"Driver",history:"History",routes:"Routes",geofences:"Geofences",maintenance:"Maintenance",fuel:"Fuel",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings",lock:"Admin login"};
+var PAGES=["dashboard","map","fleet","jobs","customers","notifications","drivers","driver","history","routes","geofences","maintenance","fuel","devices","reports","admin","settings","lock"];
+var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",jobs:"Jobs",customers:"Customers",notifications:"Notifications",drivers:"Drivers",driver:"Driver",history:"History",routes:"Routes",geofences:"Geofences",maintenance:"Maintenance",fuel:"Fuel",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings",lock:"Admin login"};
 var LEGACY_ANCHORS={admin:"admin",deviceLink:"devices",routesHeading:"routes",routesCard:"routes",
   geofencesHeading:"geofences",geofencesCard:"geofences",auditCard:"reports",mapCard:"map",
   detailCard:"map",followCard:"dashboard",settingsBack:"settings",settings:"settings",
   dashboard:"dashboard",map:"map",fleet:"fleet",jobs:"jobs",drivers:"drivers",driver:"driver",history:"history",routes:"routes",geofences:"geofences",maintenance:"maintenance",fuel:"fuel",
   devices:"devices",reports:"reports",jobsCard:"jobs",jobsHeading:"jobs",
+  customers:"customers",notifications:"notifications",
+  customersCard:"customers",customersHeading:"customers",
+  notificationsCard:"notifications",notificationsHeading:"notifications",
   historyCard:"history",historyHeading:"history",driversCard:"drivers",driversHeading:"drivers",maintenanceCard:"maintenance",maintenanceHeading:"maintenance",fuelCard:"fuel",fuelHeading:"fuel"};
 var currentPage="dashboard",lastNonSettingsPage="dashboard",mapNeedsFit=true;
 function pageFromHash(){
@@ -12337,6 +14547,11 @@ function showPage(name,scrollTop){
   }
   if(name==="settings"&&typeof fillSettingsForm==="function")fillSettingsForm();
   if(name==="jobs"&&typeof renderJobs==="function")renderJobs(true);
+  if(name==="customers"&&typeof renderCustomers==="function")renderCustomers();
+  if(name==="notifications"&&typeof renderOutbox==="function"){
+    renderOutbox();renderDeliveryLog();}
+  if(name==="settings"&&typeof renderIntegrationsForm==="function")
+    renderIntegrationsForm();
   if(name==="history"&&typeof renderHistory==="function")renderHistory(true);
   if(name==="drivers"&&typeof renderDrivers==="function")renderDrivers(true);
   if(name==="driver"&&typeof renderDriverView==="function")renderDriverView();

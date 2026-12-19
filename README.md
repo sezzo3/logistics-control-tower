@@ -52,6 +52,7 @@ validated exceptions out, report written automatically.
 - **Customers + notifications + CRM** — customer records linked to jobs, message templates and outbox (WhatsApp/SMS/email), businesses add their own providers (Twilio, Meta WhatsApp, SendGrid, Mailgun, generic HTTP) and CRM webhook/REST integrations.
 - **Route planner / optimiser** — assign jobs to vehicles and order stops on real road distances (OSRM); "Optimise with AI" uses your own AI key to improve the plan, validated and scored against the deterministic plan, best one kept.
 - **Cost & invoices** — rate cards auto-price jobs with cost/margin; Invoices page generates branded invoices (company logo/profile, VAT, numbering, print/PDF, send via providers), paid/overdue tracking, CSV + real XLSX export/import and all-data workbook.
+- **Documents + performance report** — document vault (CMR/POD/licence/inspection/insurance, expiry warnings); weekly performance report with on-time %, km, fuel, revenue/margin, breakdowns, charts, PDF/CSV/XLSX, AI summary. 10 languages.
 - **Audit log** — every correction the automation makes, listed.
 
 

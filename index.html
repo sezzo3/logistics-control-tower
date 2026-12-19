@@ -529,6 +529,52 @@ body.map-fullscreen-open{overflow:hidden}
 @media (max-width:980px){.flow{grid-template-columns:1fr 1fr}.device-flow{grid-template-columns:1fr 1fr}.device-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:620px){.flow{grid-template-columns:1fr}.device-flow{grid-template-columns:1fr}.guide-cols{grid-template-columns:1fr}.device-meta{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Multi-page layout */
+.topbar-in{padding:12px 16px 12px}
+.brand-mark{width:38px;height:38px;font-size:16px}
+.brand h1{font-size:20px}
+.brand p{font-size:12.5px}
+.sample-banner{margin:14px 0 0;background:rgba(240,184,74,.16);color:#7a5a12}
+.sample-banner strong{color:#7a5a12}
+.sample-banner.live{background:rgba(62,207,127,.16);color:#146c3c}
+.sample-banner.live strong{color:#146c3c}
+@media (prefers-color-scheme:dark){
+  .sample-banner{color:#ffe3a3}.sample-banner strong{color:#ffd97a}
+  .sample-banner.live{color:#c9f5da}.sample-banner.live strong{color:#7fe6a8}
+}
+.main-nav{position:sticky;top:0;z-index:900;background:var(--navy);border-top:1px solid rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(5,12,20,.25)}
+.main-nav-in{max-width:1280px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:2px}
+.main-nav a{color:#c7d8e8;text-decoration:none;font-weight:600;font-size:14px;padding:11px 13px;border-bottom:3px solid transparent;min-height:44px;display:inline-flex;align-items:center}
+.main-nav a:hover{color:#fff}
+.main-nav a[aria-current="page"]{color:#fff;border-bottom-color:var(--accent)}
+.page[hidden]{display:none}
+.page{padding-top:4px}
+.dash-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.dash-grid>*{min-width:0}
+.map-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:14px;align-items:start}
+.map-grid>*{min-width:0}
+.map-slot{min-width:0}
+[data-page="map"] #map,[data-page="map"] #googleMap,[data-page="map"] #appleMap{height:560px}
+[data-page="routes"] #map,[data-page="routes"] #googleMap,[data-page="routes"] #appleMap,
+[data-page="geofences"] #map,[data-page="geofences"] #googleMap,[data-page="geofences"] #appleMap{height:400px}
+[data-page="fleet"] .table-wrap.shipments-scroll{max-height:min(68vh,720px)}
+[data-page="routes"] #mapCard .explain,[data-page="geofences"] #mapCard .explain{display:none}
+.settings-card{max-width:820px;margin:14px auto}
+.settings-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.settings-tab{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:700;font-size:14px;min-height:40px}
+.settings-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.settings-section[hidden]{display:none}
+.settings-section{border-top:none;margin-top:8px;padding-top:0}
+@media (max-width:980px){.dash-grid,.map-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){
+  .brand p{display:none}
+  .main-nav a{padding:10px 9px;font-size:13.5px}
+  [data-page="map"] #map,[data-page="map"] #googleMap,[data-page="map"] #appleMap{height:420px}
+  [data-page="routes"] #map,[data-page="routes"] #googleMap,[data-page="routes"] #appleMap,
+  [data-page="geofences"] #map,[data-page="geofences"] #googleMap,[data-page="geofences"] #appleMap{height:320px}
+  [data-page="fleet"] .table-wrap.shipments-scroll{max-height:58vh}
+}
 </style>
 </head>
 <body>
@@ -540,25 +586,34 @@ body.map-fullscreen-open{overflow:hidden}
         <div class="brand-mark" aria-hidden="true">CT</div>
         <div>
           <h1>Logistics Control Tower</h1>
-          <p>Fleet tracking &amp; daily reporting — connect your own GPS server, or explore the two sample operations.</p>
+          <p>Fleet tracking &amp; daily reporting</p>
         </div>
       </div>
       <div class="top-actions">
         <button class="pill" id="serverPill" type="button" title="Connect your own GPS server in Settings"><span class="dot" id="serverDot"></span><span id="serverStatus">Sample data — connect your server</span></button>
         <span class="pill"><span class="dot" id="aiDot"></span><span id="aiStatus">AI offline — add your key</span></span>
         <button class="btn ghost-dark" id="guideBtn" type="button">? How it works</button>
-        <a class="btn ghost-dark" href="#deviceLink" style="text-decoration:none">📡 Device Link</a>
-        <a class="btn ghost-dark" href="#admin" style="text-decoration:none">🛠 Admin</a>
-        <button class="btn ghost-dark" id="openMapSettings" type="button">🗺 Add map key</button>
-        <button class="btn ghost-dark" id="openSettings" type="button">⚙ Settings — Server, AI, Map</button>
       </div>
     </div>
-    <div class="sample-banner" id="dataBanner"><strong>Sample data.</strong> Explore the two sample operations freely — or connect your own GPS server in Settings (Traccar or any JSON API, your own trackers) and this tower runs on your live fleet. No subscription here.</div>
   </div>
 </header>
+  <nav class="main-nav" aria-label="Main">
+    <div class="main-nav-in">
+      <a href="#/dashboard" data-nav="dashboard" aria-current="page">Dashboard</a>
+      <a href="#/map" data-nav="map">Map</a>
+      <a href="#/fleet" data-nav="fleet">Fleet</a>
+      <a href="#/routes" data-nav="routes">Routes</a>
+      <a href="#/geofences" data-nav="geofences">Geofences</a>
+      <a href="#/devices" data-nav="devices">Devices</a>
+      <a href="#/reports" data-nav="reports">Reports</a>
+      <a href="#/admin" data-nav="admin">Admin</a>
+      <a href="#/settings" data-nav="settings">Settings</a>
+    </div>
+  </nav>
 
 <main class="wrap">
-
+  <div class="page" data-page="dashboard">
+    <div class="sample-banner" id="dataBanner"><strong>Sample data.</strong> Explore the two sample operations freely — or connect your own GPS server in Settings (Traccar or any JSON API, your own trackers) and this tower runs on your live fleet. No subscription here.</div>
   <!-- Mode switch -->
   <div class="modes" role="group" aria-label="Choose operation">
     <button class="mode-btn" id="modeEurope" type="button" aria-pressed="true">
@@ -573,7 +628,7 @@ body.map-fullscreen-open{overflow:hidden}
     </button>
   </div>
 
-  <p class="explain explain-strip" id="explainStrip"><strong>What am I looking at?</strong> A control tower: one screen that turns messy daily fleet data into exceptions to act on. Switch between the two sample operations above — everything below (map, alerts, table, briefing) updates to match. All figures are sample data until you connect your own server in Settings.</p>
+  <p class="explain explain-strip" id="explainStrip"><strong>What am I looking at?</strong> A control tower: one screen that turns messy daily fleet data into exceptions to act on. Switch between the two sample operations — every page (map, fleet, alerts, briefing) updates to match. Use the navigation above to move between tasks. All figures are sample data until you connect your own server in Settings.</p>
   <!-- KPIs -->
   <section class="kpis" aria-label="Key figures">
     <div class="kpi"><div class="k-label">Vehicles tracked</div><div class="k-val" id="kVehicles">–</div><div class="k-note" id="kVehiclesNote">sample fleet</div></div>
@@ -582,16 +637,57 @@ body.map-fullscreen-open{overflow:hidden}
     <div class="kpi alert-k"><div class="k-label" id="kLateLabel">Late / border hold</div><div class="k-val" id="kLate">–</div><div class="k-note">needs action now</div></div>
     <div class="kpi"><div class="k-label">No update</div><div class="k-val" id="kSilent">–</div><div class="k-note" id="kSilentNote">silent &gt; 6 hours</div></div>
   </section>
-
-  <div class="grid">
+  <div class="dash-grid">
     <div>
-      <!-- Map -->
-      <section class="card" id="mapCard" aria-label="Fleet map">
+<section class="card" aria-label="Exception queue">
+        <div class="card-head">
+          <div><h2>Exception queue</h2><p class="sub">Ingest → validate → flag → triage. Worst first.</p></div>
+          <span class="tag data-tag" data-sample="Sample data" data-live="Live server">Sample data</span>
+        </div>
+        <div class="alert-list" id="alertList"></div>
+      </section>
+    </div>
+    <div>
+<section class="card" id="followCard" aria-label="Follow and analyse the fleet">
+        <div class="card-head">
+          <div><h2>Follow &amp; Analyse the Fleet</h2></div>
+          <span class="tag ai">AI</span>
+        </div>
+        <div class="suggest" id="suggest"></div>
+        <div class="chat-log" id="chatLog">
+          <div class="msg ai" id="chatWelcome">Add your API key in Settings, then ask me anything about this fleet — for example which shipments need attention first, and why.</div>
+        </div>
+        <form class="chat-row" id="chatForm">
+          <input id="chatInput" placeholder="Ask about this fleet…" aria-label="Ask about this fleet" autocomplete="off">
+          <button class="btn primary" id="chatSend" type="submit">Ask</button>
+        </form>
+        <div class="error-box" id="chatError"></div>
+      </section>
+    </div>
+  </div>
+<section class="card" aria-label="AI daily briefing">
+    <div class="card-head">
+      <div><h2>Daily briefing</h2><p class="sub">Generated from the fleet data currently on screen.</p></div>
+      <span class="tag off" id="briefTag">Offline sample</span>
+    </div>
+    <p class="explain"><strong>Offline vs live:</strong> with no key, this is a rule-based summary of the data on screen and is labelled offline — never passed off as AI. Add your own API key in Settings and the same panel becomes a live AI briefing from your provider. Your key stays in your browser and is sent only to that provider.</p>
+    <div class="briefing" id="briefing"></div>
+    <div class="error-box" id="briefError"></div>
+    <div class="btn-row">
+      <button class="btn primary" id="genBrief" type="button">✦ Generate AI briefing</button>
+      <button class="btn" id="briefSettings" type="button">Add API key in Settings</button>
+    </div>
+  </section>
+  </div>
+  <div class="page" data-page="map" hidden>
+  <div class="map-grid">
+    <div class="map-slot" id="mapSlotMap">
+<section class="card" id="mapCard" aria-label="Fleet map">
         <div class="card-head">
           <div><h2 id="mapTitle">Europe freight corridor</h2><p class="sub" id="mapSub">Truck icons stay visible zoomed out; colour = status, arrow = direction of travel. Click a truck, alert or table row — everything stays in sync.</p></div>
           <span class="tag data-tag" data-sample="Sample data" data-live="Live server">Sample data</span>
         </div>
-        <p class="explain"><strong>Why a map?</strong> Position makes problems obvious: a cluster stuck at a border or a vehicle far from its route stands out instantly. Click any marker to load that shipment in the detail panel. Positions arrive from vehicle devices — see the <a href="#deviceLink">Device Link</a> section below for how trackers and driver phones feed this map. Pick a map style below — map providers are bring-your-own-key like AI, and CARTO is the default (Voyager, Positron/Light, Dark Matter, Voyager No Labels; free key in Settings, CARTO tiles require a key since Sep 2026). OpenStreetMap and Esri Satellite work keyless; TomTom, Mapbox, Google Maps and Apple Maps use your own keys from Settings.</p>
+        <p class="explain"><strong>Why a map?</strong> Position makes problems obvious: a cluster stuck at a border or a vehicle far from its route stands out instantly. Click any marker to load that shipment in the detail panel. Positions arrive from vehicle devices — see the <a href="#/devices">Devices</a> page for how trackers and driver phones feed this map. Pick a map style below — map providers are bring-your-own-key like AI, and CARTO is the default (Voyager, Positron/Light, Dark Matter, Voyager No Labels; free key in Settings, CARTO tiles require a key since Sep 2026). OpenStreetMap and Esri Satellite work keyless; TomTom, Mapbox, Google Maps and Apple Maps use your own keys from Settings.</p>
         <div class="map-style-row">
           <label for="mapStyleSelect">Map style</label>
           <select id="mapStyleSelect" aria-label="Map style">
@@ -647,67 +743,24 @@ body.map-fullscreen-open{overflow:hidden}
           <span><i class="lg-route"></i>Highway route (OSRM road geometry) — trucks drive on it; arrow = direction of travel</span>
           <span><i class="lg-route-done"></i>Travelled (selected / device-linked)</span>
           <span><i class="lg-route-rest"></i>Remaining route</span>
-          <span><i class="lg-user-route"></i>Your route (added in Admin; dashed = straight-line fallback)</span>
-          <span>Geofence (Admin): <i class="lg-geo" style="color:#0e7c86;background:rgba(14,124,134,.18)"></i>depot <i class="lg-geo" style="color:#2563eb;background:rgba(37,99,235,.18)"></i>customer <i class="lg-geo" style="color:#6d28d9;background:rgba(109,40,217,.18)"></i>border <i class="lg-geo" style="color:#c0392b;background:rgba(192,57,43,.2)"></i>restricted</span>
+          <span><i class="lg-user-route"></i>Your route (added on the Routes page; dashed = straight-line fallback)</span>
+          <span>Geofence: <i class="lg-geo" style="color:#0e7c86;background:rgba(14,124,134,.18)"></i>depot <i class="lg-geo" style="color:#2563eb;background:rgba(37,99,235,.18)"></i>customer <i class="lg-geo" style="color:#6d28d9;background:rgba(109,40,217,.18)"></i>border <i class="lg-geo" style="color:#c0392b;background:rgba(192,57,43,.2)"></i>restricted</span>
         </div>
         <p class="map-note" id="routeCountNote"></p>
         <div class="map-note-row"><p class="map-note" id="mapNote">Using OpenStreetMap Standard tiles — add a CARTO key in Settings to activate CARTO styles.</p><button class="btn small" id="mapSettingsBtn" type="button">Add CARTO key in Settings</button></div>
         <p class="map-focus" id="mapFocusStatus" aria-live="polite"></p>
       </section>
     </div>
-
     <div>
-      <!-- Alerts -->
-      <section class="card" aria-label="Exception queue">
-        <div class="card-head">
-          <div><h2>Exception queue</h2><p class="sub">Ingest → validate → flag → triage. Worst first.</p></div>
-          <span class="tag data-tag" data-sample="Sample data" data-live="Live server">Sample data</span>
-        </div>
-        <div class="alert-list" id="alertList"></div>
-      </section>
-
-      <!-- Detail -->
-      <section class="card" aria-label="Selected shipment detail" id="detailCard">
+<section class="card" aria-label="Selected shipment detail" id="detailCard">
         <div class="card-head"><div><h2>Shipment detail</h2><p class="sub">Timeline for the selected movement.</p></div><span class="tag data-tag" data-sample="Sample data" data-live="Live server">Sample data</span></div>
         <div id="detail"><p class="detail-empty">Select a marker, alert or table row to see its checkpoint timeline.</p></div>
       </section>
-
-      <!-- Follow & analyse the fleet -->
-      <section class="card" id="followCard" aria-label="Follow and analyse the fleet">
-        <div class="card-head">
-          <div><h2>Follow &amp; Analyse the Fleet</h2></div>
-          <span class="tag ai">AI</span>
-        </div>
-        <div class="suggest" id="suggest"></div>
-        <div class="chat-log" id="chatLog">
-          <div class="msg ai" id="chatWelcome">Add your API key in Settings, then ask me anything about this fleet — for example which shipments need attention first, and why.</div>
-        </div>
-        <form class="chat-row" id="chatForm">
-          <input id="chatInput" placeholder="Ask about this fleet…" aria-label="Ask about this fleet" autocomplete="off">
-          <button class="btn primary" id="chatSend" type="submit">Ask</button>
-        </form>
-        <div class="error-box" id="chatError"></div>
-      </section>
     </div>
   </div>
-
-  <!-- AI briefing: full container width, below the map/alerts grid -->
-  <section class="card" aria-label="AI daily briefing">
-    <div class="card-head">
-      <div><h2>Daily briefing</h2><p class="sub">Generated from the fleet data currently on screen.</p></div>
-      <span class="tag off" id="briefTag">Offline sample</span>
-    </div>
-    <p class="explain"><strong>Offline vs live:</strong> with no key, this is a rule-based summary of the data on screen and is labelled offline — never passed off as AI. Add your own API key in Settings and the same panel becomes a live AI briefing from your provider. Your key stays in your browser and is sent only to that provider.</p>
-    <div class="briefing" id="briefing"></div>
-    <div class="error-box" id="briefError"></div>
-    <div class="btn-row">
-      <button class="btn primary" id="genBrief" type="button">✦ Generate AI briefing</button>
-      <button class="btn" id="briefSettings" type="button">Add API key in Settings</button>
-    </div>
-  </section>
-
-  <!-- Table: full container width, below the map/alerts grid -->
-  <section class="card shipments-card" aria-label="Vehicles and shipments">
+  </div>
+  <div class="page" data-page="fleet" hidden>
+<section class="card shipments-card" aria-label="Vehicles and shipments">
     <div class="card-head">
       <div><h2 id="tableTitle">Shipments &amp; vehicles</h2><p class="sub">Search, filter by exception, or describe what you want in plain English and let AI set the filter.</p></div>
       <span class="tag data-tag" data-sample="Sample data" data-live="Live server">Sample data</span>
@@ -737,9 +790,93 @@ body.map-fullscreen-open{overflow:hidden}
     </div>
     <p class="count-note" id="countNote"></p>
   </section>
-
-  <!-- Device Link -->
-  <section class="card" id="deviceLink" aria-label="Device Link — vehicle tracking">
+  </div>
+  <div class="page" data-page="routes" hidden>
+  <div class="map-slot" id="mapSlotRoutes"></div>
+  <section class="card" id="routesCard" aria-label="Routes">
+    <div class="card-head"><div><h2 id="routesHeading">Routes</h2><p class="sub">Add a route by place search, clicking the map above, or coordinates. On save it draws the real road route (OSRM) on the map. <span class="count-note" id="admRouteCount"></span></p></div></div>
+    <div class="ok-box adm-msg-box" role="status" aria-live="polite"></div>
+    <p class="sub" style="color:var(--muted);font-size:13.5px;margin:0">Add a route by place search, clicking the map, or lat,lng. Saving fetches the real driving route (OSRM) and draws it on the map straight away.</p>
+    <div id="routesSection">
+      <div class="field" style="max-width:520px"><label for="routeName">Route name</label><input id="routeName" type="text" autocomplete="off" placeholder="e.g. London → Manchester"></div>
+      <div class="routes-form">
+        <div id="routeOriginPoint"></div>
+        <div id="routeDestPoint"></div>
+      </div>
+      <div id="routeViaPoints" style="display:flex;flex-direction:column;gap:12px;margin-top:12px"></div>
+      <div class="btn-row">
+        <button class="btn" id="routeAddStopBtn" type="button">+ Add via / checkpoint stop</button>
+        <button class="btn primary" id="routeSaveBtn" type="button">Save route &amp; draw on map</button>
+        <button class="btn" id="routeClearBtn" type="button">Clear form</button>
+      </div>
+      <p class="count-note" id="routeFormStatus" role="status" aria-live="polite"></p>
+      <div class="route-list" id="routeList"></div>
+    </div>
+  </section>
+  </div>
+  <div class="page" data-page="geofences" hidden>
+  <div class="map-slot" id="mapSlotGeofences"></div>
+  <section class="card" id="geofencesCard" aria-label="Geofences">
+    <div class="card-head"><div><h2 id="geofencesHeading">Geofences</h2><p class="sub">Circle or polygon zones drawn on the map above — enter/exit, dwell and restricted-zone alerts feed the exception queue. <span class="count-note" id="admGeoCount"></span></p></div></div>
+    <div class="ok-box adm-msg-box" role="status" aria-live="polite"></div>
+    <p class="sub" style="color:var(--muted);font-size:13.5px;margin:0">Draw a zone on the map — circle or polygon. Vehicles entering/leaving are logged; restricted-zone entry and long dwell raise exceptions. Off-route vehicles (assigned route, threshold in Alert rules) raise exceptions too.</p>
+    <div id="geofencesSection">
+      <div class="geo-form">
+        <div class="geo-box">
+          <h4>New zone</h4>
+          <div class="field" style="margin-top:0"><label for="geoName">Zone name</label><input id="geoName" type="text" autocomplete="off" placeholder="e.g. Rotterdam depot"></div>
+          <div class="field"><label for="geoType">Type</label>
+            <select id="geoType">
+              <option value="depot">Depot</option>
+              <option value="customer">Customer site</option>
+              <option value="border">Border area</option>
+              <option value="restricted">Restricted</option>
+            </select></div>
+          <div class="field"><label>Shape</label>
+            <div class="geo-shape-row" role="group" aria-label="Geofence shape">
+              <button class="btn small" id="geoShapeCircle" type="button" aria-pressed="true">● Circle</button>
+              <button class="btn small" id="geoShapePolygon" type="button" aria-pressed="false">⬠ Polygon</button>
+            </div></div>
+        </div>
+        <div class="geo-box" id="geoCircleBox">
+          <h4>Circle</h4>
+          <div class="field" style="margin-top:0"><label for="geoCentre">Centre lat,lng</label>
+            <input id="geoCentre" class="mono" type="text" autocomplete="off" spellcheck="false" placeholder="51.9244, 4.4777"></div>
+          <div class="btn-row"><button class="btn small geo-pick" id="geoPickCentre" type="button" aria-pressed="false">◎ Pick centre on map</button></div>
+          <div class="field"><label for="geoRadiusRange">Radius (metres)</label>
+            <div class="geo-radius-row">
+              <input id="geoRadiusRange" type="range" min="100" max="20000" step="50" value="1000" aria-label="Geofence radius in metres (slider)">
+              <input id="geoRadius" type="number" min="50" max="100000" step="50" value="1000" aria-label="Geofence radius in metres">
+            </div></div>
+          <div class="geo-status" id="geoCircleStatus">No centre yet — pick it on the map or enter lat,lng.</div>
+        </div>
+        <div class="geo-box" id="geoPolygonBox" style="display:none">
+          <h4>Polygon</h4>
+          <div class="btn-row" style="margin-top:0">
+            <button class="btn small geo-pick" id="geoPickPolygon" type="button" aria-pressed="false">◎ Add points on map</button>
+            <button class="btn small" id="geoUndoPoint" type="button">Undo point</button>
+            <button class="btn small" id="geoClearPoints" type="button">Clear points</button>
+          </div>
+          <div class="field"><label for="geoPointCoords">Or add a point by lat,lng</label>
+            <div class="route-search-row"><input id="geoPointCoords" class="mono" type="text" autocomplete="off" spellcheck="false" placeholder="51.9244, 4.4777">
+            <button class="btn" id="geoAddPoint" type="button">Add point</button></div></div>
+          <div class="geo-status" id="geoPolygonStatus">No points yet — add at least 3 on the map.</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="geoSaveBtn" type="button">Save geofence &amp; draw on map</button>
+        <button class="btn" id="geoClearBtn" type="button">Clear form</button>
+      </div>
+      <p class="count-note" id="geoFormStatus" role="status" aria-live="polite"></p>
+      <div class="geo-list" id="geoList"></div>
+      <h4 class="admin-h" style="margin-top:16px;font-size:14px">Zone &amp; route events <span class="count-note" id="geoEventCount"></span></h4>
+      <ul class="geo-events" id="geoEvents"></ul>
+      <div class="btn-row"><button class="btn small danger" id="geoEventsClear" type="button">Clear events</button></div>
+    </div>
+  </section>
+  </div>
+  <div class="page" data-page="devices" hidden>
+<section class="card" id="deviceLink" aria-label="Device Link — vehicle tracking">
     <div class="card-head">
       <div><h2>Device Link — how the vehicles are tracked</h2>
       <p class="sub">No device feed, no tracking: without pings from the vehicles, a control tower only has yesterday's daily export. Trackers and driver phones ping your own server — connect it in Settings and this tower plots live positions. Until then, the simulated feed below shows how it works on sample vehicles.</p></div>
@@ -830,12 +967,101 @@ body.map-fullscreen-open{overflow:hidden}
       </div>
     </div>
   </section>
-
-  <!-- Admin panel -->
-  <section class="card" id="admin" aria-label="Admin panel">
+  </div>
+  <div class="page" data-page="reports" hidden>
+<section class="card" aria-label="Daily Report Builder">
+    <div class="card-head">
+      <div><h2>Daily Report Builder — the Power Query proof</h2>
+      <p class="sub">This is the Europe freight workflow recreated: a messy daily export goes in, the same cleaning steps Power Query ran are applied visibly, and a clean daily report comes out. Before: ~1 hour of manual fixing every morning. After: refresh.</p></div>
+      <span class="tag">Sample data</span>
+    </div>
+    <p class="explain"><strong>What am I looking at?</strong> The actual morning problem in a European freight operation: the daily export arrived with duplicate rows, plates written three ways, mixed date formats and blank ETAs. Fixing that by hand took about an hour a day. Press “Run cleaning steps” and watch the Power Query recipe do it instead — each step below explains what it fixed and why.</p>
+    <h3 style="font-size:15px;margin-bottom:8px">1 · Messy source file (as it arrived)</h3>
+    <div class="table-wrap"><table class="messy" style="min-width:640px">
+      <thead><tr><th>Plate (raw)</th><th>Date (raw)</th><th>City</th><th>ETA</th><th>Status (raw)</th></tr></thead>
+      <tbody id="messyBody"></tbody>
+    </table></div>
+    <div class="btn-row">
+      <button class="btn primary" id="runClean" type="button">▶ Run cleaning steps</button>
+      <button class="btn" id="dlMessy" type="button">Download messy CSV</button>
+    </div>
+    <h3 style="font-size:15px;margin:18px 0 4px">2 · Cleaning steps (the Power Query recipe)</h3>
+    <div class="steps" id="steps">
+      <div class="step"><div class="s-num">STEP 1</div><div class="s-name">Remove duplicates</div><div class="s-desc">The same vehicle reported twice would double-count the fleet. Exact plate + city repeats are dropped first.</div><div class="s-result">Waiting to run…</div></div>
+      <div class="step"><div class="s-num">STEP 2</div><div class="s-name">Normalise plates &amp; dates</div><div class="s-desc">“euab123”, “EU-CD-456” and three date formats become one consistent format, so sorting, joining and reporting actually work.</div><div class="s-result">Waiting to run…</div></div>
+      <div class="step"><div class="s-num">STEP 3</div><div class="s-name">Merge lookup (route table)</div><div class="s-desc">Each cleaned row is joined to the route/customer lookup — the merge a person used to do by eye with VLOOKUPs.</div><div class="s-result">Waiting to run…</div></div>
+      <div class="step"><div class="s-num">STEP 4</div><div class="s-name">Flag missing ETAs</div><div class="s-desc">Blank ETAs are flagged for a human to chase, never silently guessed. A flagged gap is honest; an invented time is not.</div><div class="s-result">Waiting to run…</div></div>
+    </div>
+    <div id="cleanOut" style="display:none">
+      <h3 style="font-size:15px;margin-bottom:8px">3 · Clean daily report</h3>
+      <div class="table-wrap"><table style="min-width:640px">
+        <thead><tr><th>Plate</th><th>Date</th><th>City</th><th>Route</th><th>ETA</th><th>Status</th></tr></thead>
+        <tbody id="cleanBody"></tbody>
+      </table></div>
+      <div class="btn-row">
+        <button class="btn primary" id="dlReport" type="button">⬇ Download daily report (CSV)</button>
+        <button class="btn" id="dlPQ" type="button">⬇ Power Query (M) code</button>
+        <button class="btn" id="copyPQ" type="button">Copy M code</button>
+      </div>
+      <p class="count-note" id="copyNote"></p>
+    </div>
+    <details>
+      <summary>See the Power Query (M) code behind these steps</summary>
+      <pre id="pqCode"></pre>
+    </details>
+  </section>
+  <div class="grid">
+    <div>
+<section class="card" aria-label="Audit log" id="auditCard">
+      <div class="card-head"><div><h2>Audit log</h2><p class="sub">Admin actions and automated corrections are recorded — nothing is silently overwritten.</p></div><span class="tag">Admin + sample</span></div>
+      <p class="explain"><strong>Why log corrections?</strong> Automation you cannot audit is automation you cannot trust. Every duplicate removed, ETA flagged and value changed is recorded, so a manager can always answer “what did the system change, and when?”</p>
+      <ul class="audit" id="auditList"></ul>
+    </section>
+    </div>
+    <div>
+<section class="card" aria-label="How the AI works">
+      <div class="card-head"><div><h2>How the AI works here</h2><p class="sub">Real API calls, your key, your provider.</p></div><span class="tag ai">AI</span></div>
+      <ol class="method">
+        <li><strong>You bring the key.</strong> Settings accepts Claude (Anthropic) natively via its Messages API, plus any OpenAI-compatible provider — OpenAI, Venice AI, OpenRouter or a custom endpoint. The key is stored only in your browser and sent only to the provider you choose. (Claude keys come from console.anthropic.com; a Claude subscription is not an API key.)</li>
+        <li><strong>Grounded, not guessing.</strong> Each request includes the fleet data currently on screen and instructs the model to answer from that data only.</li>
+        <li><strong>Labelled output.</strong> Every AI answer names the provider and model that produced it. With no key, the briefing is a clearly labelled offline sample — never dressed up as live AI.</li>
+        <li><strong>Your fleet server.</strong> Settings → Server connects Traccar or any JSON positions API you run — map, table, exceptions and briefing then run on live positions from your own trackers. No subscription here; Traccar itself is free open-source software.</li>
+        <li><strong>Map basemap.</strong> Leaflet map that works keyless on OpenStreetMap for every visitor. Add your own free CARTO key in Settings for the CARTO style family (Voyager default, Positron/Light, Dark Matter, Voyager No Labels) — CARTO tiles require a key since Sep 2026, and your key is stored only in your browser. OpenStreetMap and Esri Satellite work keyless; TomTom, Mapbox, Google Maps and Apple Maps are bring-your-own-key too.</li>
+      </ol>
+      <div class="btn-row"><button class="btn" id="howSettings" type="button">Open Settings</button></div>
+    </section>
+    </div>
+  </div>
+<section class="card" aria-label="How it works and architecture">
+    <div class="card-head"><div><h2>How it works — from messy export to daily report</h2>
+    <p class="sub">The pipeline behind the sample operations. In real operations it ran in Excel Power Query and AI reporting tools; here the same steps run visibly in your browser on sample data — connect your own server and the same tower runs on live positions.</p></div></div>
+    <div class="flow">
+      <div class="flow-step"><div class="f-num">STEP 1 · INPUT</div><h3>Device pings + raw exports</h3><p>GPS trackers / driver phones ping positions via Traccar, webhook or MQTT (see Device Link), while daily exports still arrive inconsistent: duplicates, mixed formats, missing ETAs.</p></div>
+      <div class="flow-step"><div class="f-num">STEP 2 · CLEAN</div><h3>Power Query clean &amp; validate</h3><p>Dedupe, normalise plates and dates, merge route lookups, flag gaps instead of guessing them.</p></div>
+      <div class="flow-step"><div class="f-num">STEP 3 · SEE</div><h3>Control tower + map</h3><p>KPIs, exception queue and a Leaflet map view (OpenStreetMap keyless, optional CARTO key) show what needs action, worst first.</p></div>
+      <div class="flow-step"><div class="f-num">STEP 4 · EXPLAIN</div><h3>AI API briefing</h3><p>Your own Claude or OpenAI-compatible key generates the briefing and answers questions, grounded in the data on screen.</p></div>
+      <div class="flow-step"><div class="f-num">STEP 5 · OUTPUT</div><h3>Daily report</h3><p>A clean, downloadable report plus an audit log of every correction the automation made.</p></div>
+    </div>
+    <div class="ops-grid">
+      <div class="ba"><h3>Europe Freight</h3><ul><li>Power Query daily reporting replaced ~1 hour of manual spreadsheet fixing every morning</li><li><strong>1 hr/day saved</strong> · 50+ vehicles · 3–4 cross-border Europe shipments weekly</li></ul></div>
+      <div class="ba"><h3>USA Delivery Fleet</h3><ul><li>AI reporting summarised delivery times and surfaced exceptions across 8 states in the USA</li><li><strong>2 hrs/day saved</strong> · 100+ vehicles tracked</li></ul></div>
+    </div>
+    <h3 style="font-size:15px;margin:14px 0 4px">Skills this demonstrates</h3>
+    <div class="skills"><span>Excel Power Query (M)</span><span>Data cleaning &amp; validation</span><span>Exception triage</span><span>AI API integration — Claude + OpenAI-compatible, bring-your-own-key</span><span>GPS device ingestion — Traccar / webhook / MQTT</span><span>Bring-your-own-server — Traccar / JSON API</span><span>Leaflet / OpenStreetMap / CARTO (bring-your-own-key)</span><span>Admin, Routes &amp; Geofences pages — route-deviation alerts, vehicles, devices, alert rules</span><span>Audit logging</span><span>Operational reporting</span></div>
+    <p class="sub">Source, Excel workbook replica, Power Query (M) code and sample-data CSVs are in the public repo:
+    <a href="https://github.com/sezzo3/logistics-control-tower" target="_blank" rel="noopener">github.com/sezzo3/logistics-control-tower</a>.</p>
+    <div class="btn-row">
+      <button class="btn primary" id="archTour" type="button">▶ Take the guided tour</button>
+      <button class="btn" id="archGuide" type="button">Reopen the “Start here” guide</button>
+      <a class="btn" href="https://github.com/sezzo3/logistics-control-tower" target="_blank" rel="noopener">View on GitHub ↗</a>
+    </div>
+  </section>
+  </div>
+  <div class="page" data-page="admin" hidden>
+<section class="card" id="admin" aria-label="Admin panel">
     <div class="card-head">
       <div><h2>Admin panel</h2>
-      <p class="sub">Connection, routes, geofences, vehicles &amp; devices, alert rules, keys and data — saved in this browser. Works on sample data or your live server; multi-user logins would need a backend.</p></div>
+      <p class="sub">Connection, vehicles &amp; devices, alert rules, keys and data — saved in this browser. Routes and geofences have their own pages in the navigation. Works on sample data or your live server; multi-user logins would need a backend.</p></div>
       <span class="tag data-tag" data-sample="Sample data" data-live="Live server">Sample data</span>
     </div>
     <div class="admin-grid">
@@ -891,81 +1117,7 @@ body.map-fullscreen-open{overflow:hidden}
         <p class="count-note" id="admSecretsNote">Export excludes API keys and tokens by default. Turn this on only for a private backup you control.</p>
       </div>
     </div>
-    <div class="ok-box" id="admMsg" role="status" aria-live="polite"></div>
-
-    <h3 class="admin-h" id="routesHeading" style="margin-top:18px">Routes <span class="count-note" id="admRouteCount"></span></h3>
-    <p class="sub" style="color:var(--muted);font-size:13.5px;margin:0">Add a route by place search, clicking the map, or lat,lng. Saving fetches the real driving route (OSRM) and draws it on the map straight away.</p>
-    <div id="routesSection">
-      <div class="field" style="max-width:520px"><label for="routeName">Route name</label><input id="routeName" type="text" autocomplete="off" placeholder="e.g. London → Manchester"></div>
-      <div class="routes-form">
-        <div id="routeOriginPoint"></div>
-        <div id="routeDestPoint"></div>
-      </div>
-      <div id="routeViaPoints" style="display:flex;flex-direction:column;gap:12px;margin-top:12px"></div>
-      <div class="btn-row">
-        <button class="btn" id="routeAddStopBtn" type="button">+ Add via / checkpoint stop</button>
-        <button class="btn primary" id="routeSaveBtn" type="button">Save route &amp; draw on map</button>
-        <button class="btn" id="routeClearBtn" type="button">Clear form</button>
-      </div>
-      <p class="count-note" id="routeFormStatus" role="status" aria-live="polite"></p>
-      <div class="route-list" id="routeList"></div>
-    </div>
-
-    <h3 class="admin-h" id="geofencesHeading" style="margin-top:18px">Geofences <span class="count-note" id="admGeoCount"></span></h3>
-    <p class="sub" style="color:var(--muted);font-size:13.5px;margin:0">Draw a zone on the map — circle or polygon. Vehicles entering/leaving are logged; restricted-zone entry and long dwell raise exceptions. Off-route vehicles (assigned route, threshold in Alert rules) raise exceptions too.</p>
-    <div id="geofencesSection">
-      <div class="geo-form">
-        <div class="geo-box">
-          <h4>New zone</h4>
-          <div class="field" style="margin-top:0"><label for="geoName">Zone name</label><input id="geoName" type="text" autocomplete="off" placeholder="e.g. Rotterdam depot"></div>
-          <div class="field"><label for="geoType">Type</label>
-            <select id="geoType">
-              <option value="depot">Depot</option>
-              <option value="customer">Customer site</option>
-              <option value="border">Border area</option>
-              <option value="restricted">Restricted</option>
-            </select></div>
-          <div class="field"><label>Shape</label>
-            <div class="geo-shape-row" role="group" aria-label="Geofence shape">
-              <button class="btn small" id="geoShapeCircle" type="button" aria-pressed="true">● Circle</button>
-              <button class="btn small" id="geoShapePolygon" type="button" aria-pressed="false">⬠ Polygon</button>
-            </div></div>
-        </div>
-        <div class="geo-box" id="geoCircleBox">
-          <h4>Circle</h4>
-          <div class="field" style="margin-top:0"><label for="geoCentre">Centre lat,lng</label>
-            <input id="geoCentre" class="mono" type="text" autocomplete="off" spellcheck="false" placeholder="51.9244, 4.4777"></div>
-          <div class="btn-row"><button class="btn small geo-pick" id="geoPickCentre" type="button" aria-pressed="false">◎ Pick centre on map</button></div>
-          <div class="field"><label for="geoRadiusRange">Radius (metres)</label>
-            <div class="geo-radius-row">
-              <input id="geoRadiusRange" type="range" min="100" max="20000" step="50" value="1000" aria-label="Geofence radius in metres (slider)">
-              <input id="geoRadius" type="number" min="50" max="100000" step="50" value="1000" aria-label="Geofence radius in metres">
-            </div></div>
-          <div class="geo-status" id="geoCircleStatus">No centre yet — pick it on the map or enter lat,lng.</div>
-        </div>
-        <div class="geo-box" id="geoPolygonBox" style="display:none">
-          <h4>Polygon</h4>
-          <div class="btn-row" style="margin-top:0">
-            <button class="btn small geo-pick" id="geoPickPolygon" type="button" aria-pressed="false">◎ Add points on map</button>
-            <button class="btn small" id="geoUndoPoint" type="button">Undo point</button>
-            <button class="btn small" id="geoClearPoints" type="button">Clear points</button>
-          </div>
-          <div class="field"><label for="geoPointCoords">Or add a point by lat,lng</label>
-            <div class="route-search-row"><input id="geoPointCoords" class="mono" type="text" autocomplete="off" spellcheck="false" placeholder="51.9244, 4.4777">
-            <button class="btn" id="geoAddPoint" type="button">Add point</button></div></div>
-          <div class="geo-status" id="geoPolygonStatus">No points yet — add at least 3 on the map.</div>
-        </div>
-      </div>
-      <div class="btn-row">
-        <button class="btn primary" id="geoSaveBtn" type="button">Save geofence &amp; draw on map</button>
-        <button class="btn" id="geoClearBtn" type="button">Clear form</button>
-      </div>
-      <p class="count-note" id="geoFormStatus" role="status" aria-live="polite"></p>
-      <div class="geo-list" id="geoList"></div>
-      <h4 class="admin-h" style="margin-top:16px;font-size:14px">Zone &amp; route events <span class="count-note" id="geoEventCount"></span></h4>
-      <ul class="geo-events" id="geoEvents"></ul>
-      <div class="btn-row"><button class="btn small danger" id="geoEventsClear" type="button">Clear events</button></div>
-    </div>
+    <div class="ok-box adm-msg-box" id="admMsg" role="status" aria-live="polite"></div>
 
     <h3 class="admin-h" style="margin-top:16px">Vehicles &amp; devices <span class="count-note" id="admVehCount"></span></h3>
     <p class="sub" id="admVehNote" style="color:var(--muted);font-size:13.5px;margin:0"></p>
@@ -1000,152 +1152,18 @@ body.map-fullscreen-open{overflow:hidden}
       </div>
     </div>
   </section>
-
-  <!-- Report builder -->
-  <section class="card" aria-label="Daily Report Builder">
-    <div class="card-head">
-      <div><h2>Daily Report Builder — the Power Query proof</h2>
-      <p class="sub">This is the Europe freight workflow recreated: a messy daily export goes in, the same cleaning steps Power Query ran are applied visibly, and a clean daily report comes out. Before: ~1 hour of manual fixing every morning. After: refresh.</p></div>
-      <span class="tag">Sample data</span>
-    </div>
-    <p class="explain"><strong>What am I looking at?</strong> The actual morning problem in a European freight operation: the daily export arrived with duplicate rows, plates written three ways, mixed date formats and blank ETAs. Fixing that by hand took about an hour a day. Press “Run cleaning steps” and watch the Power Query recipe do it instead — each step below explains what it fixed and why.</p>
-    <h3 style="font-size:15px;margin-bottom:8px">1 · Messy source file (as it arrived)</h3>
-    <div class="table-wrap"><table class="messy" style="min-width:640px">
-      <thead><tr><th>Plate (raw)</th><th>Date (raw)</th><th>City</th><th>ETA</th><th>Status (raw)</th></tr></thead>
-      <tbody id="messyBody"></tbody>
-    </table></div>
-    <div class="btn-row">
-      <button class="btn primary" id="runClean" type="button">▶ Run cleaning steps</button>
-      <button class="btn" id="dlMessy" type="button">Download messy CSV</button>
-    </div>
-    <h3 style="font-size:15px;margin:18px 0 4px">2 · Cleaning steps (the Power Query recipe)</h3>
-    <div class="steps" id="steps">
-      <div class="step"><div class="s-num">STEP 1</div><div class="s-name">Remove duplicates</div><div class="s-desc">The same vehicle reported twice would double-count the fleet. Exact plate + city repeats are dropped first.</div><div class="s-result">Waiting to run…</div></div>
-      <div class="step"><div class="s-num">STEP 2</div><div class="s-name">Normalise plates &amp; dates</div><div class="s-desc">“euab123”, “EU-CD-456” and three date formats become one consistent format, so sorting, joining and reporting actually work.</div><div class="s-result">Waiting to run…</div></div>
-      <div class="step"><div class="s-num">STEP 3</div><div class="s-name">Merge lookup (route table)</div><div class="s-desc">Each cleaned row is joined to the route/customer lookup — the merge a person used to do by eye with VLOOKUPs.</div><div class="s-result">Waiting to run…</div></div>
-      <div class="step"><div class="s-num">STEP 4</div><div class="s-name">Flag missing ETAs</div><div class="s-desc">Blank ETAs are flagged for a human to chase, never silently guessed. A flagged gap is honest; an invented time is not.</div><div class="s-result">Waiting to run…</div></div>
-    </div>
-    <div id="cleanOut" style="display:none">
-      <h3 style="font-size:15px;margin-bottom:8px">3 · Clean daily report</h3>
-      <div class="table-wrap"><table style="min-width:640px">
-        <thead><tr><th>Plate</th><th>Date</th><th>City</th><th>Route</th><th>ETA</th><th>Status</th></tr></thead>
-        <tbody id="cleanBody"></tbody>
-      </table></div>
-      <div class="btn-row">
-        <button class="btn primary" id="dlReport" type="button">⬇ Download daily report (CSV)</button>
-        <button class="btn" id="dlPQ" type="button">⬇ Power Query (M) code</button>
-        <button class="btn" id="copyPQ" type="button">Copy M code</button>
-      </div>
-      <p class="count-note" id="copyNote"></p>
-    </div>
-    <details>
-      <summary>See the Power Query (M) code behind these steps</summary>
-      <pre id="pqCode"></pre>
-    </details>
-  </section>
-
-  <div class="grid">
-    <!-- Audit log -->
-    <section class="card" aria-label="Audit log" id="auditCard">
-      <div class="card-head"><div><h2>Audit log</h2><p class="sub">Admin actions and automated corrections are recorded — nothing is silently overwritten.</p></div><span class="tag">Admin + sample</span></div>
-      <p class="explain"><strong>Why log corrections?</strong> Automation you cannot audit is automation you cannot trust. Every duplicate removed, ETA flagged and value changed is recorded, so a manager can always answer “what did the system change, and when?”</p>
-      <ul class="audit" id="auditList"></ul>
-    </section>
-
-    <!-- How it works -->
-    <section class="card" aria-label="How the AI works">
-      <div class="card-head"><div><h2>How the AI works here</h2><p class="sub">Real API calls, your key, your provider.</p></div><span class="tag ai">AI</span></div>
-      <ol class="method">
-        <li><strong>You bring the key.</strong> Settings accepts Claude (Anthropic) natively via its Messages API, plus any OpenAI-compatible provider — OpenAI, Venice AI, OpenRouter or a custom endpoint. The key is stored only in your browser and sent only to the provider you choose. (Claude keys come from console.anthropic.com; a Claude subscription is not an API key.)</li>
-        <li><strong>Grounded, not guessing.</strong> Each request includes the fleet data currently on screen and instructs the model to answer from that data only.</li>
-        <li><strong>Labelled output.</strong> Every AI answer names the provider and model that produced it. With no key, the briefing is a clearly labelled offline sample — never dressed up as live AI.</li>
-        <li><strong>Your fleet server.</strong> Settings → Server connects Traccar or any JSON positions API you run — map, table, exceptions and briefing then run on live positions from your own trackers. No subscription here; Traccar itself is free open-source software.</li>
-        <li><strong>Map basemap.</strong> Leaflet map that works keyless on OpenStreetMap for every visitor. Add your own free CARTO key in Settings for the CARTO style family (Voyager default, Positron/Light, Dark Matter, Voyager No Labels) — CARTO tiles require a key since Sep 2026, and your key is stored only in your browser. OpenStreetMap and Esri Satellite work keyless; TomTom, Mapbox, Google Maps and Apple Maps are bring-your-own-key too.</li>
-      </ol>
-      <div class="btn-row"><button class="btn" id="howSettings" type="button">Open Settings</button></div>
-    </section>
   </div>
+  <div class="page" data-page="settings" hidden>
+  <section class="card settings-card" aria-label="Settings">
 
-  
-  <!-- How it works / architecture -->
-  <section class="card" aria-label="How it works and architecture">
-    <div class="card-head"><div><h2>How it works — from messy export to daily report</h2>
-    <p class="sub">The pipeline behind the sample operations. In real operations it ran in Excel Power Query and AI reporting tools; here the same steps run visibly in your browser on sample data — connect your own server and the same tower runs on live positions.</p></div></div>
-    <div class="flow">
-      <div class="flow-step"><div class="f-num">STEP 1 · INPUT</div><h3>Device pings + raw exports</h3><p>GPS trackers / driver phones ping positions via Traccar, webhook or MQTT (see Device Link), while daily exports still arrive inconsistent: duplicates, mixed formats, missing ETAs.</p></div>
-      <div class="flow-step"><div class="f-num">STEP 2 · CLEAN</div><h3>Power Query clean &amp; validate</h3><p>Dedupe, normalise plates and dates, merge route lookups, flag gaps instead of guessing them.</p></div>
-      <div class="flow-step"><div class="f-num">STEP 3 · SEE</div><h3>Control tower + map</h3><p>KPIs, exception queue and a Leaflet map view (OpenStreetMap keyless, optional CARTO key) show what needs action, worst first.</p></div>
-      <div class="flow-step"><div class="f-num">STEP 4 · EXPLAIN</div><h3>AI API briefing</h3><p>Your own Claude or OpenAI-compatible key generates the briefing and answers questions, grounded in the data on screen.</p></div>
-      <div class="flow-step"><div class="f-num">STEP 5 · OUTPUT</div><h3>Daily report</h3><p>A clean, downloadable report plus an audit log of every correction the automation made.</p></div>
-    </div>
-    <div class="ops-grid">
-      <div class="ba"><h3>Europe Freight</h3><ul><li>Power Query daily reporting replaced ~1 hour of manual spreadsheet fixing every morning</li><li><strong>1 hr/day saved</strong> · 50+ vehicles · 3–4 cross-border Europe shipments weekly</li></ul></div>
-      <div class="ba"><h3>USA Delivery Fleet</h3><ul><li>AI reporting summarised delivery times and surfaced exceptions across 8 states in the USA</li><li><strong>2 hrs/day saved</strong> · 100+ vehicles tracked</li></ul></div>
-    </div>
-    <h3 style="font-size:15px;margin:14px 0 4px">Skills this demonstrates</h3>
-    <div class="skills"><span>Excel Power Query (M)</span><span>Data cleaning &amp; validation</span><span>Exception triage</span><span>AI API integration — Claude + OpenAI-compatible, bring-your-own-key</span><span>GPS device ingestion — Traccar / webhook / MQTT</span><span>Bring-your-own-server — Traccar / JSON API</span><span>Leaflet / OpenStreetMap / CARTO (bring-your-own-key)</span><span>Admin panel — routes, geofences, route-deviation alerts, vehicles, devices, alert rules</span><span>Audit logging</span><span>Operational reporting</span></div>
-    <p class="sub">Source, Excel workbook replica, Power Query (M) code and sample-data CSVs are in the public repo:
-    <a href="https://github.com/sezzo3/logistics-control-tower" target="_blank" rel="noopener">github.com/sezzo3/logistics-control-tower</a>.</p>
-    <div class="btn-row">
-      <button class="btn primary" id="archTour" type="button">▶ Take the guided tour</button>
-      <button class="btn" id="archGuide" type="button">Reopen the “Start here” guide</button>
-      <a class="btn" href="https://github.com/sezzo3/logistics-control-tower" target="_blank" rel="noopener">View on GitHub ↗</a>
-    </div>
-  </section>
-</main>
-
-
-<!-- Start here guide -->
-<div class="modal-back" id="guideBack" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
-  <div class="modal">
-    <span class="tag ai">Start here · 2 minutes</span>
-    <h2 id="guideTitle" style="margin-top:10px">What is this?</h2>
-    <p style="margin:8px 0 0">A working control tower by <strong>Sezgin Baktiaya</strong>, built from the method behind two logistics operations. Connect your own GPS server for live tracking, or explore the sample operations first.</p>
-    <div class="guide-cols">
-      <div class="guide-col"><h3>Europe Freight</h3>A European freight operation. Excel <strong>Power Query</strong> daily reporting saved <strong>1 hour/day</strong>, tracking <strong>50+ vehicles</strong> and <strong>3–4 cross-border Europe shipments a week</strong>.</div>
-      <div class="guide-col"><h3>USA Delivery Fleet</h3>A USA delivery operation. <strong>AI reporting</strong> saved <strong>2 hours/day</strong>, tracking delivery times for <strong>100+ vehicles across 8 states in the USA</strong>.</div>
-    </div>
-    <div class="guide-note"><strong>Sample data, honestly labelled — until you connect your server.</strong> The sample operations are fictional. Connect your own GPS server in Settings (Traccar or any JSON API) and the same tower runs on your live fleet; the banner and tags switch from SAMPLE to LIVE SERVER.</div>
-    <h3 style="font-size:16px">Try it in 2 minutes</h3>
-    <ol class="guide-steps">
-      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) at the top. The whole page follows.</li>
-      <li><strong>Connect your server (optional)</strong> — Settings → Server: enter your Traccar address or JSON positions API, test, connect. Your own trackers, no subscription here. Tracker endpoints are listed in Device Link.</li>
-      <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key with the “🗺 Add map key” button at the top of the page (Settings → Map — CARTO API key) for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
-      <li><strong>Check Device Link</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed — or connect your own server in Settings for live positions — and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× time by default; 1× real time and fast-forward options are on the map toolbar; cruise 78–85 km/h in Europe, 95–102 km/h in the USA) while pings land.</li>
-      <li><strong>Admin panel</strong> — the 🛠 Admin button at the top: connection status, manual routes, geofences with enter/exit and dwell alerts, route-deviation alerts, add/rename/remove vehicles, assign devices, alert rules (silent-after, late threshold, speed limit, deviation km, dwell minutes), keys summary, and export/import of your configuration.</li>
-      <li><strong>Run the Daily Report Builder</strong> — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
-      <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Follow &amp; Analyse the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
-    </ol>
-    <div class="btn-row" style="justify-content:flex-start">
-      <button class="btn primary" id="guideTour" type="button">▶ Take the guided tour</button>
-      <button class="btn" id="guideExplore" type="button">Explore on my own</button>
-    </div>
-    <p class="sub" style="color:var(--muted);font-size:12.5px;margin-top:10px">You can reopen this guide any time with “How it works” at the top of the page.</p>
-  </div>
-</div>
-
-<!-- Guided tour -->
-<div id="tourSpot" aria-hidden="true"></div>
-<div id="tourCard" role="dialog" aria-modal="false" aria-labelledby="tourTitle">
-  <div class="tour-progress" id="tourProgress">Step 1 of 8</div>
-  <div class="tour-bar"><i id="tourBarFill" style="width:12.5%"></i></div>
-  <h2 id="tourTitle"></h2>
-  <p id="tourText"></p>
-  <div class="btn-row" style="justify-content:space-between">
-    <button class="btn" id="tourSkip" type="button">Skip tour</button>
-    <span style="display:flex;gap:8px">
-      <button class="btn" id="tourBack" type="button">← Back</button>
-      <button class="btn primary" id="tourNext" type="button">Next →</button>
-    </span>
-  </div>
-</div>
-
-<!-- Settings modal -->
-<div class="modal-back" id="settingsBack" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-  <div class="modal">
-    <h2 id="settingsTitle">Settings</h2>
+    <div class="card-head" style="margin-bottom:2px"><h2 id="settingsTitle">Settings</h2><button class="btn small" id="closeSettings" type="button">← Back</button></div>
     <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Bring your own server and keys — fleet server first, then map, then AI. Everything is stored only in this browser (localStorage), never hard-coded in the page, and sent only to the server or provider you choose.</p>
-    <div class="settings-section" id="serverSettingsSection" style="border-top:none;margin-top:6px;padding-top:0">
+    <div class="settings-tabs" role="tablist" aria-label="Settings sections">
+      <button class="settings-tab" type="button" role="tab" data-settings-tab="server" aria-selected="true">Server</button>
+      <button class="settings-tab" type="button" role="tab" data-settings-tab="map" aria-selected="false">Map</button>
+      <button class="settings-tab" type="button" role="tab" data-settings-tab="ai" aria-selected="false">AI</button>
+    </div>
+    <div class="settings-section" id="serverSettingsSection" data-settings-panel="server">
       <h3 class="settings-h">Server — your GPS fleet (live)</h3>
       <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Bring your own server and trackers — no subscription here. Traccar is free open-source GPS server software you run yourself (VPS or home server); or point this at any JSON positions API you already have. Your address and token stay in this browser, and positions are fetched directly from your server. Your server must allow cross-origin requests from this page (CORS) and be reachable from the browser, ideally over https.</p>
       <div class="field">
@@ -1212,7 +1230,7 @@ body.map-fullscreen-open{overflow:hidden}
       </div>
     </div>
 
-    <div class="settings-section" id="mapSettingsSection">
+    <div class="settings-section" id="mapSettingsSection" data-settings-panel="map" hidden>
       <h3 class="settings-h">Map — style &amp; API keys (CARTO default)</h3>
       <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Map providers are bring-your-own-key like AI; CARTO is the default and needs your free CARTO API key (CARTO raster tiles require a key since Sep 2026) — get one at <a href="https://carto.com/basemaps/apikey" target="_blank" rel="noopener">carto.com/basemaps/apikey</a>. OpenStreetMap and Esri Satellite work keyless. There is no public Starlink basemap, so the Satellite styles cover that look. Every key below is stored only in this browser, separately, and sent only to its own provider.</p>
       <div class="field">
@@ -1280,7 +1298,7 @@ body.map-fullscreen-open{overflow:hidden}
       </div>
     </div>
 
-    <div class="settings-section" id="aiSettingsSection">
+    <div class="settings-section" id="aiSettingsSection" data-settings-panel="ai" hidden>
     <h3 class="settings-h">AI</h3>
     <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Connect Claude (Anthropic) natively, or any OpenAI-compatible provider.</p>
     <div class="field">
@@ -1318,11 +1336,56 @@ body.map-fullscreen-open{overflow:hidden}
     <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:10px">If Test connection reports a network error inside an embedded preview (such as the Muse Space), the preview itself may be blocking direct provider calls. <a href="https://sezzo3.github.io/logistics-control-tower/" target="_blank" rel="noopener">Open the live page</a> in a normal browser tab and test there — keys are stored per site, so paste your key again on that page.</p>
 
     </div>
-    <div class="btn-row">
-      <button class="btn" id="closeSettings" type="button">Close</button>
+  </section>
+  </div>
+</main>
+
+
+<!-- Start here guide -->
+<div class="modal-back" id="guideBack" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="modal">
+    <span class="tag ai">Start here · 2 minutes</span>
+    <h2 id="guideTitle" style="margin-top:10px">What is this?</h2>
+    <p style="margin:8px 0 0">A working control tower by <strong>Sezgin Baktiaya</strong>, built from the method behind two logistics operations. Connect your own GPS server for live tracking, or explore the sample operations first.</p>
+    <div class="guide-cols">
+      <div class="guide-col"><h3>Europe Freight</h3>A European freight operation. Excel <strong>Power Query</strong> daily reporting saved <strong>1 hour/day</strong>, tracking <strong>50+ vehicles</strong> and <strong>3–4 cross-border Europe shipments a week</strong>.</div>
+      <div class="guide-col"><h3>USA Delivery Fleet</h3>A USA delivery operation. <strong>AI reporting</strong> saved <strong>2 hours/day</strong>, tracking delivery times for <strong>100+ vehicles across 8 states in the USA</strong>.</div>
     </div>
+    <div class="guide-note"><strong>Sample data, honestly labelled — until you connect your server.</strong> The sample operations are fictional. Connect your own GPS server in Settings (Traccar or any JSON API) and the same tower runs on your live fleet; the banner and tags switch from SAMPLE to LIVE SERVER.</div>
+    <h3 style="font-size:16px">Try it in 2 minutes</h3>
+    <ol class="guide-steps">
+      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Routes, Geofences, Devices, Reports, Admin, Settings.</li>
+      <li><strong>Connect your server (optional)</strong> — Settings → Server: enter your Traccar address or JSON positions API, test, connect. Your own trackers, no subscription here. Tracker endpoints are listed on the Devices page.</li>
+      <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key in Settings → Map for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
+      <li><strong>Check Devices</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed — or connect your own server in Settings for live positions — and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× time by default; 1× real time and fast-forward options are on the map toolbar; cruise 78–85 km/h in Europe, 95–102 km/h in the USA) while pings land.</li>
+      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
+      <li><strong>Run the Daily Report Builder</strong> on the Reports page — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
+      <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Follow &amp; Analyse the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
+    </ol>
+    <div class="btn-row" style="justify-content:flex-start">
+      <button class="btn primary" id="guideTour" type="button">▶ Take the guided tour</button>
+      <button class="btn" id="guideExplore" type="button">Explore on my own</button>
+    </div>
+    <p class="sub" style="color:var(--muted);font-size:12.5px;margin-top:10px">You can reopen this guide any time with “How it works” at the top of the page.</p>
   </div>
 </div>
+
+<!-- Guided tour -->
+<div id="tourSpot" aria-hidden="true"></div>
+<div id="tourCard" role="dialog" aria-modal="false" aria-labelledby="tourTitle">
+  <div class="tour-progress" id="tourProgress">Step 1 of 9</div>
+  <div class="tour-bar"><i id="tourBarFill" style="width:12.5%"></i></div>
+  <h2 id="tourTitle"></h2>
+  <p id="tourText"></p>
+  <div class="btn-row" style="justify-content:space-between">
+    <button class="btn" id="tourSkip" type="button">Skip tour</button>
+    <span style="display:flex;gap:8px">
+      <button class="btn" id="tourBack" type="button">← Back</button>
+      <button class="btn primary" id="tourNext" type="button">Next →</button>
+    </span>
+  </div>
+</div>
+
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -2210,8 +2273,6 @@ function updateMapStatus(message){
   });
   var btn=document.getElementById("mapSettingsBtn");
   if(btn)btn.textContent=mapKeys.carto?"CARTO key active — manage in Settings":"Add map key in Settings";
-  var headBtn=document.getElementById("openMapSettings");
-  if(headBtn)headBtn.textContent=mapKeys.carto?"🗺 Map key active":"🗺 Add map key";
   if(typeof renderAdminStatus==="function")renderAdminStatus();
 }
 function setMapStyle(styleId){
@@ -2680,7 +2741,7 @@ function updateRouteCountNote(){
       "colour = freshness (green fix within 15 min, amber 15-60 min, red 1-6 hours, grey silent over 6 hours or no fix). "+
       "Click a marker, alert or table row for detail."+
       (typeof visibleUserRoutes==="function"&&visibleUserRoutes().length?
-        " "+visibleUserRoutes().length+" of your routes (orange, added in Admin) drawn on the map.":"")+
+        " "+visibleUserRoutes().length+" of your routes (orange, from the Routes page) drawn on the map.":"")+
       (typeof visibleGeofences==="function"&&visibleGeofences().length?
         " "+visibleGeofences().length+" geofence zone"+(visibleGeofences().length===1?"":"s")+" drawn (Admin).":"");
     var liveMapEl=document.getElementById("map");
@@ -2715,9 +2776,9 @@ function updateRouteCountNote(){
     "Selected and "+linked+" device-linked routes show travelled (solid) vs remaining (light); all routes are cased for contrast. "+
     "Truck icons stay readable at whole-region zoom; depot, destination, checkpoint and border icons show for selected and device-linked vehicles."+
     (typeof visibleUserRoutes==="function"&&visibleUserRoutes().length?
-      " Plus "+visibleUserRoutes().length+" of your routes in orange (added in Admin; real OSRM road geometry, dashed if straight-line fallback).":"")+
+      " Plus "+visibleUserRoutes().length+" of your routes in orange (Routes page; real OSRM road geometry, dashed if straight-line fallback).":"")+
     (typeof visibleGeofences==="function"&&visibleGeofences().length?
-      " "+visibleGeofences().length+" geofence zone"+(visibleGeofences().length===1?"":"s")+" drawn (colour by type, added in Admin).":"")+
+      " "+visibleGeofences().length+" geofence zone"+(visibleGeofences().length===1?"":"s")+" drawn (colour by type, from the Geofences page).":"")+
     (map&&window.L?"":" Routes and markers draw as soon as the map library loads.");
   var mapEl=document.getElementById("map");
   if(mapEl){
@@ -2780,6 +2841,7 @@ function focusVehicleOnMap(v,device){
       ", "+Math.round(v.progress*100)+"% along "+v.from+" → "+v.to+"). "+
       fleet().length+" routes and "+Object.keys(markers).length+" markers on the map (sample positions).");
   }
+  if(typeof currentPage!=="undefined"&&["map","routes","geofences"].indexOf(currentPage)<0&&typeof navigateToPage==="function")navigateToPage("map");
   var targetId=mapStyle==="google"?"googleMap":(mapStyle==="apple"?"appleMap":"map");
   var target=document.getElementById(targetId);
   if(target)target.scrollIntoView({behavior:"smooth",block:"center"});
@@ -2868,6 +2930,10 @@ function updateZoomTier(){
   el.setAttribute("data-zoom-tier",z<=6?"far":(z<=8?"mid":"near"));
 }
 function renderMap(keepView){
+  if(!keepView&&typeof mapNeedsFit!=="undefined"){
+    var mapEl=document.getElementById("map");
+    if(mapEl&&mapEl.offsetParent===null)mapNeedsFit=true;
+  }
   updateZoomTier();
   updateRouteCountNote();
   if(!map||!window.L)return;
@@ -3159,7 +3225,7 @@ function renderAlerts(){
 function explainAlert(id,btn){
   var v=fleet().filter(function(x){return x.id===id;})[0];
   var slot=btn.closest(".alert").querySelector(".ai-slot");
-  selectVehicle(id,true);
+  selectVehicle(id,false);
   if(!settings.apiKey){
     slot.innerHTML='<div class="ai-explain">AI is offline. Add your API key in Settings and this button will ask your model to explain this alert and recommend the next action, grounded in the data above.<span class="src">Offline notice — not AI output.</span></div>';
     return;
@@ -3348,7 +3414,7 @@ function hideError(id){document.getElementById(id).className="error-box";}
 /* ============ AI features ============ */
 document.getElementById("genBrief").addEventListener("click",function(){
   var btn=this;hideError("briefError");
-  if(!settings.apiKey){openSettings();showError("settingsError","Add your API key here first — then Generate AI briefing will call your provider live.");return;}
+  if(!settings.apiKey){openSettings(false,"apiKey");showError("settingsError","Add your API key here first — then Generate AI briefing will call your provider live.");return;}
   btn.disabled=true;btn.textContent="Generating with "+providerName()+"…";
   aiChat(sysPrompt(),"Write today's daily briefing for the operations manager from this data. Structure: 1) headline situation in one sentence, 2) exceptions needing action first (name IDs), 3) recommended actions. Max 180 words.\n\n"+fleetContext())
     .then(function(text){
@@ -4186,7 +4252,7 @@ var SAMPLE_BANNER_HTML="<strong>Sample data.</strong> Explore the two sample ope
   "and this tower runs on your live fleet. No subscription here.";
 var SAMPLE_EXPLAIN_HTML="<strong>What am I looking at?</strong> A control tower: one screen that "+
   "turns messy daily fleet data into exceptions to act on. Switch between the two sample "+
-  "operations above — everything below (map, alerts, table, briefing) updates to match. "+
+  "operations — every page (map, fleet, alerts, briefing) updates to match. "+
   "All figures are sample data until you connect your own server in Settings.";
 var sampleLinkedNote="";
 function applyDataChrome(){
@@ -4435,13 +4501,7 @@ function updateEndpoints(cfg){
   setText("epHost",host);
 }
 function openServerSettings(){
-  openSettings();
-  setTimeout(function(){
-    var section=document.getElementById("serverSettingsSection");
-    var field=document.getElementById("serverUrl");
-    if(section)section.scrollIntoView({block:"start"});
-    if(field){try{field.focus({preventScroll:true});}catch(e){field.focus();}}
-  },60);
+  openSettings(false,"serverUrl");
 }
 document.getElementById("serverPill").addEventListener("click",openServerSettings);
 document.getElementById("serverPreset").addEventListener("change",function(){
@@ -4495,8 +4555,7 @@ function initServer(){
   }
 }
 
-/* ============ Settings modal ============ */
-var back=document.getElementById("settingsBack");
+/* ============ Settings page ============ */
 function updateSettingsHints(preset){
   var claude=preset==="claude";
   document.getElementById("baseUrlHint").innerHTML=claude
@@ -4510,10 +4569,7 @@ function updateSettingsHints(preset){
     ?'Anthropic API key from <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>. Note: a Claude subscription (your claude.ai login) is <strong>not</strong> an API key — API access is set up and billed separately there. '
     :"")+"Stored only in this browser. Anyone with access to this browser profile could read it — use a key you can revoke, and Clear it when done on a shared machine.";
 }
-function openSettings(focusMap,focusFieldId){
-  /* The Settings modal lives outside the full-screen map element, so
-     leave full screen first or it would open invisibly behind it. */
-  if(typeof isMapFullscreen==="function"&&isMapFullscreen())exitMapFullscreen();
+function fillSettingsForm(){
   document.getElementById("preset").value=settings.preset;
   document.getElementById("baseUrl").value=settings.baseUrl;
   document.getElementById("model").value=settings.model;
@@ -4524,20 +4580,43 @@ function openSettings(focusMap,focusFieldId){
   fillServerForm();
   updateSettingsHints(settings.preset);
   updateMapStatus();
+}
+function showSettingsTab(name){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-settings-tab]"),function(tab){
+    tab.setAttribute("aria-selected",tab.getAttribute("data-settings-tab")===name?"true":"false");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-settings-panel]"),function(panel){
+    panel.hidden=panel.getAttribute("data-settings-panel")!==name;
+  });
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-settings-tab]"),function(tab){
+  tab.addEventListener("click",function(){showSettingsTab(tab.getAttribute("data-settings-tab"));});
+});
+function settingsTabForField(fieldId){
+  var field=fieldId&&document.getElementById(fieldId);
+  var panel=field&&field.closest?field.closest("[data-settings-panel]"):null;
+  return panel?panel.getAttribute("data-settings-panel"):null;
+}
+function openSettings(focusMap,focusFieldId){
+  if(typeof isMapFullscreen==="function"&&isMapFullscreen())exitMapFullscreen();
+  fillSettingsForm();
   hideError("settingsError");document.getElementById("settingsOk").className="ok-box";
-  back.classList.add("open");
-  if(focusMap===true){
+  var tab=focusMap===true?"map":(settingsTabForField(focusFieldId)||"ai");
+  showSettingsTab(tab);
+  if(typeof navigateToPage==="function")navigateToPage("settings");
+  if(focusMap===true||focusFieldId){
     setTimeout(function(){
-      var modal=document.querySelector("#settingsBack .modal");
       var field=document.getElementById(focusFieldId||"cartoKey");
-      if(modal&&(!focusFieldId||focusFieldId==="cartoKey"))modal.scrollTop=0;
-      else if(field)field.scrollIntoView({block:"center"});
-      try{field.focus({preventScroll:true});}
-      catch(e){field.focus();}
-    },60);
+      if(field){
+        field.scrollIntoView({block:"center"});
+        try{field.focus({preventScroll:true});}catch(e){field.focus();}
+      }
+    },80);
   }
 }
-function closeSettings(){back.classList.remove("open");}
+function closeSettings(){
+  if(typeof navigateToPage==="function")navigateToPage(lastNonSettingsPage||"dashboard");
+}
 function readSettingsForm(){
   var keyField=document.getElementById("apiKey");
   var cleanedKey=cleanApiKey(keyField.value);
@@ -4547,12 +4626,10 @@ function readSettingsForm(){
     model:document.getElementById("model").value.trim(),
     apiKey:cleanedKey};
 }
-document.getElementById("openSettings").addEventListener("click",openSettings);
-document.getElementById("briefSettings").addEventListener("click",openSettings);
-document.getElementById("howSettings").addEventListener("click",openSettings);
+document.getElementById("briefSettings").addEventListener("click",function(){openSettings(false,"apiKey");});
+document.getElementById("howSettings").addEventListener("click",function(){openSettings(false,"apiKey");});
 document.getElementById("closeSettings").addEventListener("click",closeSettings);
-back.addEventListener("click",function(e){if(e.target===back)closeSettings();});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSettings();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&typeof currentPage!=="undefined"&&currentPage==="settings")closeSettings();});
 document.getElementById("preset").addEventListener("change",function(){
   var p=PRESETS[this.value];
   if(this.value!=="custom"){document.getElementById("baseUrl").value=p.url;document.getElementById("model").value=p.model;}
@@ -4597,7 +4674,6 @@ document.getElementById("testConn").addEventListener("click",function(){
 
 /* ============ Map key save / clear ============ */
 document.getElementById("mapSettingsBtn").addEventListener("click",function(){openSettings(true);});
-document.getElementById("openMapSettings").addEventListener("click",function(){openSettings(true);});
 ["mapStyleSelect","mapStyleSettingsSelect"].forEach(function(id){
   document.getElementById(id).addEventListener("change",function(){setMapStyle(this.value);});
 });
@@ -4651,16 +4727,15 @@ document.getElementById("guideExplore").addEventListener("click",closeGuide);
 guideBack.addEventListener("click",function(e){if(e.target===guideBack)closeGuide();});
 
 var TOUR=[
- {sel:".modes",title:"Two operations, one method",text:"Europe Freight (Power Query reporting, 1 hr/day saved) and USA Delivery Fleet (USA, 8 states, AI reporting, 2 hrs/day saved). Switch modes and the map, alerts, table and briefing all follow."},
- {sel:".kpis",title:"The morning numbers",text:"Fleet size, on-time rate, at-risk, late/held and silent vehicles — the five figures an ops manager checks first. Here they are computed live from the sample fleet on screen."},
- {sel:"#map",title:"See the problem",text:"Truck positions on a Leaflet map that works keyless on OpenStreetMap; add your free CARTO key in Settings for the CARTO styles (CARTO tiles require a key since Sep 2026), or pick OpenStreetMap, Satellite, TomTom, Mapbox, Google or Apple in the Map style picker (providers are bring-your-own-key like AI; CARTO is the default). Click a marker and the shipment detail and table stay in sync."},
- {sel:"#deviceLink",title:"Device Link: where positions come from",text:"GPS trackers and driver phones ping lat/lng, speed, heading and battery to an ingestion endpoint (Traccar/OsmAnd, JSON webhook or MQTT). Without that device feed the tower only has daily exports. Link a device here, start the simulated live feed (or connect your own server in Settings for live positions), and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× simulated time by default, 1× real time on the map toolbar, cruise 78–85 km/h in Europe and 95–102 km/h in the USA, gentle acceleration, no random movement) — silent devices are what the exception queue catches."},
- {sel:"#alertList",title:"Exception queue: triage, not scanning",text:"Only vehicles needing a human appear here, worst first — late, border hold, silent, at risk. Click one to see it on the map with its timeline. This ingest → validate → flag → triage pattern is the fraud/OSINT mindset applied to logistics."},
- {sel:"#searchBox",title:"Fleet table + AI filter",text:"Search plates and cities, or filter by exception. With your own AI key, the AI filter button turns “late trucks near Rotterdam” into the right filter automatically."},
- {sel:"#runClean",title:"Daily Report Builder — the Power Query proof",text:"This recreates a European freight operation’s morning: a messy export with duplicates, inconsistent plates, mixed dates and blank ETAs. Run the cleaning steps and watch each Power Query fix happen, then download the clean report and the M code."},
- {sel:"#genBrief",title:"AI briefing, bring your own key",text:"Offline, this briefing is a clearly labelled rule-based sample. Add a Claude (Anthropic) key or any OpenAI-compatible key in Settings (top of page) and it becomes a live AI briefing grounded in the data on screen. Your key is stored only in your browser and sent only to your provider — nothing is baked into the page."},
- {sel:"#admin",title:"Admin panel: run the fleet",text:"Connection status, manual routes drawn on the map with real OSRM road geometry (place search, click-to-pick or lat,lng), geofences (circle or polygon zones with enter/exit, dwell and restricted-zone alerts), route-deviation alerts for assigned vehicles, vehicles and devices (add, rename, assign, remove), alert rules that drive the exception queue (silent-after, late threshold, speed limit, deviation km, dwell minutes), a keys summary that never shows secret values, and configuration export/import. Admin actions are written to the audit log."},
- {sel:"#auditList",title:"Audit log: trust, but verify",text:"Every automated correction is recorded — duplicates removed, ETAs flagged, values changed. Nothing is silently overwritten. That closes the loop: messy data in, clean report out, evidence throughout."}
+ {sel:".kpis",title:"The morning numbers",text:"Fleet size, on-time rate, at-risk, late/held and silent vehicles — the five figures an ops manager checks first, computed live from the fleet on screen. Each task has its own page in the navigation above."},
+ {sel:"#alertList",title:"Exception queue: triage, not scanning",text:"Only vehicles needing a human appear here, worst first — late, border hold, silent, at risk. Click one to open it on the Map page with its timeline."},
+ {sel:"#genBrief",title:"AI briefing, bring your own key",text:"Offline, this briefing is a clearly labelled rule-based sample. Add a Claude (Anthropic) key or any OpenAI-compatible key in Settings and it becomes a live AI briefing grounded in the data on screen. Your key is stored only in your browser and sent only to your provider."},
+ {sel:"#map",title:"See the problem",text:"Truck positions on a Leaflet map that works keyless on OpenStreetMap; add your free CARTO key in Settings for the CARTO styles, or pick OpenStreetMap, Satellite, TomTom, Mapbox, Google or Apple in the Map style picker. Click a marker and the shipment detail stays in sync."},
+ {sel:"#searchBox",title:"Fleet table + AI filter",text:"The Fleet page: search plates and cities, or filter by exception. With your own AI key, the AI filter button turns “late trucks near Rotterdam” into the right filter automatically."},
+ {sel:"#deviceLink",title:"Devices: where positions come from",text:"GPS trackers and driver phones ping lat/lng, speed, heading and battery to an ingestion endpoint (Traccar/OsmAnd, JSON webhook or MQTT). Link a device here, start the simulated live feed (or connect your own server in Settings), and watch the heavy vehicles drive their highway routes at realistic HGV speed — silent devices are what the exception queue catches."},
+ {sel:"#admin",title:"Admin, Routes & Geofences",text:"Admin page: connection status, vehicles and devices (add, rename, assign, remove), alert rules that drive the exception queue, keys summary, configuration export/import. Routes page: manual routes drawn with real OSRM road geometry. Geofences page: circle or polygon zones with enter/exit, dwell and restricted-zone alerts, plus route-deviation alerts."},
+ {sel:"#runClean",title:"Daily Report Builder — the Power Query proof",text:"The Reports page recreates a European freight operation’s morning: a messy export with duplicates, inconsistent plates, mixed dates and blank ETAs. Run the cleaning steps and watch each Power Query fix happen, then download the clean report and the M code."},
+ {sel:"#auditList",title:"Audit log: trust, but verify",text:"Every automated correction is recorded — duplicates removed, ETAs flagged, values changed. Nothing is silently overwritten."}
 ];
 var tourIdx=-1;
 function positionTour(){
@@ -4684,9 +4759,14 @@ function showTourStep(){
   document.getElementById("tourBack").disabled=tourIdx===0;
   document.getElementById("tourNext").textContent=tourIdx===TOUR.length-1?"Finish ✓":"Next →";
   var el=document.querySelector(step.sel);
-  if(el)el.scrollIntoView({behavior:"smooth",block:"center"});
-  setTimeout(positionTour,420);
-  positionTour();
+  var pageEl=el&&el.closest?el.closest("[data-page]"):null;
+  if(pageEl&&typeof navigateToPage==="function")navigateToPage(pageEl.getAttribute("data-page"));
+  setTimeout(function(){
+    var el2=document.querySelector(step.sel);
+    if(el2)el2.scrollIntoView({behavior:"smooth",block:"center"});
+    setTimeout(positionTour,420);
+    positionTour();
+  },90);
 }
 function startTour(){
   closeGuide();
@@ -4704,7 +4784,7 @@ document.getElementById("archTour").addEventListener("click",startTour);
 document.getElementById("tourSkip").addEventListener("click",endTour);
 document.getElementById("tourBack").addEventListener("click",function(){if(tourIdx>0){tourIdx--;showTourStep();}});
 document.getElementById("tourNext").addEventListener("click",function(){
-  if(tourIdx>=TOUR.length-1){endTour();window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(tourIdx>=TOUR.length-1){endTour();if(typeof navigateToPage==="function")navigateToPage("dashboard");return;}
   tourIdx++;showTourStep();
 });
 window.addEventListener("resize",positionTour);
@@ -5517,10 +5597,10 @@ function addAudit(text){
 }
 function adminScope(){return isLive()?"live":state.mode;}
 function adminMsg(text,ok){
-  var el=document.getElementById("admMsg");
-  if(!el)return;
-  el.textContent=text;
-  el.className=(ok===false?"error-box":"ok-box")+" show";
+  Array.prototype.forEach.call(document.querySelectorAll(".adm-msg-box"),function(el){
+    el.textContent=text;
+    el.className="adm-msg-box "+(ok===false?"error-box":"ok-box")+" show";
+  });
 }
 
 /* ---- Alert rules -> effective status (called from fleet()) ---- */
@@ -5599,7 +5679,7 @@ function makeAdminVehicle(mode,spec){
     cruiseKmh:mode==="europe"?82:98,speedKmh:0,phase:1.3,
     cityIdx:cities.map(function(c){return c.name;}).indexOf(laneNames[0]),
     status:"ok",baseStatus:"ok",etaH:0,silentH:0,delayMin:0,
-    note:"Added in Admin panel",baseNote:"Added in Admin panel"
+    note:"Added in Admin",baseNote:"Added in Admin"
   };
   syncVehiclePosition(v);
   v.speedKmh=Math.round(targetSpeedKmh(v,0));
@@ -5944,13 +6024,7 @@ document.getElementById("admAddDeviceBtn").addEventListener("click",function(){
 
 /* ---- Connection shortcuts ---- */
 function openSettingsSection(sectionId,fieldId){
-  openSettings();
-  setTimeout(function(){
-    var section=document.getElementById(sectionId);
-    if(section)section.scrollIntoView({block:"start"});
-    var field=fieldId&&document.getElementById(fieldId);
-    if(field){try{field.focus({preventScroll:true});}catch(e){field.focus();}}
-  },60);
+  openSettings(false,fieldId);
 }
 document.getElementById("admServerSettingsBtn").addEventListener("click",openServerSettings);
 document.getElementById("admServerKeyBtn").addEventListener("click",openServerSettings);
@@ -6177,7 +6251,8 @@ document.getElementById("admReportBtn").addEventListener("click",function(){
 });
 document.getElementById("admAuditView").addEventListener("click",function(){
   renderAudit();
-  document.getElementById("auditCard").scrollIntoView({behavior:"smooth",block:"start"});
+  if(typeof navigateToPage==="function")navigateToPage("reports");
+  setTimeout(function(){document.getElementById("auditCard").scrollIntoView({behavior:"smooth",block:"start"});},80);
 });
 document.getElementById("admAuditClear").addEventListener("click",function(){
   var btn=this;
@@ -6846,7 +6921,7 @@ function startGeoPick(mode){
   redrawGeofenceMaps();
   adminMsg(mode==="centre"
     ?"Click the map to set the geofence centre."
-    :"Click the map to add polygon points — at least 3, then scroll back to Admin → Geofences to save.",true);
+    :"Click the map to add polygon points — at least 3, then use the form below to save.",true);
   var mapCard=document.getElementById("mapCard");
   if(mapCard)mapCard.scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -6871,7 +6946,7 @@ function handleGeofenceMapPick(lat,lng){
   setMapFocusStatus("Geofence polygon: "+geoDraft.points.length+" point"+
     (geoDraft.points.length===1?"":"s")+" set"+
     (geoDraft.points.length<3?" — add "+(3-geoDraft.points.length)+" more.":
-      " — zone ready. Scroll to Admin → Geofences to save, or keep clicking to add points."));
+      " — zone ready. Use the form below to save, or keep clicking to add points."));
   return true;
 }
 function clearGeoForm(){
@@ -7071,7 +7146,7 @@ document.getElementById("geoEventsClear").addEventListener("click",function(){
     geoEvents=[];
     saveGeoEvents();
     renderGeoEvents();
-    addAudit("Zone & route events list cleared from the Admin panel.");
+    addAudit("Zone & route events list cleared.");
     adminMsg("Zone & route events cleared. New events will be recorded from here.",true);
   });
 });
@@ -7113,6 +7188,69 @@ window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
   geoAlertItems:geoAlertItems,importGeofences:importGeofences,
   sanitizeGeofence:sanitizeGeofence};
 
+
+/* ============ Multi-page navigation (hash routing) ============ */
+var PAGES=["dashboard","map","fleet","routes","geofences","devices","reports","admin","settings"];
+var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",routes:"Routes",geofences:"Geofences",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings"};
+var LEGACY_ANCHORS={admin:"admin",deviceLink:"devices",routesHeading:"routes",routesCard:"routes",
+  geofencesHeading:"geofences",geofencesCard:"geofences",auditCard:"reports",mapCard:"map",
+  detailCard:"map",followCard:"dashboard",settingsBack:"settings",settings:"settings",
+  dashboard:"dashboard",map:"map",fleet:"fleet",routes:"routes",geofences:"geofences",
+  devices:"devices",reports:"reports"};
+var currentPage="dashboard",lastNonSettingsPage="dashboard",mapNeedsFit=true;
+function pageFromHash(){
+  var hash=(window.location.hash||"").replace(/^#/,"");
+  if(hash.indexOf("/")===0){
+    var name=hash.slice(1).split(/[/?]/)[0];
+    return PAGES.indexOf(name)>-1?name:"dashboard";
+  }
+  if(hash&&LEGACY_ANCHORS[hash])return LEGACY_ANCHORS[hash];
+  return "dashboard";
+}
+function showPage(name,scrollTop){
+  if(PAGES.indexOf(name)<0)name="dashboard";
+  var changed=name!==currentPage;
+  currentPage=name;
+  if(name!=="settings")lastNonSettingsPage=name;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-page]"),function(el){
+    el.hidden=el.getAttribute("data-page")!==name;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-nav]"),function(a){
+    if(a.getAttribute("data-nav")===name)a.setAttribute("aria-current","page");
+    else a.removeAttribute("aria-current");
+  });
+  document.title=PAGE_TITLES[name]+" · Logistics Control Tower — fleet tracking";
+  /* The one map card moves to the page that needs it (Map, Routes,
+     Geofences) so picking and previews use the live map in place. */
+  var slotId={map:"mapSlotMap",routes:"mapSlotRoutes",geofences:"mapSlotGeofences"}[name];
+  var card=document.getElementById("mapCard");
+  if(slotId&&card){
+    var slot=document.getElementById(slotId);
+    if(slot&&card.parentNode!==slot)slot.appendChild(card);
+    if(typeof refreshMapSize==="function")refreshMapSize();
+    setTimeout(function(){if(typeof renderMap==="function"){renderMap(!mapNeedsFit);mapNeedsFit=false;}
+      if(typeof refreshSpecialMap==="function")refreshSpecialMap(true);
+      if(typeof refreshMapSize==="function")refreshMapSize();},60);
+  }
+  if(name==="settings"&&typeof fillSettingsForm==="function")fillSettingsForm();
+  if(scrollTop!==false&&changed)window.scrollTo(0,0);
+}
+function navigateToPage(name){
+  if(PAGES.indexOf(name)<0)name="dashboard";
+  var target="#/"+name;
+  if(window.location.hash===target){showPage(name);}
+  else window.location.hash=target;
+}
+function applyRoute(){
+  var name=pageFromHash();
+  var canonical="#/"+name;
+  if(window.location.hash&&window.location.hash!==canonical){
+    try{history.replaceState(null,"",canonical);}catch(e){}
+  }
+  showPage(name);
+}
+window.addEventListener("hashchange",applyRoute);
+
 /* ============ Boot ============ */
 renderMessy();
 refreshAiStatus();
@@ -7120,6 +7258,7 @@ if(window.L){initMap();}else{document.getElementById("map").innerHTML='<p style=
 setMode("europe");
 applyBasemap();
 initServer();
+applyRoute();
 try{if(!localStorage.getItem("lct_guide_seen"))openGuide();}catch(e){openGuide();}
 </script>
 </body>

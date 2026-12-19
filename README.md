@@ -50,6 +50,7 @@ validated exceptions out, report written automatically.
 - **Fuel, notifications, import, admin login** — fuel fills with L/100 km and cost/km, abnormal-consumption alerts; opt-in browser notifications; bulk CSV import for vehicles/drivers/jobs; optional admin password lock (hashed, browser-only).
 - **Driver view** — phone-first page: today's jobs, big status buttons, shift controls, send phone GPS to move the assigned vehicle.
 - **Customers + notifications + CRM** — customer records linked to jobs, message templates and outbox (WhatsApp/SMS/email), businesses add their own providers (Twilio, Meta WhatsApp, SendGrid, Mailgun, generic HTTP) and CRM webhook/REST integrations.
+- **Route planner / optimiser** — assign jobs to vehicles and order stops on real road distances (OSRM); "Optimise with AI" uses your own AI key to improve the plan, validated and scored against the deterministic plan, best one kept.
 - **Audit log** — every correction the automation makes, listed.
 
 

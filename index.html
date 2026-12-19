@@ -547,6 +547,40 @@ body.map-fullscreen-open{overflow:hidden}
 @media (max-width:980px){.dm-form{grid-template-columns:minmax(0,1fr)}}
 
 
+/* Route planner / optimiser */
+.planner-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;margin-top:10px}
+.planner-box{border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--panel2);min-width:0}
+.planner-box h3{font-size:15px;margin:0 0 4px}
+.planner-list{display:flex;flex-direction:column;gap:7px;margin-top:10px;max-height:380px;overflow:auto;overscroll-behavior:contain;padding-right:2px}
+.planner-row{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel);min-width:0}
+.planner-check{flex:none;padding-top:2px}
+.planner-check input{width:19px;height:19px;accent-color:var(--accent);min-height:19px;cursor:pointer}
+.planner-row-main{flex:1 1 auto;min-width:0;font-size:13.5px;word-break:break-word}
+.planner-row-sub{color:var(--muted);font-size:12.5px;margin-top:2px;word-break:break-word}
+.planner-pri{flex:none;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.planner-pri select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel);min-height:36px}
+.planner-constraints{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.planner-constraints .field{margin-top:0}
+.planner-toggles{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:13.5px;font-weight:600}
+.planner-toggles label{display:inline-flex;gap:8px;align-items:center;cursor:pointer;min-height:38px}
+.planner-toggles input{width:19px;height:19px;accent-color:var(--accent);min-height:19px;cursor:pointer}
+.planner-err{color:var(--bad);font-weight:600}
+.planner-late{color:var(--bad);font-weight:700}
+.planner-compare{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.planner-total{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--panel2);font-size:13.5px}
+.planner-total.active{border-color:var(--accent)}
+.planner-total span{color:var(--muted)}
+.planner-route{border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:11px;padding:12px;background:var(--panel2);margin-top:10px;min-width:0}
+.planner-route-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.planner-swatch{width:14px;height:14px;border-radius:4px;flex:none}
+.planner-stops{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.planner-stops li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel);cursor:grab;min-width:0}
+.planner-stop-num{width:26px;height:26px;border-radius:50%;color:#fff;display:grid;place-items:center;font:700 12.5px Archivo,system-ui,sans-serif;flex:none}
+.planner-stop-main{flex:1 1 auto;min-width:0;font-size:13.5px;word-break:break-word}
+.planner-stop-btns{display:flex;gap:5px;flex:none}
+.planner-ep{width:26px;height:26px;border-radius:50%;color:#fff;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(5,12,20,.45);display:grid;place-items:center;font:700 12px Archivo,system-ui,sans-serif}
+@media (max-width:980px){.planner-grid,.planner-constraints{grid-template-columns:minmax(0,1fr)}}
+
 /* Fuel, notifications, bulk import, admin lock */
 .badge.b-fuel{background:var(--warn-bg);color:var(--warn)}
 .fuel-months{display:flex;flex-direction:column;gap:8px}
@@ -739,9 +773,10 @@ table.imp-preview{min-width:560px}
 [data-page="routes"] #map,[data-page="routes"] #googleMap,[data-page="routes"] #appleMap,
 [data-page="geofences"] #map,[data-page="geofences"] #googleMap,[data-page="geofences"] #appleMap,
 [data-page="history"] #map,[data-page="history"] #googleMap,[data-page="history"] #appleMap,
-[data-page="jobs"] #map,[data-page="jobs"] #googleMap,[data-page="jobs"] #appleMap{height:400px}
+[data-page="jobs"] #map,[data-page="jobs"] #googleMap,[data-page="jobs"] #appleMap,
+[data-page="planner"] #map,[data-page="planner"] #googleMap,[data-page="planner"] #appleMap{height:400px}
 [data-page="fleet"] .table-wrap.shipments-scroll{max-height:min(68vh,720px)}
-[data-page="routes"] #mapCard .explain,[data-page="geofences"] #mapCard .explain,[data-page="history"] #mapCard .explain,[data-page="jobs"] #mapCard .explain{display:none}
+[data-page="routes"] #mapCard .explain,[data-page="geofences"] #mapCard .explain,[data-page="history"] #mapCard .explain,[data-page="jobs"] #mapCard .explain,[data-page="planner"] #mapCard .explain{display:none}
 .settings-card{max-width:820px;margin:14px auto}
 .settings-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
 .settings-tab{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:700;font-size:14px;min-height:40px}
@@ -756,7 +791,8 @@ table.imp-preview{min-width:560px}
   [data-page="routes"] #map,[data-page="routes"] #googleMap,[data-page="routes"] #appleMap,
   [data-page="geofences"] #map,[data-page="geofences"] #googleMap,[data-page="geofences"] #appleMap,
   [data-page="history"] #map,[data-page="history"] #googleMap,[data-page="history"] #appleMap,
-  [data-page="jobs"] #map,[data-page="jobs"] #googleMap,[data-page="jobs"] #appleMap{height:320px}
+  [data-page="jobs"] #map,[data-page="jobs"] #googleMap,[data-page="jobs"] #appleMap,
+  [data-page="planner"] #map,[data-page="planner"] #googleMap,[data-page="planner"] #appleMap{height:320px}
   [data-page="fleet"] .table-wrap.shipments-scroll{max-height:58vh}
 }
 </style>
@@ -788,6 +824,7 @@ table.imp-preview{min-width:560px}
       <a href="#/map" data-nav="map">Map</a>
       <a href="#/fleet" data-nav="fleet">Fleet</a>
       <a href="#/jobs" data-nav="jobs">Jobs</a>
+      <a href="#/planner" data-nav="planner">Planner</a>
       <a href="#/customers" data-nav="customers">Customers</a>
       <a href="#/notifications" data-nav="notifications">Notifications<span class="nav-badge" id="notifyNavBadge" hidden>0</span></a>
       <a href="#/drivers" data-nav="drivers">Drivers</a>
@@ -1028,6 +1065,53 @@ table.imp-preview{min-width:560px}
       </div>
       <div class="filters" id="jobChips" role="group" aria-label="Job status filters"></div>
       <div class="job-list" id="jobList"></div>
+    </div>
+  </section>
+  </div>
+  <div class="page" data-page="planner" hidden>
+  <div class="map-slot" id="mapSlotPlanner"></div>
+  <section class="card" id="plannerCard" aria-label="Route planner and optimiser">
+    <div class="card-head"><div><h2 id="plannerHeading">Route planner / optimiser</h2><p class="sub">Pick the day's jobs and vehicles — the optimiser assigns jobs and orders stops on real road distances (OSRM). With your AI key in Settings, “Optimise with AI” asks your provider for a better plan and keeps it only if it beats the built-in optimiser on the same matrix. <span class="count-note" id="plannerSelSummary"></span></p></div>
+    <span class="tag data-tag" data-sample="Sample jobs labelled" data-live="Live server">Sample jobs labelled</span></div>
+    <div class="ok-box adm-msg-box" role="status" aria-live="polite"></div>
+    <div id="plannerSection">
+      <div class="planner-constraints">
+        <div class="field"><label for="planDate">Plan date</label><input id="planDate" type="date"></div>
+        <div class="field"><label for="planStart">Start time</label><input id="planStart" type="time"></div>
+        <div class="field"><label for="planMaxDrive">Max driving hours per vehicle</label><input id="planMaxDrive" type="number" min="0.5" max="24" step="0.5"></div>
+        <div class="field"><label for="planService">Minutes per stop (load/unload)</label><input id="planService" type="number" min="0" max="240" step="5"></div>
+      </div>
+      <div class="planner-toggles">
+        <label><input type="checkbox" id="planWindows" checked> Respect pickup/delivery time windows</label>
+        <label><input type="checkbox" id="planReturn"> Return to start point</label>
+      </div>
+      <div class="planner-grid">
+        <div class="planner-box">
+          <h3>Jobs to plan</h3>
+          <p class="count-note" style="margin-top:0">Unassigned and assigned-not-started jobs. Jobs with windows on the plan date are pre-selected.</p>
+          <div class="btn-row" style="margin-top:8px">
+            <button class="btn small" id="planSelectAllJobs" type="button">Select all jobs</button>
+            <button class="btn small" id="planClearJobs" type="button">Clear</button>
+          </div>
+          <div class="planner-list" id="plannerJobList"></div>
+        </div>
+        <div class="planner-box">
+          <h3>Available vehicles</h3>
+          <p class="count-note" style="margin-top:0">Start from current positions. Driver hours already driven today reduce the cap.</p>
+          <div class="filters" style="margin:8px 0 0">
+            <input type="search" id="plannerVehSearch" placeholder="Search vehicle, plate, place, driver…" aria-label="Search vehicles">
+          </div>
+          <div class="planner-list" id="plannerVehList"></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="planOptimiseBtn" type="button">Optimise routes</button>
+        <button class="btn" id="planAiBtn" type="button">✦ Optimise with AI</button>
+        <button class="btn" id="planApplyBtn" type="button" disabled>Apply plan</button>
+      </div>
+      <p class="count-note" id="plannerAiNote"></p>
+      <p class="count-note" id="plannerStatus" role="status" aria-live="polite"></p>
+      <div id="plannerPlan"></div>
     </div>
   </section>
   </div>
@@ -1510,6 +1594,7 @@ table.imp-preview{min-width:560px}
       <ol class="method">
         <li><strong>You bring the key.</strong> Settings accepts Claude (Anthropic) natively via its Messages API, plus any OpenAI-compatible provider — OpenAI, Venice AI, OpenRouter or a custom endpoint. The key is stored only in your browser and sent only to the provider you choose. (Claude keys come from console.anthropic.com; a Claude subscription is not an API key.)</li>
         <li><strong>Grounded, not guessing.</strong> Each request includes the fleet data currently on screen and instructs the model to answer from that data only.</li>
+        <li><strong>Route planner.</strong> On the Planner page your provider can propose a better assignment/stop order for the selected jobs; the reply is validated and scored against the built-in optimiser on the same road matrix, and only kept if it genuinely wins.</li>
         <li><strong>Labelled output.</strong> Every AI answer names the provider and model that produced it. With no key, the briefing is a clearly labelled offline sample — never dressed up as live AI.</li>
         <li><strong>Your fleet server.</strong> Settings → Server connects Traccar or any JSON positions API you run — map, table, exceptions and briefing then run on live positions from your own trackers. No subscription here; Traccar itself is free open-source software.</li>
         <li><strong>Map basemap.</strong> Leaflet map that works keyless on OpenStreetMap for every visitor. Add your own free CARTO key in Settings for the CARTO style family (Voyager default, Positron/Light, Dark Matter, Voyager No Labels) — CARTO tiles require a key since Sep 2026, and your key is stored only in your browser. OpenStreetMap and Esri Satellite work keyless; TomTom, Mapbox, Google Maps and Apple Maps are bring-your-own-key too.</li>
@@ -2135,11 +2220,11 @@ table.imp-preview{min-width:560px}
     <div class="guide-note"><strong>Sample data, honestly labelled — until you connect your server.</strong> The sample operations are fictional. Connect your own GPS server in Settings (Traccar or any JSON API) and the same tower runs on your live fleet; the banner and tags switch from SAMPLE to LIVE SERVER.</div>
     <h3 style="font-size:16px">Try it in 2 minutes</h3>
     <ol class="guide-steps">
-      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Jobs, Customers, Notifications, Drivers, Driver (phone view: today's jobs, shift, GPS), History, Routes, Geofences, Maintenance, Fuel, Devices, Reports, Admin, Settings.</li>
+      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Jobs, Planner (route optimiser, with AI if you add your key), Customers, Notifications, Drivers, Driver (phone view: today's jobs, shift, GPS), History, Routes, Geofences, Maintenance, Fuel, Devices, Reports, Admin, Settings.</li>
       <li><strong>Connect your server (optional)</strong> — Settings → Server: enter your Traccar address or JSON positions API, test, connect. Your own trackers, no subscription here. Tracker endpoints are listed on the Devices page.</li>
       <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key in Settings → Map for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
       <li><strong>Check Devices</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed — or connect your own server in Settings for live positions — and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× time by default; 1× real time and fast-forward options are on the map toolbar; cruise 78–85 km/h in Europe, 95–102 km/h in the USA) while pings land.</li>
-      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Jobs page: delivery jobs pickup → delivery with live ETA and late/at-risk alerts. Customers page: contact records linked to jobs. Notifications page: ready-to-send WhatsApp/SMS/email messages from job events, editable templates and a CRM delivery log. Settings → Integrations: add your own Twilio, Meta WhatsApp, SendGrid, Mailgun, generic HTTP, webhook/CRM (Zapier/Make/n8n/HubSpot) or REST API providers, route each channel, and test-send to yourself. Drivers page: licence, shift/rest warnings, vehicle and job assignment. Driver page: phone view with today's jobs, big status buttons, shift start/break/end and opt-in phone GPS for this browser. History page: recorded trip trails with playback, stops and CSV export. Maintenance page: service, MOT/inspection and insurance due warnings. Fuel page: fills, consumption, cost per km, abnormal-use alerts. Admin: bulk CSV import (vehicles/drivers/jobs) and an optional admin login (header 🔐 Admin login, or Settings → Admin login). Settings → Alerts: browser notifications for new exceptions. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
+      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Jobs page: delivery jobs pickup → delivery with live ETA and late/at-risk alerts. Planner page: select jobs + vehicles, optimise stop order on real road distances, optionally with your own AI provider, then apply to create routes and assignments. Customers page: contact records linked to jobs. Notifications page: ready-to-send WhatsApp/SMS/email messages from job events, editable templates and a CRM delivery log. Settings → Integrations: add your own Twilio, Meta WhatsApp, SendGrid, Mailgun, generic HTTP, webhook/CRM (Zapier/Make/n8n/HubSpot) or REST API providers, route each channel, and test-send to yourself. Drivers page: licence, shift/rest warnings, vehicle and job assignment. Driver page: phone view with today's jobs, big status buttons, shift start/break/end and opt-in phone GPS for this browser. History page: recorded trip trails with playback, stops and CSV export. Maintenance page: service, MOT/inspection and insurance due warnings. Fuel page: fills, consumption, cost per km, abnormal-use alerts. Admin: bulk CSV import (vehicles/drivers/jobs) and an optional admin login (header 🔐 Admin login, or Settings → Admin login). Settings → Alerts: browser notifications for new exceptions. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
       <li><strong>Run the Daily Report Builder</strong> on the Reports page — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
       <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Follow &amp; Analyse the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
     </ol>
@@ -2898,14 +2983,14 @@ function aiChatOpenAI(system,user){
 function isAnthropic(){
   return settings.preset==="claude"||/api\.anthropic\.com/i.test(settings.baseUrl||"");
 }
-function aiChat(system,user){
+function aiChat(system,user,opts){
   if(!settings.apiKey)return Promise.reject(new Error("No API key saved yet. Open Settings and add your AI key to go live."));
   var problem=keyFormatProblem();
   if(problem)return Promise.reject(new Error(problem));
-  return isAnthropic()?aiChatAnthropic(system,user):aiChatOpenAI(system,user);
+  return isAnthropic()?aiChatAnthropic(system,user,opts):aiChatOpenAI(system,user);
 }
 /* Claude via the native Anthropic Messages API (not OpenAI-compatible). */
-function aiChatAnthropic(system,user){
+function aiChatAnthropic(system,user,opts){
   var base=settings.baseUrl.replace(/\/+$/,"").replace(/\/v1$/,"");
   var url=base+"/v1/messages";
   return fetch(url,{
@@ -2916,7 +3001,7 @@ function aiChatAnthropic(system,user){
       "anthropic-version":"2023-06-01",
       "anthropic-dangerous-direct-browser-access":"true"
     },
-    body:JSON.stringify({model:settings.model,max_tokens:1024,system:system,messages:[{role:"user",content:user}]})
+    body:JSON.stringify({model:settings.model,max_tokens:(opts&&opts.maxTokens)||1024,system:system,messages:[{role:"user",content:user}]})
   }).then(function(res){
     return res.text().then(function(text){
       var data=null;try{data=JSON.parse(text);}catch(e){}
@@ -3309,6 +3394,7 @@ function refreshGoogleMap(keepView){
   googleMarkers.forEach(function(m){m.setMap(null);});googleMarkers=[];googleVehicleMarkers={};
   googleRoutes.forEach(function(r){r.setMap(null);});googleRoutes=[];
   if(typeof drawUserRoutesGoogle==="function")drawUserRoutesGoogle();
+  if(typeof drawPlannerGoogle==="function")drawPlannerGoogle();
   if(typeof drawGeofencesGoogle==="function")drawGeofencesGoogle();
   if(typeof drawHistoryGoogle==="function")drawHistoryGoogle();
   if(isLive()){
@@ -3433,6 +3519,11 @@ function refreshAppleMap(keepView){
       var histApple=historyApple();
       userApple={overlays:histApple.overlays.concat(userApple.overlays),
         annotations:histApple.annotations.concat(userApple.annotations)};
+    }
+    if(typeof plannerApple==="function"){
+      var planApple=plannerApple();
+      userApple={overlays:planApple.overlays.concat(userApple.overlays),
+        annotations:planApple.annotations.concat(userApple.annotations)};
     }
     if(isLive()){
       appleRoutes=userApple.overlays;
@@ -3740,6 +3831,7 @@ function renderMap(keepView){
   routeLayer.clearLayers();routes={};splitLines={};
   markerLayer.clearLayers();markers={};deviceRings={};focusRing=null;
   if(typeof drawUserRoutesLeaflet==="function")drawUserRoutesLeaflet();
+  if(typeof drawPlannerLeaflet==="function")drawPlannerLeaflet();
   if(typeof drawGeofencesLeaflet==="function")drawGeofencesLeaflet();
   if(isLive()){
     var liveBounds=[];
@@ -4243,6 +4335,7 @@ function setMode(mode){
   applyDataChrome();
   if(typeof renderAdmin==="function")renderAdmin();
   if(typeof currentPage!=="undefined"&&currentPage==="history"&&typeof renderHistory==="function")renderHistory(true);
+  if(typeof currentPage!=="undefined"&&currentPage==="planner"&&typeof renderPlanner==="function")renderPlanner();
   hideError("briefError");hideError("chatError");hideError("nlError");
 }
 function showError(id,msg){var e=document.getElementById(id);e.textContent=msg;e.className="error-box show";}
@@ -8212,6 +8305,24 @@ function seedSampleJobs(){
       mode==="europe"?"Rotterdam, NL":"Dallas, TX",
       mode==="europe"?"Hamburg, DE":"Houston, TX",
       6,8,16,20,"Sample job: waiting for a vehicle — assign one to start it."));
+    /* Extra unassigned sample jobs so the Route planner has a real
+       pool to optimise across vehicles straight away. */
+    var extra=mode==="europe"?[
+      [4,"SMP-EU-104","Sample customer — beverages","Brussels, BE","Paris, FR",1,4,8,14],
+      [5,"SMP-EU-105","Sample customer — auto parts","Cologne, DE","Frankfurt, DE",2,6,9,15],
+      [6,"SMP-EU-106","Sample customer — furniture","Munich, DE","Vienna, AT",3,7,13,20],
+      [7,"SMP-EU-107","Sample customer — pharma","Paris, FR","Lyon, FR",4,8,12,18]
+    ]:[
+      [4,"SMP-US-104","Sample customer — beverages","Dallas, TX","Oklahoma City, OK",1,4,8,14],
+      [5,"SMP-US-105","Sample customer — auto parts","Kansas City, MO","St. Louis, MO",2,6,10,16],
+      [6,"SMP-US-106","Sample customer — furniture","Memphis, TN","Nashville, TN",3,7,10,16],
+      [7,"SMP-US-107","Sample customer — pharma","Tulsa, OK","Wichita, KS",4,8,11,17]
+    ];
+    extra.forEach(function(e){
+      out.push(mk(e[0],e[1],e[2],null,"unassigned",e[3],e[4],
+        e[5],e[6],e[7],e[8],
+        "Sample job: in the planner pool — optimise it with the others."));
+    });
   });
   return out.filter(Boolean);
 }
@@ -12315,7 +12426,19 @@ function seedSampleCustomers(){
        address:"Sample machinery works",notes:"Sample customer — prefers email updates."},
       {company:"Sample customer — textiles",contact:"Sample contact (warehouse)",
        phone:"+44 7700 900103",email:"warehouse@example.com",channel:"sms",
-       address:"Sample textile warehouse",notes:"Sample customer — prefers SMS."}
+       address:"Sample textile warehouse",notes:"Sample customer — prefers SMS."},
+      {company:"Sample customer — beverages",contact:"Sample contact (dispatch)",
+       phone:"+44 7700 900104",email:"dispatch@example.com",channel:"whatsapp",
+       address:"Sample beverage depot",notes:"Sample customer — planner pool job."},
+      {company:"Sample customer — auto parts",contact:"Sample contact (goods-in)",
+       phone:"+44 7700 900105",email:"goods-in-parts@example.com",channel:"email",
+       address:"Sample parts warehouse",notes:"Sample customer — planner pool job."},
+      {company:"Sample customer — furniture",contact:"Sample contact (showroom)",
+       phone:"+44 7700 900106",email:"showroom@example.com",channel:"whatsapp",
+       address:"Sample furniture showroom",notes:"Sample customer — planner pool job."},
+      {company:"Sample customer — pharma",contact:"Sample contact (QA)",
+       phone:"+44 7700 900107",email:"qa@example.com",channel:"sms",
+       address:"Sample pharma plant",notes:"Sample customer — planner pool job."}
     ],
     usaFleet:[
       {company:"Sample customer — store replenishment",contact:"Sample contact (store manager)",
@@ -12326,7 +12449,19 @@ function seedSampleCustomers(){
        address:"Sample food plant",notes:"Sample customer — prefers email updates."},
       {company:"Sample customer — electronics",contact:"Sample contact (logistics)",
        phone:"+1 555 010 0103",email:"logistics@example.com",channel:"sms",
-       address:"Sample electronics depot",notes:"Sample customer — prefers SMS."}
+       address:"Sample electronics depot",notes:"Sample customer — prefers SMS."},
+      {company:"Sample customer — beverages",contact:"Sample contact (dispatch)",
+       phone:"+1 555 010 0104",email:"dispatch@example.com",channel:"whatsapp",
+       address:"Sample beverage depot",notes:"Sample customer — planner pool job."},
+      {company:"Sample customer — auto parts",contact:"Sample contact (receiving)",
+       phone:"+1 555 010 0105",email:"receiving-parts@example.com",channel:"email",
+       address:"Sample parts warehouse",notes:"Sample customer — planner pool job."},
+      {company:"Sample customer — furniture",contact:"Sample contact (showroom)",
+       phone:"+1 555 010 0106",email:"showroom@example.com",channel:"whatsapp",
+       address:"Sample furniture showroom",notes:"Sample customer — planner pool job."},
+      {company:"Sample customer — pharma",contact:"Sample contact (QA)",
+       phone:"+1 555 010 0107",email:"qa@example.com",channel:"sms",
+       address:"Sample pharma plant",notes:"Sample customer — planner pool job."}
     ]
   };
   ["europe","usaFleet"].forEach(function(mode){
@@ -13997,7 +14132,7 @@ checkEtaSlipNotifications();
 var LOCK_STORAGE="lct_admin_lock_v1";
 var LOCK_ATTEMPTS_STORAGE="lct_admin_lock_attempts_v1";
 var LOCK_PAGES=["admin","settings","customers","notifications","routes",
-  "geofences","drivers","maintenance","fuel"];
+  "geofences","drivers","maintenance","fuel","planner"];
 var lockUnlocked=false,lockIntendedPage="admin",lockLastActivity=Date.now();
 var lockLastActivityPerf=performance.now(),lockCountdownTimer=null;
 var lockWaitPerfUntil=0; /* monotonic wait deadline (see below) */
@@ -14427,6 +14562,1327 @@ adminReady=true;
 fillRuleInputs();
 renderAdmin();
 
+
+/* ============ Route planner / optimiser ============
+   Assigns selected jobs (unassigned + assigned-not-started) to
+   selected vehicles and orders the stops. Real road distance/time
+   matrix from the OSRM table service between vehicle starts,
+   pickups and drops; if OSRM is unreachable the matrix falls back
+   to a labelled straight-line estimate (haversine x 1.25 road
+   factor at HGV cruise speed). A deterministic optimiser (greedy
+   cheapest insertion + relocate/swap/2-opt improvement, pickup
+   always before drop, time windows and driving caps scored)
+   always runs. "Optimise with AI" additionally sends the problem
+   to the operator's own AI provider (Settings key, Claude native
+   or OpenAI-compatible via aiChat) and asks for an improved plan
+   as strict JSON; the reply is validated (every job once, pickup
+   before drop, known vehicles) and scored on the same matrix —
+   whichever plan is genuinely better is kept, both totals and the
+   AI reasoning are shown labelled with provider/model. Applying a
+   plan creates manual routes with real OSRM geometry, assigns
+   vehicles/drivers to the jobs and queues customer notifications. */
+var PLANNER_COLORS=["#2563eb","#c0392b","#1a7f4b","#7c3aed","#ea580c",
+  "#0e7c86","#b7791f","#db2777","#4d7c0f","#0369a1","#9333ea","#0f766e"];
+var plannerState={scope:null,date:null,startTime:null,jobSel:{},vehSel:{},
+  priority:{},maxDriveH:null,serviceMin:20,returnDepot:false,
+  respectWindows:true,problem:null,matrix:null,baseline:null,aiPlan:null,
+  aiInfo:null,plan:null,planSource:null,busy:false,applied:false,geom:{},
+  status:"",statusOk:true,vehQuery:""};
+function plannerScope(){return isLive()?"live":state.mode;}
+function plannerEl(id){return document.getElementById(id);}
+function plannerDateStr(d){
+  return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+
+    ("0"+d.getDate()).slice(-2);
+}
+function plannerTodayStr(){return plannerDateStr(new Date());}
+function plannerStartTs(){
+  var p=(plannerState.date||plannerTodayStr()).split("-");
+  var t=(plannerState.startTime||"08:00").split(":");
+  return new Date(+p[0],(+p[1]||1)-1,+p[2]||1,+t[0]||0,+t[1]||0,0,0).getTime();
+}
+function plannerJobs(){
+  return visibleJobs().filter(function(j){
+    return j.status==="unassigned"||j.status==="assigned";
+  }).sort(function(a,b){
+    var wa=a.pickupFrom||a.pickupTo||a.deliveryTo||Infinity;
+    var wb=b.pickupFrom||b.pickupTo||b.deliveryTo||Infinity;
+    return wa-wb||String(a.ref).localeCompare(String(b.ref));
+  });
+}
+function plannerJobOnDate(job,dateStr){
+  var ts=[job.pickupFrom,job.pickupTo,job.deliveryFrom,job.deliveryTo]
+    .filter(function(t){return !!t;});
+  if(!ts.length)return true;
+  return ts.some(function(t){return plannerDateStr(new Date(t))===dateStr;});
+}
+function plannerDriverFor(v){
+  return typeof driverForVehicle==="function"?driverForVehicle(v):null;
+}
+function plannerVehicles(){
+  return fleet().filter(function(v){return v.lat!=null&&v.lng!=null;})
+    .sort(function(a,b){
+      var da=plannerDriverFor(a)?0:1,db=plannerDriverFor(b)?0:1;
+      if(da!==db)return da-db;
+      var sa=a.status==="silent"?1:0,sb=b.status==="silent"?1:0;
+      if(sa!==sb)return sa-sb;
+      return String(a.id).localeCompare(String(b.id));
+    });
+}
+function plannerCruiseKmh(){
+  return state.mode==="usaFleet"&&!isLive()?98:82;
+}
+function plannerVehicleCapH(v){
+  var cap=plannerState.maxDriveH!=null?plannerState.maxDriveH:
+    (typeof maxDriveHoursRule==="function"?maxDriveHoursRule():9);
+  var d=plannerDriverFor(v);
+  if(d&&plannerState.date===plannerTodayStr()&&
+     typeof driverHours==="function")
+    cap=Math.max(0,cap-driverHours(d).drivingMs/3600000);
+  return Math.round(cap*100)/100;
+}
+function plannerInitDefaults(){
+  var scope=plannerScope();
+  if(plannerState.scope===scope)return;
+  plannerState.scope=scope;
+  plannerState.jobSel={};plannerState.vehSel={};plannerState.priority={};
+  plannerState.problem=null;plannerState.matrix=null;
+  plannerState.baseline=null;plannerState.aiPlan=null;plannerState.aiInfo=null;
+  plannerState.plan=null;plannerState.planSource=null;
+  plannerState.applied=false;plannerState.geom={};plannerState.status="";
+  if(!plannerState.date)plannerState.date=plannerTodayStr();
+  if(!plannerState.startTime){
+    var d=new Date(Date.now()+30*60000);
+    d.setMinutes(Math.ceil(d.getMinutes()/15)*15,0,0);
+    plannerState.startTime=("0"+d.getHours()).slice(-2)+":"+
+      ("0"+d.getMinutes()).slice(-2);
+  }
+  if(plannerState.maxDriveH==null)
+    plannerState.maxDriveH=typeof maxDriveHoursRule==="function"?
+      maxDriveHoursRule():9;
+  plannerJobs().forEach(function(j){
+    plannerState.jobSel[j.id]=plannerJobOnDate(j,plannerState.date);
+  });
+  var picked=0;
+  plannerVehicles().forEach(function(v){
+    var sel=!!(plannerDriverFor(v)&&v.status!=="silent"&&picked<6);
+    if(sel)picked++;
+    plannerState.vehSel[v.id]=sel;
+  });
+  /* Fill up to six vehicles with the available ones nearest the
+     selected pickups, so a day's jobs are not squeezed onto too
+     few vehicles by default. Operator can change the selection. */
+  var want=Math.min(6,Math.max(4,plannerSelectedJobs().length));
+  if(picked<want){
+    var pickups=plannerSelectedJobs().map(function(j){return j.pickup;});
+    plannerVehicles().filter(function(v){
+      return !plannerState.vehSel[v.id]&&
+        v.status!=="silent"&&v.status!=="hold";
+    }).sort(function(a,b){
+      function nearest(v){
+        if(!pickups.length)return 0;
+        return Math.min.apply(null,pickups.map(function(p){
+          return haversineKm(v,p);}));
+      }
+      return nearest(a)-nearest(b);
+    }).slice(0,want-picked).forEach(function(v){
+      plannerState.vehSel[v.id]=true;picked++;});
+  }
+  if(!picked)
+    plannerVehicles().slice(0,4).forEach(function(v){
+      plannerState.vehSel[v.id]=true;});
+  plannerJobs().forEach(function(j){
+    if(plannerState.jobSel[j.id]&&j.vehicleKey){
+      var id=j.vehicleKey.slice(j.vehicleKey.indexOf(":")+1);
+      if(plannerState.vehSel[id]!=null)plannerState.vehSel[id]=true;
+    }
+  });
+}
+function plannerSelectedJobs(){
+  return plannerJobs().filter(function(j){return plannerState.jobSel[j.id];});
+}
+function plannerSelectedVehicles(){
+  return plannerVehicles().filter(function(v){return plannerState.vehSel[v.id];});
+}
+function plannerSetStatus(text,ok){
+  plannerState.status=text||"";plannerState.statusOk=ok!==false;
+  var st=plannerEl("plannerStatus");
+  if(st){st.textContent=plannerState.status;
+    st.className="count-note"+(plannerState.statusOk?"":" planner-err");}
+}
+function plannerSummaryText(){
+  return plannerSelectedJobs().length+" job(s) · "+
+    plannerSelectedVehicles().length+" vehicle(s) selected";
+}
+function renderPlannerJobs(){
+  var box=plannerEl("plannerJobList");if(!box)return;
+  var jobs=plannerJobs();
+  if(!jobs.length){
+    box.innerHTML='<p class="count-note">No unassigned or assigned-not-started '+
+      'jobs. Create jobs on the <a href="#/jobs">Jobs page</a> first.</p>';
+    return;
+  }
+  box.innerHTML=jobs.map(function(j){
+    var pri=plannerState.priority[j.id]||0;
+    return '<div class="planner-row">'+
+      '<label class="planner-check"><input type="checkbox" data-plan-job="'+
+        esc(j.id)+'"'+(plannerState.jobSel[j.id]?" checked":"")+
+        ' aria-label="Include job '+esc(j.ref)+' in the plan"></label>'+
+      '<div class="planner-row-main"><strong>'+esc(j.ref)+'</strong> '+
+        esc(j.customer||"")+
+        ' <span class="badge '+(j.status==="assigned"?"b-job":"b-pending")+'">'+
+        esc(JOB_STATUS_META[j.status].label)+'</span>'+
+        (j.sample?' <span class="badge b-sample">Sample</span>':"")+
+        '<div class="planner-row-sub">'+esc(j.pickup.name)+' → '+
+        esc(j.drop.name)+
+        (j.pickupFrom||j.pickupTo?' · pickup '+esc(fmtWindow(j.pickupFrom,j.pickupTo)):"")+
+        (j.deliveryFrom||j.deliveryTo?' · delivery '+esc(fmtWindow(j.deliveryFrom,j.deliveryTo)):"")+
+        (j.vehicleKey?' · now on '+esc(jobVehicleLabel(j)):"")+
+        '</div></div>'+
+      '<label class="planner-pri">Priority <select data-plan-pri="'+esc(j.id)+
+        '" aria-label="Priority for job '+esc(j.ref)+'">'+
+        '<option value="0"'+(pri===0?" selected":"")+'>Normal</option>'+
+        '<option value="1"'+(pri===1?" selected":"")+'>High</option>'+
+        '<option value="2"'+(pri===2?" selected":"")+'>Urgent</option>'+
+        '</select></label></div>';
+  }).join("");
+}
+function renderPlannerVehicles(){
+  var box=plannerEl("plannerVehList");if(!box)return;
+  var q=plannerState.vehQuery.trim().toLowerCase();
+  var vehs=plannerVehicles().filter(function(v){
+    if(!q)return true;
+    var d=plannerDriverFor(v);
+    return (v.id+" "+v.plate+" "+(v.at||"")+" "+(d?d.name:""))
+      .toLowerCase().indexOf(q)>-1;
+  });
+  if(!vehs.length){
+    box.innerHTML='<p class="count-note">No vehicles with a position match.</p>';
+    return;
+  }
+  box.innerHTML=vehs.slice(0,200).map(function(v){
+    var d=plannerDriverFor(v),cap=plannerVehicleCapH(v);
+    var driven=d&&plannerState.date===plannerTodayStr()&&
+      typeof driverHours==="function"?
+      driverHours(d).drivingMs/3600000:0;
+    return '<div class="planner-row">'+
+      '<label class="planner-check"><input type="checkbox" data-plan-veh="'+
+        esc(v.id)+'"'+(plannerState.vehSel[v.id]?" checked":"")+
+        ' aria-label="Use vehicle '+esc(v.id)+' in the plan"></label>'+
+      '<div class="planner-row-main"><strong>'+esc(v.id)+' · '+
+        esc(v.plate)+'</strong> <span class="badge '+
+        (STATUS_META[v.status]?STATUS_META[v.status].cls:"b-silent")+'">'+
+        esc(statusLabel(v))+'</span>'+
+        '<div class="planner-row-sub">Now at '+esc(v.at||"position fix")+
+        ' · '+(d?"driver "+esc(d.name)+(d.sample?" (sample)":"")+" · "+
+          esc(DRIVER_STATUS[d.status].label):"no driver assigned")+
+        (driven>0.05?" · driven "+driven.toFixed(1)+"h today":"")+
+        ' · driving cap '+cap.toFixed(1)+'h'+
+        (cap<=0.5?' <span class="planner-late">— cap nearly used up</span>':"")+
+        '</div></div></div>';
+  }).join("")+(vehs.length>200?
+    '<p class="count-note">Showing first 200 — search to narrow.</p>':"");
+}
+function renderPlannerAiState(){
+  var note=plannerEl("plannerAiNote");if(!note)return;
+  if(settings.apiKey){
+    note.innerHTML='AI provider: <strong>'+esc(providerName())+' · '+
+      esc(settings.model)+'</strong> (your key from Settings). '+
+      '“Optimise with AI” sends the selected jobs, vehicles, road matrix '+
+      'and constraints to that provider; the reply is validated and only '+
+      'kept if it beats the built-in optimiser on the same matrix.';
+  }else{
+    note.innerHTML='No AI key saved — the built-in optimiser works without '+
+      'one. Add your own key in <a href="#/settings">Settings → AI</a> '+
+      '(Claude or any OpenAI-compatible provider) to use “Optimise with AI”.';
+  }
+  var btn=plannerEl("planAiBtn");
+  if(btn)btn.textContent=settings.apiKey?
+    "✦ Optimise with AI ("+providerName()+")":"✦ Optimise with AI";
+}
+function renderPlanner(){
+  if(!plannerEl("plannerSection"))return;
+  plannerInitDefaults();
+  plannerEl("planDate").value=plannerState.date;
+  plannerEl("planStart").value=plannerState.startTime;
+  plannerEl("planMaxDrive").value=plannerState.maxDriveH;
+  plannerEl("planService").value=plannerState.serviceMin;
+  plannerEl("planReturn").checked=plannerState.returnDepot;
+  plannerEl("planWindows").checked=plannerState.respectWindows;
+  renderPlannerJobs();renderPlannerVehicles();renderPlannerAiState();
+  plannerEl("plannerSelSummary").textContent=plannerSummaryText();
+  plannerSetStatus(plannerState.status,plannerState.statusOk);
+  renderPlannerPlan();
+}
+
+/* ---- Problem + road matrix ---- */
+function plannerBuildProblem(){
+  var jobs=plannerSelectedJobs(),vehs=plannerSelectedVehicles();
+  if(!jobs.length)throw new Error("Select at least one job to plan.");
+  if(!vehs.length)throw new Error("Select at least one vehicle.");
+  if(jobs.length>25)throw new Error("Select at most 25 jobs per plan "+
+    "(currently "+jobs.length+") — split the day into two plans.");
+  if(vehs.length>12)throw new Error("Select at most 12 vehicles per plan "+
+    "(currently "+vehs.length+").");
+  var nodes=[],nodeIndex={},jobById={},capH={};
+  vehs.forEach(function(v){
+    nodeIndex["veh:"+v.id]=nodes.length;
+    capH[v.id]=plannerVehicleCapH(v);
+    nodes.push({key:"veh:"+v.id,kind:"start",vehicleId:v.id,
+      name:v.at||"Vehicle start",lat:v.lat,lng:v.lng});
+  });
+  jobs.forEach(function(j){
+    jobById[j.id]=j;
+    nodeIndex["job:"+j.id+":pickup"]=nodes.length;
+    nodes.push({key:"job:"+j.id+":pickup",kind:"pickup",jobId:j.id,
+      name:j.pickup.name,lat:j.pickup.lat,lng:j.pickup.lng});
+    nodeIndex["job:"+j.id+":drop"]=nodes.length;
+    nodes.push({key:"job:"+j.id+":drop",kind:"drop",jobId:j.id,
+      name:j.drop.name,lat:j.drop.lat,lng:j.drop.lng});
+  });
+  return{jobs:jobs,vehicles:vehs,nodes:nodes,nodeIndex:nodeIndex,
+    jobById:jobById,capH:capH,startTs:plannerStartTs(),
+    priority:Object.assign({},plannerState.priority),
+    constraints:{date:plannerState.date,startTime:plannerState.startTime,
+      maxDriveH:plannerState.maxDriveH,serviceMin:plannerState.serviceMin,
+      returnDepot:plannerState.returnDepot,
+      respectWindows:plannerState.respectWindows},
+    scope:plannerScope()};
+}
+function plannerHaversineMatrix(nodes){
+  var cruise=plannerCruiseKmh(),km=[],min=[];
+  nodes.forEach(function(a,i){
+    km.push([]);min.push([]);
+    nodes.forEach(function(b,j){
+      var d=i===j?0:haversineKm(a,b)*1.25;
+      km[i].push(d);min[i].push(d/cruise*60);
+    });
+  });
+  return{km:km,min:min,source:"haversine",missing:0};
+}
+function plannerFetchMatrix(problem){
+  var coords=problem.nodes.map(function(n){return n.lng+","+n.lat;}).join(";");
+  var url="https://router.project-osrm.org/table/v1/driving/"+coords+
+    "?annotations=duration,distance";
+  return fetchJsonTimeout(url,30000).then(function(json){
+    if(!json||json.code!=="Ok"||!json.durations||!json.distances)
+      throw new Error("OSRM table unavailable");
+    var cruise=plannerCruiseKmh(),km=[],min=[],missing=0;
+    problem.nodes.forEach(function(a,i){
+      km.push([]);min.push([]);
+      problem.nodes.forEach(function(b,j){
+        var d=json.distances[i]&&json.distances[i][j];
+        var t=json.durations[i]&&json.durations[i][j];
+        if(i===j){km[i].push(0);min[i].push(0);}
+        else if(d==null||t==null){
+          missing++;
+          var est=haversineKm(a,b)*1.25;
+          km[i].push(est);min[i].push(est/cruise*60);
+        }else{km[i].push(d/1000);min[i].push(t/60);}
+      });
+    });
+    return{km:km,min:min,source:"osrm",missing:missing};
+  }).catch(function(){
+    return plannerHaversineMatrix(problem.nodes);
+  });
+}
+function plannerMatrixLabel(matrix){
+  if(!matrix)return"";
+  if(matrix.source==="osrm")
+    return "Road distance/time matrix: OSRM table service"+
+      (matrix.missing?" ("+matrix.missing+" leg(s) estimated straight-line — no road route found)":"");
+  return "OSRM unreachable — straight-line estimate matrix "+
+    "(haversine × 1.25 road factor at "+plannerCruiseKmh()+
+    " km/h HGV cruise). Re-optimise when back online for road figures.";
+}
+
+/* ---- Plan evaluation (one scorer for optimiser, AI and manual) ---- */
+function plannerEvalRoute(problem,matrix,vehicle,stops){
+  var idx=problem.nodeIndex,prev=idx["veh:"+vehicle.id];
+  var t=problem.startTs,km=0,driveMin=0,waitMin=0,lateMin=0,
+    weightedLate=0,legs=[];
+  stops.forEach(function(s){
+    var ni=idx["job:"+s.jobId+":"+s.kind];
+    var legKm=matrix.km[prev][ni],legMin=matrix.min[prev][ni];
+    km+=legKm;driveMin+=legMin;
+    var arrive=t+legMin*60000,job=problem.jobById[s.jobId];
+    var winFrom=s.kind==="pickup"?job.pickupFrom:job.deliveryFrom;
+    var winTo=s.kind==="pickup"?job.pickupTo:job.deliveryTo;
+    var wait=0,late=0;
+    if(problem.constraints.respectWindows&&winFrom&&arrive<winFrom){
+      wait=(winFrom-arrive)/60000;waitMin+=wait;arrive=winFrom;
+    }
+    if(winTo&&arrive>winTo){
+      late=(arrive-winTo)/60000;lateMin+=late;
+      weightedLate+=late*(1+(problem.priority[s.jobId]||0));
+    }
+    legs.push({jobId:s.jobId,kind:s.kind,legKm:legKm,legMin:legMin,
+      etaTs:arrive,waitMin:wait,lateMin:late});
+    t=arrive+problem.constraints.serviceMin*60000;
+    prev=ni;
+  });
+  var returnKm=0,returnMin=0;
+  if(problem.constraints.returnDepot&&stops.length){
+    var startIdx=idx["veh:"+vehicle.id];
+    returnKm=matrix.km[prev][startIdx];
+    returnMin=matrix.min[prev][startIdx];
+    km+=returnKm;driveMin+=returnMin;t+=returnMin*60000;
+  }
+  var capH=problem.capH[vehicle.id];
+  var overMin=Math.max(0,driveMin-capH*60);
+  return{vehicleId:vehicle.id,stops:stops.slice(),legs:legs,km:km,
+    driveMin:driveMin,waitMin:waitMin,lateMin:lateMin,
+    weightedLate:weightedLate,overMin:overMin,capH:capH,
+    returnKm:returnKm,returnMin:returnMin,finishTs:t,
+    score:km+weightedLate*2+overMin*3+waitMin*0.05};
+}
+function plannerEvalPlan(problem,matrix,routes){
+  var evals=problem.vehicles.map(function(v){
+    return plannerEvalRoute(problem,matrix,v,routes[v.id]||[]);
+  });
+  var totals={km:0,driveMin:0,waitMin:0,lateMin:0,weightedLate:0,
+    overMin:0,score:0,vehiclesUsed:0,jobsCovered:0,lateStops:0,
+    finishTs:problem.startTs};
+  var covered={};
+  evals.forEach(function(ev){
+    totals.km+=ev.km;totals.driveMin+=ev.driveMin;
+    totals.waitMin+=ev.waitMin;totals.lateMin+=ev.lateMin;
+    totals.weightedLate+=ev.weightedLate;totals.overMin+=ev.overMin;
+    totals.score+=ev.score;
+    if(ev.stops.length)totals.vehiclesUsed++;
+    if(ev.finishTs>totals.finishTs)totals.finishTs=ev.finishTs;
+    ev.legs.forEach(function(l){
+      if(l.lateMin>0.5)totals.lateStops++;
+      if(l.kind==="drop")covered[l.jobId]=1;
+    });
+  });
+  totals.jobsCovered=Object.keys(covered).length;
+  totals.score+=(problem.jobs.length-totals.jobsCovered)*1000;
+  return{routes:routes,evals:evals,totals:totals};
+}
+function plannerPrecedenceOk(stops){
+  var seen={};
+  for(var i=0;i<stops.length;i++){
+    var s=stops[i];
+    if(s.kind==="pickup"){
+      if(seen[s.jobId])return false;
+      seen[s.jobId]="picked";
+    }else{
+      if(seen[s.jobId]!=="picked")return false;
+      seen[s.jobId]="dropped";
+    }
+  }
+  return true;
+}
+function plannerCloneRoutes(routes){
+  var out={};
+  Object.keys(routes).forEach(function(k){
+    out[k]=routes[k].map(function(s){return{jobId:s.jobId,kind:s.kind};});
+  });
+  return out;
+}
+
+/* ---- Deterministic optimiser: greedy insertion + improvement ---- */
+function plannerGreedy(problem,matrix){
+  var routes={};
+  problem.vehicles.forEach(function(v){routes[v.id]=[];});
+  var order=problem.jobs.slice().sort(function(a,b){
+    var pa=problem.priority[a.id]||0,pb=problem.priority[b.id]||0;
+    if(pb!==pa)return pb-pa;
+    var wa=a.pickupTo||a.deliveryTo||Infinity;
+    var wb=b.pickupTo||b.deliveryTo||Infinity;
+    return wa-wb;
+  });
+  order.forEach(function(job){
+    var best=null;
+    problem.vehicles.forEach(function(v){
+      var cur=routes[v.id];
+      var base=plannerEvalRoute(problem,matrix,v,cur).score;
+      for(var i=0;i<=cur.length;i++){
+        for(var j=i;j<=cur.length;j++){
+          var trial=cur.slice();
+          trial.splice(j,0,{jobId:job.id,kind:"drop"});
+          trial.splice(i,0,{jobId:job.id,kind:"pickup"});
+          var delta=plannerEvalRoute(problem,matrix,v,trial).score-base;
+          if(!best||delta<best.delta-1e-9)
+            best={vehicleId:v.id,stops:trial,delta:delta};
+        }
+      }
+    });
+    routes[best.vehicleId]=best.stops;
+  });
+  return routes;
+}
+function plannerImprove(problem,matrix,routes){
+  routes=plannerCloneRoutes(routes);
+  function routeScore(v,stops){
+    return plannerEvalRoute(problem,matrix,v,stops).score;
+  }
+  var guard=0,improved=true;
+  while(improved&&guard++<80){
+    improved=false;
+    /* Intra-route: relocate / swap / reverse (2-opt), precedence-safe. */
+    problem.vehicles.forEach(function(v){
+      var cur=routes[v.id];
+      if(cur.length<2)return;
+      var curScore=routeScore(v,cur),bestStops=null,bestScore=curScore;
+      var n=cur.length,i,j,trial,sc;
+      for(i=0;i<n;i++)for(j=0;j<n;j++){
+        if(i===j)continue;
+        trial=cur.slice();
+        var moved=trial.splice(i,1)[0];
+        trial.splice(j,0,moved);
+        if(!plannerPrecedenceOk(trial))continue;
+        sc=routeScore(v,trial);
+        if(sc<bestScore-0.01){bestScore=sc;bestStops=trial;}
+      }
+      for(i=0;i<n;i++)for(j=i+1;j<n;j++){
+        trial=cur.slice();
+        var tmp=trial[i];trial[i]=trial[j];trial[j]=tmp;
+        if(!plannerPrecedenceOk(trial))continue;
+        sc=routeScore(v,trial);
+        if(sc<bestScore-0.01){bestScore=sc;bestStops=trial;}
+        trial=cur.slice(0,i).concat(cur.slice(i,j+1).reverse(),
+          cur.slice(j+1));
+        if(!plannerPrecedenceOk(trial))continue;
+        sc=routeScore(v,trial);
+        if(sc<bestScore-0.01){bestScore=sc;bestStops=trial;}
+      }
+      if(bestStops){routes[v.id]=bestStops;improved=true;}
+    });
+    /* Inter-route: move a whole job to another vehicle. */
+    var bestMove=null;
+    problem.vehicles.forEach(function(fromV){
+      var fromStops=routes[fromV.id];
+      var jobIds=[];
+      fromStops.forEach(function(s){
+        if(jobIds.indexOf(s.jobId)<0)jobIds.push(s.jobId);});
+      jobIds.forEach(function(jobId){
+        var remaining=fromStops.filter(function(s){
+          return s.jobId!==jobId;});
+        var fromDelta=routeScore(fromV,remaining)-
+          routeScore(fromV,fromStops);
+        problem.vehicles.forEach(function(toV){
+          if(toV.id===fromV.id)return;
+          var cur=routes[toV.id];
+          var base=routeScore(toV,cur);
+          for(var i=0;i<=cur.length;i++)for(var j=i;j<=cur.length;j++){
+            var trial=cur.slice();
+            trial.splice(j,0,{jobId:jobId,kind:"drop"});
+            trial.splice(i,0,{jobId:jobId,kind:"pickup"});
+            var delta=fromDelta+routeScore(toV,trial)-base;
+            if(delta<-0.01&&(!bestMove||delta<bestMove.delta))
+              bestMove={fromId:fromV.id,toId:toV.id,jobId:jobId,
+                remaining:remaining,stops:trial,delta:delta};
+          }
+        });
+      });
+    });
+    if(bestMove){
+      routes[bestMove.fromId]=bestMove.remaining;
+      routes[bestMove.toId]=bestMove.stops;
+      improved=true;
+    }
+  }
+  return routes;
+}
+function plannerOptimiseDeterministic(problem,matrix){
+  return plannerEvalPlan(problem,matrix,
+    plannerImprove(problem,matrix,plannerGreedy(problem,matrix)));
+}
+
+/* ---- AI layer (operator's own provider via aiChat) ---- */
+function plannerIso(ts){return ts?new Date(ts).toISOString():null;}
+function plannerAiProblem(problem,matrix,baseline){
+  function roundMatrix(m){
+    return m.map(function(row){
+      return row.map(function(x){return Math.round(x);});});
+  }
+  return{
+    startTime:plannerIso(problem.startTs),
+    constraints:{
+      serviceMinutesPerStop:problem.constraints.serviceMin,
+      returnToStart:problem.constraints.returnDepot,
+      respectTimeWindows:problem.constraints.respectWindows,
+      note:"Waiting before a window opens is allowed; arriving after it "+
+        "closes is lateness. Driving time per vehicle must stay within "+
+        "maxDrivingHours where possible."},
+    vehicles:problem.vehicles.map(function(v){
+      var d=plannerDriverFor(v);
+      return{id:v.id,plate:v.plate,
+        start:{name:v.at||"Vehicle start",
+          lat:Math.round(v.lat*1e5)/1e5,lng:Math.round(v.lng*1e5)/1e5},
+        driver:d?d.name:null,maxDrivingHours:problem.capH[v.id]};
+    }),
+    jobs:problem.jobs.map(function(j){
+      return{id:j.id,ref:j.ref,customer:j.customer||null,
+        priority:["normal","high","urgent"][problem.priority[j.id]||0],
+        pickup:{name:j.pickup.name,
+          lat:Math.round(j.pickup.lat*1e5)/1e5,
+          lng:Math.round(j.pickup.lng*1e5)/1e5,
+          window:[plannerIso(j.pickupFrom),plannerIso(j.pickupTo)]},
+        drop:{name:j.drop.name,
+          lat:Math.round(j.drop.lat*1e5)/1e5,
+          lng:Math.round(j.drop.lng*1e5)/1e5,
+          window:[plannerIso(j.deliveryFrom),plannerIso(j.deliveryTo)]}};
+    }),
+    nodeOrder:problem.nodes.map(function(n){return n.key;}),
+    distanceKm:roundMatrix(matrix.km),
+    durationMin:roundMatrix(matrix.min),
+    matrixSource:matrix.source==="osrm"?"OSRM road matrix":
+      "straight-line estimate matrix",
+    baselinePlan:problem.vehicles.map(function(v){
+      return{vehicleId:v.id,stops:(baseline.routes[v.id]||[]).map(
+        function(s){return{jobId:s.jobId,kind:s.kind};})};
+    }),
+    baselineTotals:{totalKm:Math.round(baseline.totals.km),
+      drivingMinutes:Math.round(baseline.totals.driveMin),
+      lateMinutes:Math.round(baseline.totals.lateMin),
+      vehiclesUsed:baseline.totals.vehiclesUsed}
+  };
+}
+function plannerParseAiReply(text){
+  var clean=String(text||"").replace(/```(?:json)?/gi,"").trim();
+  var start=clean.indexOf("{"),end=clean.lastIndexOf("}");
+  if(start<0||end<=start)throw new Error("no JSON object in the reply");
+  return JSON.parse(clean.slice(start,end+1));
+}
+function plannerValidateAiPlan(problem,obj){
+  var errors=[];
+  if(!obj||!Array.isArray(obj.routes))
+    return{error:"AI reply had no \"routes\" array."};
+  var vehIds={},routes={};
+  problem.vehicles.forEach(function(v){vehIds[v.id]=1;routes[v.id]=[];});
+  var seenStop={},jobVehicle={};
+  obj.routes.forEach(function(r){
+    if(!r||!vehIds[r.vehicleId]){
+      errors.push("unknown vehicle \""+(r&&r.vehicleId)+"\"");return;
+    }
+    if(!Array.isArray(r.stops)){
+      errors.push("vehicle "+r.vehicleId+" had no stops array");return;
+    }
+    r.stops.forEach(function(s){
+      if(!s||!problem.jobById[s.jobId]){
+        errors.push("unknown job \""+(s&&s.jobId)+"\"");return;
+      }
+      if(s.kind!=="pickup"&&s.kind!=="drop"){
+        errors.push("bad stop kind \""+s.kind+"\" for job "+
+          problem.jobById[s.jobId].ref);return;
+      }
+      var key=s.jobId+":"+s.kind;
+      if(seenStop[key]){
+        errors.push("job "+problem.jobById[s.jobId].ref+" "+s.kind+
+          " appears twice");return;
+      }
+      seenStop[key]=1;
+      if(jobVehicle[s.jobId]&&jobVehicle[s.jobId]!==r.vehicleId)
+        errors.push("job "+problem.jobById[s.jobId].ref+
+          " split across vehicles");
+      jobVehicle[s.jobId]=r.vehicleId;
+      routes[r.vehicleId].push({jobId:s.jobId,kind:s.kind});
+    });
+  });
+  problem.jobs.forEach(function(j){
+    if(!seenStop[j.id+":pickup"]||!seenStop[j.id+":drop"])
+      errors.push("job "+j.ref+" missing from the AI plan");
+  });
+  problem.vehicles.forEach(function(v){
+    if(!plannerPrecedenceOk(routes[v.id]))
+      errors.push("pickup after drop on vehicle "+v.id);
+  });
+  if(errors.length)return{error:errors.slice(0,6).join("; ")+
+    (errors.length>6?" (+"+(errors.length-6)+" more)":"")};
+  return{routes:routes,
+    reasoning:String(obj.reasoning||"").trim().slice(0,1200)};
+}
+function plannerRunOptimise(useAi){
+  if(plannerState.busy)return;
+  var problem;
+  try{problem=plannerBuildProblem();}
+  catch(e){plannerSetStatus(e.message,false);adminMsg(e.message,false);return;}
+  if(useAi&&!settings.apiKey){
+    renderPlannerAiState();
+    plannerSetStatus("No AI key saved yet. The built-in optimiser works "+
+      "without one — or add your key in Settings → AI, then use "+
+      "“Optimise with AI”.",false);
+    if(typeof openSettings==="function")openSettings(false,"apiKey");
+    return;
+  }
+  plannerState.busy=true;plannerState.applied=false;
+  plannerSetStatus("Fetching road matrix (OSRM) for "+
+    problem.jobs.length+" job(s) and "+problem.vehicles.length+
+    " vehicle(s)…",true);
+  plannerUpdateButtons();
+  plannerFetchMatrix(problem).then(function(matrix){
+    plannerState.problem=problem;plannerState.matrix=matrix;
+    var baseline=plannerOptimiseDeterministic(problem,matrix);
+    plannerState.baseline=baseline;
+    plannerState.plan=baseline;plannerState.planSource="optimiser";
+    plannerState.aiPlan=null;plannerState.aiInfo=null;
+    plannerState.geom={};
+    renderPlannerPlan();
+    plannerFetchPreviewGeometry();
+    if(!useAi){
+      plannerState.busy=false;plannerUpdateButtons();
+      plannerSetStatus("Plan ready: "+baseline.totals.jobsCovered+
+        " job(s) on "+baseline.totals.vehiclesUsed+" vehicle(s), "+
+        fmtKm(baseline.totals.km)+" km, "+
+        fmtDurHours(baseline.totals.driveMin/60)+" driving"+
+        (baseline.totals.lateStops?", "+baseline.totals.lateStops+
+          " late stop(s)":"")+". "+plannerMatrixLabel(matrix),true);
+      addAudit("Route plan optimised (built-in optimiser): "+
+        baseline.totals.jobsCovered+" job(s), "+
+        baseline.totals.vehiclesUsed+" vehicle(s), "+
+        fmtKm(baseline.totals.km)+" km ("+
+        (matrix.source==="osrm"?"OSRM road matrix":
+          "straight-line estimate matrix")+").");
+      return null;
+    }
+    plannerSetStatus("Built-in plan: "+fmtKm(baseline.totals.km)+
+      " km. Asking "+providerName()+" ("+settings.model+
+      ") for a better plan…",true);
+    var system="You are a vehicle-routing optimiser inside a logistics "+
+      "control tower. You are given vehicles, jobs (pickup then drop), "+
+      "time windows, driving caps and a road distance/duration matrix "+
+      "(nodeOrder gives the row/column order; vehicle start nodes are "+
+      "\"veh:<id>\", job stops are \"job:<id>:pickup\" / \"job:<id>:drop\"). "+
+      "Assign every job to exactly one vehicle and order each vehicle's "+
+      "stops to minimise total kilometres first, then lateness against "+
+      "windows (urgent/high priority jobs matter most), respecting "+
+      "maxDrivingHours where possible. Pickup must come before drop on "+
+      "the same vehicle. Try to beat the baselinePlan totals. Reply with "+
+      "ONLY a JSON object, no markdown, in exactly this shape: "+
+      "{\"routes\":[{\"vehicleId\":\"...\",\"stops\":[{\"jobId\":\"...\",\
+\"kind\":\"pickup\"},{\"jobId\":\"...\",\"kind\":\"drop\"}]}],\
+\"reasoning\":\"max 80 words on why this plan is better\"}. "+
+      "Use only the vehicle and job ids given. Include every vehicle "+
+      "that has stops; vehicles with no stops may be omitted.";
+    var user="Routing problem (JSON):\n"+
+      JSON.stringify(plannerAiProblem(problem,matrix,baseline));
+    return aiChat(system,user,{maxTokens:4096}).then(function(text){
+      var parsed;
+      try{parsed=plannerParseAiReply(text);}
+      catch(e){
+        plannerState.aiInfo={provider:providerName(),model:settings.model,
+          error:"AI reply could not be read as JSON ("+e.message+
+            "). Built-in plan kept."};
+        return;
+      }
+      var validated=plannerValidateAiPlan(problem,parsed);
+      if(validated.error){
+        plannerState.aiInfo={provider:providerName(),model:settings.model,
+          error:"AI plan rejected: "+validated.error+
+            ". Built-in plan kept."};
+        return;
+      }
+      var aiPlan=plannerEvalPlan(problem,matrix,validated.routes);
+      plannerState.aiPlan=aiPlan;
+      var aiBetter=aiPlan.totals.score<baseline.totals.score-0.01;
+      plannerState.aiInfo={provider:providerName(),model:settings.model,
+        reasoning:validated.reasoning,chosen:aiBetter};
+      if(aiBetter){
+        plannerState.plan=aiPlan;plannerState.planSource="ai";
+        plannerState.geom={};
+        plannerFetchPreviewGeometry();
+      }
+      addAudit("Route plan AI check ("+providerName()+" · "+
+        settings.model+"): AI plan "+fmtKm(aiPlan.totals.km)+" km vs "+
+        "built-in "+fmtKm(baseline.totals.km)+" km — "+
+        (aiBetter?"AI plan kept (better on the same matrix).":
+          "built-in plan kept (AI did not beat it)."));
+    }).catch(function(err){
+      plannerState.aiInfo={provider:providerName(),model:settings.model,
+        error:"AI call failed: "+err.message+". Built-in plan kept."};
+    }).then(function(){
+      plannerState.busy=false;plannerUpdateButtons();
+      renderPlannerPlan();
+      var info=plannerState.aiInfo||{};
+      if(info.error)plannerSetStatus(info.error,false);
+      else if(info.chosen)
+        plannerSetStatus("AI plan kept — it beats the built-in optimiser "+
+          "on the same road matrix ("+fmtKm(plannerState.aiPlan.totals.km)+
+          " km vs "+fmtKm(baseline.totals.km)+" km). Review, then Apply.",
+          true);
+      else
+        plannerSetStatus("Built-in plan kept — the AI plan did not beat "+
+          "it on the same road matrix ("+
+          fmtKm(plannerState.aiPlan.totals.km)+" km vs "+
+          fmtKm(baseline.totals.km)+" km). You can still switch below.",
+          true);
+    });
+  }).catch(function(err){
+    plannerState.busy=false;plannerUpdateButtons();
+    plannerSetStatus("Optimiser failed: "+err.message,false);
+  });
+}
+function plannerUpdateButtons(){
+  var busy=plannerState.busy;
+  var opt=plannerEl("planOptimiseBtn"),ai=plannerEl("planAiBtn"),
+    apply=plannerEl("planApplyBtn");
+  if(opt){opt.disabled=busy;
+    opt.textContent=busy?"Optimising…":
+      (plannerState.plan?"Re-optimise":"Optimise routes");}
+  if(ai){ai.disabled=busy;if(!busy)renderPlannerAiState();}
+  if(apply){
+    apply.disabled=busy||!plannerState.plan||plannerState.applied;
+    apply.textContent=plannerState.applied?"Plan applied ✓":"Apply plan";
+  }
+}
+
+/* ---- Plan display ---- */
+function plannerTotalsHtml(label,plan,active){
+  if(!plan)return"";
+  var t=plan.totals;
+  return '<div class="planner-total'+(active?" active":"")+'">'+
+    '<strong>'+esc(label)+(active?" · in use":"")+'</strong>'+
+    '<span>'+fmtKm(t.km)+' km · '+fmtDurHours(t.driveMin/60)+
+    ' driving · '+t.vehiclesUsed+' vehicle(s)'+
+    (t.lateStops?' · <span class="planner-late">'+t.lateStops+
+      ' late stop(s), '+Math.round(t.lateMin)+' min</span>':
+      ' · no late stops')+
+    (t.overMin>0.5?' · <span class="planner-late">driving cap exceeded by '+
+      Math.round(t.overMin)+' min</span>':"")+
+    ' · finish '+esc(fmtJobTs(t.finishTs))+'</span></div>';
+}
+function renderPlannerPlan(){
+  var box=plannerEl("plannerPlan");if(!box)return;
+  plannerUpdateButtons();
+  var problem=plannerState.problem,plan=plannerState.plan;
+  if(!problem||!plan){
+    box.innerHTML='<p class="count-note">No plan yet — select jobs and '+
+      'vehicles, then Optimise routes'+(settings.apiKey?
+      ' or Optimise with AI':'')+'.</p>';
+    return;
+  }
+  var t=plan.totals,html="";
+  html+='<div class="jobs-summary">'+
+    '<div class="job-sum"><strong>'+t.jobsCovered+'</strong>jobs planned</div>'+
+    '<div class="job-sum"><strong>'+t.vehiclesUsed+'</strong>vehicles used</div>'+
+    '<div class="job-sum"><strong>'+fmtKm(t.km)+' km</strong>total distance</div>'+
+    '<div class="job-sum"><strong>'+fmtDurHours(t.driveMin/60)+
+      '</strong>driving time</div>'+
+    '<div class="job-sum"><strong>'+(t.lateStops?t.lateStops:"0")+
+      '</strong>late stops</div>'+
+    '<div class="job-sum"><strong>'+esc(fmtJobTs(t.finishTs))+
+      '</strong>last finish</div></div>';
+  html+='<p class="count-note">'+esc(plannerMatrixLabel(plannerState.matrix))+
+    ' Plan source: <strong>'+
+    (plannerState.planSource==="ai"?"AI ("+
+      esc((plannerState.aiInfo||{}).provider||providerName())+" · "+
+      esc((plannerState.aiInfo||{}).model||settings.model)+")":
+      plannerState.planSource==="manual"?"manual reorder":
+      "built-in optimiser")+'</strong>. Start '+
+    esc(fmtJobTs(problem.startTs))+', '+problem.constraints.serviceMin+
+    ' min per stop'+(problem.constraints.returnDepot?
+      ', return to start':"")+'.</p>';
+  if(plannerState.aiInfo){
+    var info=plannerState.aiInfo;
+    html+='<div class="planner-compare">'+
+      plannerTotalsHtml("Built-in optimiser",plannerState.baseline,
+        plannerState.plan===plannerState.baseline)+
+      (plannerState.aiPlan?
+        plannerTotalsHtml("AI plan · "+info.provider+" · "+info.model,
+          plannerState.aiPlan,plannerState.plan===plannerState.aiPlan):"")+
+      (info.error?'<div class="planner-total"><strong>AI check</strong>'+
+        '<span class="planner-late">'+esc(info.error)+'</span></div>':"")+
+      (info.reasoning?'<div class="ai-explain">'+esc(info.reasoning)+
+        '<span class="src">AI reasoning · '+esc(info.provider)+' · '+
+        esc(info.model)+'</span></div>':"")+
+      (plannerState.aiPlan&&plannerState.baseline?
+        '<div class="btn-row">'+
+        '<button class="btn small" type="button" data-plan-act="use-baseline"'+
+        (plannerState.plan===plannerState.baseline?" disabled":"")+
+        '>Use built-in plan</button>'+
+        '<button class="btn small" type="button" data-plan-act="use-ai"'+
+        (plannerState.plan===plannerState.aiPlan?" disabled":"")+
+        '>Use AI plan</button></div>':"")+
+      '</div>';
+  }
+  plan.evals.forEach(function(ev,vi){
+    var v=problem.vehicles[vi];
+    var color=PLANNER_COLORS[vi%PLANNER_COLORS.length];
+    var d=plannerDriverFor(v);
+    html+='<div class="planner-route" style="border-left-color:'+color+'">'+
+      '<div class="planner-route-top"><span class="planner-swatch" '+
+      'style="background:'+color+'"></span><strong>'+esc(v.id)+' · '+
+      esc(v.plate)+'</strong>'+
+      (d?'<span class="badge b-driver">Driver: '+esc(d.name)+
+        (d.sample?" (sample)":"")+'</span>':
+        '<span class="badge b-pending">No driver</span>')+
+      '<span class="planner-row-sub">'+(ev.stops.length?
+        fmtKm(ev.km)+' km · '+fmtDurHours(ev.driveMin/60)+' driving'+
+        (ev.waitMin>1?' · '+Math.round(ev.waitMin)+' min waiting':"")+
+        ' · finish '+esc(fmtJobTs(ev.finishTs))+
+        (ev.returnKm?' (incl. '+fmtKm(ev.returnKm)+' km return)':""):
+        'no jobs assigned')+
+      (ev.overMin>0.5?' · <span class="planner-late">over '+
+        ev.capH.toFixed(1)+'h driving cap by '+
+        Math.round(ev.overMin)+' min</span>':"")+
+      '</span></div>';
+    if(ev.stops.length){
+      html+='<ol class="planner-stops">';
+      ev.legs.forEach(function(leg,si){
+        var job=problem.jobById[leg.jobId];
+        var place=leg.kind==="pickup"?job.pickup.name:job.drop.name;
+        var winFrom=leg.kind==="pickup"?job.pickupFrom:job.deliveryFrom;
+        var winTo=leg.kind==="pickup"?job.pickupTo:job.deliveryTo;
+        html+='<li draggable="true" data-plan-stop="'+esc(v.id)+':'+si+
+          '" title="Drag to reorder within this vehicle">'+
+          '<span class="planner-stop-num" style="background:'+color+'">'+
+          (si+1)+'</span>'+
+          '<div class="planner-stop-main"><strong>'+
+          (leg.kind==="pickup"?"Pickup":"Drop")+' · '+esc(job.ref)+
+          '</strong> '+esc(job.customer||"")+
+          (job.sample?' <span class="badge b-sample">Sample</span>':"")+
+          ((problem.priority[job.id]||0)>0?
+            ' <span class="badge b-jobrisk">'+
+            ["","High","Urgent"][problem.priority[job.id]]+'</span>':"")+
+          '<div class="planner-row-sub">'+esc(place)+
+          ' · ETA <strong>'+esc(fmtJobTs(leg.etaTs))+'</strong>'+
+          ' · leg '+fmtKm(leg.legKm)+' km / '+
+          fmtDurHours(leg.legMin/60)+
+          (winFrom||winTo?' · window '+esc(fmtWindow(winFrom,winTo)):"")+
+          (leg.waitMin>1?' · waits '+Math.round(leg.waitMin)+
+            ' min for window':"")+
+          (leg.lateMin>0.5?' · <span class="planner-late">late by '+
+            Math.round(leg.lateMin)+' min</span>':"")+
+          '</div></div>'+
+          '<span class="planner-stop-btns">'+
+          '<button class="btn small" type="button" data-plan-act="up" '+
+          'data-veh="'+esc(v.id)+'" data-idx="'+si+'"'+
+          (si===0?" disabled":"")+' aria-label="Move stop up">↑</button>'+
+          '<button class="btn small" type="button" data-plan-act="down" '+
+          'data-veh="'+esc(v.id)+'" data-idx="'+si+'"'+
+          (si===ev.legs.length-1?" disabled":"")+
+          ' aria-label="Move stop down">↓</button></span></li>';
+      });
+      html+='</ol>';
+    }
+    html+='</div>';
+  });
+  if(plannerState.applied)
+    html+='<p class="count-note"><strong>Applied.</strong> Routes are on '+
+      'the <a href="#/routes">Routes page</a>, jobs assigned on the '+
+      '<a href="#/jobs">Jobs page</a>, customer notifications queued in '+
+      'the <a href="#/notifications">outbox</a>.</p>';
+  box.innerHTML=html;
+}
+function plannerSwitchPlan(which){
+  if(which==="ai"&&plannerState.aiPlan){
+    plannerState.plan=plannerState.aiPlan;plannerState.planSource="ai";
+  }else if(which==="baseline"&&plannerState.baseline){
+    plannerState.plan=plannerState.baseline;
+    plannerState.planSource="optimiser";
+  }else return;
+  plannerState.applied=false;plannerState.geom={};
+  renderPlannerPlan();plannerFetchPreviewGeometry();
+  plannerSetStatus("Now using the "+
+    (which==="ai"?"AI":"built-in optimiser")+" plan — "+
+    fmtKm(plannerState.plan.totals.km)+" km.",true);
+}
+function plannerReorder(vehicleId,fromIdx,toIdx){
+  var problem=plannerState.problem,plan=plannerState.plan;
+  if(!problem||!plan||fromIdx===toIdx)return;
+  var routes=plannerCloneRoutes(plan.routes);
+  var stops=routes[vehicleId]||[];
+  if(fromIdx<0||fromIdx>=stops.length||toIdx<0||toIdx>=stops.length)return;
+  var moved=stops.splice(fromIdx,1)[0];
+  stops.splice(toIdx,0,moved);
+  if(!plannerPrecedenceOk(stops)){
+    plannerSetStatus("That order puts a drop before its pickup — "+
+      "not allowed.",false);
+    renderPlannerPlan();
+    return;
+  }
+  routes[vehicleId]=stops;
+  plannerState.plan=plannerEvalPlan(problem,plannerState.matrix,routes);
+  plannerState.planSource="manual";plannerState.applied=false;
+  plannerState.geom={};
+  renderPlannerPlan();plannerFetchPreviewGeometry();
+  plannerSetStatus("Stop order updated — plan now "+
+    fmtKm(plannerState.plan.totals.km)+" km, "+
+    fmtDurHours(plannerState.plan.totals.driveMin/60)+" driving"+
+    (plannerState.plan.totals.lateStops?", "+
+      plannerState.plan.totals.lateStops+" late stop(s)":"")+".",true);
+}
+
+/* ---- Map preview (planner page only) ---- */
+function plannerRoutePoints(problem,vehicle,stops){
+  var pts=[{name:(vehicle.at||"Vehicle start")+" ("+vehicle.id+" start)",
+    lat:vehicle.lat,lng:vehicle.lng}];
+  stops.forEach(function(s){
+    var job=problem.jobById[s.jobId];
+    var pt=s.kind==="pickup"?job.pickup:job.drop;
+    pts.push({name:job.ref+" "+s.kind+" · "+pt.name,lat:pt.lat,lng:pt.lng});
+  });
+  if(problem.constraints.returnDepot&&stops.length)
+    pts.push({name:(vehicle.at||"Vehicle start")+" ("+vehicle.id+" return)",
+      lat:vehicle.lat,lng:vehicle.lng});
+  return pts;
+}
+function plannerFetchPreviewGeometry(){
+  var problem=plannerState.problem,plan=plannerState.plan;
+  if(!problem||!plan)return;
+  var jobs=[];
+  plan.evals.forEach(function(ev,vi){
+    if(!ev.stops.length)return;
+    var v=problem.vehicles[vi];
+    var pts=plannerRoutePoints(problem,v,ev.stops);
+    jobs.push(fetchOsrmRoute(pts).then(function(osrm){
+      plannerState.geom[v.id]={points:osrm.points,source:"osrm"};
+    }).catch(function(){
+      plannerState.geom[v.id]={points:pts,source:"straight"};
+    }));
+  });
+  Promise.all(jobs).then(function(){
+    if(typeof currentPage!=="undefined"&&currentPage==="planner"){
+      renderMap(true);refreshSpecialMap(true);plannerFitMap();
+    }
+  });
+}
+function plannerPreviewActive(){
+  return typeof currentPage!=="undefined"&&currentPage==="planner"&&
+    plannerState.problem&&plannerState.plan;
+}
+function drawPlannerLeaflet(){
+  if(!plannerPreviewActive()||!map||!window.L||!routeLayer||!markerLayer)
+    return;
+  var problem=plannerState.problem;
+  plannerState.plan.evals.forEach(function(ev,vi){
+    if(!ev.stops.length)return;
+    var v=problem.vehicles[vi];
+    var color=PLANNER_COLORS[vi%PLANNER_COLORS.length];
+    var geom=plannerState.geom[v.id];
+    var pts=(geom?geom.points:plannerRoutePoints(problem,v,ev.stops))
+      .map(function(pt){return[pt.lat,pt.lng];});
+    L.polyline(pts,{color:"#10222e",weight:8,opacity:.4,
+      interactive:false,lineJoin:"round"}).addTo(routeLayer);
+    L.polyline(pts,{color:color,weight:5,opacity:.95,lineJoin:"round",
+      dashArray:geom&&geom.source==="straight"?"9 8":null})
+      .bindTooltip("<strong>Plan · "+esc(v.id)+" · "+esc(v.plate)+
+        "</strong> · "+fmtKm(ev.km)+" km")
+      .addTo(routeLayer);
+    ev.legs.forEach(function(leg,si){
+      var job=problem.jobById[leg.jobId];
+      var pt=leg.kind==="pickup"?job.pickup:job.drop;
+      L.marker([pt.lat,pt.lng],{
+        icon:L.divIcon({className:"",
+          html:'<div class="planner-ep" style="background:'+color+'">'+
+            (si+1)+"</div>",iconSize:[26,26],iconAnchor:[13,13]}),
+        title:(si+1)+". "+leg.kind+" "+job.ref+" · "+pt.name+
+          " ("+v.id+")",zIndexOffset:760,keyboard:false})
+        .bindTooltip("<strong>"+(si+1)+". "+
+          (leg.kind==="pickup"?"Pickup":"Drop")+" "+esc(job.ref)+
+          "</strong> · "+esc(pt.name)+"<br>ETA "+esc(fmtJobTs(leg.etaTs))+
+          " · "+esc(v.id))
+        .addTo(markerLayer);
+    });
+  });
+}
+function drawPlannerGoogle(){
+  if(!plannerPreviewActive()||!googleMapObj||
+     !(window.google&&window.google.maps))return;
+  var problem=plannerState.problem;
+  plannerState.plan.evals.forEach(function(ev,vi){
+    if(!ev.stops.length)return;
+    var v=problem.vehicles[vi];
+    var color=PLANNER_COLORS[vi%PLANNER_COLORS.length];
+    var geom=plannerState.geom[v.id];
+    var path=(geom?geom.points:plannerRoutePoints(problem,v,ev.stops))
+      .map(function(pt){return{lat:pt.lat,lng:pt.lng};});
+    googleRoutes.push(new google.maps.Polyline({path:path,
+      strokeColor:color,strokeWeight:5,strokeOpacity:.95,
+      map:googleMapObj}));
+    ev.legs.forEach(function(leg,si){
+      var job=problem.jobById[leg.jobId];
+      var pt=leg.kind==="pickup"?job.pickup:job.drop;
+      googleMarkers.push(new google.maps.Marker({
+        position:{lat:pt.lat,lng:pt.lng},map:googleMapObj,
+        title:(si+1)+". "+leg.kind+" "+job.ref+" · "+pt.name,
+        label:{text:String(si+1),color:"#ffffff",fontSize:"11px",
+          fontWeight:"700"},
+        icon:{path:google.maps.SymbolPath.CIRCLE,scale:11,
+          fillColor:color,fillOpacity:1,strokeColor:"#ffffff",
+          strokeWeight:2},zIndex:760}));
+    });
+  });
+}
+function plannerApple(){
+  var overlays=[],annotations=[];
+  if(!plannerPreviewActive()||!window.mapkit)
+    return{overlays:overlays,annotations:annotations};
+  var problem=plannerState.problem;
+  plannerState.plan.evals.forEach(function(ev,vi){
+    if(!ev.stops.length)return;
+    var v=problem.vehicles[vi];
+    var color=PLANNER_COLORS[vi%PLANNER_COLORS.length];
+    var geom=plannerState.geom[v.id];
+    var coords=(geom?geom.points:plannerRoutePoints(problem,v,ev.stops))
+      .map(function(pt){return new mapkit.Coordinate(pt.lat,pt.lng);});
+    overlays.push(new mapkit.PolylineOverlay(coords,
+      {style:new mapkit.Style({lineWidth:5,strokeColor:color,
+        strokeOpacity:.95})}));
+    ev.legs.forEach(function(leg,si){
+      var job=problem.jobById[leg.jobId];
+      var pt=leg.kind==="pickup"?job.pickup:job.drop;
+      annotations.push(new mapkit.MarkerAnnotation(
+        new mapkit.Coordinate(pt.lat,pt.lng),
+        {color:color,glyphText:String(si+1),glyphColor:"#ffffff",
+         title:(si+1)+". "+leg.kind+" "+job.ref,subtitle:pt.name}));
+    });
+  });
+  return{overlays:overlays,annotations:annotations};
+}
+function plannerFitMap(){
+  if(!plannerPreviewActive())return;
+  var problem=plannerState.problem,pts=[];
+  plannerState.plan.evals.forEach(function(ev,vi){
+    if(!ev.stops.length)return;
+    plannerRoutePoints(problem,problem.vehicles[vi],ev.stops)
+      .forEach(function(pt){pts.push(pt);});
+  });
+  if(pts.length<2)return;
+  try{
+    if(mapStyle==="google"&&googleMapObj&&window.google&&window.google.maps){
+      var bounds=new google.maps.LatLngBounds();
+      pts.forEach(function(pt){bounds.extend({lat:pt.lat,lng:pt.lng});});
+      googleMapObj.fitBounds(bounds);
+    }else if(mapStyle==="apple"&&appleMapObj&&window.mapkit){
+      var lats=pts.map(function(p){return p.lat;}),
+        lngs=pts.map(function(p){return p.lng;});
+      appleMapObj.region=new mapkit.CoordinateRegion(
+        new mapkit.Coordinate(
+          (Math.min.apply(null,lats)+Math.max.apply(null,lats))/2,
+          (Math.min.apply(null,lngs)+Math.max.apply(null,lngs))/2),
+        new mapkit.CoordinateSpan(
+          Math.max(0.05,(Math.max.apply(null,lats)-
+            Math.min.apply(null,lats))*1.35),
+          Math.max(0.05,(Math.max.apply(null,lngs)-
+            Math.min.apply(null,lngs))*1.35)));
+    }else if(map&&window.L){
+      map.invalidateSize();
+      map.fitBounds(L.latLngBounds(
+        pts.map(function(pt){return[pt.lat,pt.lng];})).pad(0.12));
+    }
+  }catch(e){}
+}
+
+/* ---- Apply plan: routes + assignments + notifications ---- */
+function plannerApplyPlan(){
+  var problem=plannerState.problem,plan=plannerState.plan;
+  if(!problem||!plan||plannerState.busy||plannerState.applied)return;
+  plannerState.busy=true;plannerUpdateButtons();
+  plannerSetStatus("Applying plan — creating routes with road geometry…",
+    true);
+  var routeJobs=plan.evals.map(function(ev,vi){
+    if(!ev.stops.length)return Promise.resolve(null);
+    var v=problem.vehicles[vi];
+    var pts=plannerRoutePoints(problem,v,ev.stops);
+    var refs=[];
+    ev.stops.forEach(function(s){
+      var ref=problem.jobById[s.jobId].ref;
+      if(refs.indexOf(ref)<0)refs.push(ref);
+    });
+    var name="Plan "+problem.constraints.date+" · "+v.id+" · "+
+      refs.join(", ");
+    return fetchOsrmRoute(pts).then(function(osrm){
+      return{v:v,ev:ev,route:sanitizeUserRoute({
+        id:"route-"+Date.now().toString(36)+
+          Math.random().toString(36).slice(2,7),
+        name:name,points:pts,geometry:encodePolyline6(osrm.points),
+        source:"osrm",distanceKm:osrm.distanceKm,
+        durationSec:osrm.durationSec,visible:true,
+        vehicleKeys:[currentVehicleKey(v.id)]})};
+    }).catch(function(){
+      return{v:v,ev:ev,route:sanitizeUserRoute({
+        id:"route-"+Date.now().toString(36)+
+          Math.random().toString(36).slice(2,7),
+        name:name,points:pts,geometry:encodePolyline6(pts),
+        source:"straight",distanceKm:straightDistanceKm(pts),
+        durationSec:null,visible:true,
+        vehicleKeys:[currentVehicleKey(v.id)]})};
+    });
+  });
+  Promise.all(routeJobs).then(function(results){
+    var created=[],assigned=0,straight=0;
+    results.filter(Boolean).forEach(function(r){
+      var key=currentVehicleKey(r.v.id);
+      userRoutes.forEach(function(route){
+        route.vehicleKeys=route.vehicleKeys.filter(function(k){
+          return k!==key;});
+      });
+      userRoutes.push(r.route);
+      created.push(r.route);
+      if(r.route.source!=="osrm")straight++;
+      var driver=plannerDriverFor(r.v);
+      var done={};
+      r.ev.stops.forEach(function(s){
+        if(done[s.jobId])return;
+        done[s.jobId]=1;
+        var job=findJob(s.jobId)||problem.jobById[s.jobId];
+        job.vehicleKey=key;
+        if(driver)job.driverId=driver.id;
+        job.routeId=r.route.id;
+        if(job.status==="unassigned"){
+          job.status="assigned";
+          job.history.push({status:"assigned",ts:Date.now()});
+        }
+        assigned++;
+        if(typeof onJobEvent==="function")
+          onJobEvent(job,"assigned","planner");
+      });
+    });
+    saveUserRoutes();saveUserJobs();
+    var sourceLabel=plannerState.planSource==="ai"?
+      "AI plan ("+((plannerState.aiInfo||{}).provider||providerName())+
+        " · "+((plannerState.aiInfo||{}).model||settings.model)+")":
+      plannerState.planSource==="manual"?"manual reorder":
+      "built-in optimiser";
+    addAudit("Route plan applied ("+sourceLabel+"): "+assigned+
+      " job(s) assigned on "+created.length+" vehicle(s), "+
+      fmtKm(plan.totals.km)+" km planned for "+
+      problem.constraints.date+" "+problem.constraints.startTime+
+      ". Routes created: "+
+      created.map(function(r){return "“"+r.name+"”";}).join(", ")+
+      (straight?". "+straight+" route(s) straight-line fallback "+
+        "(OSRM unreachable).":"."));
+    plannerState.applied=true;plannerState.busy=false;
+    if(typeof renderUserRoutes==="function")renderUserRoutes(true);
+    refreshJobViews();
+    if(typeof renderDrivers==="function")renderDrivers(true);
+    renderPlannerJobs();renderPlannerVehicles();
+    plannerEl("plannerSelSummary").textContent=plannerSummaryText();
+    renderPlannerPlan();
+    redrawUserRouteMaps();
+    var msg="Plan applied: "+assigned+" job(s) assigned, "+
+      created.length+" route(s) created"+
+      (straight?" ("+straight+" straight-line fallback — OSRM was "+
+        "unreachable, use Retry geometry on the Routes page)":
+        " with real road geometry")+
+      ". Customer notifications queued in the outbox.";
+    plannerSetStatus(msg,true);
+    adminMsg(msg,true);
+  }).catch(function(err){
+    plannerState.busy=false;plannerUpdateButtons();
+    plannerSetStatus("Apply failed: "+err.message,false);
+  });
+}
+
+/* ---- Planner page events ---- */
+(function initPlanner(){
+  var section=plannerEl("plannerSection");
+  if(!section)return;
+  function constraintChanged(){
+    plannerState.date=plannerEl("planDate").value||plannerTodayStr();
+    plannerState.startTime=plannerEl("planStart").value||"08:00";
+    var maxDrive=parseFloat(plannerEl("planMaxDrive").value);
+    plannerState.maxDriveH=isFinite(maxDrive)&&maxDrive>0?
+      Math.min(24,maxDrive):9;
+    var service=parseInt(plannerEl("planService").value,10);
+    plannerState.serviceMin=isFinite(service)&&service>=0?
+      Math.min(240,service):20;
+    plannerState.returnDepot=plannerEl("planReturn").checked;
+    plannerState.respectWindows=plannerEl("planWindows").checked;
+  }
+  ["planDate","planStart","planMaxDrive","planService","planReturn",
+   "planWindows"].forEach(function(id){
+    plannerEl(id).addEventListener("change",function(){
+      constraintChanged();
+      if(id==="planDate"){
+        plannerJobs().forEach(function(j){
+          plannerState.jobSel[j.id]=
+            plannerJobOnDate(j,plannerState.date);
+        });
+        renderPlannerJobs();
+        plannerEl("plannerSelSummary").textContent=plannerSummaryText();
+      }
+      if(id==="planDate"||id==="planMaxDrive")renderPlannerVehicles();
+    });
+  });
+  plannerEl("plannerVehSearch").addEventListener("input",function(){
+    plannerState.vehQuery=this.value;
+    renderPlannerVehicles();
+  });
+  section.addEventListener("change",function(e){
+    var jobBox=e.target.getAttribute&&e.target.getAttribute("data-plan-job");
+    var vehBox=e.target.getAttribute&&e.target.getAttribute("data-plan-veh");
+    var pri=e.target.getAttribute&&e.target.getAttribute("data-plan-pri");
+    if(jobBox){
+      plannerState.jobSel[jobBox]=e.target.checked;
+      plannerEl("plannerSelSummary").textContent=plannerSummaryText();
+    }else if(vehBox){
+      plannerState.vehSel[vehBox]=e.target.checked;
+      plannerEl("plannerSelSummary").textContent=plannerSummaryText();
+    }else if(pri){
+      plannerState.priority[pri]=Number(e.target.value)||0;
+    }
+  });
+  section.addEventListener("click",function(e){
+    var btn=e.target.closest?e.target.closest("[data-plan-act]"):null;
+    if(btn){
+      var act=btn.getAttribute("data-plan-act");
+      if(act==="use-ai")plannerSwitchPlan("ai");
+      else if(act==="use-baseline")plannerSwitchPlan("baseline");
+      else if(act==="up"||act==="down"){
+        var idx=Number(btn.getAttribute("data-idx"));
+        plannerReorder(btn.getAttribute("data-veh"),idx,
+          act==="up"?idx-1:idx+1);
+      }
+      return;
+    }
+    if(e.target.id==="planSelectAllJobs"){
+      plannerJobs().forEach(function(j){plannerState.jobSel[j.id]=true;});
+      renderPlannerJobs();
+      plannerEl("plannerSelSummary").textContent=plannerSummaryText();
+    }else if(e.target.id==="planClearJobs"){
+      plannerJobs().forEach(function(j){plannerState.jobSel[j.id]=false;});
+      renderPlannerJobs();
+      plannerEl("plannerSelSummary").textContent=plannerSummaryText();
+    }
+  });
+  plannerEl("planOptimiseBtn").addEventListener("click",function(){
+    constraintChanged();plannerRunOptimise(false);
+  });
+  plannerEl("planAiBtn").addEventListener("click",function(){
+    constraintChanged();plannerRunOptimise(true);
+  });
+  plannerEl("planApplyBtn").addEventListener("click",function(){
+    var btn=this;
+    armOrRun(btn,"Confirm apply plan?",function(){plannerApplyPlan();});
+  });
+  /* Drag reorder within a vehicle (buttons cover touch). */
+  var dragFrom=null;
+  section.addEventListener("dragstart",function(e){
+    var li=e.target.closest?e.target.closest("[data-plan-stop]"):null;
+    if(!li)return;
+    dragFrom=li.getAttribute("data-plan-stop");
+    if(e.dataTransfer){
+      e.dataTransfer.effectAllowed="move";
+      try{e.dataTransfer.setData("text/plain",dragFrom);}catch(err){}
+    }
+  });
+  section.addEventListener("dragover",function(e){
+    var li=e.target.closest?e.target.closest("[data-plan-stop]"):null;
+    if(li&&dragFrom)e.preventDefault();
+  });
+  section.addEventListener("drop",function(e){
+    var li=e.target.closest?e.target.closest("[data-plan-stop]"):null;
+    if(!li||!dragFrom)return;
+    e.preventDefault();
+    var fromAt=dragFrom.lastIndexOf(":");
+    var toRaw=li.getAttribute("data-plan-stop");
+    var toAt=toRaw.lastIndexOf(":");
+    var from=[dragFrom.slice(0,fromAt),dragFrom.slice(fromAt+1)];
+    var to=[toRaw.slice(0,toAt),toRaw.slice(toAt+1)];
+    dragFrom=null;
+    if(from[0]!==to[0]){
+      plannerSetStatus("Stops can only be reordered within their "+
+        "vehicle — re-optimise to move jobs between vehicles.",false);
+      return;
+    }
+    plannerReorder(from[0],Number(from[1]),Number(to[1]));
+  });
+})();
+
 /* Verification hook: lets automated checks assert realistic speed,
    monotonic on-route progress and zero lateral offset. */
 window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
@@ -14490,19 +15946,30 @@ window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
   deliveryLog:function(){return JSON.parse(JSON.stringify(deliveryLog));},
   crmPayload:crmPayload,testPayload:testPayload,
   routedProvider:routedProvider,providerEnabled:providerEnabled,
+  plannerState:function(){return plannerState;},
+  plannerJobs:plannerJobs,plannerVehicles:plannerVehicles,
+  plannerBuildProblem:plannerBuildProblem,
+  plannerFetchMatrix:plannerFetchMatrix,
+  plannerOptimiseDeterministic:plannerOptimiseDeterministic,
+  plannerEvalPlan:plannerEvalPlan,
+  plannerValidateAiPlan:plannerValidateAiPlan,
+  plannerParseAiReply:plannerParseAiReply,
+  plannerRunOptimise:plannerRunOptimise,
+  plannerApplyPlan:plannerApplyPlan,renderPlanner:renderPlanner,
   lockIsSet:lockIsSet,pageNeedsUnlock:pageNeedsUnlock,
   lockUnlocked:function(){return lockUnlocked;}};
 
 
 /* ============ Multi-page navigation (hash routing) ============ */
-var PAGES=["dashboard","map","fleet","jobs","customers","notifications","drivers","driver","history","routes","geofences","maintenance","fuel","devices","reports","admin","settings","lock"];
-var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",jobs:"Jobs",customers:"Customers",notifications:"Notifications",drivers:"Drivers",driver:"Driver",history:"History",routes:"Routes",geofences:"Geofences",maintenance:"Maintenance",fuel:"Fuel",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings",lock:"Admin login"};
+var PAGES=["dashboard","map","fleet","jobs","planner","customers","notifications","drivers","driver","history","routes","geofences","maintenance","fuel","devices","reports","admin","settings","lock"];
+var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",jobs:"Jobs",planner:"Planner",customers:"Customers",notifications:"Notifications",drivers:"Drivers",driver:"Driver",history:"History",routes:"Routes",geofences:"Geofences",maintenance:"Maintenance",fuel:"Fuel",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings",lock:"Admin login"};
 var LEGACY_ANCHORS={admin:"admin",deviceLink:"devices",routesHeading:"routes",routesCard:"routes",
   geofencesHeading:"geofences",geofencesCard:"geofences",auditCard:"reports",mapCard:"map",
   detailCard:"map",followCard:"dashboard",settingsBack:"settings",settings:"settings",
   dashboard:"dashboard",map:"map",fleet:"fleet",jobs:"jobs",drivers:"drivers",driver:"driver",history:"history",routes:"routes",geofences:"geofences",maintenance:"maintenance",fuel:"fuel",
   devices:"devices",reports:"reports",jobsCard:"jobs",jobsHeading:"jobs",
-  customers:"customers",notifications:"notifications",
+  customers:"customers",notifications:"notifications",planner:"planner",
+  plannerCard:"planner",plannerHeading:"planner",
   customersCard:"customers",customersHeading:"customers",
   notificationsCard:"notifications",notificationsHeading:"notifications",
   historyCard:"history",historyHeading:"history",driversCard:"drivers",driversHeading:"drivers",maintenanceCard:"maintenance",maintenanceHeading:"maintenance",fuelCard:"fuel",fuelHeading:"fuel"};
@@ -14535,7 +16002,7 @@ function showPage(name,scrollTop){
   document.title=PAGE_TITLES[name]+" · Logistics Control Tower — fleet tracking";
   /* The one map card moves to the page that needs it (Map, Routes,
      Geofences) so picking and previews use the live map in place. */
-  var slotId={map:"mapSlotMap",routes:"mapSlotRoutes",geofences:"mapSlotGeofences",jobs:"mapSlotJobs",history:"mapSlotHistory"}[name];
+  var slotId={map:"mapSlotMap",routes:"mapSlotRoutes",geofences:"mapSlotGeofences",jobs:"mapSlotJobs",history:"mapSlotHistory",planner:"mapSlotPlanner"}[name];
   var card=document.getElementById("mapCard");
   if(slotId&&card){
     var slot=document.getElementById(slotId);
@@ -14547,6 +16014,7 @@ function showPage(name,scrollTop){
   }
   if(name==="settings"&&typeof fillSettingsForm==="function")fillSettingsForm();
   if(name==="jobs"&&typeof renderJobs==="function")renderJobs(true);
+  if(name==="planner"&&typeof renderPlanner==="function")renderPlanner();
   if(name==="customers"&&typeof renderCustomers==="function")renderCustomers();
   if(name==="notifications"&&typeof renderOutbox==="function"){
     renderOutbox();renderDeliveryLog();}

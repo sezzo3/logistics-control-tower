@@ -357,6 +357,45 @@ body.map-fullscreen-open{overflow:hidden}
   #mapCard.map-is-fullscreen .map-legend,#mapCard:fullscreen .map-legend{max-height:76px;font-size:11.5px}
 }
 
+/* Admin panel */
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.admin-box{border:1px solid var(--line);border-radius:11px;padding:13px;background:var(--panel2);min-width:0}
+.admin-box h3,.admin-h{font-size:15px;margin-bottom:8px}
+.adm-kv{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:13.5px}
+.adm-kv dt{color:var(--muted);font-weight:600}
+.adm-kv dd{margin:0;font-weight:600;word-break:break-word}
+.adm-key-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.adm-key-row:last-of-type{border-bottom:none}
+.adm-key-row .k-name{font-weight:700}
+.adm-key-row .k-val{color:var(--muted);display:block;font-size:12.5px}
+.rules-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rules-grid .field{margin-top:0}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.danger.armed{background:var(--bad);color:#fff}
+.btn[aria-pressed="true"].toggle-on{background:var(--warn-bg);border-color:var(--warn);color:var(--ink)}
+.adm-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.adm-toolbar input[type="search"]{flex:1 1 200px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--panel)}
+.adm-rows{border:1px solid var(--line);border-radius:11px;max-height:430px;overflow:auto;overscroll-behavior:contain}
+.adm-row{display:grid;grid-template-columns:96px minmax(130px,1fr) 118px minmax(170px,1.2fr) auto;gap:9px;align-items:center;padding:8px 11px;border-bottom:1px solid var(--line);font-size:13.5px}
+.adm-row:last-child{border-bottom:none}
+.adm-row.head{position:sticky;top:0;background:var(--panel2);font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);z-index:2}
+.adm-row input,.adm-row select{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--panel)}
+.adm-row .adm-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.adm-unassigned{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:13.5px}
+.adm-unassigned .u-chip{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:5px 8px 5px 12px;background:var(--panel2)}
+.adm-unassigned select{border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--panel);max-width:190px}
+.add-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.add-grid .field{margin-top:10px}
+@media (max-width:980px){.admin-grid{grid-template-columns:minmax(0,1fr)}.add-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){
+  .rules-grid{grid-template-columns:1fr}
+  .adm-row{grid-template-columns:1fr auto}
+  .adm-row.head{display:none}
+  .adm-row .adm-id{font-weight:700}
+  .adm-row .adm-name,.adm-row .adm-device{grid-column:1/-1}
+  .adm-row .adm-actions{grid-column:1/-1;justify-content:flex-start}
+}
+
 /* Device Link */
 .device-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
 .device-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
@@ -439,6 +478,7 @@ body.map-fullscreen-open{overflow:hidden}
         <span class="pill"><span class="dot" id="aiDot"></span><span id="aiStatus">AI offline — add your key</span></span>
         <button class="btn ghost-dark" id="guideBtn" type="button">? How it works</button>
         <a class="btn ghost-dark" href="#deviceLink" style="text-decoration:none">📡 Device Link</a>
+        <a class="btn ghost-dark" href="#admin" style="text-decoration:none">🛠 Admin</a>
         <button class="btn ghost-dark" id="openMapSettings" type="button">🗺 Add map key</button>
         <button class="btn ghost-dark" id="openSettings" type="button">⚙ Settings — Server, AI, Map</button>
       </div>
@@ -470,7 +510,7 @@ body.map-fullscreen-open{overflow:hidden}
     <div class="kpi ok-k"><div class="k-label">On time</div><div class="k-val" id="kOnTime">–</div><div class="k-note">of active movements</div></div>
     <div class="kpi warn-k"><div class="k-label">At risk</div><div class="k-val" id="kRisk">–</div><div class="k-note">ETA slipping</div></div>
     <div class="kpi alert-k"><div class="k-label" id="kLateLabel">Late / border hold</div><div class="k-val" id="kLate">–</div><div class="k-note">needs action now</div></div>
-    <div class="kpi"><div class="k-label">No update</div><div class="k-val" id="kSilent">–</div><div class="k-note">silent &gt; 6 hours</div></div>
+    <div class="kpi"><div class="k-label">No update</div><div class="k-val" id="kSilent">–</div><div class="k-note" id="kSilentNote">silent &gt; 6 hours</div></div>
   </section>
 
   <div class="grid">
@@ -719,6 +759,100 @@ body.map-fullscreen-open{overflow:hidden}
     </div>
   </section>
 
+  <!-- Admin panel -->
+  <section class="card" id="admin" aria-label="Admin panel">
+    <div class="card-head">
+      <div><h2>Admin panel</h2>
+      <p class="sub">Connection, vehicles &amp; devices, alert rules, keys and data — saved in this browser. Works on sample data or your live server; multi-user logins would need a backend.</p></div>
+      <span class="tag data-tag" data-sample="Sample data" data-live="Live server">Sample data</span>
+    </div>
+    <div class="admin-grid">
+      <div class="admin-box">
+        <h3>Connection</h3>
+        <dl class="adm-kv">
+          <dt>Status</dt><dd id="admConnStatus">Sample mode</dd>
+          <dt>Server</dt><dd id="admConnServer" class="mono">Not set</dd>
+          <dt>Last poll</dt><dd id="admConnPoll">—</dd>
+          <dt>Devices</dt><dd id="admConnDevices">—</dd>
+        </dl>
+        <div class="btn-row">
+          <button class="btn primary" id="admConnBtn" type="button">Connect</button>
+          <button class="btn" id="admTestBtn" type="button">Test connection</button>
+          <button class="btn" id="admServerSettingsBtn" type="button">Server settings</button>
+        </div>
+      </div>
+      <div class="admin-box">
+        <h3>Keys</h3>
+        <div class="adm-key-row"><div><span class="k-name">AI</span><span class="k-val" id="admAiKey">—</span></div><button class="btn small" id="admAiBtn" type="button">Manage AI</button></div>
+        <div class="adm-key-row"><div><span class="k-name">Map</span><span class="k-val" id="admMapKey">—</span></div><button class="btn small" id="admMapBtn" type="button">Manage map</button></div>
+        <div class="adm-key-row"><div><span class="k-name">Server token</span><span class="k-val" id="admServerKey">—</span></div><button class="btn small" id="admServerKeyBtn" type="button">Manage server</button></div>
+        <p class="count-note">Key values are never shown here — only whether each is set.</p>
+      </div>
+      <div class="admin-box">
+        <h3>Alert rules</h3>
+        <div class="rules-grid">
+          <div class="field"><label for="admSilent">Silent after (hours)</label><input id="admSilent" type="number" min="0.5" max="72" step="0.5"></div>
+          <div class="field"><label for="admLate">Late after (minutes)</label><input id="admLate" type="number" min="5" max="1440" step="5"></div>
+          <div class="field"><label for="admSpeed">Speed limit (km/h)</label><input id="admSpeed" type="number" min="30" max="160" step="5"></div>
+        </div>
+        <p class="count-note" id="admRulesNow"></p>
+        <div class="btn-row">
+          <button class="btn primary" id="admRulesSave" type="button">Save &amp; apply rules</button>
+          <button class="btn" id="admRulesReset" type="button">Reset defaults</button>
+        </div>
+      </div>
+      <div class="admin-box">
+        <h3>Data</h3>
+        <div class="btn-row" style="margin-top:0">
+          <button class="btn" id="admExportBtn" type="button">⬇ Export configuration (JSON)</button>
+          <label class="btn" for="admImportFile" style="cursor:pointer">⬆ Import configuration</label>
+          <input id="admImportFile" type="file" accept=".json,application/json" style="display:none">
+          <button class="btn" id="admReportBtn" type="button">⬇ Daily report (CSV)</button>
+          <button class="btn" id="admAuditView" type="button">View audit log</button>
+          <button class="btn danger" id="admAuditClear" type="button">Clear audit log</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="admSecretsToggle" type="button" aria-pressed="false">Include secret keys/tokens in export: Off</button>
+        </div>
+        <p class="count-note" id="admSecretsNote">Export excludes API keys and tokens by default. Turn this on only for a private backup you control.</p>
+      </div>
+    </div>
+    <div class="ok-box" id="admMsg" role="status" aria-live="polite"></div>
+
+    <h3 class="admin-h" style="margin-top:16px">Vehicles &amp; devices <span class="count-note" id="admVehCount"></span></h3>
+    <p class="sub" id="admVehNote" style="color:var(--muted);font-size:13.5px;margin:0"></p>
+    <div class="adm-toolbar">
+      <input type="search" id="admVehSearch" placeholder="Search ID, vehicle, device…" aria-label="Search admin vehicles">
+      <button class="btn" id="admRestoreBtn" type="button" style="display:none">Restore removed vehicles</button>
+    </div>
+    <div class="adm-rows" id="admVehRows" role="region" aria-label="Admin vehicles and devices"></div>
+    <div class="adm-unassigned" id="admUnassigned"></div>
+
+    <div class="add-grid" id="admAddGrid">
+      <div class="admin-box">
+        <h3>Add vehicle</h3>
+        <div class="field"><label for="admAddPlate">Vehicle name / plate</label><input id="admAddPlate" type="text" autocomplete="off" placeholder="e.g. EU ZZ 500"></div>
+        <div class="field"><label for="admAddDriver">Driver (optional)</label><input id="admAddDriver" type="text" autocomplete="off" placeholder="e.g. J. Novak"></div>
+        <div class="field"><label for="admAddLane">Route</label><select id="admAddLane"></select></div>
+        <div class="field"><label for="admAddDeviceId">Device ID / IMEI (optional)</label><input id="admAddDeviceId" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. GPS-042"></div>
+        <div class="btn-row"><button class="btn primary" id="admAddVehicleBtn" type="button">Add vehicle</button></div>
+      </div>
+      <div class="admin-box">
+        <h3>Add device</h3>
+        <div class="field"><label for="admNewDeviceId">Device ID / IMEI</label><input id="admNewDeviceId" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. GPS-043"></div>
+        <div class="field"><label for="admNewDeviceVehicle">Assign to vehicle</label><select id="admNewDeviceVehicle"></select></div>
+        <div class="field"><label for="admNewDeviceProtocol">Protocol</label>
+          <select id="admNewDeviceProtocol">
+            <option>Traccar / OsmAnd HTTP</option>
+            <option>HTTP webhook (JSON POST)</option>
+            <option>Driver phone app</option>
+            <option>MQTT</option>
+          </select></div>
+        <div class="btn-row"><button class="btn primary" id="admAddDeviceBtn" type="button">Add device</button></div>
+      </div>
+    </div>
+  </section>
+
   <!-- Report builder -->
   <section class="card" aria-label="Daily Report Builder">
     <div class="card-head">
@@ -764,8 +898,8 @@ body.map-fullscreen-open{overflow:hidden}
 
   <div class="grid">
     <!-- Audit log -->
-    <section class="card" aria-label="Audit log">
-      <div class="card-head"><div><h2>Audit log</h2><p class="sub">Every automated correction is recorded — nothing is silently overwritten.</p></div><span class="tag">Sample data</span></div>
+    <section class="card" aria-label="Audit log" id="auditCard">
+      <div class="card-head"><div><h2>Audit log</h2><p class="sub">Admin actions and automated corrections are recorded — nothing is silently overwritten.</p></div><span class="tag">Admin + sample</span></div>
       <p class="explain"><strong>Why log corrections?</strong> Automation you cannot audit is automation you cannot trust. Every duplicate removed, ETA flagged and value changed is recorded, so a manager can always answer “what did the system change, and when?”</p>
       <ul class="audit" id="auditList"></ul>
     </section>
@@ -801,7 +935,7 @@ body.map-fullscreen-open{overflow:hidden}
       <div class="ba"><h3>USA Delivery Fleet</h3><ul><li>AI reporting summarised delivery times and surfaced exceptions across 8 states in the USA</li><li><strong>2 hrs/day saved</strong> · 100+ vehicles tracked</li></ul></div>
     </div>
     <h3 style="font-size:15px;margin:14px 0 4px">Skills this demonstrates</h3>
-    <div class="skills"><span>Excel Power Query (M)</span><span>Data cleaning &amp; validation</span><span>Exception triage</span><span>AI API integration — Claude + OpenAI-compatible, bring-your-own-key</span><span>GPS device ingestion — Traccar / webhook / MQTT</span><span>Bring-your-own-server — Traccar / JSON API</span><span>Leaflet / OpenStreetMap / CARTO (bring-your-own-key)</span><span>Audit logging</span><span>Operational reporting</span></div>
+    <div class="skills"><span>Excel Power Query (M)</span><span>Data cleaning &amp; validation</span><span>Exception triage</span><span>AI API integration — Claude + OpenAI-compatible, bring-your-own-key</span><span>GPS device ingestion — Traccar / webhook / MQTT</span><span>Bring-your-own-server — Traccar / JSON API</span><span>Leaflet / OpenStreetMap / CARTO (bring-your-own-key)</span><span>Admin panel — vehicles, devices, alert rules</span><span>Audit logging</span><span>Operational reporting</span></div>
     <p class="sub">Source, Excel workbook replica, Power Query (M) code and sample-data CSVs are in the public repo:
     <a href="https://github.com/sezzo3/logistics-control-tower" target="_blank" rel="noopener">github.com/sezzo3/logistics-control-tower</a>.</p>
     <div class="btn-row">
@@ -830,6 +964,7 @@ body.map-fullscreen-open{overflow:hidden}
       <li><strong>Connect your server (optional)</strong> — Settings → Server: enter your Traccar address or JSON positions API, test, connect. Your own trackers, no subscription here. Tracker endpoints are listed in Device Link.</li>
       <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key with the “🗺 Add map key” button at the top of the page (Settings → Map — CARTO API key) for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
       <li><strong>Check Device Link</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed — or connect your own server in Settings for live positions — and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× time by default; 1× real time and fast-forward options are on the map toolbar; cruise 78–85 km/h in Europe, 95–102 km/h in the USA) while pings land.</li>
+      <li><strong>Admin panel</strong> — the 🛠 Admin button at the top: connection status, add/rename/remove vehicles, assign devices, alert rules (silent-after, late threshold, speed limit), keys summary, and export/import of your configuration.</li>
       <li><strong>Run the Daily Report Builder</strong> — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
       <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Follow &amp; Analyse the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
     </ol>
@@ -997,7 +1132,7 @@ body.map-fullscreen-open{overflow:hidden}
       </div>
     </div>
 
-    <div class="settings-section">
+    <div class="settings-section" id="aiSettingsSection">
     <h3 class="settings-h">AI</h3>
     <p class="sub" style="color:var(--muted);font-size:13.5px;margin-top:4px">Connect Claude (Anthropic) natively, or any OpenAI-compatible provider.</p>
     <div class="field">
@@ -1371,10 +1506,12 @@ function makeFleet(mode){
       speedKmh:0, /* set from the HGV speed model once positioned, below */
       phase:((i*47)%628)/100,
       cityIdx:cities.map(function(c){return c.name;}).indexOf(atName),
-      status:status,etaH:0,silentH:silentH,
+      status:status,baseStatus:status,etaH:0,silentH:silentH,
+      delayMin:status==="late"?75+(i*13)%120:status==="risk"?25+(i*7)%35:0,
       note:status==="hold"?"Awaiting border document check":status==="late"?"Behind schedule — customer notified":status==="risk"?"ETA slipping at last checkpoint":status==="silent"?"No position update received":"Running to plan"
     };
     syncVehiclePosition(v);
+    v.baseNote=v.note;
     if(status!=="hold"&&status!=="silent")
       v.speedKmh=Math.round(targetSpeedKmh(v,0)); /* speed fits where it sits: slower near cities/curves */
     v.displayHeading=v.heading;
@@ -1554,7 +1691,20 @@ var state={mode:"europe",filter:"all",query:"",selected:null};
    table, KPIs, exceptions, briefing) follows. Sample behaviour is
    unchanged while disconnected. */
 var liveState={connected:false,connecting:false,fleet:[],lastOkTs:0,lastError:"",timer:null,inFlight:false,alertSig:""};
-function fleet(){return liveState.connected?liveState.fleet:FLEETS[state.mode];}
+function fleet(){
+  var live=liveState.connected;
+  var f=live?liveState.fleet:FLEETS[state.mode];
+  var scope=live?"live":state.mode;
+  var ov=(typeof adminOverlay!=="undefined"&&adminOverlay)?adminOverlay:null;
+  var out=ov?f.filter(function(v){return ov.removed[scope].indexOf(v.id)===-1;}):f.slice();
+  out.forEach(function(v){
+    if(v._origPlate==null)v._origPlate=v.plate;
+    var rn=ov?ov.renamed[scope][v.id]:null;
+    v.plate=rn||v._origPlate;
+    if(typeof applyAlertRules==="function")applyAlertRules(v);
+  });
+  return out;
+}
 function etaText(v){
   if(v.live)return "—";
   var a=Math.abs(v.etaH),h=Math.floor(a),m=Math.round((a-h)*60);
@@ -1687,6 +1837,7 @@ function refreshAiStatus(){
   document.getElementById("chatWelcome").textContent=live
     ?"Connected via "+providerName()+" ("+settings.model+"). Ask me anything about this fleet — for example which shipments need attention first, and why."
     :"Add your API key in Settings, then ask me anything about this fleet — for example which shipments need attention first, and why.";
+  if(typeof renderAdminStatus==="function")renderAdminStatus();
 }
 
 /* ============ AI call ============ */
@@ -1911,6 +2062,7 @@ function updateMapStatus(message){
   if(btn)btn.textContent=mapKeys.carto?"CARTO key active — manage in Settings":"Add map key in Settings";
   var headBtn=document.getElementById("openMapSettings");
   if(headBtn)headBtn.textContent=mapKeys.carto?"🗺 Map key active":"🗺 Add map key";
+  if(typeof renderAdminStatus==="function")renderAdminStatus();
 }
 function setMapStyle(styleId){
   if(!MAP_STYLES[styleId])return;
@@ -2697,6 +2849,8 @@ function renderKpis(){
   document.getElementById("kLate").textContent=c.late+c.hold;
   document.getElementById("kLateLabel").textContent=(!isLive()&&state.mode==="europe")?"Late / border hold":"Late";
   document.getElementById("kSilent").textContent=c.silent;
+  var silentNote=document.getElementById("kSilentNote");
+  if(silentNote)silentNote.textContent="silent > "+silentHoursRule()+" hours";
 }
 function filtered(){
   var q=state.query.toLowerCase();
@@ -2744,7 +2898,7 @@ function renderTable(resetScroll){
     return '<tr data-id="'+esc(v.id)+'" class="'+(state.selected===v.id?"selected":"")+'" tabindex="0">'+
       '<td class="mono">'+esc(v.id)+'</td><td class="mono">'+esc(v.plate)+((v.live||deviceForVehicle(v.id))?' <span class="badge b-ok" title="'+(v.live?"Live GPS device on your server":"Tracking device linked (simulated feed)")+'">GPS</span>':'')+'</td>'+
       '<td>'+(v.live?"Live position":esc(v.from)+' → '+esc(v.to))+'</td><td>'+esc(v.at)+'</td>'+
-      '<td><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span></td>'+
+      '<td><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span>'+(v.overspeed?' <span class="badge b-risk">Speeding</span>':'')+'</td>'+
       '<td>'+(v.live?speedText(v):etaText(v))+'</td><td>'+lastUpdateText(v)+'</td></tr>';
   }).join("")||'<tr><td colspan="7">No '+(isLive()?"live devices":"sample vehicles")+' match this filter.</td></tr>';
   var hint=document.getElementById("tableScrollHint");
@@ -2817,7 +2971,7 @@ function renderDetail(){
   if(v.live){
     box.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">'+
       '<strong class="mono" style="font-size:16px">'+esc(v.id)+' · '+esc(v.plate)+'</strong>'+
-      '<span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span></div>'+
+      '<span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span>'+(v.overspeed?' <span class="badge b-risk">Speeding</span>':'')+'</div>'+
       '<div class="kv">'+
       '<div><span>Device</span>'+esc(v.uniqueId||v.id)+'</div>'+
       '<div><span>Now at</span>'+esc(v.at)+'</div>'+
@@ -2881,7 +3035,7 @@ function offlineBriefing(){
       .map(function(v){return v.id+" ("+v.at+", "+statusLabel(v).toLowerCase()+", last update "+lastUpdateText(v)+")";}).join("; ");
     return "Live fleet ("+serverHost(serverCfg)+") — offline summary (rule-based summary of live server data, not AI output).\n\n"+
       f.length+" devices tracked; "+(f.length?Math.round(c.ok/f.length*100):0)+"% reporting within 15 minutes. "+
-      c.risk+" stale 15-60 minutes, "+c.late+" stale 1-6 hours, "+c.silent+" silent over 6 hours or without a fix.\n\n"+
+      c.risk+" stale over 15 minutes, "+c.late+" late (no update for over "+lateMinutesRule()+" minutes), "+c.silent+" silent over "+silentHoursRule()+" hours or without a fix.\n\n"+
       "Needs attention first: "+(liveWorst||"nothing critical")+".\n\n"+
       "Add your API key in Settings to replace this with a live AI briefing from your own provider.";
   }
@@ -2892,7 +3046,7 @@ function offlineBriefing(){
   var name=state.mode==="europe"?"Europe Freight":"USA Delivery Fleet";
   return name+" — offline sample briefing (rule-based summary of the sample data, not AI output).\n\n"+
     f.length+" vehicles tracked; "+Math.round(c.ok/f.length*100)+"% on time. "+
-    c.late+" late, "+c.hold+(state.mode==="europe"?" on border hold":" held")+", "+c.risk+" at risk, "+c.silent+" with no update for over 6 hours.\n\n"+
+    c.late+" late, "+c.hold+(state.mode==="europe"?" on border hold":" held")+", "+c.risk+" at risk, "+c.silent+" with no update for over "+silentHoursRule()+" hours.\n\n"+
     "Needs attention first: "+(worst||"nothing critical")+".\n\n"+
     "Add your API key in Settings to replace this with a live AI briefing from your own provider.";
 }
@@ -2906,9 +3060,9 @@ function renderOfflineBriefing(){
 function renderAudit(){
   var items=state.mode==="europe"?[
     ["06:02","Report Builder removed 2 duplicate rows from the 12-row morning export shown above (sample)."],
-    ["06:02","Normalised 10 plates to “EU XX 123” format; all dates converted to ISO."],
+    ["06:02","Normalised 10 plates to \u201cEU XX 123\u201d format; all dates converted to ISO."],
     ["06:03","Lookup merge added the route for all 10 cleaned rows."],
-    ["06:03","3 missing ETAs flagged for the ops team — not guessed."],
+    ["06:03","3 missing ETAs flagged for the ops team \u2014 not guessed."],
     ["06:05","Daily report published to the shared folder; previous version archived."],
     ["07:40","Border-hold exception raised automatically for a Vienna-bound shipment (sample)."],
     ["07:42","Device Link: 3 sample trackers pinging online; 1 silent device flagged into the exception queue (simulated feed)."]
@@ -2917,12 +3071,19 @@ function renderAudit(){
     ["05:59","6 silent vehicles (>6h no update) flagged for dispatcher follow-up (sample)."],
     ["06:01","Late deliveries grouped by state; worst lane highlighted in the briefing."],
     ["06:02","Daily summary drafted by AI from the data; dispatcher approved before sending."],
-    ["06:15","3 ETA corrections logged with before/after values — nothing overwritten silently."],
+    ["06:15","3 ETA corrections logged with before/after values \u2014 nothing overwritten silently."],
     ["06:17","Device Link: 3 sample trackers pinging online; 1 silent device flagged for dispatcher follow-up (simulated feed)."]
   ];
-  document.getElementById("auditList").innerHTML=items.map(function(i){
+  var adminItems=(typeof adminAudit!=="undefined"&&adminAudit)?adminAudit:[];
+  var cleared=(typeof auditCleared!=="undefined"&&auditCleared);
+  var html=adminItems.map(function(i){
+    return '<li><span class="a-time">'+esc(new Date(i.ts).toLocaleString([],{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}))+'</span><span><strong>Admin:</strong> '+esc(i.text)+'</span></li>';
+  }).join("");
+  if(!cleared)html+=items.map(function(i){
     return '<li><span class="a-time">'+i[0]+'</span><span>'+esc(i[1])+'</span></li>';
   }).join("");
+  document.getElementById("auditList").innerHTML=html||
+    '<li><span class="a-time">\u2014</span><span>Audit log cleared. New admin actions will appear here.</span></li>';
 }
 function renderSuggestions(){
   var s=isLive()
@@ -2956,6 +3117,7 @@ function setMode(mode){
   renderKpis();renderMap();refreshSpecialMap();renderTable(true);renderAlerts();renderDetail();renderAudit();renderSuggestions();renderOfflineBriefing();
   populateDeviceVehicles();renderDevices();renderPingLog();updateSimStatus();
   applyDataChrome();
+  if(typeof renderAdmin==="function")renderAdmin();
   hideError("briefError");hideError("chatError");hideError("nlError");
 }
 function showError(id,msg){var e=document.getElementById(id);e.textContent=msg;e.className="error-box show";}
@@ -3036,7 +3198,7 @@ document.getElementById("modeUsaFleet").addEventListener("click",function(){setM
 function populateDeviceVehicles(){
   var sel=document.getElementById("deviceVehicle");
   if(!sel)return;
-  sel.innerHTML=FLEETS[state.mode].map(function(v){
+  sel.innerHTML=(isLive()?FLEETS[state.mode]:fleet()).map(function(v){
     return '<option value="'+v.id+'">'+v.id+' · '+esc(v.plate)+' · '+esc(v.at)+' · '+statusLabel(v)+'</option>';
   }).join("");
 }
@@ -3081,7 +3243,7 @@ function renderDevices(){
       '<span><span class="badge '+(online?"b-ok":"b-silent")+'">'+(online?"● Online":"○ Silent")+'</span>'+
       (d.sample?' <span class="badge b-hold">Sample</span>':'')+'</span></div>'+
       '<div class="device-meta">'+
-      '<div>Vehicle<span>'+(v?esc(v.id+" · "+v.plate):esc(d.vehicleId))+'</span></div>'+
+        '<div>Vehicle<span>'+(v?esc(v.id+" · "+v.plate):"Unassigned")+'</span></div>'+
       '<div>Protocol<span>'+esc(d.protocol)+'</span></div>'+
       '<div>Last ping<span>'+relTime(d.lastPingTs)+'</span></div>'+
       '<div>Battery<span>'+d.battery+'%</span></div>'+
@@ -3089,7 +3251,7 @@ function renderDevices(){
       '<div>Last position<span class="mono">'+(v?v.lat.toFixed(4)+", "+v.lng.toFixed(4):"—")+'</span></div>'+
       '</div>'+
       '<div class="device-actions">'+
-      '<button class="btn small" type="button" data-locate="'+esc(d.deviceId)+'">Show on map</button>'+
+      (v?'<button class="btn small" type="button" data-locate="'+esc(d.deviceId)+'">Show on map</button>':'')+
       '<button class="btn small" type="button" data-unlink="'+esc(d.deviceId)+'">Unlink</button>'+
       '</div></div>';
   }).join("");
@@ -3234,6 +3396,7 @@ function simFrame(ts){
 }
 function simTick(){
   var now=Date.now(),statusChanged=false,pinged=0;
+  var sigBefore=fleet().map(function(v){return v.id+":"+v.status;}).join("|");
   /* Self-heal: if the marker/route layer is missing (basemap swap,
      hidden container, style switch), rebuild it before pinging. */
   if(map&&window.L&&(!markerLayer||!map.hasLayer(markerLayer)||!Object.keys(markers).length))renderMap(true);
@@ -3246,8 +3409,8 @@ function simTick(){
     var v=fleet().filter(function(x){return x.id===d.vehicleId;})[0];
     if(!v)return;
     v.silentH=0;v.lastPingTs=now;
-    if(v.status==="silent"){
-      v.status="ok";v.note="Position update received via Device Link (simulated feed)";
+    if(v.baseStatus==="silent"){
+      v.baseStatus="ok";v.baseNote="Position update received via Device Link (simulated feed)";
       statusChanged=true;
     }
     d.lastPingTs=now;
@@ -3283,7 +3446,9 @@ function simTick(){
   simLastPingTs=now;simLastPinged=pinged;
   saveDevices();
   renderDevices();renderPingLog();renderTable();
-  if(statusChanged){renderKpis();renderAlerts();renderMap(true);}
+  var sigAfter=fleet().map(function(v){return v.id+":"+v.status;}).join("|");
+  if(statusChanged||sigAfter!==sigBefore){renderKpis();renderAlerts();renderMap(true);
+    if(typeof renderAdminStatus==="function")renderAdminStatus();}
   if(state.selected)renderDetail();
   refreshSpecialMap(true);
   updateLiveBadge(now,pinged);
@@ -3368,6 +3533,8 @@ document.getElementById("deviceForm").addEventListener("submit",function(e){
     lastPingTs:Date.now()
   });
   saveDevices();renderDevices();renderTable();renderMap(true);refreshSpecialMap(true);updateSimStatus();
+  if(typeof addAudit==="function")addAudit("Device "+id+" linked to "+vehicleId+" via "+protocol+" (Device Link).");
+  if(typeof renderAdminVehicles==="function")renderAdminVehicles();
   document.getElementById("deviceIdInput").value="";
   var ok=document.getElementById("deviceOk");
   ok.textContent="Device "+id+" linked to "+vehicleId+" via "+protocol+" (saved in this browser). Start the live simulation to see its pings move the marker.";
@@ -3384,6 +3551,8 @@ document.getElementById("deviceList").addEventListener("click",function(e){
   if(unlink){
     devices[state.mode]=devices[state.mode].filter(function(x){return x.deviceId!==unlink;});
     saveDevices();renderDevices();renderTable();renderDetail();renderMap(true);refreshSpecialMap(true);updateSimStatus();
+    if(typeof addAudit==="function")addAudit("Device "+unlink+" unlinked and removed (Device Link).");
+    if(typeof renderAdminVehicles==="function")renderAdminVehicles();
     hideError("deviceError");
     var ok=document.getElementById("deviceOk");
     ok.textContent="Device "+unlink+" unlinked. Its vehicle keeps its last known position but receives no new pings.";
@@ -3659,9 +3828,10 @@ function makeLiveVehicle(o){
     route:hasFix?[{name:at,lat:o.lat,lng:o.lng}]:[],
     laneKey:null,progress:0,distKm:0,remainingKm:0,cruiseKmh:80,phase:0,cityIdx:0,idx:0,
     heading:numOr(o.heading,0),displayHeading:numOr(o.heading,0),
-    speedKmh:Math.max(0,numOr(o.speedKmh,0)),status:status,etaH:0,
+    speedKmh:Math.max(0,numOr(o.speedKmh,0)),status:status,baseStatus:status,etaH:0,
+    delayMin:isFinite(ageMs)?Math.round(ageMs/60000):0,
     silentH:isFinite(ageMs)?ageMs/3600000:999,lastPingTs:o.ts||0,
-    battery:o.battery!=null?numOr(o.battery,null):null,note:note};
+    battery:o.battery!=null?numOr(o.battery,null):null,note:note,baseNote:note};
 }
 function buildTraccarVehicles(devicesData,positionsData){
   var posByDevice={};
@@ -3762,6 +3932,7 @@ function setServerStatus(msg,ok){
   if(okBox){okBox.textContent=ok?msg:"";okBox.className="ok-box"+(ok?" show":"");}
   if(errBox){errBox.textContent=ok?"":msg;errBox.className="error-box"+(ok?"":" show");}
   updateServerStatusLine();
+  if(typeof renderAdminStatus==="function")renderAdminStatus();
 }
 function updateServerStatusLine(){
   var el=document.getElementById("serverStatusLine");
@@ -3845,6 +4016,7 @@ function applyDataChrome(){
     connectBtn.disabled=liveState.connecting;
   }
   updateServerStatusLine();
+  if(typeof renderAdminStatus==="function")renderAdminStatus();
 }
 function applyLiveResult(result){
   liveState.fleet=result.vehicles;
@@ -3929,6 +4101,7 @@ function refreshLiveViews(){
   applyDataChrome();
   updateLiveBadge();
   updateSimStatus();
+  if(typeof renderAdminVehicles==="function")renderAdminVehicles();
 }
 function updateLiveMarkers(){
   if(!map||!window.L){renderMap(true);return;}
@@ -4251,6 +4424,7 @@ var TOUR=[
  {sel:"#searchBox",title:"Fleet table + AI filter",text:"Search plates and cities, or filter by exception. With your own AI key, the AI filter button turns “late trucks near Rotterdam” into the right filter automatically."},
  {sel:"#runClean",title:"Daily Report Builder — the Power Query proof",text:"This recreates a European freight operation’s morning: a messy export with duplicates, inconsistent plates, mixed dates and blank ETAs. Run the cleaning steps and watch each Power Query fix happen, then download the clean report and the M code."},
  {sel:"#genBrief",title:"AI briefing, bring your own key",text:"Offline, this briefing is a clearly labelled rule-based sample. Add a Claude (Anthropic) key or any OpenAI-compatible key in Settings (top of page) and it becomes a live AI briefing grounded in the data on screen. Your key is stored only in your browser and sent only to your provider — nothing is baked into the page."},
+ {sel:"#admin",title:"Admin panel: run the fleet",text:"Connection status, vehicles and devices (add, rename, assign, remove), alert rules that drive the exception queue (silent-after, late threshold, speed limit), a keys summary that never shows secret values, and configuration export/import. Admin actions are written to the audit log."},
  {sel:"#auditList",title:"Audit log: trust, but verify",text:"Every automated correction is recorded — duplicates removed, ETAs flagged, values changed. Nothing is silently overwritten. That closes the loop: messy data in, clean report out, evidence throughout."}
 ];
 var tourIdx=-1;
@@ -4306,6 +4480,734 @@ document.addEventListener("keydown",function(e){
   if(tourIdx>-1&&e.key==="ArrowLeft")document.getElementById("tourBack").click();
 });
 
+/* ============ Admin panel ============
+   One place to run the tower: connection status, vehicles & devices
+   (add / rename / assign / remove), alert rules that genuinely drive
+   status + the exception queue, a keys summary (set / not set, never
+   values), and data export/import. Everything persists in this
+   browser (localStorage), on sample data and live server alike.
+   Renames/removals are an overlay on top of the fleet, so they apply
+   to live server devices too (this browser's view; the server itself
+   is unchanged). Every admin action is written to the audit log. */
+var ADMIN_RULES_STORAGE="lct_admin_rules";
+var ADMIN_FLEET_STORAGE="lct_admin_fleet";
+var ADMIN_AUDIT_STORAGE="lct_admin_audit";
+var ADMIN_DEFAULT_RULES={silentHours:6,lateMinutes:60,speedLimitKmh:110};
+function sanitizeRules(r){
+  r=r||{};
+  function clamp(v,d,min,max){v=Number(v);return isFinite(v)?Math.min(max,Math.max(min,v)):d;}
+  return{
+    silentHours:clamp(r.silentHours,ADMIN_DEFAULT_RULES.silentHours,0.5,72),
+    lateMinutes:Math.round(clamp(r.lateMinutes,ADMIN_DEFAULT_RULES.lateMinutes,5,1440)),
+    speedLimitKmh:Math.round(clamp(r.speedLimitKmh,ADMIN_DEFAULT_RULES.speedLimitKmh,30,160))
+  };
+}
+function loadAdminRules(){
+  try{return sanitizeRules(JSON.parse(localStorage.getItem(ADMIN_RULES_STORAGE)||"null"));}
+  catch(e){return sanitizeRules(null);}
+}
+var adminRules=loadAdminRules();
+function silentHoursRule(){return (typeof adminRules!=="undefined"&&adminRules)?adminRules.silentHours:6;}
+function lateMinutesRule(){return (typeof adminRules!=="undefined"&&adminRules)?adminRules.lateMinutes:60;}
+function speedLimitRule(){return (typeof adminRules!=="undefined"&&adminRules)?adminRules.speedLimitKmh:110;}
+function defaultAdminOverlay(){
+  return{renamed:{europe:{},usaFleet:{},live:{}},
+         removed:{europe:[],usaFleet:[],live:[]},
+         added:{europe:[],usaFleet:[]}};
+}
+function loadAdminOverlay(){
+  var d=defaultAdminOverlay();
+  try{
+    var s=JSON.parse(localStorage.getItem(ADMIN_FLEET_STORAGE)||"null");
+    if(!s)return d;
+    ["europe","usaFleet","live"].forEach(function(k){
+      if(s.renamed&&s.renamed[k])d.renamed[k]=s.renamed[k];
+      if(s.removed&&Array.isArray(s.removed[k]))d.removed[k]=s.removed[k];
+    });
+    ["europe","usaFleet"].forEach(function(k){
+      if(s.added&&Array.isArray(s.added[k]))d.added[k]=s.added[k];
+    });
+    return d;
+  }catch(e){return d;}
+}
+var adminOverlay=loadAdminOverlay();
+var adminAudit=[],auditCleared=false;
+try{
+  var storedAudit=JSON.parse(localStorage.getItem(ADMIN_AUDIT_STORAGE)||"null");
+  if(storedAudit&&Array.isArray(storedAudit.entries)){
+    adminAudit=storedAudit.entries;auditCleared=!!storedAudit.cleared;
+  }
+}catch(e){}
+var adminReady=false,adminSecretsOn=false;
+function saveAdmin(){
+  try{
+    localStorage.setItem(ADMIN_RULES_STORAGE,JSON.stringify(adminRules));
+    localStorage.setItem(ADMIN_FLEET_STORAGE,JSON.stringify(adminOverlay));
+    localStorage.setItem(ADMIN_AUDIT_STORAGE,
+      JSON.stringify({entries:adminAudit.slice(0,100),cleared:auditCleared}));
+  }catch(e){}
+}
+function addAudit(text){
+  if(typeof adminAudit==="undefined"||!adminAudit)adminAudit=[];
+  adminAudit.unshift({ts:Date.now(),text:String(text)});
+  adminAudit=adminAudit.slice(0,100);
+  saveAdmin();
+  if(typeof renderAudit==="function"&&document.getElementById("auditList"))renderAudit();
+}
+function adminScope(){return isLive()?"live":state.mode;}
+function adminMsg(text,ok){
+  var el=document.getElementById("admMsg");
+  if(!el)return;
+  el.textContent=text;
+  el.className=(ok===false?"error-box":"ok-box")+" show";
+}
+
+/* ---- Alert rules -> effective status (called from fleet()) ---- */
+function applyAlertRules(v){
+  if(typeof adminRules==="undefined"||!adminRules)return;
+  var r=adminRules;
+  var ageH;
+  if(v.live)ageH=v.lastPingTs?Math.max(0,(Date.now()-v.lastPingTs)/3600000):Infinity;
+  else ageH=(v.lastPingTs&&Date.now()-v.lastPingTs<180000)?0:(v.silentH||0);
+  v.ageH=ageH;
+  var st;
+  if(v.live&&v.lat==null)st="silent";
+  else if(v.live&&!v.lastPingTs)st="risk"; /* position without timestamp */
+  else if(ageH>r.silentHours)st="silent";
+  else if(v.baseStatus==="hold")st="hold";
+  else if(v.live){
+    var ageMin=ageH*60;
+    st=ageMin>r.lateMinutes?"late":(ageMin>15?"risk":"ok");
+  }else{
+    var d=v.delayMin||0;
+    st=d>r.lateMinutes?"late":(d>15?"risk":"ok");
+  }
+  v.overspeed=(v.speedKmh||0)>r.speedLimitKmh;
+  if(v.overspeed&&st==="ok")st="risk";
+  v.status=st;
+  var note=v.baseNote||"";
+  if(v.live){
+    if(v.lat==null)note=v.baseNote;
+    else if(!v.lastPingTs)note=v.baseNote;
+    else if(st==="ok")note="Reporting normally";
+    else if(st==="risk")note="No update for "+relTime(v.lastPingTs)+" — check coverage or ignition";
+    else if(st==="late")note="Stale position — last fix "+relTime(v.lastPingTs)+
+      " (over the "+r.lateMinutes+" min late threshold); chase the driver or check the tracker";
+    else note="Silent for "+relTime(v.lastPingTs)+" — over the "+r.silentHours+
+      "h silent threshold; tracker offline, flat battery or out of coverage";
+  }else{
+    if(st==="silent"&&v.baseStatus!=="silent")
+      note="No update for "+Math.round(ageH)+"h — over the "+r.silentHours+"h silent threshold";
+    else if(st==="late"&&v.baseStatus==="risk")
+      note="Delay ~"+(v.delayMin||0)+" min — over the "+r.lateMinutes+" min late threshold";
+    else if(st==="risk"&&v.baseStatus==="late")
+      note="Delay ~"+(v.delayMin||0)+" min — under the "+r.lateMinutes+" min late threshold, at risk";
+    else if(st==="ok"&&v.baseStatus==="silent")
+      note="Last update "+Math.round(ageH)+"h ago — inside the "+r.silentHours+"h silent threshold";
+  }
+  if(v.overspeed)
+    note+=(note?" · ":"")+"Over speed limit: "+Math.round(v.speedKmh)+
+      " km/h (limit "+r.speedLimitKmh+" km/h)";
+  v.note=note;
+}
+
+/* ---- Added sample vehicles (persisted specs, rebuilt on load) ---- */
+function adminLaneNames(mode,spec){
+  if(mode==="europe")return spec.lane==="hamburg"?EUROPE_HAMBURG_ROUTE:EUROPE_MAIN_ROUTE;
+  return USA_CORRIDORS[Math.min(USA_CORRIDORS.length-1,Math.max(0,spec.laneIndex||0))];
+}
+function makeAdminVehicle(mode,spec){
+  var cities=mode==="europe"?EUROPE_CITIES:USA_FLEET_CITIES;
+  var laneNames=adminLaneNames(mode,spec);
+  var route=laneNames.map(function(name){
+    var c=cityByName(cities,name);return{name:name,lat:c.lat,lng:c.lng};
+  });
+  var laneKey=laneKeyFor(mode,route);
+  if(!laneGeoms[laneKey]){
+    var baked=bakedGeometryFor(laneKey,route);
+    laneGeoms[laneKey]=baked||buildGeometry(route,route,"checkpoint");
+    laneGeomState[laneKey]=baked?"road":"checkpoint";
+  }
+  var geom=laneGeoms[laneKey];
+  var v={
+    id:spec.id,plate:spec.plate,driver:spec.driver||"—",load:"—",mode:mode,
+    idx:9000,adminAdded:true,
+    from:laneNames[0],to:laneNames[laneNames.length-1],at:laneNames[0],
+    lat:0,lng:0,route:route,laneKey:laneKey,progress:0,heading:0,
+    distKm:geom.totalKm*0.04,remainingKm:0,
+    cruiseKmh:mode==="europe"?82:98,speedKmh:0,phase:1.3,
+    cityIdx:cities.map(function(c){return c.name;}).indexOf(laneNames[0]),
+    status:"ok",baseStatus:"ok",etaH:0,silentH:0,delayMin:0,
+    note:"Added in Admin panel",baseNote:"Added in Admin panel"
+  };
+  syncVehiclePosition(v);
+  v.speedKmh=Math.round(targetSpeedKmh(v,0));
+  v.displayHeading=v.heading;
+  return v;
+}
+function syncAddedVehicles(){
+  ["europe","usaFleet"].forEach(function(mode){
+    var specs=adminOverlay.added[mode];
+    FLEETS[mode]=FLEETS[mode].filter(function(v){
+      return !v.adminAdded||specs.some(function(sp){return sp.id===v.id;});
+    });
+    specs.forEach(function(sp){
+      if(!FLEETS[mode].some(function(v){return v.id===sp.id;}))
+        FLEETS[mode].push(makeAdminVehicle(mode,sp));
+    });
+  });
+  /* Devices pointing at removed/unknown sample vehicles become unassigned. */
+  ["europe","usaFleet"].forEach(function(mode){
+    devices[mode].forEach(function(d){
+      if(d.vehicleId&&adminOverlay.removed[mode].indexOf(d.vehicleId)>-1)d.vehicleId=null;
+    });
+  });
+}
+
+/* ---- Rendering ---- */
+function refreshFleetViews(){
+  renderKpis();renderTable();renderAlerts();renderDetail();
+  renderMap(true);refreshSpecialMap(true);
+  populateDeviceVehicles();renderDevices();renderPingLog();
+  renderOfflineBriefing();updateSimStatus();
+  renderAdminVehicles();renderAdminStatus();
+}
+function renderAdminStatus(){
+  if(!adminReady)return;
+  var statusEl=document.getElementById("admConnStatus");
+  if(!statusEl)return;
+  var live=isLive();
+  statusEl.textContent=liveState.connecting?"Connecting…"
+    :live?(liveState.lastError?"LIVE SERVER — connection problem, retrying":"LIVE SERVER")
+    :(liveState.lastError?"Sample mode — server unreachable":"Sample mode");
+  document.getElementById("admConnServer").textContent=serverCfg.url?
+    serverCfg.url+" ("+({traccar:"Traccar",generic:"Generic JSON API",custom:"Custom endpoint"}[serverCfg.preset]||serverCfg.preset)+")"
+    :"Not set — add your server in Settings";
+  document.getElementById("admConnPoll").textContent=liveState.lastOkTs?
+    clockTime(liveState.lastOkTs)+" ("+relTime(liveState.lastOkTs)+") · every "+serverCfg.pollSec+"s":"—";
+  document.getElementById("admConnDevices").textContent=live?
+    fleet().length+" device"+(fleet().length===1?"":"s")+" from your server"
+    :devices[state.mode].length+" linked device"+(devices[state.mode].length===1?"":"s")+
+     " · "+fleet().length+" sample vehicles ("+(state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+")";
+  var connBtn=document.getElementById("admConnBtn");
+  connBtn.textContent=live?"Disconnect":(serverCfg.url?"Connect live":"Connect — set up server");
+  connBtn.disabled=liveState.connecting;
+  /* Keys summary: set / not set only, never values. */
+  document.getElementById("admAiKey").textContent=settings.apiKey?
+    providerName()+" · "+settings.model+" · key set":"No key set ("+providerName()+" · "+settings.model+")";
+  var cfg=basemapConfig(mapKeys,mapStyle);
+  var setKeys=Object.keys(MAP_KEY_FIELDS).filter(function(n){return !!mapKeys[n];})
+    .map(function(n){return MAP_KEY_FIELDS[n].label.replace(/ (API key|access token|token.*)$/,"");});
+  document.getElementById("admMapKey").textContent=cfg.label+
+    (cfg.needsKey?" (needs your "+cfg.keyLabel+")":"")+
+    " · keys set: "+(setKeys.length?setKeys.join(", "):"none");
+  document.getElementById("admServerKey").textContent=serverCfg.token?
+    "Token set for "+serverHost(serverCfg):"No token set";
+  /* Rules effect summary */
+  var f=fleet();
+  var nSilent=f.filter(function(v){return v.status==="silent";}).length;
+  var nLate=f.filter(function(v){return v.status==="late";}).length;
+  var nSpeed=f.filter(function(v){return v.overspeed;}).length;
+  document.getElementById("admRulesNow").textContent=
+    "Applied to the exception queue now: "+nSilent+" silent (>"+adminRules.silentHours+"h), "+
+    nLate+" late (>"+adminRules.lateMinutes+" min), "+nSpeed+" over "+adminRules.speedLimitKmh+" km/h.";
+}
+function adminDeviceOptions(vehicleId){
+  var current=deviceForVehicle(vehicleId);
+  var opts='<option value="">— No device —</option>';
+  devices[state.mode].forEach(function(d){
+    var assignedTo=d.vehicleId&&d.vehicleId!==vehicleId?
+      " (on "+d.vehicleId+")":(d.vehicleId?"":" (unassigned)");
+    opts+='<option value="'+esc(d.deviceId)+'"'+
+      (current&&current.deviceId===d.deviceId?" selected":"")+'>'+
+      esc(d.deviceId)+esc(assignedTo)+'</option>';
+  });
+  return opts;
+}
+function renderAdminVehicles(){
+  if(!adminReady)return;
+  var box=document.getElementById("admVehRows");
+  if(!box)return;
+  /* Never rebuild under the user's fingers (live polling). */
+  var active=document.activeElement;
+  if(active&&box.contains(active)&&(active.tagName==="INPUT"||active.tagName==="SELECT"))return;
+  var live=isLive(),scope=adminScope();
+  var q=(document.getElementById("admVehSearch").value||"").toLowerCase();
+  var rows=fleet().filter(function(v){
+    if(!q)return true;
+    var d=live?null:deviceForVehicle(v.id);
+    return (v.id+" "+v.plate+" "+(v.uniqueId||"")+" "+(d?d.deviceId:"")).toLowerCase().indexOf(q)>-1;
+  });
+  document.getElementById("admVehCount").textContent=
+    "— "+rows.length+" shown · "+fleet().length+(live?" live devices":" vehicles");
+  document.getElementById("admVehNote").textContent=live?
+    "Live devices from your server. Rename changes the label in this browser only; Remove hides the device here (it stays on your server). Add trackers on your server — they appear automatically."
+    :"Sample operation: "+(state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+
+     ". Rename, assign devices, add or remove vehicles — changes are saved in this browser and reflected on the map, table and Device Link.";
+  var restoreBtn=document.getElementById("admRestoreBtn");
+  var removedCount=adminOverlay.removed[scope].length;
+  restoreBtn.style.display=removedCount?"":"none";
+  restoreBtn.textContent="Restore "+removedCount+" removed vehicle"+(removedCount===1?"":"s");
+  var head='<div class="adm-row head"><span>ID</span><span>Vehicle (rename)</span><span>Status</span><span>'+
+    (live?"Device":"Assigned device")+'</span><span>Actions</span></div>';
+  box.innerHTML=head+(rows.map(function(v){
+    var d=live?null:deviceForVehicle(v.id);
+    return '<div class="adm-row" data-veh="'+esc(v.id)+'">'+
+      '<span class="adm-id mono">'+esc(v.id)+'</span>'+
+      '<span class="adm-name"><input type="text" class="adm-rename" value="'+esc(v.plate)+
+        '" aria-label="Rename vehicle '+esc(v.id)+'" autocomplete="off"></span>'+
+      '<span><span class="badge '+STATUS_META[v.status].cls+'">'+statusLabel(v)+'</span>'+
+        (v.overspeed?' <span class="badge b-risk">Speeding</span>':'')+
+        '<span class="count-note" style="display:block;margin-top:2px">'+esc(lastUpdateText(v))+'</span></span>'+
+      '<span class="adm-device">'+(live?
+        '<span class="mono">'+esc(v.uniqueId||v.id)+'</span>':
+        '<select class="adm-assign" aria-label="Assign device to '+esc(v.id)+'">'+
+          adminDeviceOptions(v.id)+'</select>')+'</span>'+
+      '<span class="adm-actions">'+
+        (!live&&d?'<button class="btn small adm-remove-device" type="button">Remove device</button>':'')+
+        '<button class="btn small danger adm-remove-vehicle" type="button">Remove</button>'+
+      '</span></div>';
+  }).join("")||'<div class="adm-row"><span>No vehicles match the search.</span></div>');
+  /* Unassigned devices (sample mode) */
+  var unBox=document.getElementById("admUnassigned");
+  if(live){unBox.innerHTML="";}
+  else{
+    var unassigned=devices[state.mode].filter(function(d){return !d.vehicleId;});
+    unBox.innerHTML=unassigned.length?
+      '<strong>Unassigned devices:</strong>'+unassigned.map(function(d){
+        return '<span class="u-chip" data-device="'+esc(d.deviceId)+'"><span class="mono">'+esc(d.deviceId)+'</span>'+
+          '<select class="adm-u-assign" aria-label="Assign '+esc(d.deviceId)+' to a vehicle">'+
+          '<option value="">Assign to…</option>'+
+          fleet().map(function(v){return '<option value="'+esc(v.id)+'">'+esc(v.id+" · "+v.plate)+'</option>';}).join("")+
+          '</select>'+
+          '<button class="btn small danger adm-u-remove" type="button">Remove</button></span>';
+      }).join(""):"";
+  }
+  /* Add-vehicle lane + add-device vehicle options follow the mode. */
+  var laneSel=document.getElementById("admAddLane");
+  var laneMode=state.mode+(live?"-live":"");
+  if(laneSel.getAttribute("data-mode")!==laneMode){
+    laneSel.setAttribute("data-mode",laneMode);
+    laneSel.innerHTML=state.mode==="europe"?
+      '<option value="main">Rotterdam → Vienna</option><option value="hamburg">Rotterdam → Hamburg</option>'
+      :USA_CORRIDORS.map(function(c,i){
+        return '<option value="'+i+'">'+esc(c[0]+" → "+c[c.length-1])+'</option>';}).join("");
+  }
+  var vehSel=document.getElementById("admNewDeviceVehicle");
+  var prevVeh=vehSel.value;
+  vehSel.innerHTML='<option value="">— Unassigned —</option>'+fleet().map(function(v){
+    return '<option value="'+esc(v.id)+'">'+esc(v.id+" · "+v.plate)+'</option>';}).join("");
+  if(prevVeh)vehSel.value=prevVeh;
+  document.getElementById("admAddGrid").style.display=live?"none":"";
+}
+function renderAdmin(){renderAdminStatus();renderAdminVehicles();}
+
+/* ---- Two-step in-page confirmation for destructive actions ---- */
+function armOrRun(btn,label,fn){
+  if(btn.getAttribute("data-armed")==="1"){fn();return;}
+  btn.setAttribute("data-armed","1");
+  btn.classList.add("armed");
+  var original=btn.textContent;
+  btn.textContent=label;
+  setTimeout(function(){
+    if(document.body.contains(btn)){
+      btn.removeAttribute("data-armed");btn.classList.remove("armed");
+      btn.textContent=original;
+    }
+  },3500);
+}
+
+/* ---- Vehicle / device actions ---- */
+function adminRenameVehicle(id,newName){
+  var scope=adminScope();
+  var v=fleet().filter(function(x){return x.id===id;})[0];
+  if(!v)return;
+  newName=String(newName||"").trim();
+  if(!newName){adminMsg("Vehicle name cannot be empty.",false);renderAdminVehicles();return;}
+  if(newName===v.plate)return;
+  var old=v.plate;
+  if(newName===v._origPlate)delete adminOverlay.renamed[scope][id];
+  else adminOverlay.renamed[scope][id]=newName;
+  saveAdmin();
+  addAudit("Vehicle "+id+" renamed “"+old+"” → “"+newName+"”"+(isLive()?" (label in this browser)":"")+".");
+  adminMsg("Vehicle "+id+" renamed to “"+newName+"”.",true);
+  refreshFleetViews();
+}
+function adminRemoveVehicle(id,btn){
+  var scope=adminScope();
+  var v=fleet().filter(function(x){return x.id===id;})[0];
+  if(!v)return;
+  armOrRun(btn,"Confirm remove?",function(){
+    if(adminOverlay.removed[scope].indexOf(id)===-1)adminOverlay.removed[scope].push(id);
+    if(!isLive())devices[state.mode].forEach(function(d){
+      if(d.vehicleId===id)d.vehicleId=null;
+    });
+    if(state.selected===id){state.selected=null;focusVehicleId=null;}
+    saveAdmin();saveDevices();
+    addAudit("Vehicle "+id+" ("+v.plate+") removed from the tower"+
+      (isLive()?" (hidden in this browser; still on your server)":"")+".");
+    adminMsg("Vehicle "+id+" removed. Use “Restore removed vehicles” to bring it back.",true);
+    refreshFleetViews();
+  });
+}
+function adminAssignDevice(vehicleId,deviceId){
+  var current=deviceForVehicle(vehicleId);
+  if(current&&current.deviceId!==deviceId)current.vehicleId=null;
+  if(deviceId){
+    var d=devices[state.mode].filter(function(x){return x.deviceId===deviceId;})[0];
+    if(d)d.vehicleId=vehicleId;
+    addAudit("Device "+deviceId+" assigned to vehicle "+vehicleId+".");
+    adminMsg("Device "+deviceId+" assigned to "+vehicleId+".",true);
+  }else{
+    if(current)addAudit("Device "+current.deviceId+" unassigned from vehicle "+vehicleId+".");
+    adminMsg("Device unassigned from "+vehicleId+".",true);
+  }
+  saveDevices();
+  refreshFleetViews();
+}
+function adminRemoveDevice(deviceId,btn){
+  armOrRun(btn,"Confirm?",function(){
+    devices[state.mode]=devices[state.mode].filter(function(d){return d.deviceId!==deviceId;});
+    saveDevices();
+    addAudit("Device "+deviceId+" removed.");
+    adminMsg("Device "+deviceId+" removed.",true);
+    refreshFleetViews();
+  });
+}
+document.getElementById("admVehRows").addEventListener("change",function(e){
+  var row=e.target.closest?e.target.closest("[data-veh]"):null;
+  if(!row)return;
+  var id=row.getAttribute("data-veh");
+  if(e.target.classList.contains("adm-rename"))adminRenameVehicle(id,e.target.value);
+  else if(e.target.classList.contains("adm-assign"))adminAssignDevice(id,e.target.value);
+});
+document.getElementById("admVehRows").addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&e.target.classList.contains("adm-rename"))e.target.blur();
+});
+document.getElementById("admVehRows").addEventListener("click",function(e){
+  var row=e.target.closest?e.target.closest("[data-veh]"):null;
+  if(!row)return;
+  var id=row.getAttribute("data-veh");
+  if(e.target.classList.contains("adm-remove-vehicle"))adminRemoveVehicle(id,e.target);
+  else if(e.target.classList.contains("adm-remove-device")){
+    var d=deviceForVehicle(id);
+    if(d)adminRemoveDevice(d.deviceId,e.target);
+  }
+});
+document.getElementById("admUnassigned").addEventListener("change",function(e){
+  if(!e.target.classList.contains("adm-u-assign")||!e.target.value)return;
+  var chip=e.target.closest("[data-device]");
+  adminAssignDevice(e.target.value,chip.getAttribute("data-device"));
+});
+document.getElementById("admUnassigned").addEventListener("click",function(e){
+  if(!e.target.classList.contains("adm-u-remove"))return;
+  var chip=e.target.closest("[data-device]");
+  adminRemoveDevice(chip.getAttribute("data-device"),e.target);
+});
+document.getElementById("admVehSearch").addEventListener("input",renderAdminVehicles);
+document.getElementById("admRestoreBtn").addEventListener("click",function(){
+  var scope=adminScope(),n=adminOverlay.removed[scope].length;
+  adminOverlay.removed[scope]=[];
+  saveAdmin();
+  addAudit("Restored "+n+" removed vehicle"+(n===1?"":"s")+" ("+scope+").");
+  adminMsg(n+" removed vehicle"+(n===1?"":"s")+" restored.",true);
+  refreshFleetViews();
+});
+document.getElementById("admAddVehicleBtn").addEventListener("click",function(){
+  if(isLive()){adminMsg("Live mode: add trackers on your server — they appear here automatically.",false);return;}
+  var plate=document.getElementById("admAddPlate").value.trim();
+  var driver=document.getElementById("admAddDriver").value.trim();
+  var deviceId=document.getElementById("admAddDeviceId").value.trim();
+  if(!plate){adminMsg("Enter a vehicle name / plate first.",false);return;}
+  if(deviceId&&devices[state.mode].some(function(d){
+    return d.deviceId.toLowerCase()===deviceId.toLowerCase();})){
+    adminMsg("Device “"+deviceId+"” already exists in this operation.",false);return;
+  }
+  var prefix=state.mode==="europe"?"EU-":"USA-";
+  var maxN=1999;
+  FLEETS[state.mode].concat(adminOverlay.added[state.mode]).forEach(function(v){
+    var n=parseInt(String(v.id).replace(prefix,""),10);
+    if(isFinite(n)&&n>maxN)maxN=n;
+  });
+  var spec={id:prefix+(maxN+1),plate:plate,driver:driver};
+  if(state.mode==="europe")spec.lane=document.getElementById("admAddLane").value;
+  else spec.laneIndex=Number(document.getElementById("admAddLane").value)||0;
+  adminOverlay.added[state.mode].push(spec);
+  FLEETS[state.mode].push(makeAdminVehicle(state.mode,spec));
+  if(deviceId)devices[state.mode].push({
+    deviceId:deviceId,vehicleId:spec.id,protocol:"Traccar / OsmAnd HTTP",
+    sample:false,status:"online",battery:82,signal:-70,lastPingTs:Date.now()});
+  saveAdmin();saveDevices();
+  addAudit("Vehicle "+spec.id+" ("+plate+") added"+
+    (deviceId?" with device "+deviceId:"")+" in "+
+    (state.mode==="europe"?"Europe Freight":"USA Delivery Fleet")+".");
+  adminMsg("Vehicle "+spec.id+" ("+plate+") added — it is on the map and in the table.",true);
+  document.getElementById("admAddPlate").value="";
+  document.getElementById("admAddDriver").value="";
+  document.getElementById("admAddDeviceId").value="";
+  refreshFleetViews();
+});
+document.getElementById("admAddDeviceBtn").addEventListener("click",function(){
+  if(isLive()){adminMsg("Live mode: add devices on your server — they appear here automatically.",false);return;}
+  var deviceId=document.getElementById("admNewDeviceId").value.trim();
+  var vehicleId=document.getElementById("admNewDeviceVehicle").value||null;
+  var protocol=document.getElementById("admNewDeviceProtocol").value;
+  if(!deviceId){adminMsg("Enter a device ID / IMEI first.",false);return;}
+  if(devices[state.mode].some(function(d){
+    return d.deviceId.toLowerCase()===deviceId.toLowerCase();})){
+    adminMsg("Device “"+deviceId+"” already exists in this operation.",false);return;
+  }
+  if(vehicleId){
+    var current=deviceForVehicle(vehicleId);
+    if(current)current.vehicleId=null;
+  }
+  devices[state.mode].push({
+    deviceId:deviceId,vehicleId:vehicleId,protocol:protocol,
+    sample:false,status:"online",battery:82,signal:-70,lastPingTs:Date.now()});
+  saveDevices();
+  addAudit("Device "+deviceId+" added via "+protocol+
+    (vehicleId?", assigned to "+vehicleId:", unassigned")+".");
+  adminMsg("Device "+deviceId+" added"+(vehicleId?" and assigned to "+vehicleId:"")+".",true);
+  document.getElementById("admNewDeviceId").value="";
+  refreshFleetViews();
+});
+
+/* ---- Connection shortcuts ---- */
+function openSettingsSection(sectionId,fieldId){
+  openSettings();
+  setTimeout(function(){
+    var section=document.getElementById(sectionId);
+    if(section)section.scrollIntoView({block:"start"});
+    var field=fieldId&&document.getElementById(fieldId);
+    if(field){try{field.focus({preventScroll:true});}catch(e){field.focus();}}
+  },60);
+}
+document.getElementById("admServerSettingsBtn").addEventListener("click",openServerSettings);
+document.getElementById("admServerKeyBtn").addEventListener("click",openServerSettings);
+document.getElementById("admAiBtn").addEventListener("click",function(){
+  openSettingsSection("aiSettingsSection","apiKey");});
+document.getElementById("admMapBtn").addEventListener("click",function(){
+  openSettings(true);});
+document.getElementById("admConnBtn").addEventListener("click",function(){
+  if(isLive()){
+    disconnectServer();
+    addAudit("Disconnected from live server ("+serverHost(serverCfg)+") — back to sample data.");
+    adminMsg("Disconnected — sample data restored. Server settings are kept.",true);
+    renderAdmin();
+    return;
+  }
+  if(!serverCfg.url){openServerSettings();return;}
+  adminMsg("Connecting to "+serverHost(serverCfg)+"…",true);
+  connectServer(serverCfg).then(function(result){
+    addAudit("Connected to live server "+serverHost(serverCfg)+" ("+result.devices+" devices).");
+    adminMsg(serverReport(result,serverCfg),true);
+    renderAdmin();
+  }).catch(function(err){
+    adminMsg(err.message,false);
+    renderAdmin();
+  });
+});
+document.getElementById("admTestBtn").addEventListener("click",function(){
+  if(!serverCfg.url){openServerSettings();return;}
+  var btn=this;
+  btn.disabled=true;btn.textContent="Testing…";
+  fetchServerFleet(serverCfg).then(function(result){
+    addAudit("Server connection test passed ("+serverHost(serverCfg)+", "+result.devices+" devices).");
+    adminMsg(serverReport(result,serverCfg)+(isLive()?"":" Press Connect live to put it on the map."),true);
+  }).catch(function(err){
+    adminMsg(err.message,false);
+  }).then(function(){
+    btn.disabled=false;btn.textContent="Test connection";
+    renderAdminStatus();
+  });
+});
+
+/* ---- Alert rules save / reset ---- */
+function fillRuleInputs(){
+  document.getElementById("admSilent").value=adminRules.silentHours;
+  document.getElementById("admLate").value=adminRules.lateMinutes;
+  document.getElementById("admSpeed").value=adminRules.speedLimitKmh;
+}
+document.getElementById("admRulesSave").addEventListener("click",function(){
+  adminRules=sanitizeRules({
+    silentHours:document.getElementById("admSilent").value,
+    lateMinutes:document.getElementById("admLate").value,
+    speedLimitKmh:document.getElementById("admSpeed").value
+  });
+  fillRuleInputs();
+  saveAdmin();
+  addAudit("Alert rules updated: silent after "+adminRules.silentHours+"h, late after "+
+    adminRules.lateMinutes+" min, speed limit "+adminRules.speedLimitKmh+" km/h.");
+  adminMsg("Alert rules applied — exception queue, KPIs, table and map updated.",true);
+  refreshFleetViews();
+});
+document.getElementById("admRulesReset").addEventListener("click",function(){
+  adminRules=sanitizeRules(null);
+  fillRuleInputs();
+  saveAdmin();
+  addAudit("Alert rules reset to defaults (silent 6h, late 60 min, speed limit 110 km/h).");
+  adminMsg("Alert rules reset to defaults.",true);
+  refreshFleetViews();
+});
+
+/* ---- Data: export / import / report / audit ---- */
+function buildConfig(includeSecrets){
+  var cfg={
+    app:"logistics-control-tower",version:1,
+    exportedAt:new Date().toISOString(),
+    secretsIncluded:!!includeSecrets,
+    server:{preset:serverCfg.preset,url:serverCfg.url,header:serverCfg.header,
+      pollSec:serverCfg.pollSec,speedUnit:serverCfg.speedUnit,
+      mapping:Object.assign({},serverCfg.mapping),connected:!!serverCfg.connected},
+    ai:{preset:settings.preset,baseUrl:settings.baseUrl,model:settings.model},
+    map:{style:mapStyle},
+    admin:{rules:Object.assign({},adminRules),
+      overlay:JSON.parse(JSON.stringify(adminOverlay)),
+      devices:JSON.parse(JSON.stringify(devices))}
+  };
+  if(includeSecrets){
+    cfg.server.token=serverCfg.token;
+    cfg.ai.apiKey=settings.apiKey;
+    cfg.map.keys=Object.assign({},mapKeys);
+  }
+  return cfg;
+}
+function importConfig(cfg){
+  if(!cfg||typeof cfg!=="object")throw new Error("That file is not a configuration object.");
+  if(cfg.app&&cfg.app!=="logistics-control-tower")
+    throw new Error("That configuration belongs to a different app ("+cfg.app+").");
+  var wantConnect=false;
+  if(cfg.server&&typeof cfg.server==="object"){
+    var d=defaultServerCfg();
+    ["preset","url","header","pollSec","speedUnit"].forEach(function(k){
+      if(cfg.server[k]!=null)d[k]=cfg.server[k];
+    });
+    if(cfg.server.mapping)d.mapping=Object.assign(d.mapping,cfg.server.mapping);
+    /* Secrets absent from the file keep the values already in this browser. */
+    d.token=Object.prototype.hasOwnProperty.call(cfg.server,"token")?
+      String(cfg.server.token||""):serverCfg.token;
+    d.connected=!!cfg.server.connected;
+    serverCfg=d;
+    wantConnect=d.connected&&!!d.url;
+    saveServerCfg();fillServerForm();updateEndpoints(serverCfg);
+  }
+  if(cfg.ai&&typeof cfg.ai==="object"){
+    if(cfg.ai.preset)settings.preset=cfg.ai.preset;
+    if(cfg.ai.baseUrl)settings.baseUrl=cfg.ai.baseUrl;
+    if(cfg.ai.model)settings.model=cfg.ai.model;
+    if(Object.prototype.hasOwnProperty.call(cfg.ai,"apiKey"))
+      settings.apiKey=cleanApiKey(cfg.ai.apiKey);
+    saveSettings();refreshAiStatus();
+  }
+  if(cfg.map&&typeof cfg.map==="object"){
+    if(cfg.map.style&&MAP_STYLES[cfg.map.style]){
+      mapStyle=cfg.map.style;
+      try{localStorage.setItem(MAP_STYLE_STORAGE,mapStyle);}catch(e){}
+    }
+    if(cfg.map.keys&&typeof cfg.map.keys==="object"){
+      Object.keys(MAP_KEY_FIELDS).forEach(function(name){
+        if(Object.prototype.hasOwnProperty.call(cfg.map.keys,name)){
+          mapKeys[name]=String(cfg.map.keys[name]||"");
+          try{
+            if(mapKeys[name])localStorage.setItem(MAP_KEY_FIELDS[name].storage,mapKeys[name]);
+            else localStorage.removeItem(MAP_KEY_FIELDS[name].storage);
+          }catch(e){}
+        }
+      });
+    }
+  }
+  if(cfg.admin&&typeof cfg.admin==="object"){
+    if(cfg.admin.rules)adminRules=sanitizeRules(cfg.admin.rules);
+    if(cfg.admin.overlay){
+      try{
+        localStorage.setItem(ADMIN_FLEET_STORAGE,JSON.stringify(cfg.admin.overlay));
+      }catch(e){}
+      adminOverlay=loadAdminOverlay();
+    }
+    if(cfg.admin.devices&&Array.isArray(cfg.admin.devices.europe)&&
+       Array.isArray(cfg.admin.devices.usaFleet)){
+      devices=cfg.admin.devices;saveDevices();
+    }
+  }
+  fillRuleInputs();
+  syncAddedVehicles();
+  saveAdmin();
+  applyBasemap();
+  if(isLive()&&!wantConnect)disconnectServer();
+  else setMode(state.mode);
+  addAudit("Configuration imported"+(cfg.secretsIncluded?" (including secret keys)":" (no secrets in file)")+".");
+  if(wantConnect&&!isLive()){
+    connectServer(serverCfg).catch(function(){/* status shown in Admin/Settings */});
+  }
+  renderAdmin();
+}
+document.getElementById("admSecretsToggle").addEventListener("click",function(){
+  adminSecretsOn=!adminSecretsOn;
+  this.setAttribute("aria-pressed",adminSecretsOn?"true":"false");
+  this.classList.toggle("toggle-on",adminSecretsOn);
+  this.textContent="Include secret keys/tokens in export: "+(adminSecretsOn?"On":"Off");
+  document.getElementById("admSecretsNote").textContent=adminSecretsOn?
+    "Warning: the exported file will contain your API keys and server token in plain text. Keep it private — anyone with the file can use your keys."
+    :"Export excludes API keys and tokens by default. Turn this on only for a private backup you control.";
+});
+document.getElementById("admExportBtn").addEventListener("click",function(){
+  var cfg=buildConfig(adminSecretsOn);
+  download("logistics-control-tower-config.json",
+    JSON.stringify(cfg,null,2),"application/json");
+  addAudit("Configuration exported"+(adminSecretsOn?" INCLUDING secret keys/tokens":" (secrets excluded)")+".");
+  adminMsg(adminSecretsOn?
+    "Configuration exported WITH secret keys — keep that file private."
+    :"Configuration exported (server, AI, map and admin settings; secrets excluded).",true);
+});
+document.getElementById("admImportFile").addEventListener("change",function(){
+  var file=this.files&&this.files[0];
+  this.value="";
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      importConfig(JSON.parse(String(reader.result||"")));
+      adminMsg("Configuration imported and applied.",true);
+    }catch(err){
+      adminMsg("Import failed: "+err.message,false);
+    }
+  };
+  reader.onerror=function(){adminMsg("Import failed: could not read that file.",false);};
+  reader.readAsText(file);
+});
+document.getElementById("admReportBtn").addEventListener("click",function(){
+  var live=isLive();
+  var rows=[["ID","Vehicle","Device","Route","Now at","Status","ETA / Speed","Last update","Speed km/h","Note"]];
+  fleet().forEach(function(v){
+    var d=live?null:deviceForVehicle(v.id);
+    rows.push([v.id,v.plate,live?(v.uniqueId||v.id):(d?d.deviceId:""),
+      live?"Live position":v.from+" → "+v.to,v.at,statusLabel(v)+(v.overspeed?" (speeding)":""),
+      live?speedText(v):etaText(v),lastUpdateText(v),Math.round(v.speedKmh||0),v.note]);
+  });
+  var today=new Date().toISOString().slice(0,10);
+  download("daily_report_"+today+(live?"_live":"_sample")+".csv",toCsv(rows),"text/csv");
+  addAudit("Daily report CSV downloaded ("+(rows.length-1)+" vehicles, "+(live?"live server":"sample")+" data).");
+  adminMsg("Daily report downloaded ("+(rows.length-1)+" vehicles).",true);
+});
+document.getElementById("admAuditView").addEventListener("click",function(){
+  renderAudit();
+  document.getElementById("auditCard").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("admAuditClear").addEventListener("click",function(){
+  var btn=this;
+  armOrRun(btn,"Confirm clear?",function(){
+    adminAudit=[];auditCleared=true;saveAdmin();
+    addAudit("Audit log cleared from the Admin panel.");
+    adminMsg("Audit log cleared. New admin actions will be recorded from here.",true);
+  });
+});
+
+/* ---- Admin init (before boot renders) ---- */
+syncAddedVehicles();
+adminReady=true;
+fillRuleInputs();
+renderAdmin();
+
 /* Verification hook: lets automated checks assert realistic speed,
    monotonic on-route progress and zero lateral offset. */
 window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
@@ -4319,7 +5221,12 @@ window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
   isLive:isLive,connectServer:connectServer,disconnectServer:disconnectServer,
   fetchServerFleet:fetchServerFleet,buildTraccarVehicles:buildTraccarVehicles,
   buildGenericVehicles:buildGenericVehicles,liveState:liveState,
-  getServerCfg:function(){var c=Object.assign({},serverCfg);delete c.token;return c;}};
+  getServerCfg:function(){var c=Object.assign({},serverCfg);delete c.token;return c;},
+  adminRules:function(){return Object.assign({},adminRules);},
+  applyAlertRules:applyAlertRules,addAudit:addAudit,renderAdmin:renderAdmin,
+  buildConfig:buildConfig,importConfig:importConfig,
+  adminAudit:function(){return adminAudit.slice();},
+  adminOverlay:function(){return JSON.parse(JSON.stringify(adminOverlay));}};
 
 /* ============ Boot ============ */
 renderMessy();

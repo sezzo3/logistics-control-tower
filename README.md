@@ -41,6 +41,7 @@ validated exceptions out, report written automatically.
 - **Realistic heavy-vehicle movement** — trucks drive baked-in OSRM highway geometry at HGV speeds (Europe cruise 78–85 km/h), 3x time by default with 1x real-time option, travelled vs remaining route, fullscreen map.
 - **Excel workbook** — `logistics-control-tower-workbook.xlsx` in this repo: messy raw data, cleaned outputs, daily report, KPI dashboard and full Power Query M code.
 - **Bring your own server** — connect your own Traccar or generic JSON GPS server in Settings (address + optional token, stored only in your browser). Live mode drives map, table, KPIs, exceptions and AI briefing from your real positions. Device Link gives copy-ready tracker endpoints (OsmAnd/Traccar, JSON webhook, MQTT) for your hardware trackers and phones. No subscription needed.
+- **Admin panel** — connection status, vehicles & devices management (add/rename/assign/remove), alert rules (silent-after, late threshold, speed limit) applied live, configuration export/import, report download, audit log and key management.
 - **Audit log** — every correction the automation makes, listed.
 
 

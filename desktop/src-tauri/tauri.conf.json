@@ -3,15 +3,33 @@
   "productName": "Logistics Control Tower",
   "version": "1.0.0",
   "identifier": "online.logisticscontroltower.app",
-  "build": { "frontendDist": "../dist" },
+  "build": {
+    "frontendDist": "../dist"
+  },
   "app": {
-    "windows": [{ "title": "Logistics Control Tower", "width": 1400, "height": 900, "minWidth": 380, "minHeight": 600 }],
-    "security": { "csp": null }
+    "windows": [
+      {
+        "title": "Logistics Control Tower",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 380,
+        "minHeight": 600
+      }
+    ],
+    "security": {
+      "csp": null
+    }
   },
   "bundle": {
     "active": true,
     "targets": "all",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
     "category": "Business",
     "shortDescription": "Fleet tracking, jobs, routes, invoices and reporting",
     "longDescription": "Logistics Control Tower: fleet tracking with bring-your-own GPS server, AI key, map keys and notification providers. Jobs, route planner, geofences, drivers, maintenance, fuel, customers, invoices, documents and performance reports in 10 languages."

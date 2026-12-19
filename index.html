@@ -504,6 +504,26 @@ body.map-fullscreen-open{overflow:hidden}
 .eta-cell .eta-late{color:var(--bad);font-weight:700}
 @media (max-width:980px){.jobs-form,.job-windows{grid-template-columns:minmax(0,1fr)}}
 
+/* Trip history & playback */
+.hist-controls{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;margin-top:10px}
+.hist-controls .field{margin-top:0}
+.hist-controls select{width:100%;min-width:0}
+.hist-play{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.hist-play input[type="range"]{flex:1 1 220px;min-width:0;accent-color:var(--accent);min-height:38px}
+.hist-play select{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--panel)}
+.hist-readout{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13.5px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 11px;min-width:0;word-break:break-word}
+.hist-stats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.hist-stats .hist-stat{border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:9px 13px;font-size:13px;color:var(--muted);min-width:118px}
+.hist-stats .hist-stat strong{display:block;font-family:Archivo,system-ui,sans-serif;font-size:19px;color:var(--ink)}
+.hist-stops{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.hist-stops li{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 12px;font-size:13.5px;word-break:break-word}
+.hist-stops .stop-when{color:var(--muted)}
+.hist-ep{width:28px;height:28px;border-radius:50%;background:#2563eb;color:#fff;border:2px solid #fff;box-shadow:0 2px 8px rgba(5,12,20,.4);display:grid;place-items:center;font:700 12px Archivo,system-ui,sans-serif}
+.hist-ep.end{background:#c0392b}
+.hist-ep.stop{width:23px;height:23px;background:#b7791f;font-size:11px}
+.hist-play-marker{width:30px;height:30px;border-radius:50%;background:#7c3aed;color:#fff;border:3px solid #fff;box-shadow:0 3px 10px rgba(5,12,20,.5);display:grid;place-items:center;font-size:14px}
+@media (max-width:980px){.hist-controls{grid-template-columns:minmax(0,1fr)}}
+
 /* Device Link */
 .device-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
 .device-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
@@ -596,9 +616,10 @@ body.map-fullscreen-open{overflow:hidden}
 [data-page="map"] #map,[data-page="map"] #googleMap,[data-page="map"] #appleMap{height:560px}
 [data-page="routes"] #map,[data-page="routes"] #googleMap,[data-page="routes"] #appleMap,
 [data-page="geofences"] #map,[data-page="geofences"] #googleMap,[data-page="geofences"] #appleMap,
+[data-page="history"] #map,[data-page="history"] #googleMap,[data-page="history"] #appleMap,
 [data-page="jobs"] #map,[data-page="jobs"] #googleMap,[data-page="jobs"] #appleMap{height:400px}
 [data-page="fleet"] .table-wrap.shipments-scroll{max-height:min(68vh,720px)}
-[data-page="routes"] #mapCard .explain,[data-page="geofences"] #mapCard .explain,[data-page="jobs"] #mapCard .explain{display:none}
+[data-page="routes"] #mapCard .explain,[data-page="geofences"] #mapCard .explain,[data-page="history"] #mapCard .explain,[data-page="jobs"] #mapCard .explain{display:none}
 .settings-card{max-width:820px;margin:14px auto}
 .settings-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
 .settings-tab{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:700;font-size:14px;min-height:40px}
@@ -612,6 +633,7 @@ body.map-fullscreen-open{overflow:hidden}
   [data-page="map"] #map,[data-page="map"] #googleMap,[data-page="map"] #appleMap{height:420px}
   [data-page="routes"] #map,[data-page="routes"] #googleMap,[data-page="routes"] #appleMap,
   [data-page="geofences"] #map,[data-page="geofences"] #googleMap,[data-page="geofences"] #appleMap,
+  [data-page="history"] #map,[data-page="history"] #googleMap,[data-page="history"] #appleMap,
   [data-page="jobs"] #map,[data-page="jobs"] #googleMap,[data-page="jobs"] #appleMap{height:320px}
   [data-page="fleet"] .table-wrap.shipments-scroll{max-height:58vh}
 }
@@ -643,6 +665,7 @@ body.map-fullscreen-open{overflow:hidden}
       <a href="#/map" data-nav="map">Map</a>
       <a href="#/fleet" data-nav="fleet">Fleet</a>
       <a href="#/jobs" data-nav="jobs">Jobs</a>
+      <a href="#/history" data-nav="history">History</a>
       <a href="#/routes" data-nav="routes">Routes</a>
       <a href="#/geofences" data-nav="geofences">Geofences</a>
       <a href="#/devices" data-nav="devices">Devices</a>
@@ -874,6 +897,45 @@ body.map-fullscreen-open{overflow:hidden}
       </div>
       <div class="filters" id="jobChips" role="group" aria-label="Job status filters"></div>
       <div class="job-list" id="jobList"></div>
+    </div>
+  </section>
+  </div>
+  <div class="page" data-page="history" hidden>
+  <div class="map-slot" id="mapSlotHistory"></div>
+  <section class="card" id="historyCard" aria-label="Trip history and playback">
+    <div class="card-head"><div><h2 id="historyHeading">Trip history &amp; playback</h2><p class="sub">Recorded trails for every vehicle — simulation and live-server polls. Pick a vehicle, scrub or play its trip on the map above. <span class="count-note" id="histCount"></span></p></div>
+    <span class="tag data-tag" data-sample="Sample trails labelled" data-live="Live server">Sample trails labelled</span></div>
+    <div id="historySection">
+      <div class="hist-controls">
+        <div class="field"><label for="histVehicle">Vehicle</label><select id="histVehicle"></select></div>
+        <div class="field"><label for="histRange">Time range</label>
+          <select id="histRange">
+            <option value="hour">Last hour recorded</option>
+            <option value="today">Today</option>
+            <option value="all" selected>All recorded (last 24 h kept)</option>
+          </select></div>
+      </div>
+      <div class="hist-play">
+        <button class="btn primary" id="histPlayBtn" type="button" aria-pressed="false">▶ Play</button>
+        <input type="range" id="histScrub" min="0" max="1000" value="1000" step="1" aria-label="Playback position">
+        <label for="histSpeed">Speed</label>
+        <select id="histSpeed" aria-label="Playback speed">
+          <option value="10">10×</option>
+          <option value="30">30×</option>
+          <option value="60" selected>60×</option>
+          <option value="120">120×</option>
+          <option value="300">300×</option>
+        </select>
+      </div>
+      <p class="hist-readout" id="histReadout" role="status" aria-live="polite">No trail selected.</p>
+      <div class="hist-stats" id="histStats"></div>
+      <h3 class="admin-h" style="margin-top:16px">Stops <span class="count-note">(speed ≈ 0 for over 5 minutes)</span></h3>
+      <ul class="hist-stops" id="histStops"></ul>
+      <div class="btn-row">
+        <button class="btn" id="histCsvBtn" type="button">Download trail CSV</button>
+        <button class="btn danger" id="histClearBtn" type="button">Clear history</button>
+      </div>
+      <p class="count-note" id="histStatus" role="status" aria-live="polite"></p>
     </div>
   </section>
   </div>
@@ -1440,11 +1502,11 @@ body.map-fullscreen-open{overflow:hidden}
     <div class="guide-note"><strong>Sample data, honestly labelled — until you connect your server.</strong> The sample operations are fictional. Connect your own GPS server in Settings (Traccar or any JSON API) and the same tower runs on your live fleet; the banner and tags switch from SAMPLE to LIVE SERVER.</div>
     <h3 style="font-size:16px">Try it in 2 minutes</h3>
     <ol class="guide-steps">
-      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Jobs, Routes, Geofences, Devices, Reports, Admin, Settings.</li>
+      <li><strong>Switch modes</strong> — Europe Freight and USA Delivery Fleet (USA, 8 states) on the Dashboard. Every page follows. Tasks live on their own pages in the navigation: Dashboard, Map, Fleet, Jobs, History, Routes, Geofences, Devices, Reports, Admin, Settings.</li>
       <li><strong>Connect your server (optional)</strong> — Settings → Server: enter your Traccar address or JSON positions API, test, connect. Your own trackers, no subscription here. Tracker endpoints are listed on the Devices page.</li>
       <li><strong>Click an alert</strong> in the exception queue — watch it light up on the map and open its checkpoint timeline. The map works keyless on OpenStreetMap; optionally add a free CARTO key in Settings → Map for the CARTO basemaps, and try the Map style picker — map providers are bring-your-own-key like AI, CARTO is the default (plus OpenStreetMap, Satellite, TomTom, Mapbox, Google, Apple).</li>
       <li><strong>Check Devices</strong> — GPS trackers / driver phones are how positions arrive; without a device feed the tower only has daily exports. Link a device, then start the simulated live feed — or connect your own server in Settings for live positions — and watch the heavy vehicles drive their highway routes at realistic HGV speed (3× time by default; 1× real time and fast-forward options are on the map toolbar; cruise 78–85 km/h in Europe, 95–102 km/h in the USA) while pings land.</li>
-      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Jobs page: delivery jobs pickup → delivery with live ETA and late/at-risk alerts. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
+      <li><strong>Admin, Routes &amp; Geofences</strong> — Admin page: connection status, add/rename/remove vehicles, assign devices, alert rules, keys summary, export/import. Jobs page: delivery jobs pickup → delivery with live ETA and late/at-risk alerts. History page: recorded trip trails with playback, stops and CSV export. Routes page: manual routes with real road geometry. Geofences page: zones with enter/exit and dwell alerts, plus route-deviation alerts.</li>
       <li><strong>Run the Daily Report Builder</strong> on the Reports page — messy export in, Power Query cleaning steps, clean downloadable report out.</li>
       <li><strong>Read the briefing</strong> — offline sample by default. Optionally add your own AI key in Settings (Claude, OpenAI, Venice AI, OpenRouter…) for the live AI briefing and “Follow &amp; Analyse the Fleet”. Your key never leaves your browser except to your chosen provider.</li>
     </ol>
@@ -2614,6 +2676,7 @@ function refreshGoogleMap(keepView){
   googleRoutes.forEach(function(r){r.setMap(null);});googleRoutes=[];
   if(typeof drawUserRoutesGoogle==="function")drawUserRoutesGoogle();
   if(typeof drawGeofencesGoogle==="function")drawGeofencesGoogle();
+  if(typeof drawHistoryGoogle==="function")drawHistoryGoogle();
   if(isLive()){
     var gBounds=new google.maps.LatLngBounds(),gAny=false;
     fleet().forEach(function(v){
@@ -2731,6 +2794,11 @@ function refreshAppleMap(keepView){
     if(typeof geofencesApple==="function"){
       var geoApple=geofencesApple();
       userApple={overlays:geoApple.concat(userApple.overlays),annotations:userApple.annotations};
+    }
+    if(typeof historyApple==="function"){
+      var histApple=historyApple();
+      userApple={overlays:histApple.overlays.concat(userApple.overlays),
+        annotations:histApple.annotations.concat(userApple.annotations)};
     }
     if(isLive()){
       appleRoutes=userApple.overlays;
@@ -3060,6 +3128,7 @@ function renderMap(keepView){
     }
     if(!keepView&&liveBounds.length===1)map.setView(liveBounds[0],11);
     else if(!keepView&&liveBounds.length>1)map.fitBounds(L.latLngBounds(liveBounds).pad(0.15));
+    if(typeof drawHistoryLeaflet==="function")drawHistoryLeaflet();
     updateRouteCountNote();
     startPulseLoop();
     return;
@@ -3150,6 +3219,7 @@ function renderMap(keepView){
     map.fitBounds(L.latLngBounds(cities.map(function(c){return[c.lat,c.lng];}))
       .pad(state.mode==="europe"?0.08:0.1));
   }
+  if(typeof drawHistoryLeaflet==="function")drawHistoryLeaflet();
   updateRouteCountNote();
   startPulseLoop();
 }
@@ -3516,6 +3586,7 @@ function setMode(mode){
   populateDeviceVehicles();renderDevices();renderPingLog();updateSimStatus();
   applyDataChrome();
   if(typeof renderAdmin==="function")renderAdmin();
+  if(typeof currentPage!=="undefined"&&currentPage==="history"&&typeof renderHistory==="function")renderHistory(true);
   hideError("briefError");hideError("chatError");hideError("nlError");
 }
 function showError(id,msg){var e=document.getElementById(id);e.textContent=msg;e.className="error-box show";}
@@ -3855,6 +3926,8 @@ function simTick(){
     }
   });
   if(typeof evaluateGeoAlerts==="function")evaluateGeoAlerts();
+  if(typeof recordTrailPoints==="function")
+    recordTrailPoints(fleet(),simClockBase?simClockBase+simClockSec*1000:now,state.mode);
   pingLog=pingLog.slice(0,8);
   simLastPingTs=now;simLastPinged=pinged;
   saveDevices();
@@ -4439,6 +4512,8 @@ function applyLiveResult(result){
   liveState.fleet=result.vehicles;
   liveState.lastOkTs=Date.now();
   liveState.lastError="";
+  if(typeof recordTrailPoints==="function")
+    recordTrailPoints(result.vehicles,Date.now(),"live");
 }
 function connectServer(cfg,opts){
   opts=opts||{};
@@ -8226,6 +8301,646 @@ setJobWindowDefaults();
 renderJobs(true);
 
 
+
+/* ============ Trip history & playback ============
+   Position trails recorded for every vehicle: sample simulation
+   ticks (timestamped on the simulated clock, so distances, speeds
+   and stop durations stay true at any sim speed) and live-server
+   polls (tracker fix time). Stored in this browser only, capped:
+   last 24 h per vehicle, max points per vehicle and overall, so
+   localStorage stays small. A few sample vehicles get a labelled
+   seeded trail along their real lane geometry so the page works
+   immediately; recording then continues from there. */
+var TRAIL_STORAGE="lct_trail_history_v1";
+var TRAIL_SEEDED_KEY="lct_trail_seeded_v1";
+var TRAIL_MAX_PER_VEHICLE=1000;
+var TRAIL_MAX_TOTAL=24000;
+var TRAIL_KEEP_MS=24*3600000;
+var TRAIL_COLOR="#7c3aed";
+function sanitizeTrailPoint(p){
+  if(!Array.isArray(p)||p.length<3)return null;
+  var ts=Number(p[0]),lat=Number(p[1]),lng=Number(p[2]);
+  if(!isFinite(ts)||ts<=0||!isFinite(lat)||!isFinite(lng))return null;
+  if(Math.abs(lat)>90||Math.abs(lng)>180)return null;
+  var spd=Math.max(0,Number(p[3])||0),hdg=((Number(p[4])||0)%360+360)%360;
+  return[Math.round(ts),Math.round(lat*1e5)/1e5,Math.round(lng*1e5)/1e5,
+    Math.round(spd*10)/10,Math.round(hdg)];
+}
+function loadTrails(){
+  var out={};
+  try{
+    var raw=JSON.parse(localStorage.getItem(TRAIL_STORAGE)||"{}")||{};
+    Object.keys(raw).forEach(function(key){
+      var e=raw[key];
+      if(!e||!Array.isArray(e.points))return;
+      var pts=e.points.map(sanitizeTrailPoint).filter(Boolean)
+        .sort(function(a,b){return a[0]-b[0];});
+      if(!pts.length)return;
+      out[key]={label:String(e.label||key.split(":").slice(1).join(":")).slice(0,80),
+        sample:!!e.sample,points:pts};
+    });
+  }catch(err){}
+  return out;
+}
+var trailStore=loadTrails();
+var trailSaveTimer=null,trailLastSaveTs=0;
+function pruneTrailEntry(entry){
+  var pts=entry.points;
+  if(!pts.length)return;
+  var newest=pts[pts.length-1][0];
+  var cut=newest-TRAIL_KEEP_MS;
+  var i=0;
+  while(i<pts.length&&pts[i][0]<cut)i++;
+  if(i>0)pts.splice(0,i);
+  if(pts.length>TRAIL_MAX_PER_VEHICLE)
+    pts.splice(0,pts.length-TRAIL_MAX_PER_VEHICLE);
+}
+function pruneAllTrails(){
+  var total=0;
+  Object.keys(trailStore).forEach(function(key){
+    pruneTrailEntry(trailStore[key]);
+    if(!trailStore[key].points.length)delete trailStore[key];
+    else total+=trailStore[key].points.length;
+  });
+  /* Overall cap: drop the oldest points first, whichever vehicle. */
+  while(total>TRAIL_MAX_TOTAL){
+    var oldestKey=null,oldestTs=Infinity;
+    Object.keys(trailStore).forEach(function(key){
+      var pts=trailStore[key].points;
+      if(pts.length>1&&pts[0][0]<oldestTs){oldestTs=pts[0][0];oldestKey=key;}
+    });
+    if(!oldestKey)break;
+    var drop=Math.min(trailStore[oldestKey].points.length-1,
+      Math.max(10,total-TRAIL_MAX_TOTAL));
+    trailStore[oldestKey].points.splice(0,drop);
+    total-=drop;
+  }
+}
+function saveTrails(force){
+  var now=Date.now();
+  if(!force&&now-trailLastSaveTs<8000){
+    if(!trailSaveTimer)trailSaveTimer=setTimeout(function(){
+      trailSaveTimer=null;saveTrails(true);
+    },8000-(now-trailLastSaveTs));
+    return;
+  }
+  trailLastSaveTs=now;
+  pruneAllTrails();
+  try{localStorage.setItem(TRAIL_STORAGE,JSON.stringify(trailStore));}
+  catch(err){
+    /* Quota: halve every trail and retry once. */
+    Object.keys(trailStore).forEach(function(key){
+      var pts=trailStore[key].points;
+      trailStore[key].points=pts.filter(function(_,i){
+        return i%2===0||i===pts.length-1;});
+    });
+    try{localStorage.setItem(TRAIL_STORAGE,JSON.stringify(trailStore));}catch(e2){}
+  }
+}
+window.addEventListener("pagehide",function(){saveTrails(true);});
+function trailScope(){return isLive()?"live":state.mode;}
+function recordTrailPoints(vehicles,fallbackTs,scope){
+  if(!vehicles||!vehicles.length)return;
+  var minInterval=scope==="live"?15000:30000;
+  var changed=false;
+  vehicles.forEach(function(v){
+    if(v.lat==null||v.lng==null||!isFinite(v.lat)||!isFinite(v.lng))return;
+    var ts=(scope==="live"&&v.lastPingTs)?v.lastPingTs:fallbackTs;
+    if(!ts||!isFinite(ts))return;
+    var key=scope+":"+v.id;
+    var entry=trailStore[key];
+    if(!entry){
+      entry={label:v.id+" · "+v.plate,sample:scope!=="live",points:[]};
+      trailStore[key]=entry;
+    }
+    entry.label=v.id+" · "+v.plate;
+    var pts=entry.points,last=pts[pts.length-1];
+    var spd=Math.max(0,Number(v.speedKmh)||0);
+    if(last){
+      var dt=ts-last[0];
+      if(dt<=0)return;
+      var movedKm=haversineKm({lat:last[1],lng:last[2]},{lat:v.lat,lng:v.lng});
+      var stateChange=(last[3]<=3)!==(spd<=3);
+      if(dt<minInterval&&!(dt>=8000&&(movedKm>=0.5||stateChange)))return;
+    }
+    pts.push([Math.round(ts),Math.round(v.lat*1e5)/1e5,
+      Math.round(v.lng*1e5)/1e5,Math.round(spd*10)/10,
+      Math.round(((Number(v.heading)||0)%360+360)%360)]);
+    pruneTrailEntry(entry);
+    changed=true;
+  });
+  if(changed){
+    saveTrails(false);
+    if(typeof currentPage!=="undefined"&&currentPage==="history"&&
+       document.activeElement!==document.getElementById("histVehicle")&&
+       document.activeElement!==document.getElementById("histRange"))
+      renderHistory(false);
+  }
+}
+/* Seeded sample trails: a few vehicles per sample operation, driven
+   backwards along their own lane geometry with a realistic speed
+   profile and a stop, ending at the vehicle's current position.
+   Labelled sample; seeded once, never resurrected after a clear. */
+function seedSampleTrails(){
+  try{if(localStorage.getItem(TRAIL_SEEDED_KEY))return;}catch(e){return;}
+  var now=Math.floor(Date.now()/60000)*60000;
+  ["europe","usaFleet"].forEach(function(mode){
+    var picked=[],used={};
+    ["ok","late","risk"].forEach(function(st){
+      var cands=FLEETS[mode].filter(function(v){
+        return v.status===st&&!used[v.id]&&v.distKm>250&&v.progress<0.92;});
+      var v=cands[0]||FLEETS[mode].filter(function(x){
+        return !used[x.id]&&x.distKm>250;})[0];
+      if(v){used[v.id]=1;picked.push(v);}
+    });
+    picked.forEach(function(v,vi){
+      var geom=geomFor(v),stepMin=2,durMin=300;
+      var speeds=[];
+      for(var m=0;m<=durMin;m+=stepMin){
+        var spd=v.cruiseKmh*(0.84+0.16*Math.sin(m/47+vi*1.7));
+        if(vi===0&&m>=150&&m<=172)spd=0;          /* 22 min stop */
+        else if(vi===1&&m>=90&&m<=102)spd=0;      /* 12 min stop */
+        else if(vi===2&&m>=180&&m<=200)spd=v.cruiseKmh*0.45;
+        if(m<10)spd*=0.55+m*0.045;                /* pulling away */
+        speeds.push(Math.round(spd));
+      }
+      var cum=[0];
+      for(var i=1;i<speeds.length;i++)
+        cum.push(cum[i-1]+(speeds[i-1]+speeds[i])/2*stepMin/60);
+      var total=cum[cum.length-1],startIdx=0;
+      while(startIdx<cum.length-2&&total-cum[startIdx]>v.distKm-5)startIdx++;
+      var pts=[];
+      for(var j=startIdx;j<speeds.length;j++){
+        var dist=v.distKm-(total-cum[j]);
+        var pos=pointOnGeometry(geom,dist);
+        pts.push([now-(durMin-j*stepMin)*60000,
+          Math.round(pos.lat*1e5)/1e5,Math.round(pos.lng*1e5)/1e5,
+          j===speeds.length-1?Math.round(v.speedKmh||speeds[j]):speeds[j],
+          Math.round(pos.heading)]);
+      }
+      if(pts.length>1)
+        trailStore[mode+":"+v.id]={label:v.id+" · "+v.plate,
+          sample:true,points:pts};
+    });
+  });
+  try{localStorage.setItem(TRAIL_SEEDED_KEY,"1");}catch(e){}
+  saveTrails(true);
+}
+seedSampleTrails();
+
+/* ---- History page state ---- */
+var histSelKey=null,histRangeVal="all",histPlayTs=null,histPlaying=false;
+var histSpeedVal=60,histRaf=null,histLastFrameTs=null,histClearArmed=false;
+var histLayer=null,histPlayMarker=null,googleHistMarker=null,appleHistAnn=null;
+function histEntry(){return histSelKey?trailStore[histSelKey]:null;}
+function histRangePoints(entry,range){
+  if(!entry||!entry.points.length)return[];
+  var pts=entry.points,newest=pts[pts.length-1][0],from=0;
+  if(range==="hour")from=newest-3600000;
+  else if(range==="today"){
+    var d=new Date(newest);d.setHours(0,0,0,0);from=d.getTime();
+  }
+  return pts.filter(function(p){return p[0]>=from;});
+}
+function histPoints(){
+  return histRangePoints(histEntry(),histRangeVal);
+}
+function fmtHistTs(ts){
+  var d=new Date(ts);
+  return d.toLocaleDateString([],{day:"numeric",month:"short"})+" "+
+    d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+function fmtHistDur(ms){
+  var mins=Math.round(ms/60000);
+  if(mins<60)return mins+" min";
+  var h=Math.floor(mins/60),m=mins%60;
+  return m?h+"h "+m+"m":h+"h";
+}
+function trailStats(points){
+  var dist=0,movingMs=0,stoppedMs=0,maxSpd=0;
+  for(var i=0;i<points.length;i++){
+    if(points[i][3]>maxSpd)maxSpd=points[i][3];
+    if(i===0)continue;
+    var a=points[i-1],b=points[i],dt=b[0]-a[0];
+    if(dt<=0)continue;
+    var seg=haversineKm({lat:a[1],lng:a[2]},{lat:b[1],lng:b[2]});
+    dist+=seg;
+    if((a[3]+b[3])/2>3||seg/(dt/3600000)>3)movingMs+=dt;
+    else stoppedMs+=dt;
+  }
+  return{distKm:dist,movingMs:movingMs,stoppedMs:stoppedMs,maxSpd:maxSpd,
+    avgSpd:movingMs>0?dist/(movingMs/3600000):0,
+    spanMs:points.length>1?points[points.length-1][0]-points[0][0]:0};
+}
+function nearestPlaceName(lat,lng){
+  var best=null,bestKm=Infinity;
+  EUROPE_CITIES.concat(USA_FLEET_CITIES).forEach(function(c){
+    var d=haversineKm({lat:lat,lng:lng},c);
+    if(d<bestKm){bestKm=d;best=c;}
+  });
+  if(best&&bestKm<=80)return"near "+best.name;
+  return lat.toFixed(4)+", "+lng.toFixed(4);
+}
+function trailStops(points){
+  var stops=[],runStart=-1;
+  for(var i=0;i<=points.length;i++){
+    var stopped=i<points.length&&points[i][3]<=3;
+    if(stopped&&runStart<0)runStart=i;
+    if(!stopped&&runStart>=0){
+      var first=points[runStart],last=points[i-1];
+      if(last[0]-first[0]>=5*60000)
+        stops.push({fromTs:first[0],toTs:last[0],lat:first[1],lng:first[2],
+          place:nearestPlaceName(first[1],first[2])});
+      runStart=-1;
+    }
+  }
+  return stops;
+}
+function histPosAt(points,ts){
+  if(!points.length)return null;
+  if(ts<=points[0][0])return{lat:points[0][1],lng:points[0][2],
+    spd:points[0][3],hdg:points[0][4]};
+  var last=points[points.length-1];
+  if(ts>=last[0])return{lat:last[1],lng:last[2],spd:last[3],hdg:last[4]};
+  var lo=0,hi=points.length-1;
+  while(hi-lo>1){var mid=(lo+hi)>>1;if(points[mid][0]<=ts)lo=mid;else hi=mid;}
+  var a=points[lo],b=points[hi],t=(ts-a[0])/Math.max(1,b[0]-a[0]);
+  return{lat:a[1]+(b[1]-a[1])*t,lng:a[2]+(b[2]-a[2])*t,
+    spd:a[3]+(b[3]-a[3])*t,hdg:t<0.5?a[4]:b[4]};
+}
+function histDisplayPoints(points){
+  if(points.length<=900)return points;
+  var stride=Math.ceil(points.length/900),out=[];
+  for(var i=0;i<points.length;i+=stride)out.push(points[i]);
+  if(out[out.length-1]!==points[points.length-1])
+    out.push(points[points.length-1]);
+  return out;
+}
+function histActive(){
+  return typeof currentPage!=="undefined"&&currentPage==="history";
+}
+function drawHistoryLeaflet(){
+  if(!map||!window.L)return;
+  if(!histLayer)histLayer=L.layerGroup().addTo(map);
+  if(!map.hasLayer(histLayer))histLayer.addTo(map);
+  histLayer.clearLayers();histPlayMarker=null;
+  var mapEl=document.getElementById("map");
+  if(!histActive()){
+    if(mapEl)mapEl.setAttribute("data-history-points","0");
+    return;
+  }
+  var points=histPoints();
+  if(mapEl)mapEl.setAttribute("data-history-points",String(points.length));
+  if(points.length<1)return;
+  var disp=histDisplayPoints(points);
+  var latlngs=disp.map(function(p){return[p[1],p[2]];});
+  L.polyline(latlngs,{color:"#10222e",weight:8,opacity:.45,
+    interactive:false,lineJoin:"round"}).addTo(histLayer);
+  L.polyline(latlngs,{color:TRAIL_COLOR,weight:5,opacity:.95,lineJoin:"round"})
+    .bindTooltip("<strong>"+esc(histEntry().label)+"</strong> · recorded trail · "+
+      points.length+" points")
+    .addTo(histLayer);
+  var stops=trailStops(points);
+  stops.forEach(function(s,i){
+    L.marker([s.lat,s.lng],{
+      icon:L.divIcon({className:"",html:'<div class="hist-ep stop">P</div>',
+        iconSize:[23,23],iconAnchor:[11,11]}),
+      title:"Stop "+(i+1)+": "+s.place,zIndexOffset:760,keyboard:false})
+      .bindTooltip("<strong>Stop "+(i+1)+"</strong> · "+esc(s.place)+"<br>"+
+        fmtHistTs(s.fromTs)+" → "+fmtHistTs(s.toTs)+" ("+
+        fmtHistDur(s.toTs-s.fromTs)+")")
+      .addTo(histLayer);
+  });
+  var first=points[0],last=points[points.length-1];
+  L.marker([first[1],first[2]],{
+    icon:L.divIcon({className:"",html:'<div class="hist-ep">S</div>',
+      iconSize:[28,28],iconAnchor:[14,14]}),
+    title:"Trail start",zIndexOffset:780,keyboard:false})
+    .bindTooltip("<strong>Start</strong> · "+fmtHistTs(first[0]))
+    .addTo(histLayer);
+  L.marker([last[1],last[2]],{
+    icon:L.divIcon({className:"",html:'<div class="hist-ep end">E</div>',
+      iconSize:[28,28],iconAnchor:[14,14]}),
+    title:"Trail end (latest recorded)",zIndexOffset:780,keyboard:false})
+    .bindTooltip("<strong>End</strong> · "+fmtHistTs(last[0]))
+    .addTo(histLayer);
+  var pos=histPosAt(points,histPlayTs==null?last[0]:histPlayTs);
+  if(pos){
+    histPlayMarker=L.marker([pos.lat,pos.lng],{
+      icon:L.divIcon({className:"",
+        html:'<div class="hist-play-marker">▶</div>',
+        iconSize:[30,30],iconAnchor:[15,15]}),
+      title:"Playback position",zIndexOffset:900,keyboard:false})
+      .addTo(histLayer);
+  }
+}
+function drawHistoryGoogle(){
+  googleHistMarker=null;
+  if(!histActive()||!googleMapObj||!(window.google&&window.google.maps))return;
+  var points=histPoints();
+  if(!points.length)return;
+  var path=histDisplayPoints(points).map(function(p){
+    return{lat:p[1],lng:p[2]};});
+  googleRoutes.push(new google.maps.Polyline({path:path,strokeColor:"#10222e",
+    strokeWeight:8,strokeOpacity:.45,map:googleMapObj}));
+  googleRoutes.push(new google.maps.Polyline({path:path,strokeColor:TRAIL_COLOR,
+    strokeWeight:5,strokeOpacity:.95,map:googleMapObj}));
+  trailStops(points).forEach(function(s){
+    googleMarkers.push(new google.maps.Marker({
+      position:{lat:s.lat,lng:s.lng},map:googleMapObj,
+      title:"Stop: "+s.place+" · "+fmtHistDur(s.toTs-s.fromTs),
+      label:{text:"P",color:"#ffffff",fontSize:"11px",fontWeight:"700"},
+      icon:{path:google.maps.SymbolPath.CIRCLE,scale:10,fillColor:"#b7791f",
+        fillOpacity:1,strokeColor:"#ffffff",strokeWeight:2},zIndex:760}));
+  });
+  var first=points[0],last=points[points.length-1];
+  [[first,"S","#2563eb","Trail start"],[last,"E","#c0392b","Trail end"]]
+  .forEach(function(cfg){
+    googleMarkers.push(new google.maps.Marker({
+      position:{lat:cfg[0][1],lng:cfg[0][2]},map:googleMapObj,title:cfg[3],
+      label:{text:cfg[1],color:"#ffffff",fontSize:"11px",fontWeight:"700"},
+      icon:{path:google.maps.SymbolPath.CIRCLE,scale:11,fillColor:cfg[2],
+        fillOpacity:1,strokeColor:"#ffffff",strokeWeight:2},zIndex:780}));
+  });
+  var pos=histPosAt(points,histPlayTs==null?last[0]:histPlayTs);
+  if(pos){
+    googleHistMarker=new google.maps.Marker({
+      position:{lat:pos.lat,lng:pos.lng},map:googleMapObj,
+      title:"Playback position",
+      label:{text:"▶",color:"#ffffff",fontSize:"12px",fontWeight:"700"},
+      icon:{path:google.maps.SymbolPath.CIRCLE,scale:13,fillColor:TRAIL_COLOR,
+        fillOpacity:1,strokeColor:"#ffffff",strokeWeight:3},zIndex:900});
+    googleMarkers.push(googleHistMarker);
+  }
+}
+function historyApple(){
+  var overlays=[],annotations=[];
+  appleHistAnn=null;
+  if(!histActive()||!window.mapkit)return{overlays:overlays,annotations:annotations};
+  var points=histPoints();
+  if(!points.length)return{overlays:overlays,annotations:annotations};
+  var coords=histDisplayPoints(points).map(function(p){
+    return new mapkit.Coordinate(p[1],p[2]);});
+  overlays.push(new mapkit.PolylineOverlay(coords,
+    {style:new mapkit.Style({lineWidth:8,strokeColor:"#10222e",strokeOpacity:.45})}));
+  overlays.push(new mapkit.PolylineOverlay(coords,
+    {style:new mapkit.Style({lineWidth:5,strokeColor:TRAIL_COLOR,strokeOpacity:.95})}));
+  trailStops(points).forEach(function(s){
+    annotations.push(new mapkit.MarkerAnnotation(
+      new mapkit.Coordinate(s.lat,s.lng),
+      {color:"#b7791f",glyphText:"P",glyphColor:"#ffffff",
+       title:"Stop: "+s.place,subtitle:fmtHistDur(s.toTs-s.fromTs)}));
+  });
+  var first=points[0],last=points[points.length-1];
+  annotations.push(new mapkit.MarkerAnnotation(
+    new mapkit.Coordinate(first[1],first[2]),
+    {color:"#2563eb",glyphText:"S",glyphColor:"#ffffff",title:"Trail start",
+     subtitle:fmtHistTs(first[0])}));
+  annotations.push(new mapkit.MarkerAnnotation(
+    new mapkit.Coordinate(last[1],last[2]),
+    {color:"#c0392b",glyphText:"E",glyphColor:"#ffffff",title:"Trail end",
+     subtitle:fmtHistTs(last[0])}));
+  var pos=histPosAt(points,histPlayTs==null?last[0]:histPlayTs);
+  if(pos){
+    appleHistAnn=new mapkit.MarkerAnnotation(
+      new mapkit.Coordinate(pos.lat,pos.lng),
+      {color:TRAIL_COLOR,glyphText:"▶",glyphColor:"#ffffff",
+       title:"Playback position"});
+    annotations.push(appleHistAnn);
+  }
+  return{overlays:overlays,annotations:annotations};
+}
+function fitHistoryMap(){
+  var points=histPoints();
+  if(points.length<2)return;
+  var disp=histDisplayPoints(points);
+  try{
+    if(mapStyle==="google"&&googleMapObj&&window.google&&window.google.maps){
+      var bounds=new google.maps.LatLngBounds();
+      disp.forEach(function(p){bounds.extend({lat:p[1],lng:p[2]});});
+      googleMapObj.fitBounds(bounds);
+    }else if(mapStyle==="apple"&&appleMapObj&&window.mapkit){
+      var lats=disp.map(function(p){return p[1];});
+      var lngs=disp.map(function(p){return p[2];});
+      appleMapObj.region=new mapkit.CoordinateRegion(
+        new mapkit.Coordinate(
+          (Math.min.apply(null,lats)+Math.max.apply(null,lats))/2,
+          (Math.min.apply(null,lngs)+Math.max.apply(null,lngs))/2),
+        new mapkit.CoordinateSpan(
+          Math.max(0.08,(Math.max.apply(null,lats)-Math.min.apply(null,lats))*1.35),
+          Math.max(0.08,(Math.max.apply(null,lngs)-Math.min.apply(null,lngs))*1.35)));
+    }else if(map&&window.L){
+      map.fitBounds(L.latLngBounds(disp.map(function(p){
+        return[p[1],p[2]];})).pad(0.12));
+    }
+  }catch(e){}
+}
+function updateHistReadout(){
+  var readout=document.getElementById("histReadout");
+  var scrub=document.getElementById("histScrub");
+  var points=histPoints(),entry=histEntry();
+  if(!points.length){
+    readout.textContent="No recorded trail for this vehicle in this range yet — "+
+      (isLive()?"trails build from live-server polls."
+        :"start the live simulation and trails build as vehicles move.");
+    scrub.value=0;
+    return;
+  }
+  var first=points[0][0],last=points[points.length-1][0];
+  if(histPlayTs==null||histPlayTs>last)histPlayTs=last;
+  if(histPlayTs<first)histPlayTs=first;
+  var pos=histPosAt(points,histPlayTs);
+  readout.textContent=entry.label+(entry.sample?" (sample trail)":"")+" · "+
+    fmtHistTs(histPlayTs)+" · "+Math.round(pos.spd)+" km/h · heading "+
+    Math.round(pos.hdg)+"° · "+pos.lat.toFixed(4)+", "+pos.lng.toFixed(4)+
+    " · "+points.length+" points, "+fmtHistTs(first)+" → "+fmtHistTs(last);
+  scrub.value=last>first?Math.round((histPlayTs-first)/(last-first)*1000):1000;
+  if(histPlayMarker)histPlayMarker.setLatLng([pos.lat,pos.lng]);
+  if(googleHistMarker)googleHistMarker.setPosition({lat:pos.lat,lng:pos.lng});
+  if(appleHistAnn&&window.mapkit)
+    appleHistAnn.coordinate=new mapkit.Coordinate(pos.lat,pos.lng);
+}
+function renderHistory(fit){
+  var select=document.getElementById("histVehicle");
+  if(!select)return;
+  var scope=trailScope(),prefix=scope+":";
+  var keys=Object.keys(trailStore).filter(function(k){
+    return k.indexOf(prefix)===0;});
+  var fleetKeys=fleet().map(function(v){return prefix+v.id;});
+  var optionKeys=fleetKeys.slice();
+  keys.forEach(function(k){if(optionKeys.indexOf(k)<0)optionKeys.push(k);});
+  if(!histSelKey||histSelKey.indexOf(prefix)!==0||
+     optionKeys.indexOf(histSelKey)<0){
+    var preferred=state.selected?prefix+state.selected:null;
+    if(preferred&&trailStore[preferred]&&
+       trailStore[preferred].points.length>1)histSelKey=preferred;
+    else{
+      histSelKey=keys.slice().sort(function(a,b){
+        return trailStore[b].points.length-trailStore[a].points.length;
+      })[0]||optionKeys[0]||null;
+    }
+    histPlayTs=null;
+  }
+  select.innerHTML=optionKeys.map(function(k){
+    var e=trailStore[k];
+    var id=k.slice(prefix.length);
+    var label=e?e.label:id;
+    var n=e?e.points.length:0;
+    return'<option value="'+esc(k)+'"'+(k===histSelKey?" selected":"")+">"+
+      esc(label)+" — "+n+" point"+(n===1?"":"s")+
+      (e&&e.sample?" (sample)":"")+"</option>";
+  }).join("");
+  document.getElementById("histRange").value=histRangeVal;
+  var totalPts=keys.reduce(function(s,k){
+    return s+trailStore[k].points.length;},0);
+  document.getElementById("histCount").textContent=
+    keys.length+" vehicle"+(keys.length===1?"":"s")+" with trails · "+
+    totalPts+" points kept (24 h max)";
+  var points=histPoints();
+  var stats=trailStats(points),stops=trailStops(points);
+  document.getElementById("histStats").innerHTML=points.length?
+    [["Distance",stats.distKm.toFixed(1)+" km"],
+     ["Moving time",fmtHistDur(stats.movingMs)],
+     ["Stopped time",fmtHistDur(stats.stoppedMs)],
+     ["Max speed",Math.round(stats.maxSpd)+" km/h"],
+     ["Avg speed (moving)",Math.round(stats.avgSpd)+" km/h"],
+     ["Stops",String(stops.length)]].map(function(row){
+      return'<div class="hist-stat"><strong>'+esc(row[1])+"</strong>"+
+        esc(row[0])+"</div>";
+    }).join(""):"";
+  document.getElementById("histStops").innerHTML=stops.length?
+    stops.map(function(s,i){
+      return"<li><strong>Stop "+(i+1)+" · "+esc(s.place)+"</strong> · "+
+        fmtHistDur(s.toTs-s.fromTs)+' <span class="stop-when">'+
+        fmtHistTs(s.fromTs)+" → "+fmtHistTs(s.toTs)+"</span> "+
+        '<button class="btn small" type="button" data-hist-stop="'+s.fromTs+
+        '">Play from here</button></li>';
+    }).join("")
+    :'<li>No stops over 5 minutes in this range.</li>';
+  document.getElementById("histPlayBtn").disabled=points.length<2;
+  document.getElementById("histCsvBtn").disabled=!points.length;
+  updateHistReadout();
+  if(histActive()){
+    drawHistoryLeaflet();
+    if(mapStyle==="google"||mapStyle==="apple")refreshSpecialMap(true);
+    if(fit)setTimeout(fitHistoryMap,80);
+  }
+}
+function setHistPlaying(on){
+  var points=histPoints();
+  if(on&&points.length<2)return;
+  histPlaying=!!on;
+  var btn=document.getElementById("histPlayBtn");
+  btn.textContent=histPlaying?"⏸ Pause":"▶ Play";
+  btn.setAttribute("aria-pressed",histPlaying?"true":"false");
+  if(histPlaying){
+    var last=points[points.length-1][0];
+    if(histPlayTs==null||histPlayTs>=last)histPlayTs=points[0][0];
+    histLastFrameTs=null;
+    if(!histRaf)histRaf=requestAnimationFrame(histFrame);
+  }else if(histRaf){
+    cancelAnimationFrame(histRaf);histRaf=null;
+  }
+  updateHistReadout();
+}
+function histFrame(ts){
+  histRaf=null;
+  if(!histPlaying||!histActive())return;
+  if(histLastFrameTs==null)histLastFrameTs=ts;
+  var dtReal=Math.min(0.25,Math.max(0,(ts-histLastFrameTs)/1000));
+  histLastFrameTs=ts;
+  var points=histPoints();
+  if(points.length<2){setHistPlaying(false);return;}
+  histPlayTs=(histPlayTs==null?points[0][0]:histPlayTs)+
+    dtReal*1000*histSpeedVal;
+  var last=points[points.length-1][0];
+  if(histPlayTs>=last){
+    histPlayTs=last;
+    updateHistReadout();
+    setHistPlaying(false);
+    return;
+  }
+  updateHistReadout();
+  histRaf=requestAnimationFrame(histFrame);
+}
+function leaveHistoryPage(){
+  if(histPlaying)setHistPlaying(false);
+  if(histLayer)histLayer.clearLayers();
+  histPlayMarker=null;
+}
+document.getElementById("histVehicle").addEventListener("change",function(){
+  histSelKey=this.value;histPlayTs=null;
+  if(histPlaying)setHistPlaying(false);
+  renderHistory(true);
+});
+document.getElementById("histRange").addEventListener("change",function(){
+  histRangeVal=this.value;histPlayTs=null;
+  if(histPlaying)setHistPlaying(false);
+  renderHistory(true);
+});
+document.getElementById("histSpeed").addEventListener("change",function(){
+  histSpeedVal=Number(this.value)||60;
+});
+document.getElementById("histPlayBtn").addEventListener("click",function(){
+  setHistPlaying(!histPlaying);
+});
+document.getElementById("histScrub").addEventListener("input",function(){
+  var points=histPoints();
+  if(points.length<2)return;
+  var first=points[0][0],last=points[points.length-1][0];
+  histPlayTs=first+(Number(this.value)/1000)*(last-first);
+  updateHistReadout();
+});
+document.getElementById("historySection").addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("[data-hist-stop]"):null;
+  if(!btn)return;
+  histPlayTs=Number(btn.getAttribute("data-hist-stop"));
+  updateHistReadout();
+  setHistPlaying(true);
+  var card=document.getElementById("mapCard");
+  if(card)card.scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("histCsvBtn").addEventListener("click",function(){
+  var points=histPoints(),entry=histEntry();
+  if(!points.length||!entry)return;
+  var rows=[["vehicle","timestamp_iso","lat","lng","speed_kmh","heading_deg"]];
+  points.forEach(function(p){
+    rows.push([entry.label,new Date(p[0]).toISOString(),
+      p[1],p[2],p[3],p[4]]);
+  });
+  var id=histSelKey.split(":").slice(1).join("-")
+    .replace(/[^A-Za-z0-9_-]+/g,"-");
+  download("trail-"+id+"-"+histRangeVal+".csv",toCsv(rows),"text/csv");
+  document.getElementById("histStatus").textContent=
+    "Downloaded "+points.length+" trail points for "+entry.label+".";
+  if(typeof addAudit==="function")
+    addAudit("Trail CSV exported for "+entry.label+" ("+points.length+
+      " points, "+histRangeVal+" range).");
+});
+document.getElementById("histClearBtn").addEventListener("click",function(){
+  var btn=this;
+  if(!histClearArmed){
+    histClearArmed=true;
+    btn.textContent="Click again to clear all history";
+    setTimeout(function(){
+      histClearArmed=false;btn.textContent="Clear history";
+    },4000);
+    return;
+  }
+  histClearArmed=false;
+  btn.textContent="Clear history";
+  trailStore={};
+  histSelKey=null;histPlayTs=null;
+  if(histPlaying)setHistPlaying(false);
+  saveTrails(true);
+  renderHistory(false);
+  document.getElementById("histStatus").textContent=
+    "History cleared. New trails record from the simulation and live polls.";
+  if(typeof addAudit==="function")addAudit("Trip history cleared (all vehicles).");
+});
+renderHistory(false);
+
+
 /* ---- Admin init (before boot renders) ---- */
 syncAddedVehicles();
 adminReady=true;
@@ -8263,17 +8978,21 @@ window.LCT_DEBUG={fleets:FLEETS,laneGeoms:laneGeoms,laneGeomState:laneGeomState,
     return JSON.parse(JSON.stringify(j));});},
   userJobs:function(){return plainJobs();},
   jobEta:jobEta,jobHealth:jobHealth,liveEtaForVehicle:liveEtaForVehicle,
-  jobAlertItems:jobAlertItems,importJobs:importJobs,renderJobs:renderJobs};
+  jobAlertItems:jobAlertItems,importJobs:importJobs,renderJobs:renderJobs,
+  trailStore:function(){return JSON.parse(JSON.stringify(trailStore));},
+  recordTrailPoints:recordTrailPoints,trailStats:trailStats,
+  trailStops:trailStops,histPoints:histPoints,renderHistory:renderHistory};
 
 
 /* ============ Multi-page navigation (hash routing) ============ */
-var PAGES=["dashboard","map","fleet","jobs","routes","geofences","devices","reports","admin","settings"];
-var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",jobs:"Jobs",routes:"Routes",geofences:"Geofences",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings"};
+var PAGES=["dashboard","map","fleet","jobs","history","routes","geofences","devices","reports","admin","settings"];
+var PAGE_TITLES={dashboard:"Dashboard",map:"Map",fleet:"Fleet",jobs:"Jobs",history:"History",routes:"Routes",geofences:"Geofences",devices:"Devices",reports:"Reports",admin:"Admin",settings:"Settings"};
 var LEGACY_ANCHORS={admin:"admin",deviceLink:"devices",routesHeading:"routes",routesCard:"routes",
   geofencesHeading:"geofences",geofencesCard:"geofences",auditCard:"reports",mapCard:"map",
   detailCard:"map",followCard:"dashboard",settingsBack:"settings",settings:"settings",
-  dashboard:"dashboard",map:"map",fleet:"fleet",jobs:"jobs",routes:"routes",geofences:"geofences",
-  devices:"devices",reports:"reports",jobsCard:"jobs",jobsHeading:"jobs"};
+  dashboard:"dashboard",map:"map",fleet:"fleet",jobs:"jobs",history:"history",routes:"routes",geofences:"geofences",
+  devices:"devices",reports:"reports",jobsCard:"jobs",jobsHeading:"jobs",
+  historyCard:"history",historyHeading:"history"};
 var currentPage="dashboard",lastNonSettingsPage="dashboard",mapNeedsFit=true;
 function pageFromHash(){
   var hash=(window.location.hash||"").replace(/^#/,"");
@@ -8299,7 +9018,7 @@ function showPage(name,scrollTop){
   document.title=PAGE_TITLES[name]+" · Logistics Control Tower — fleet tracking";
   /* The one map card moves to the page that needs it (Map, Routes,
      Geofences) so picking and previews use the live map in place. */
-  var slotId={map:"mapSlotMap",routes:"mapSlotRoutes",geofences:"mapSlotGeofences",jobs:"mapSlotJobs"}[name];
+  var slotId={map:"mapSlotMap",routes:"mapSlotRoutes",geofences:"mapSlotGeofences",jobs:"mapSlotJobs",history:"mapSlotHistory"}[name];
   var card=document.getElementById("mapCard");
   if(slotId&&card){
     var slot=document.getElementById(slotId);
@@ -8311,6 +9030,8 @@ function showPage(name,scrollTop){
   }
   if(name==="settings"&&typeof fillSettingsForm==="function")fillSettingsForm();
   if(name==="jobs"&&typeof renderJobs==="function")renderJobs(true);
+  if(name==="history"&&typeof renderHistory==="function")renderHistory(true);
+  if(name!=="history"&&typeof leaveHistoryPage==="function")leaveHistoryPage();
   if(scrollTop!==false&&changed)window.scrollTo(0,0);
 }
 function navigateToPage(name){

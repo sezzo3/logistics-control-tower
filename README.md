@@ -69,35 +69,93 @@ A multi-page operations platform (Dashboard, Map, Fleet, Jobs, Planner, Routes, 
 
 ## Screenshots
 
-**Europe Freight dashboard** — KPIs and exception queue.
-![Europe Freight dashboard](screenshots/01-europe-dashboard.jpg)
+**Dashboard — Europe Freight KPIs, exception queue, Follow & Analyse**
 
-**USA Delivery Fleet dashboard** — 112 vehicles, 8 states.
-![USA Delivery Fleet dashboard](screenshots/02-usa-dashboard.jpg)
+![Dashboard — Europe Freight KPIs, exception queue, Follow & Analyse](screenshots/01-dashboard.jpg)
 
-**Europe map, full screen** — trucks on real highways.
-![Europe map full screen](screenshots/03-europe-map-fullscreen.jpg)
+**Map — trucks on real highways, selected vehicle**
 
-**USA map, full screen** — delivery lanes across 8 states.
-![USA map full screen](screenshots/04-usa-map-fullscreen.jpg)
+![Map — trucks on real highways, selected vehicle](screenshots/02-map.jpg)
 
-**Map + Follow & Analyse the Fleet** — ask the fleet questions.
-![Map and Follow and Analyse the Fleet](screenshots/05-map-and-follow-analyse.jpg)
+**Fleet — shipments & vehicles table**
 
-**Fleet table** — searchable, status filters, GPS badges.
-![Fleet table](screenshots/06-fleet-table.png)
+![Fleet — shipments & vehicles table](screenshots/03-fleet.jpg)
 
-**Daily briefing** — exceptions first, generated from the data.
-![Daily briefing](screenshots/07-daily-briefing.png)
+**Jobs — create and assign delivery jobs**
 
-**Report Builder** — messy export cleaned step by step.
-![Report Builder](screenshots/08-report-builder.png)
+![Jobs — create and assign delivery jobs](screenshots/04-jobs.jpg)
 
-**Device Link** — how GPS pings feed the tower.
-![Device Link](screenshots/09-device-link.jpg)
+**Planner — AI route planner / optimiser**
 
-**How it works** — messy export to daily report.
-![How it works](screenshots/10-how-it-works.png)
+![Planner — AI route planner / optimiser](screenshots/05-planner.jpg)
+
+**Customers — contacts for notifications**
+
+![Customers — contacts for notifications](screenshots/06-customers.jpg)
+
+**Notifications — customer outbox**
+
+![Notifications — customer outbox](screenshots/07-notifications.jpg)
+
+**Invoices — cost, rate cards and invoices**
+
+![Invoices — cost, rate cards and invoices](screenshots/08-invoices.jpg)
+
+**Documents — document vault with expiry warnings**
+
+![Documents — document vault with expiry warnings](screenshots/09-documents.jpg)
+
+**Drivers — licence, shifts and rest warnings**
+
+![Drivers — licence, shifts and rest warnings](screenshots/10-drivers.jpg)
+
+**History — trip history and playback**
+
+![History — trip history and playback](screenshots/11-history.jpg)
+
+**Routes — add routes drawn on the map**
+
+![Routes — add routes drawn on the map](screenshots/12-routes.jpg)
+
+**Geofences — zones and alerts**
+
+![Geofences — zones and alerts](screenshots/13-geofences.jpg)
+
+**Maintenance — service and inspection due dates**
+
+![Maintenance — service and inspection due dates](screenshots/14-maintenance.jpg)
+
+**Fuel — fills, consumption and cost per km**
+
+![Fuel — fills, consumption and cost per km](screenshots/15-fuel.jpg)
+
+**Devices — Device Link and GPS endpoints**
+
+![Devices — Device Link and GPS endpoints](screenshots/16-devices.jpg)
+
+**Reports — weekly performance report**
+
+![Reports — weekly performance report](screenshots/17-reports-performance.jpg)
+
+**Reports — CSV and XLSX data exports**
+
+![Reports — CSV and XLSX data exports](screenshots/18-reports-exports.jpg)
+
+**Reports — comparison with previous period**
+
+![Reports — comparison with previous period](screenshots/19-reports-comparison.jpg)
+
+**Admin — connection, keys, alert rules and data**
+
+![Admin — connection, keys, alert rules and data](screenshots/20-admin.jpg)
+
+**Admin — vehicles and devices**
+
+![Admin — vehicles and devices](screenshots/21-admin-vehicles.jpg)
+
+**Settings — your own GPS server, map, AI and integrations**
+
+![Settings — your own GPS server, map, AI and integrations](screenshots/22-settings.jpg)
 
 ## Run it
 

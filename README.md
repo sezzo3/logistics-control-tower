@@ -1,26 +1,29 @@
 # Logistics Control Tower
 
-Fleet tracking and daily reporting by Sezgin Baktiaya, London.
+I built this to track fleets and do the daily reporting in one place.
 
-Live: https://sezzo3.github.io/logistics-control-tower/
+Try it here: https://sezzo3.github.io/logistics-control-tower/
 
-Sample data by default. Connect your own GPS server, AI key and providers to use it for real. Your data stays on your device.
+It opens with sample data — a European freight operation and a US delivery fleet — so you can click around and see how it works. If you want to use it for real, connect your own GPS server and your own AI key in Settings. Nothing is stored anywhere except your own browser or device.
 
 ## Download
 
 - Windows: [setup.exe](https://github.com/sezzo3/logistics-control-tower/releases/download/v1.0.0/Logistics.Control.Tower_1.0.0_x64-setup.exe) · [MSI](https://github.com/sezzo3/logistics-control-tower/releases/download/v1.0.0/Logistics.Control.Tower_1.0.0_x64_en-US.msi)
-- macOS: [universal.dmg](https://github.com/sezzo3/logistics-control-tower/releases/download/v1.0.0/Logistics.Control.Tower_1.0.0_universal.dmg)
+- Mac: [dmg](https://github.com/sezzo3/logistics-control-tower/releases/download/v1.0.0/Logistics.Control.Tower_1.0.0_universal.dmg)
 - Linux: [AppImage](https://github.com/sezzo3/logistics-control-tower/releases/download/v1.0.0/Logistics.Control.Tower_1.0.0_amd64.AppImage) · [.deb](https://github.com/sezzo3/logistics-control-tower/releases/download/v1.0.0/Logistics.Control.Tower_1.0.0_amd64.deb) · [.rpm](https://github.com/sezzo3/logistics-control-tower/releases/download/v1.0.0/Logistics.Control.Tower-1.0.0-1.x86_64.rpm)
 - Android: [APK](https://github.com/sezzo3/logistics-control-tower/releases/tag/v1.0.0)
-- All releases: https://github.com/sezzo3/logistics-control-tower/releases/latest
 
-## Pages
+The apps are not signed yet, so Windows and Mac will warn you the first time you open them. That is normal for unsigned apps.
 
-Dashboard · Map · Fleet · Jobs · Planner · Customers · Notifications · Invoices · Documents · Drivers · History · Routes · Geofences · Maintenance · Fuel · Devices · Reports · Admin · Settings
+## What is in it
 
-Europe Freight and USA Delivery Fleet sample operations. 10 languages.
+A dashboard with the problems that need attention first, a live map, the fleet list, jobs with ETAs, a route planner, customers, customer notifications, invoices, documents, drivers, trip history, routes, geofences, maintenance, fuel, GPS devices, reports, an admin panel and settings.
 
-Excel workbook: `logistics-control-tower-workbook.xlsx` · Power Query: `power-query/` · Sample data: `sample-data/`
+It works in 10 languages.
+
+There is also an Excel workbook (`logistics-control-tower-workbook.xlsx`) with the Power Query daily report I used to do by hand, plus the M code in `power-query/` and sample data in `sample-data/`.
+
+— Sezgin Baktiaya, London
 
 ## Screenshots
 
